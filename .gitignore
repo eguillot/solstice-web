@@ -1,0 +1,4 @@
+wasm/.work/
+node_modules/
+dist/
+web/public/solstice/

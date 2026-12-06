@@ -1,0 +1,14 @@
+diff --git a/common/sys/platform.h b/common/sys/platform.h
+index 6dc0cf3..6ebbc7c 100644
+--- a/common/sys/platform.h
++++ b/common/sys/platform.h
+@@ -8,6 +8,9 @@
+ #endif
+ 
+ #include <cstddef>
++#include <type_traits>
++#include <exception>
++#include <iterator>
+ #include <cassert>
+ #include <cstdlib>
+ #include <cstdio>

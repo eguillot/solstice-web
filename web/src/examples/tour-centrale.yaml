@@ -1,0 +1,123 @@
+# Mini centrale à tour : 12 héliostats visent un récepteur plan au sommet
+# d'une tour de 40 m. Le récepteur est discrétisé (slices) pour produire une
+# carte de flux absorbé (per_primitive dans le fichier des récepteurs).
+# Unités : mètres, degrés. Repère : Z vers le haut, champ au nord (+Y).
+
+- sun: &sun
+    dni: 900                       # W/m2
+    pillbox: {half_angle: 0.2664}  # demi-angle apparent du soleil (deg)
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.93, slope_error: 0.002}}
+    back: {matte: {reflectivity: 0.3}}
+
+- material: &concrete
+    matte: {reflectivity: 0.35}
+
+- material: &absorber
+    matte: {reflectivity: 0.05}
+
+- geometry: &facet
+  - material: *mirror
+    plane:
+      clip:
+      - {operation: AND, vertices: [[-3, -2], [-3, 2], [3, 2], [3, -2]]}
+
+- entity:
+    name: ground
+    primary: 0
+    geometry:
+    - material: *concrete
+      plane:
+        clip:
+        - {operation: AND, vertices: [[-90, -20], [-90, 120], [90, 120], [90, -20]]}
+
+- entity:
+    name: tower
+    primary: 0
+    geometry:
+    - material: *concrete
+      cylinder: {radius: 3, height: 40, slices: 32}
+      transform: {translation: [0, 0, 20]}
+    children:
+    - name: receiver
+      primary: 0
+      # Plan vertical face au champ (normale +Y), centré à 42 m.
+      transform: {translation: [0, 3.2, 42], rotation: [-90, 0, 0]}
+      anchors: [{name: aim, position: [0, 0, 0]}]
+      geometry:
+      - material: {front: *absorber, back: *concrete}
+        plane:
+          slices: 40
+          clip: [{operation: AND, vertices: [[-4, -4], [-4, 4], [4, 4], [4, -4]]}]
+
+- template: &heliostat
+    name: pivot
+    transform: {translation: [0, 0, 3]}
+    zx_pivot:
+      target: {anchor: tower.receiver.aim}
+    children:
+    - name: reflector
+      transform: {rotation: [-90, 0, 0]}
+      primary: 1
+      geometry: *facet
+
+- entity:
+    name: H01
+    transform: {translation: [-30, 50, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H02
+    transform: {translation: [0, 50, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H03
+    transform: {translation: [30, 50, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H04
+    transform: {translation: [-45, 75, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H05
+    transform: {translation: [-15, 75, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H06
+    transform: {translation: [15, 75, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H07
+    transform: {translation: [45, 75, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H08
+    transform: {translation: [-30, 100, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H09
+    transform: {translation: [0, 100, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H10
+    transform: {translation: [30, 100, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H11
+    transform: {translation: [-60, 100, 0]}
+    children: [*heliostat]
+
+- entity:
+    name: H12
+    transform: {translation: [60, 100, 0]}
+    children: [*heliostat]

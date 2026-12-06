@@ -1,0 +1,17 @@
+diff --git a/src/ssp_rng_c.h b/src/ssp_rng_c.h
+index 480ec94..4e9d76e 100644
+--- a/src/ssp_rng_c.h
++++ b/src/ssp_rng_c.h
+@@ -120,9 +120,9 @@ class rng_cxx /* Wrap a SSP random generator into a CXX object */
+ {
+ public:
+   FINLINE rng_cxx(struct ssp_rng& _rng) : rng(_rng) {}
+-  FINLINE uint64_t operator()() { return rng.desc.get(rng.state); }
+-  static constexpr uint64_t min() { return Min; }
+-  static constexpr uint64_t max() { return Max; }
++  FINLINE ResultType operator()() { return (ResultType)rng.desc.get(rng.state); }
++  static constexpr ResultType min() { return (ResultType)Min; }
++  static constexpr ResultType max() { return (ResultType)Max; }
+ 
+   typedef ResultType result_type;
+ 

@@ -1,0 +1,33 @@
+diff --git a/CPP/CMakeLists.txt b/CPP/CMakeLists.txt
+index 8da1a35..5ac6095 100644
+--- a/CPP/CMakeLists.txt
++++ b/CPP/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ cmake_minimum_required(VERSION 3.10)
+-project(Clipper2 VERSION 1.1.0 LANGUAGES C CXX)
++project(Clipper2 VERSION 1.1.1 LANGUAGES C CXX)
+ 
+ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+ set(CMAKE_CXX_STANDARD 17)
+@@ -214,7 +214,7 @@ CONFIGURE_FILE(Clipper2.pc.cmakein "${PCFILE}" @ONLY)
+ set(PCFILE_LIB_SUFFIX "Z")
+ CONFIGURE_FILE(Clipper2.pc.cmakein "${PCFILEZ}" @ONLY)
+ 
+-install(TARGETS Clipper2 Clipper2Z
++install(TARGETS Clipper2 Clipper2Z LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/clipper2
+ )
+ install(FILES ${PCFILE} ${PCFILEZ} DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+diff --git a/CPP/Clipper2Lib/include/clipper2/clipper.core.h b/CPP/Clipper2Lib/include/clipper2/clipper.core.h
+index 15f2282..fe18664 100644
+--- a/CPP/Clipper2Lib/include/clipper2/clipper.core.h
++++ b/CPP/Clipper2Lib/include/clipper2/clipper.core.h
+@@ -17,6 +17,8 @@
+ #include <iostream>
+ #include <algorithm>
+ #include <climits>
++#include <cstdint>
++#include <iterator>
+ 
+ namespace Clipper2Lib
+ {

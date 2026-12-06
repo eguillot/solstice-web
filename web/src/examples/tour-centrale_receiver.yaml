@@ -1,0 +1,1 @@
+- { name: "tower.receiver", side: FRONT, per_primitive: INCOMING_AND_ABSORBED }

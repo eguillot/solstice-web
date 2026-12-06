@@ -1,0 +1,104 @@
+// Unit tests of the Solstice output parsers, on outputs produced by the
+// WebAssembly build (tests/fixtures, regenerate with tests/make-fixtures.sh).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  parseGeometry, parseObj, parsePaths, parsePpm, parseRendering, parseSimulation,
+} from '../src/parsers.js';
+
+const fixture = (name, encoding = 'utf8') => readFileSync(new URL(`fixtures/${name}`, import.meta.url), encoding);
+
+test('simulation: one block per sun direction', () => {
+  const results = parseSimulation(fixture('simulation.txt'));
+  assert.equal(results.length, 2);
+  assert.deepEqual([results[0].sun.azimuth, results[0].sun.elevation], [180, 45]);
+  assert.deepEqual([results[1].sun.azimuth, results[1].sun.elevation], [90, 60]);
+  assert.equal(results[1].sun.vector.length, 3);
+});
+
+test('simulation: header, global and per entity results', () => {
+  const [r] = parseSimulation(fixture('simulation.txt'));
+  assert.deepEqual(r.counts, { global: 7, receivers: 1, primaries: 2, realisations: 500, failed: 0 });
+  assert.equal(Object.keys(r.global).length, 7);
+  assert.ok(r.global.potentialFlux.E > 0);
+  assert.ok(r.global.cosFactor.E > 0 && r.global.cosFactor.E <= 1);
+
+  // Energy conservation (solstice-output(5)).
+  const g = r.global;
+  const lhs = g.potentialFlux.E * g.cosFactor.E;
+  const rhs = g.absorbedFlux.E + g.shadowLoss.E + g.missingLoss.E + g.materialsLoss.E + g.atmosphericLoss.E;
+  assert.ok(Math.abs(lhs - rhs) / lhs < 0.05, `${lhs} vs ${rhs}`);
+
+  assert.equal(r.receivers.length, 1);
+  const rcv = r.receivers[0];
+  assert.equal(rcv.name, 'tower.receiver');
+  assert.equal(rcv.area, 24);
+  assert.ok(rcv.front.valid || rcv.back.valid);
+  assert.ok('efficiency' in rcv.front);
+
+  assert.equal(r.primaries.length, 2);
+  assert.deepEqual(r.primaries.map((p) => p.name).sort(), ['H1.pivot.reflector', 'H2.pivot.reflector']);
+  assert.equal(r.primaries.reduce((n, p) => n + p.samples, 0), 500);
+  assert.equal(r.receiverXprimary.length, 2);
+});
+
+test('simulation: receiver maps', () => {
+  const [r] = parseSimulation(fixture('simulation.txt'));
+  assert.equal(r.maps.length, 1);
+  const map = r.maps[0];
+  assert.equal(map.title, 'tower.receiver');
+  assert.equal(map.points.length % 3, 0);
+  assert.ok(map.polygons.length > 0);
+  assert.deepEqual(map.cellData.map((c) => c.name), ['Front_faces_Incoming_flux', 'Back_faces_Incoming_flux']);
+  for (const c of map.cellData) {
+    assert.equal(c.components, 2);
+    assert.equal(c.values.length, 2 * map.polygons.length);
+  }
+});
+
+test('geometry: OBJ documents with per document indices', () => {
+  const [{ sun, mesh }] = parseGeometry(fixture('geometry.obj'));
+  assert.equal(sun.azimuth, 180);
+  const names = mesh.groups.map((g) => g.name);
+  assert.ok(names.includes('tower'));
+  assert.ok(names.includes('control_room'));
+  const nVertices = mesh.vertices.length / 3;
+  for (const g of mesh.groups) {
+    assert.equal(g.faces.length % 3, 0);
+    for (const id of g.faces) assert.ok(id >= 0 && id < nVertices, `${g.name}: ${id}`);
+  }
+  // The control room is a 8 x 6 x 4 box translated to (-20, -10, 0).
+  const room = mesh.groups.find((g) => g.name === 'control_room');
+  const xs = room.faces.map((id) => mesh.vertices[3 * id]);
+  assert.equal(Math.min(...xs), -20);
+  assert.equal(Math.max(...xs), -12);
+});
+
+test('OBJ: standard global indices', () => {
+  const mesh = parseObj('g a\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\ng b\nv 0 0 1\nv 1 0 1\nv 0 1 1\nf 4 5 6\n');
+  assert.deepEqual(mesh.groups.map((g) => g.faces), [[0, 1, 2], [3, 4, 5]]);
+});
+
+test('paths: polylines and path types', () => {
+  const [{ paths }] = parsePaths(fixture('paths.vtk'));
+  assert.equal(paths.lines.length, 5);
+  const types = paths.cellData.find((c) => c.name === 'Radiative_path_type');
+  assert.equal(types.values.length, 5);
+  assert.equal(paths.lookupTables.path_type.length, 5);
+});
+
+test('rendering: one PPM per sun direction', () => {
+  const images = parseRendering(fixture('render.ppm', 'latin1'));
+  assert.equal(images.length, 2);
+  for (const { image } of images) {
+    assert.equal(image.width, 8);
+    assert.equal(image.height, 6);
+    assert.equal(image.rgba.length, 8 * 6 * 4);
+  }
+});
+
+test('PPM: binary P6', () => {
+  const img = parsePpm(`P6\n# comment\n2 1\n255\n${String.fromCharCode(255, 0, 0, 0, 128, 255)}`);
+  assert.deepEqual([...img.rgba], [255, 0, 0, 255, 0, 128, 255, 255]);
+});
