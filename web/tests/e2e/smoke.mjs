@@ -1,6 +1,7 @@
 // End-to-end smoke test: serve the production build with `vite preview`,
 // open it in headless Chromium and run every example (geometry, Monte Carlo
-// simulation, radiative paths) plus one image rendering.
+// simulation, radiative paths, flux map), the no-map hint, plus one image
+// rendering.
 //
 //   npm run build && npm run test:e2e
 //
@@ -59,6 +60,24 @@ try {
     assert.equal(await page.locator('#map-hint').isHidden(), true);
     console.log(`ok ${id}: ${text}`);
   }
+
+  // Without per_primitive (upstream beam_down receivers), the hint explains
+  // how to get a map. The beam-down example is still loaded.
+  await page.click('.file-tab[title="beam_down_receiver.yaml"]');
+  await page.evaluate(() => {
+    const editor = document.querySelector('#editor');
+    editor.value = editor.value.replace(/, per_primitive: \w+/g, '');
+    editor.dispatchEvent(new Event('input'));
+  });
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  assert.equal(
+    await page.evaluate(() => window.solsticeWeb.lastSimulation.results[0].maps.length),
+    0,
+  );
+  assert.equal(await page.locator('#map-hint').isVisible(), true);
+  console.log('ok no-map hint');
 
   await page.click('[data-tab=render]');
   await page.fill('#img-size', '160x120');

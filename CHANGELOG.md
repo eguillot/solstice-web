@@ -6,13 +6,16 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+### Added
+
+- The viewer explains how to get a flux map when a simulation produced none.
+- Roadmap: saving flux maps as PNG and CSV.
+
 ### Changed
 
 - Beam-down example: the receptor plane is meshed (50 slices) and the
   receivers file requests its absorbed flux map, so the example shows a map;
   the global results are unchanged from the upstream reference.
-- The viewer explains how to get a flux map when a simulation produced none.
-- Roadmap: saving flux maps as PNG and CSV.
 
 ## [0.1.0] — 2026-12-06
 
