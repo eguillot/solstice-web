@@ -8,6 +8,18 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Sun positions from a location and UTC times (*Sun: Location & time*): the
+  app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
+  its time, elevation and azimuth from north, and flags night times
+  ([docs/sun-position.md](docs/sun-position.md)).
+- `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
+  reproducible).
+
+### Fixed
+
+- Outputs of runs with `-L`/`-T` (block header `#--- Sun location and time`)
+  were not parsed: such runs showed no result.
+
 - Share a project through a link: *Share* copies a URL whose fragment holds
   the compressed project (files and run options); opening it restores the
   project (ADR 0007).

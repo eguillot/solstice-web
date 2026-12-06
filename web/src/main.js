@@ -1,7 +1,14 @@
 import './style.css';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
-import { parseGeometry, parsePaths, parseRendering, parseSimulation } from './parsers.js';
+import {
+  parseGeometry,
+  parsePaths,
+  parseRendering,
+  parseSimulation,
+  sunLabel,
+  sunSlug,
+} from './parsers.js';
 import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
@@ -53,12 +60,31 @@ const isText = (bytes) => {
 };
 const isTextName = (name) => /\.(ya?ml|txt|csv|dat|obj)$/i.test(name);
 
-const RUN_OPTIONS = ['sun', 'realisations', 'paths', 'extra'];
+const RUN_OPTIONS = [
+  'sun-mode',
+  'sun',
+  'sun-location',
+  'sun-times',
+  'sun-algo',
+  'realisations',
+  'paths',
+  'extra',
+];
 const runOptions = () => Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
 function applyRunOptions(options) {
   for (const k of RUN_OPTIONS)
     if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
+  if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
+  updateSunMode();
 }
+
+/** Show the inputs of the selected way of positioning the sun. */
+function updateSunMode() {
+  const mode = $('sun-mode').value;
+  for (const el of document.querySelectorAll('[data-sun]')) el.hidden = el.dataset.sun !== mode;
+}
+$('sun-mode').addEventListener('change', updateSunMode);
+updateSunMode();
 
 function saveProject() {
   try {
@@ -219,8 +245,7 @@ $('receivers-select').onchange = (e) => {
   project.receivers = e.target.value;
   saveProject();
 };
-for (const id of ['sun', 'realisations', 'paths', 'extra'])
-  $(id).addEventListener('change', saveProject);
+for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
 
 const exampleSelect = $('example-select');
 exampleSelect.add(new Option('— choose —', ''));
@@ -234,7 +259,9 @@ exampleSelect.onchange = async () => {
 
 async function openExample(ex) {
   const files = await loadExample(ex);
+  $('sun-mode').value = 'direction';
   $('sun').value = ex.sun;
+  updateSunMode();
   $('realisations').value = String(ex.realisations);
   setFiles(files, ex.scene, ex.receivers);
   await runGeometryPreview();
@@ -385,16 +412,44 @@ function setBusy(busy) {
   $('btn-stop').disabled = !busy;
 }
 
+const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
+
+/** Solstice arguments positioning the sun: -D per direction, or -A, -L and -T per time. */
 function sunArgs() {
-  const dirs = $('sun')
-    .value.split(/[;\s]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  if ($('sun-mode').value === 'time') {
+    const location = $('sun-location').value.replace(/\s+/g, '');
+    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(location);
+    if (!m || Math.abs(Number(m[1])) > 90 || Math.abs(Number(m[2])) > 180) {
+      throw new Error(
+        `Invalid location "${location}" (expected latitude,longitude in degrees, e.g. 43.605,1.445)`,
+      );
+    }
+    const times = splitList($('sun-times').value).map((t) => {
+      const full = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t) ? `${t}:00` : t;
+      if (
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(full) ||
+        Number.isNaN(Date.parse(`${full}Z`))
+      ) {
+        throw new Error(`Invalid time "${t}" (expected UTC YYYY-MM-DDThh:mm[:ss])`);
+      }
+      return full;
+    });
+    if (!times.length) throw new Error('No time given (Times, UTC).');
+    return ['-A', $('sun-algo').value, '-L', location, ...times.flatMap((t) => ['-T', t])];
+  }
+  const dirs = splitList($('sun').value);
   for (const d of dirs) {
     if (!/^-?[\d.]+,-?[\d.]+$/.test(d))
       throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
   }
+  if (!dirs.length) throw new Error('No sun direction given.');
   return dirs.flatMap((d) => ['-D', d]);
+}
+
+/** Arguments for the first sun position only (geometry dump: pivots depend on the sun). */
+function firstSunArgs() {
+  const args = sunArgs();
+  return args[0] === '-D' ? args.slice(0, 2) : args.slice(0, 6);
 }
 
 function extraArgs() {
@@ -430,7 +485,7 @@ async function solstice(label, args, outputs) {
 
 async function runGeometryPreview() {
   try {
-    const dirs = sunArgs().slice(0, 2);
+    const dirs = firstSunArgs();
     const result = await solstice(
       'Geometry',
       [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene],
@@ -446,6 +501,14 @@ async function runGeometryPreview() {
   } catch (err) {
     reportError(err);
   }
+}
+
+/** Solstice computes blocks whose sun is below the horizon: flag them. */
+function belowHorizonWarning(results) {
+  const night = results.filter((r) => r.sun.elevation <= 0);
+  if (!night.length) return '';
+  const when = night.map((r) => (r.sun.time ? r.sun.time.replace('T', ' ') : sunLabel(r.sun)));
+  return ` Warning: sun below the horizon (${when.join(', ')}): those results are meaningless.`;
 }
 
 function reportError(err) {
@@ -472,7 +535,7 @@ $('btn-run').onclick = async () => {
     const geo = await solstice(
       'Geometry',
       [
-        ...dirs.slice(0, 2),
+        ...firstSunArgs(),
         ...extra,
         '-g',
         'format=obj:split=object',
@@ -516,7 +579,7 @@ $('btn-run').onclick = async () => {
           ...threads,
           '-n',
           String(nPaths),
-          ...dirs.slice(0, 2),
+          ...firstSunArgs(),
           ...receivers,
           ...extra,
           '-p',
@@ -536,7 +599,7 @@ $('btn-run').onclick = async () => {
     const s = lastSimulation.results[0];
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}`,
     );
   } catch (err) {
     reportError(err);
@@ -587,8 +650,7 @@ function applyMap(result) {
 }
 
 function mapFileName(result, field, ext) {
-  const sun = `${result.sun.azimuth}-${result.sun.elevation}`;
-  return `fluxmap-${field}-${sun}.${ext}`.replace(/[^\w.-]+/g, '_');
+  return `fluxmap-${field}-${sunSlug(result.sun)}.${ext}`.replace(/[^\w.-]+/g, '_');
 }
 
 function saveMapsCsv(result, field) {
@@ -654,11 +716,10 @@ $('btn-render').onclick = async () => {
         .getContext('2d')
         .putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
       const cap = document.createElement('figcaption');
-      cap.textContent = `Sun ${sun.azimuth}°, ${sun.elevation}° — ${image.width}×${image.height} `;
+      cap.textContent = `Sun ${sunLabel(sun)} — ${image.width}×${image.height} `;
       const dl = document.createElement('button');
       dl.textContent = 'PNG';
-      dl.onclick = () =>
-        canvas.toBlob((b) => download(b, `solstice-${sun.azimuth}-${sun.elevation}.png`));
+      dl.onclick = () => canvas.toBlob((b) => download(b, `solstice-${sunSlug(sun)}.png`));
       cap.appendChild(dl);
       fig.append(canvas, cap);
       out.appendChild(fig);

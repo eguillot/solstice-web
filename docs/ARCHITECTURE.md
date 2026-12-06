@@ -76,6 +76,10 @@ invocation (ADR 0004). Cancelling a run is `worker.terminate()`.
 | --- | --- |
 | example load / project restore | `-D <first> -g format=obj:split=object -o geometry.obj` |
 | **Simulate** | geometry dump (as above), then `-t T -n N -D … -R rcv -o simulation.txt`, then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
+
+In the *Location & time* sun mode, `-D …` is replaced by
+`-A algo -L lat,lon -T t1 -T t2 …` (only the first time for the geometry dump
+and the paths); see [sun-position.md](sun-position.md).
 | **Render** | `-t T -D … -r img=WxH:spp=S:rmode=M[:camera] -o render.ppm` |
 
 Extra options typed by the user are appended to every invocation.

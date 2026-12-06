@@ -14,8 +14,9 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   (`solstice-receiver(5)`) and auxiliary files (STL, spectra…) imported from
   disk. The project is kept in the browser (localStorage).
 - **Multi-threaded Monte Carlo simulation** (`solstice -n … -D … -R …`), with
-  one or more sun directions and the usual command line options (`-I`, `-L`,
-  `-T`, `-A`…).
+  one or more sun directions, or a location and UTC times (sun position
+  computed by Solstice, `-L`, `-T`, `-A`), and the usual command line options
+  (`-I`…).
 - **Results**: global estimates with their standard errors and the energy
   balance, per receiver (front/back sides), per primary and per
   primary × receiver results; CSV and raw output export.

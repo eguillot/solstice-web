@@ -38,6 +38,16 @@ Native Solstice results depend on the number of threads (per-thread RNG
 streams). Same in the browser; is a reproducibility mode (`-t 1` + `-G`)
 worth exposing in the UI?
 
+### Q7 — Which PSA coefficients does Star-CEM use, and over which years are they valid?
+
+`scem_psa.c` (Star-CEM 0.1) does not use the coefficients of Blanco-Muriel et
+al. (2001), which were fitted for 1999–2015. Its coefficients look like those
+of the 2020 update of the algorithm (Blanco, Milidonis & Bonanos, *Solar
+Energy*, 2020, fitted for 2020–2050), but this is not stated in the source.
+To confirm with |Méso|Star>, together with the treatment of refraction (none
+seen in the code). A high accuracy ephemeris (roadmap) would also measure the
+actual error over the years.
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?

@@ -101,10 +101,45 @@
       <section class="panel run-panel">
         <form class="run-form" id="run-form" onsubmit="return false;">
           <label
+            title="Give sun directions (-D), or let Solstice compute them from a location and UTC times (-L, -T, -A)"
+          >
+            Sun
+            <select id="sun-mode">
+              <option value="direction">Directions</option>
+              <option value="time">Location &amp; time</option>
+            </select>
+          </label>
+          <label
+            data-sun="direction"
             title='One or more sun directions "azimuth,elevation" in degrees, separated by ";". Azimuth 0° = +X, counter-clockwise.'
           >
-            Sun (az,el)
+            Directions (az,el)
             <input id="sun" value="270,55" size="12" />
+          </label>
+          <label
+            data-sun="time"
+            title="Latitude and longitude of the plant in degrees, north and east positive (-L). With a location, +X is east and +Y north."
+          >
+            Location (lat,lon)
+            <input id="sun-location" value="43.605,1.445" size="14" />
+          </label>
+          <label
+            data-sun="time"
+            class="grow"
+            title='One or more times in UTC, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";" (-T). One computation per time.'
+          >
+            Times (UTC)
+            <input id="sun-times" value="2026-06-21T12:00" />
+          </label>
+          <label
+            data-sun="time"
+            title="Sun position algorithm of Solstice (-A): psa (Blanco et al., Plataforma Solar de Almería) or meeus (low accuracy method of Meeus, Astronomical Algorithms). See docs/sun-position.md."
+          >
+            Algorithm
+            <select id="sun-algo">
+              <option value="psa">psa</option>
+              <option value="meeus">meeus</option>
+            </select>
           </label>
           <label title="Number of Monte Carlo realisations (-n)">
             Realisations
@@ -118,10 +153,7 @@
             Paths
             <input id="paths" type="number" min="0" step="1" value="100" />
           </label>
-          <label
-            class="grow"
-            title='Extra solstice options, e.g. "-I 950" or "-L 43.6,1.4 -T 2026-06-21T12:00:00"'
-          >
+          <label class="grow" title='Extra solstice options, e.g. "-I 950"'>
             Options
             <input id="extra" placeholder="-I 950" />
           </label>

@@ -2,7 +2,8 @@
 // open it in headless Chromium and run every example (geometry, Monte Carlo
 // simulation, radiative paths, flux map), the flux map CSV and PNG export,
 // the no-map hint, a share link opened in a fresh context and on a static
-// host (service worker reload), plus one image rendering.
+// host (service worker reload), one image rendering, and sun positions from a
+// location and times.
 //
 //   npm run build && npm run test:e2e
 //
@@ -169,6 +170,36 @@ try {
   await page.click('#btn-render');
   console.log(`ok rendering: ${await waitStatus(page, /Rendering done|Error/)}`);
   assert.equal(await page.locator('#render-output canvas').count(), 1);
+
+  // Sun positions computed by Solstice from a location and UTC times (-L, -T,
+  // -A): one result per time, a warning for the night time.
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.selectOption('#example-select', 'tower-plant');
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.selectOption('#sun-mode', 'time');
+  assert.equal(await page.locator('#sun-location').isVisible(), true);
+  assert.equal(await page.locator('#sun').isVisible(), false);
+  await page.fill('#sun-location', '43.605,1.445');
+  await page.fill('#sun-times', '2026-06-21T08:00 2026-06-21T12:00 2026-06-21T02:00');
+  await page.selectOption('#sun-algo', 'psa');
+  await page.fill('#paths', '0');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('[data-tab=view]');
+  await page.click('#btn-run');
+  const timeStatus = await waitStatus(page, /Simulation done|Error/);
+  assert.match(timeStatus, /Warning: sun below the horizon \(2026-06-21 02:00:00\)/);
+  const suns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.elevation]),
+  );
+  assert.deepEqual(
+    suns.map(([t]) => t),
+    ['2026-06-21T08:00:00', '2026-06-21T12:00:00', '2026-06-21T02:00:00'],
+  );
+  assert.ok(Math.abs(suns[1][1] - 69.82) < 0.01, `${suns[1][1]}`);
+  await page.click('[data-tab=results]');
+  await page.selectOption('#res-sun', '2');
+  assert.equal(await page.locator('#results .warning').count(), 1);
+  console.log(`ok location and time: ${timeStatus}`);
 
   assert.deepEqual(errors, []);
 } finally {

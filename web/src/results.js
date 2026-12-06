@@ -1,4 +1,5 @@
 // HTML rendering of parsed simulation results.
+import { sunLabel, sunSlug } from './parsers.js';
 
 const GLOBAL_LABELS = {
   potentialFlux: [
@@ -61,7 +62,7 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
     .map(
       (s, i) =>
         `<option value="${i}" ${i === index ? 'selected' : ''}>` +
-        `${s.sun.azimuth}°, ${s.sun.elevation}°</option>`,
+        `${esc(sunLabel(s.sun))}</option>`,
     )
     .join('');
 
@@ -77,14 +78,15 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
 
   let html = `
     <div class="results-head">
-      <label>Sun direction <select id="res-sun">${sunOptions}</select></label>
-      <span class="muted">vector (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
+      <label>Sun <select id="res-sun">${sunOptions}</select></label>
+      <span class="muted">${r.sun.time ? `-D ${r.sun.azimuth},${r.sun.elevation} · ` : ''}vector (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
         ${r.counts.realisations.toLocaleString('en-US')} realisations ·
         ${r.counts.failed} failure(s)</span>
       <span class="spacer"></span>
       <button id="res-dl">Raw output</button>
       <button id="res-csv">CSV</button>
     </div>
+    ${r.sun.elevation <= 0 ? '<p class="warning">The sun is below the horizon: these results are meaningless.</p>' : ''}
     <h3>Global results</h3>
     <table class="data"><thead><tr><th>Quantity</th><th>Estimate ± std. error</th><th>% of potential</th></tr></thead><tbody>`;
   for (const [key, [label, unit, help]] of Object.entries(GLOBAL_LABELS)) {
@@ -171,6 +173,6 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
       rows.push(['primary', p.name, '', 'cosFactor', p.cosFactor.E, p.cosFactor.SE]);
       rows.push(['primary', p.name, '', 'shadowLoss', p.shadowLoss.E, p.shadowLoss.SE]);
     }
-    download(csv(rows), `solstice-${r.sun.azimuth}-${r.sun.elevation}.csv`, 'text/csv');
+    download(csv(rows), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
   };
 }

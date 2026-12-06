@@ -4,11 +4,12 @@
 // this module only lays them out on a canvas.
 import { colormap } from './colormap.js';
 import { PLANARITY_WARNING, fieldSide, rasterizeMap } from './fluxmap.js';
+import { sunLabel } from './parsers.js';
 
 const MARGIN = 24;
 const BAR_WIDTH = 150;
 const LINE = 18;
-const MIN_WIDTH = 720;
+const MIN_WIDTH = 820;
 
 const vec = (a) => `(${a.map((x) => +x.toFixed(3)).join(', ')})`;
 
@@ -46,7 +47,7 @@ export function drawFluxMaps(result, field, range) {
 
   text(field.replaceAll('_', ' '), MARGIN, MARGIN + 4, 'bold 16px system-ui, sans-serif');
   text(
-    `Sun: azimuth ${result.sun.azimuth}°, elevation ${result.sun.elevation}°. ` +
+    `Sun: ${sunLabel(result.sun)}. ` +
       `${maps.length} receiver map${maps.length > 1 ? 's' : ''}, common colour scale.`,
     MARGIN,
     MARGIN + 4 + LINE,
