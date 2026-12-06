@@ -120,6 +120,13 @@ active }`. Text files are edited in a `<textarea>`; binary files (e.g. binary
 STL) are kept as bytes. The project and run options are persisted to
 `localStorage` (files above 4 MB are not persisted).
 
+**Share links** (`share.js`, ADR 0007): *Share* compresses the project (files,
+roles, run options) into the URL fragment, `#project=<base64url(deflate-raw(JSON))>`,
+and copies the link. At start-up, a page whose URL holds such a fragment opens
+that project (after confirmation if a project is saved), then clears the
+fragment. When the page is about to reload for cross-origin isolation, the
+fragment is left for the reloaded page.
+
 ## Cross-origin isolation
 
 `SharedArrayBuffer`, hence pthreads, is only available to cross-origin isolated

@@ -1,7 +1,8 @@
 // End-to-end smoke test: serve the production build with `vite preview`,
 // open it in headless Chromium and run every example (geometry, Monte Carlo
 // simulation, radiative paths, flux map), the flux map CSV and PNG export,
-// the no-map hint, plus one image rendering.
+// the no-map hint, a share link opened in a fresh context, plus one image
+// rendering.
 //
 //   npm run build && npm run test:e2e
 //
@@ -95,6 +96,29 @@ try {
   );
   assert.equal(await page.locator('#map-hint').isVisible(), true);
   console.log('ok no-map hint');
+
+  // Share link: the modified beam-down project (edited receivers, options)
+  // opens in a fresh browser context, with no saved project.
+  const projectFiles = (p) =>
+    p.evaluate(() =>
+      Object.fromEntries(
+        Object.entries(window.solsticeWeb.project.files).map(([k, v]) => [k, Array.from(v)]),
+      ),
+    );
+  await page.click('#btn-share');
+  assert.match(await waitStatus(page, /Share link|Share failed/), /Share link/);
+  const link = await page.evaluate(() => window.solsticeWeb.lastShareUrl);
+  assert.match(link, /#project=[\w-]+$/);
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  other.on('pageerror', (e) => errors.push(String(e)));
+  await other.goto(link);
+  await waitStatus(other, /Geometry loaded|Error/);
+  assert.deepEqual(await projectFiles(other), await projectFiles(page));
+  assert.equal(await other.inputValue('#realisations'), '20000');
+  assert.equal(await other.evaluate(() => location.hash), '');
+  await context.close();
+  console.log(`ok share link: ${link.length} characters`);
 
   await page.click('[data-tab=render]');
   await page.fill('#img-size', '160x120');

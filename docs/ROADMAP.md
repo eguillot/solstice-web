@@ -40,7 +40,7 @@ Tick a box when the feature lands (with tests and docs).
 - [ ] Interactive 2D flux map view with profile cuts; unwrapped view of curved
       receivers (cylinders)
 - [ ] Simulation over a day / a year (series of sun directions) with charts
-- [ ] Share a project through a URL (compressed in the fragment)
+- [x] Share a project through a URL (compressed in the fragment, ADR 0007)
 
 ## M3 — Integration
 

@@ -8,6 +8,7 @@
 | [0004](0004-one-worker-per-cli-run.md) | Drive Solstice as a CLI, one Web Worker per invocation |
 | [0005](0005-vanilla-js-vite-three.md) | Vanilla JavaScript, Vite and three.js for the web app |
 | [0006](0006-symbol-clash-renaming.md) | Rename clashing internal symbols at compile time, check in the build |
+| [0007](0007-share-links-in-url-fragment.md) | Share a project through a link in the URL fragment |
 
 New ADR: copy the format (Status, Date, Context, Decision, Consequences),
 next number, add it to this table.
