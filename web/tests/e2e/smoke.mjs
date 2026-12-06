@@ -73,7 +73,7 @@ try {
   assert.match(rows[0], /^receiver,triangle,x,y,z,area_m2,estimate_W_m2,std_error_W_m2$/);
   assert.equal(rows.length, 5001);
   const png = await saved('#btn-map-png');
-  assert.match(png.name, /^fluxmap-tower\.receptor-.*\.png$/);
+  assert.match(png.name, /^fluxmap-Front_faces_Absorbed_flux-.*\.png$/);
   assert.equal(png.bytes.subarray(1, 4).toString(), 'PNG');
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);

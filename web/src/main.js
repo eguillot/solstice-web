@@ -3,8 +3,9 @@ import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
 import { parseGeometry, parsePaths, parseRendering, parseSimulation } from './parsers.js';
 import { PlantViewer } from './viewer.js';
-import { colormap, colormapCss } from './colormap.js';
-import { mapsToCsv, rasterizeMap } from './fluxmap.js';
+import { colormapCss } from './colormap.js';
+import { mapsToCsv } from './fluxmap.js';
+import { drawFluxMaps } from './fluxmap-png.js';
 import { renderResults } from './results.js';
 
 const $ = (id) => document.getElementById(id);
@@ -492,9 +493,9 @@ function updateMapFields(result) {
 
 function applyMap(result) {
   const field = $('map-field').value;
-  $('btn-map-png').onclick = () => saveMapsPng(result, field);
-  $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
   const range = viewer.setReceiverMaps(result?.maps ?? [], field);
+  $('btn-map-png').onclick = () => saveMapsPng(result, field, range);
+  $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
   const legend = $('legend');
   legend.hidden = !range;
   if (range) {
@@ -504,71 +505,19 @@ function applyMap(result) {
   }
 }
 
-function mapFileName(result, field, ext, receiver = '') {
+function mapFileName(result, field, ext) {
   const sun = `${result.sun.azimuth}-${result.sun.elevation}`;
-  return `fluxmap${receiver && `-${receiver}`}-${field}-${sun}.${ext}`.replace(/[^\w.-]+/g, '_');
+  return `fluxmap-${field}-${sun}.${ext}`.replace(/[^\w.-]+/g, '_');
 }
 
 function saveMapsCsv(result, field) {
   download(mapsToCsv(result.maps, field), mapFileName(result, field, 'csv'), 'text/csv');
 }
 
-/** One PNG per receiver map: the map seen from its front side, colour bar and caption. */
-function saveMapsPng(result, field) {
-  for (const map of result.maps) {
-    if (!map.cellData.some((c) => c.name === field)) continue;
-    const image = rasterizeMap(map, field, { size: 800 });
-    const [W, H, M, BAR] = [image.width, image.height, 24, 150];
-    const barH = Math.max(H, 120);
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(W + 2 * M + BAR, 680);
-    canvas.height = M + 22 + Math.max(H, barH) + 42 + M;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#111';
-    ctx.font = 'bold 15px system-ui, sans-serif';
-    ctx.fillText(`${map.title} — ${field.replaceAll('_', ' ')}`, M, M + 4);
-    const top = M + 22;
-    // Composite the raster over the white background (transparent outside the receiver).
-    const layer = document.createElement('canvas');
-    [layer.width, layer.height] = [W, H];
-    layer.getContext('2d').putImageData(new ImageData(image.rgba, W, H), 0, 0);
-    ctx.drawImage(layer, M, top);
-    ctx.strokeStyle = '#999';
-    ctx.strokeRect(M - 0.5, top - 0.5, W + 1, H + 1);
-    // Colour bar, max at the top.
-    const [min, max] = image.range;
-    const barX = M + W + 24;
-    for (let y = 0; y < barH; y += 1) {
-      const [r, g, b] = colormap(1 - y / (barH - 1)).map((v) => Math.round(v * 255));
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-      ctx.fillRect(barX, top + y, 18, 1);
-    }
-    ctx.strokeRect(barX - 0.5, top - 0.5, 19, barH + 1);
-    ctx.fillStyle = '#111';
-    ctx.font = '12px system-ui, sans-serif';
-    for (let k = 0; k <= 4; k += 1) {
-      const value = max - ((max - min) * k) / 4;
-      ctx.fillText(value.toPrecision(4), barX + 24, top + (barH * k) / 4 + 4);
-    }
-    ctx.fillText('W/m²', barX, top + barH + 18);
-    const { normal, u, v } = image.plane;
-    const vec = (a) => `(${a.map((x) => +x.toFixed(3)).join(', ')})`;
-    const y0 = top + Math.max(H, barH) + 24;
-    ctx.fillText(
-      `${image.extent[0].toPrecision(4)} m × ${image.extent[1].toPrecision(4)} m, seen from the front side. ` +
-        `Sun: azimuth ${result.sun.azimuth}°, elevation ${result.sun.elevation}°.`,
-      M,
-      y0,
-    );
-    ctx.fillText(
-      `Normal ${vec(normal)}, right ${vec(u)}, up ${vec(v)}. Solstice — solstice-web.`,
-      M,
-      y0 + 18,
-    );
-    canvas.toBlob((blob) => download(blob, mapFileName(result, field, 'png', map.title)));
-  }
+/** One PNG of every receiver map of the field, on the 3D view's colour scale. */
+function saveMapsPng(result, field, range) {
+  const canvas = drawFluxMaps(result, field, range);
+  canvas?.toBlob((blob) => download(blob, mapFileName(result, field, 'png')));
 }
 
 $('btn-fit').onclick = () => viewer.fit();

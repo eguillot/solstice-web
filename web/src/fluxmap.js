@@ -70,36 +70,51 @@ export function mapRange(map, field) {
   return [min, max];
 }
 
+/** Side a cell array describes: "back" for Back_faces_* arrays, else "front". */
+export function fieldSide(field) {
+  return /^Back_/i.test(field) ? 'back' : 'front';
+}
+
 /**
  * Plane on which a map is drawn: the area weighted mean normal of its
- * triangles (the front side faces the viewer), "up" is +Z projected on the
- * plane (+Y for a horizontal receiver), "right" completes a direct frame.
- * A non planar receiver is projected on that mean plane.
+ * triangles (reversed for the back side), so that the chosen side faces the
+ * viewer; "up" is +Z projected on the plane (+Y for a horizontal receiver),
+ * "right" completes a direct frame. A non planar receiver is projected on
+ * that mean plane: `planarity` (|sum of the area vectors| / sum of the areas)
+ * is 1 for a plane and drops for curved receivers (≈ 0 for a closed cylinder).
  */
-export function mapPlane(map) {
+export function mapPlane(map, side = 'front') {
   let n = [0, 0, 0];
+  let total = 0;
   for (const ids of map.polygons) {
     const [a, b, d] = ids.slice(0, 3).map((id) => point(map, id));
     const c = cross(sub(b, a), sub(d, a));
     n = [n[0] + c[0], n[1] + c[1], n[2] + c[2]];
+    total += norm(c);
   }
+  const planarity = total > 0 ? norm(n) / total : 1;
   n = norm(n) > 0 ? scale(n, 1 / norm(n)) : [0, 0, 1];
+  if (side === 'back') n = scale(n, -1);
   let up = sub([0, 0, 1], scale(n, n[2]));
   if (norm(up) < 1e-6) up = sub([0, 1, 0], scale(n, n[1]));
   const v = scale(up, 1 / norm(up));
   const u = cross(v, n);
-  return { normal: n, u, v };
+  return { normal: n, u, v, side, planarity };
 }
 
+/** Below this planarity, the near and far sides of a receiver overlap in the image. */
+export const PLANARITY_WARNING = 0.98;
+
 /**
- * Rasterise a map, seen from its front side, into an RGBA image whose longest
- * side is `size` pixels. Pixels outside the receiver are transparent.
- * `range` defaults to the map's own [min, max].
+ * Rasterise a map, seen from the side its cell array describes (fieldSide),
+ * into an RGBA image whose longest side is `size` pixels. Pixels outside the
+ * receiver are transparent. `range` defaults to the map's own [min, max]; pass
+ * a common range to compare several receivers.
  * Returns { width, height, rgba, plane, extent: [width_m, height_m], range }.
  */
 export function rasterizeMap(map, field, { size = 800, range } = {}) {
   const cells = mapCells(map, field);
-  const plane = mapPlane(map);
+  const plane = mapPlane(map, fieldSide(field));
   const n = map.points.length / 3;
   const uv = new Float64Array(2 * n);
   let [u0, v0, u1, v1] = [Infinity, Infinity, -Infinity, -Infinity];

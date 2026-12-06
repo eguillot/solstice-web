@@ -3,7 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSimulation } from '../src/parsers.js';
-import { mapCells, mapPlane, mapRange, mapsToCsv, rasterizeMap } from '../src/fluxmap.js';
+import {
+  fieldSide,
+  mapCells,
+  mapPlane,
+  mapRange,
+  mapsToCsv,
+  rasterizeMap,
+} from '../src/fluxmap.js';
 
 const FIELD = 'Front_faces_Absorbed_flux';
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -112,4 +119,37 @@ test('flux map: real receiver map (heliostat-field fixture)', () => {
   assert.equal(rows.length, map.polygons.length + 1);
   const image = rasterizeMap(map, field, { size: 64 });
   assert.equal(Math.max(image.width, image.height), 64);
+});
+
+test('flux map: back side arrays are seen from the back', () => {
+  assert.equal(fieldSide('Back_faces_Incoming_flux'), 'back');
+  assert.equal(fieldSide('Front_faces_Absorbed_flux'), 'front');
+  const back = mapPlane(flat, 'back');
+  closeVec(back.normal, [0, 0, -1]);
+  closeVec(back.v, [0, 1, 0]);
+  closeVec(back.u, [-1, 0, 0]); // mirrored: seen from below
+  // The raster of a back array is the mirror image of the front one.
+  const map = structuredClone(flat);
+  map.cellData.push({ ...map.cellData[0], name: 'Back_faces_Absorbed_flux' });
+  const front = rasterizeMap(map, FIELD, { size: 20 });
+  const rear = rasterizeMap(map, 'Back_faces_Absorbed_flux', { size: 20 });
+  const at = (img, i, j) => img.rgba[4 * (j * img.width + i)];
+  assert.equal(at(rear, 19, 0), at(front, 0, 0));
+  assert.notEqual(at(rear, 0, 0), at(front, 0, 0));
+});
+
+test('flux map: planarity flags curved receivers, common range', () => {
+  assert.equal(mapPlane(flat).planarity, 1);
+  // Two faces of a box, at a right angle: |a + b| / (|a| + |b|) = 1 / sqrt(2).
+  const folded = {
+    ...flat,
+    points: new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, -1]),
+    polygons: [
+      [0, 1, 2],
+      [0, 3, 1],
+    ],
+  };
+  close(mapPlane(folded).planarity, Math.SQRT1_2, 1e-6);
+  const image = rasterizeMap(flat, FIELD, { size: 10, range: [0, 100] });
+  assert.deepEqual(image.range, [0, 100]);
 });
