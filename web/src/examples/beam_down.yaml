@@ -1,3 +1,7 @@
+# Beam down: Solstice reference case (yaml/beam_down.yaml), modified for
+# solstice-web: the receptor plane is meshed with 50 slices and the receivers
+# file requests its absorbed flux map (per_primitive).
+#
 # Debug/solstice -D 90,90 -R ../yaml/beam_down_receiver.yaml ../yaml/beam_down.yaml
 # Debug/solstice -D 90,90 -r pos=-100,-100,50:tgt=0,0,50:up=0,0,1:img=1000x800 -o ../yaml/beam_down.ppm -f ../yaml/beam_down.yaml
 #
@@ -30,6 +34,7 @@
        
 - geometry: &target
   - plane:
+      slices: 50   # solstice-web: finer mesh for the receiver flux map
       clip:
       - operation: AND
         vertices: [[-2.5, -2.5], [-2.5, 2.5], [2.5, 2.5], [2.5, -2.5]]

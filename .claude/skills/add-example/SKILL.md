@@ -18,6 +18,9 @@ description: Add a bundled example project to the web app (scene, receivers and 
 
    No failed realisations; energy balance closes; geometry looks right
    (`-g format=obj` or the app's 3D view).
+   At least one receiver must request a flux map (`per_primitive`) on a
+   finely meshed shape: the e2e test requires a map for every example, since
+   the map is what a user looks for first in the 3D view.
 4. Register it in `web/src/examples/index.js` (`id`, `title`, `scene`,
    `receivers`, `files`, `sun`, `realisations`). Files matching
    `*.{yaml,stl}` are bundled automatically; add the extension to the glob
