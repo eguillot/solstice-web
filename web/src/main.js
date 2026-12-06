@@ -2,7 +2,10 @@ import './style.css';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
 import { parseGeometry, parsePaths, parseRendering, parseSimulation } from './parsers.js';
-import { PlantViewer, colormapCss } from './viewer.js';
+import { PlantViewer } from './viewer.js';
+import { colormapCss } from './colormap.js';
+import { mapsToCsv } from './fluxmap.js';
+import { drawFluxMaps } from './fluxmap-png.js';
 import { renderResults } from './results.js';
 
 const $ = (id) => document.getElementById(id);
@@ -491,6 +494,8 @@ function updateMapFields(result) {
 function applyMap(result) {
   const field = $('map-field').value;
   const range = viewer.setReceiverMaps(result?.maps ?? [], field);
+  $('btn-map-png').onclick = () => saveMapsPng(result, field, range);
+  $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
   const legend = $('legend');
   legend.hidden = !range;
   if (range) {
@@ -498,6 +503,21 @@ function applyMap(result) {
     $('legend-min').textContent = `${range[0].toPrecision(3)} W/m²`;
     $('legend-max').textContent = `${range[1].toPrecision(3)} W/m²`;
   }
+}
+
+function mapFileName(result, field, ext) {
+  const sun = `${result.sun.azimuth}-${result.sun.elevation}`;
+  return `fluxmap-${field}-${sun}.${ext}`.replace(/[^\w.-]+/g, '_');
+}
+
+function saveMapsCsv(result, field) {
+  download(mapsToCsv(result.maps, field), mapFileName(result, field, 'csv'), 'text/csv');
+}
+
+/** One PNG of every receiver map of the field, on the 3D view's colour scale. */
+function saveMapsPng(result, field, range) {
+  const canvas = drawFluxMaps(result, field, range);
+  canvas?.toBlob((blob) => download(blob, mapFileName(result, field, 'png')));
 }
 
 $('btn-fit').onclick = () => viewer.fit();

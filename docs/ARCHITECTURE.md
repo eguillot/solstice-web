@@ -97,6 +97,19 @@ unit tested on real outputs (`web/tests/fixtures/`).
   by Solstice;
 - the sun direction as an arrow.
 
+Flux map export (`fluxmap.js`, pure, unit tested): the CSV holds one row per
+triangle (receiver, index, centroid, area, estimate, standard error). The PNG
+is one image of every receiver map holding the selected field, on the colour
+scale of the 3D view (common to all receivers, so they compare). Each map is
+projected on its mean plane, seen from the side its cell array describes
+(`Front_faces_*`: the side the triangle normals point to; `Back_faces_*`: the
+other one, hence mirrored), with "up" = +Z projected on the plane (+Y for a
+horizontal receiver). `rasterizeMap()` fills an RGBA buffer and
+`fluxmap-png.js` lays out the images, colour bar and captions on a canvas. A
+curved receiver (cylinder…) is flattened on that plane, so its far side
+overlaps its near side: its caption says so when the planarity
+(|Σ area vectors| / Σ areas) is below 0.98; use the CSV for such receivers.
+
 `cameraForSolstice()` converts the three.js camera into `-r pos=…:tgt=…:up=…:fov=…`
 (Solstice expects a horizontal field of view in [30, 120] degrees).
 

@@ -292,6 +292,16 @@ input[type='number'] {
   height: 12px;
   border-radius: 3px;
 }
+.map-export {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.map-export button {
+  padding: 2px 8px;
+}
 .legend .ticks {
   display: flex;
   justify-content: space-between;

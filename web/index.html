@@ -141,6 +141,21 @@
             <div class="legend" id="legend" hidden>
               <div class="bar" id="legend-bar"></div>
               <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
+              <div class="map-export">
+                Save
+                <button
+                  id="btn-map-png"
+                  title="One image of every receiver map, on the colour scale of the 3D view"
+                >
+                  PNG
+                </button>
+                <button
+                  id="btn-map-csv"
+                  title="One row per triangle: centroid, area, estimate, std. error"
+                >
+                  CSV
+                </button>
+              </div>
             </div>
             <div class="path-legend">
               <span style="--c: #0000ff">reaches a receiver</span>

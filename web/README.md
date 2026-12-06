@@ -12,6 +12,9 @@ Static web application running the WebAssembly build of Solstice
 | `src/parsers.js`              | pure parsers of Solstice outputs                                   |
 | `src/results.js`              | results tables and CSV export                                      |
 | `src/viewer.js`               | three.js view (geometry, flux maps, paths)                         |
+| `src/fluxmap.js`              | flux map CSV and raster for the PNG export (pure)                  |
+| `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, captions)             |
+| `src/colormap.js`             | flux map colormap (pure)                                           |
 | `src/examples/`               | bundled example projects                                           |
 | `public/coi-serviceworker.js` | COOP/COEP headers on static hosts                                  |
 | `public/solstice/`            | build output of `../wasm/build.sh` (git-ignored)                   |
