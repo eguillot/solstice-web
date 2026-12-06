@@ -54,6 +54,9 @@ try {
     assert.equal(sim.counts.realisations, 20000);
     assert.equal(sim.counts.failed, 0);
     assert.ok(sim.global.potentialFlux.E > 0);
+    // Every bundled example requests at least one receiver flux map.
+    assert.ok(sim.maps.length > 0, `${id}: no flux map`);
+    assert.equal(await page.locator('#map-hint').isHidden(), true);
     console.log(`ok ${id}: ${text}`);
   }
 

@@ -36,6 +36,8 @@ Tick a box when the feature lands (with tests and docs).
 - [ ] Sun position from location and time in the UI (`-L`, `-T`, `-A`)
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
 - [ ] 2D flux map view with profile cuts and export (CSV, PNG)
+- [ ] Save receiver flux maps: PNG (colormap + legend, scale in W/m²) and
+      CSV (one row per triangle: centroid x, y, z, area, estimate, std. error)
 - [ ] Simulation over a day / a year (series of sun directions) with charts
 - [ ] Share a project through a URL (compressed in the fragment)
 

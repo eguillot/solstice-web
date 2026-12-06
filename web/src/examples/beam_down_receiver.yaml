@@ -1,2 +1,2 @@
-- { name: "tower.receptor", side: FRONT }
+- { name: "tower.receptor", side: FRONT, per_primitive: ABSORBED }
 - { name: "tower.secondary.hyperbol" }

@@ -483,6 +483,8 @@ function updateMapFields(result) {
     ? previous
     : ([...fields].find((f) => /Absorbed/.test(f)) ?? [...fields][0] ?? '');
   select.onchange = () => applyMap(result);
+  // Explain why there is no map once a simulation ran without per_primitive.
+  $('map-hint').hidden = !result || fields.size > 0;
   applyMap(result);
 }
 

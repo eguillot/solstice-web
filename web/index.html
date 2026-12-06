@@ -133,6 +133,11 @@
                 <option value="">—</option>
               </select>
             </label>
+            <p class="map-hint" id="map-hint" hidden>
+              No flux map in this simulation. Add <code>per_primitive: ABSORBED</code> (or
+              <code>INCOMING</code>) to a receiver in the receivers file; the map resolution is the
+              receiver mesh (e.g. <code>slices</code> of a plane).
+            </p>
             <div class="legend" id="legend" hidden>
               <div class="bar" id="legend-bar"></div>
               <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
