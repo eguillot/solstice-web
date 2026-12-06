@@ -14,15 +14,15 @@ const MATERIAL_COLORS = {
 
 // "inferno" colormap control points.
 const INFERNO = [
-  [0.0, [0.001, 0.000, 0.014]],
+  [0.0, [0.001, 0.0, 0.014]],
   [0.13, [0.122, 0.047, 0.282]],
   [0.25, [0.333, 0.059, 0.427]],
   [0.38, [0.533, 0.133, 0.416]],
   [0.5, [0.729, 0.212, 0.333]],
-  [0.63, [0.890, 0.349, 0.200]],
+  [0.63, [0.89, 0.349, 0.2]],
   [0.75, [0.976, 0.549, 0.039]],
   [0.88, [0.976, 0.788, 0.196]],
-  [1.0, [0.988, 1.000, 0.643]],
+  [1.0, [0.988, 1.0, 0.643]],
 ];
 
 export function colormap(t) {
@@ -185,7 +185,9 @@ export class PlantViewer {
       }
     }
     if (!selected.length) {
-      this.geometryGroup.children.forEach((o) => { o.visible = true; });
+      this.geometryGroup.children.forEach((o) => {
+        o.visible = true;
+      });
       return null;
     }
     const range = max > min ? max - min : 1;
@@ -211,7 +213,9 @@ export class PlantViewer {
       this.mapsGroup.add(object);
       this.hiddenByMaps.add(map.title);
     }
-    this.geometryGroup.children.forEach((o) => { o.visible = !this.hiddenByMaps.has(o.name); });
+    this.geometryGroup.children.forEach((o) => {
+      o.visible = !this.hiddenByMaps.has(o.name);
+    });
     return [min, max];
   }
 
@@ -239,13 +243,21 @@ export class PlantViewer {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    const material = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55 });
+    const material = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
+    });
     this.pathsGroup.add(new THREE.LineSegments(geometry, material));
   }
 
   /** Camera parameters in the syntax of the solstice -r sub-options. */
   cameraForSolstice() {
-    const f = (v) => v.toArray().map((x) => Number(x.toFixed(3))).join(',');
+    const f = (v) =>
+      v
+        .toArray()
+        .map((x) => Number(x.toFixed(3)))
+        .join(',');
     const hfov = 2 * Math.atan(Math.tan((this.camera.fov * Math.PI) / 360) * this.camera.aspect);
     const fov = Math.min(120, Math.max(30, (hfov * 180) / Math.PI));
     return {

@@ -1,9 +1,7 @@
 import './style.css';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
-import {
-  parseGeometry, parsePaths, parseRendering, parseSimulation,
-} from './parsers.js';
+import { parseGeometry, parsePaths, parseRendering, parseSimulation } from './parsers.js';
 import { PlantViewer, colormapCss } from './viewer.js';
 import { renderResults } from './results.js';
 
@@ -19,8 +17,8 @@ const cores = navigator.hardwareConcurrency || 4;
 const isolated = window.crossOriginIsolated === true;
 $('threads').value = String(Math.max(1, cores));
 $('env').innerHTML = isolated
-  ? `<span class="ok">● multi-thread</span> ${cores} cœurs`
-  : '<span class="ko">● isolation cross-origin indisponible</span> (rechargez la page)';
+  ? `<span class="ok">● multi-threaded</span> ${cores} cores`
+  : '<span class="ko">● cross-origin isolation unavailable</span> (reload the page)';
 
 /* ------------------------------------------------------------------------ */
 /* Project: a set of files, one scene and one receivers file                */
@@ -36,7 +34,7 @@ const isText = (bytes) => {
   const n = Math.min(bytes.length, 4096);
   for (let i = 0; i < n; i += 1) {
     const c = bytes[i];
-    if (c === 0 || (c < 9) || (c > 13 && c < 32)) return false;
+    if (c === 0 || c < 9 || (c > 13 && c < 32)) return false;
   }
   return true;
 };
@@ -53,12 +51,22 @@ function saveProject() {
       }
       files[name] = btoa(bin);
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      files, scene: project.scene, receivers: project.receivers, active: project.active,
-      sun: $('sun').value, realisations: $('realisations').value, paths: $('paths').value,
-      extra: $('extra').value,
-    }));
-  } catch { /* quota or private mode: ignore */ }
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        files,
+        scene: project.scene,
+        receivers: project.receivers,
+        active: project.active,
+        sun: $('sun').value,
+        realisations: $('realisations').value,
+        paths: $('paths').value,
+        extra: $('extra').value,
+      }),
+    );
+  } catch {
+    /* quota or private mode: ignore */
+  }
 }
 
 function restoreProject() {
@@ -72,7 +80,11 @@ function restoreProject() {
       for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
       project.files[name] = bytes;
     }
-    Object.assign(project, { scene: saved.scene, receivers: saved.receivers, active: saved.active });
+    Object.assign(project, {
+      scene: saved.scene,
+      receivers: saved.receivers,
+      active: saved.active,
+    });
     if (saved.sun) $('sun').value = saved.sun;
     if (saved.realisations) $('realisations').value = saved.realisations;
     if (saved.paths) $('paths').value = saved.paths;
@@ -96,10 +108,13 @@ function refreshFileUi() {
   const names = Object.keys(project.files).sort();
   const yamls = names.filter((n) => /\.ya?ml$/i.test(n));
 
-  for (const [id, key, allowNone] of [['scene-select', 'scene', false], ['receivers-select', 'receivers', true]]) {
+  for (const [id, key, allowNone] of [
+    ['scene-select', 'scene', false],
+    ['receivers-select', 'receivers', true],
+  ]) {
     const select = $(id);
     select.innerHTML = '';
-    if (allowNone) select.add(new Option('(aucun)', ''));
+    if (allowNone) select.add(new Option('(none)', ''));
     for (const n of yamls) select.add(new Option(n, n));
     select.value = project[key] || '';
   }
@@ -111,14 +126,17 @@ function refreshFileUi() {
     tab.className = `file-tab${name === project.active ? ' active' : ''}`;
     tab.textContent = name;
     tab.title = name;
-    tab.onclick = () => { project.active = name; refreshFileUi(); };
+    tab.onclick = () => {
+      project.active = name;
+      refreshFileUi();
+    };
     const close = document.createElement('span');
     close.className = 'close';
     close.textContent = '×';
-    close.title = 'Supprimer ce fichier du projet';
+    close.title = 'Remove this file from the project';
     close.onclick = (event) => {
       event.stopPropagation();
-      if (!confirm(`Supprimer ${name} du projet ?`)) return;
+      if (!confirm(`Remove ${name} from the project?`)) return;
       delete project.files[name];
       if (project.active === name) project.active = project.scene !== name ? project.scene : '';
       if (project.scene === name) project.scene = '';
@@ -132,9 +150,9 @@ function refreshFileUi() {
   const add = document.createElement('button');
   add.className = 'file-tab add';
   add.textContent = '+';
-  add.title = 'Nouveau fichier texte';
+  add.title = 'New text file';
   add.onclick = () => {
-    const name = prompt('Nom du nouveau fichier (chemin relatif, ex. receivers.yaml) :');
+    const name = prompt('Name of the new file (relative path, e.g. receivers.yaml):');
     if (!name) return;
     project.files[name] = new Uint8Array(0);
     project.active = name;
@@ -158,7 +176,7 @@ function refreshFileUi() {
   } else {
     editor.hidden = true;
     note.hidden = false;
-    note.textContent = `${project.active} : fichier binaire (${bytes.length} octets), utilisable par la scène via son chemin relatif.`;
+    note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
 }
 
@@ -179,12 +197,19 @@ $('editor').addEventListener('keydown', (event) => {
     el.dispatchEvent(new Event('input'));
   }
 });
-$('scene-select').onchange = (e) => { project.scene = e.target.value; saveProject(); };
-$('receivers-select').onchange = (e) => { project.receivers = e.target.value; saveProject(); };
-for (const id of ['sun', 'realisations', 'paths', 'extra']) $(id).addEventListener('change', saveProject);
+$('scene-select').onchange = (e) => {
+  project.scene = e.target.value;
+  saveProject();
+};
+$('receivers-select').onchange = (e) => {
+  project.receivers = e.target.value;
+  saveProject();
+};
+for (const id of ['sun', 'realisations', 'paths', 'extra'])
+  $(id).addEventListener('change', saveProject);
 
 const exampleSelect = $('example-select');
-exampleSelect.add(new Option('— choisir —', ''));
+exampleSelect.add(new Option('— choose —', ''));
 for (const ex of EXAMPLES) exampleSelect.add(new Option(ex.title, ex.id));
 exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
@@ -202,11 +227,15 @@ async function openExample(ex) {
 }
 
 $('btn-new').onclick = () => {
-  if (!confirm('Créer un projet vide ? Les fichiers courants seront perdus.')) return;
-  setFiles({
-    'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
-    'receivers.yaml': textEncoder.encode(''),
-  }, 'scene.yaml', 'receivers.yaml');
+  if (!confirm('Create an empty project? The current files will be lost.')) return;
+  setFiles(
+    {
+      'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
+      'receivers.yaml': textEncoder.encode(''),
+    },
+    'scene.yaml',
+    'receivers.yaml',
+  );
 };
 
 $('file-input').onchange = async (event) => {
@@ -238,10 +267,12 @@ function download(content, name, type = 'application/octet-stream') {
 /* Tabs                                                                     */
 /* ------------------------------------------------------------------------ */
 function showTab(name) {
-  for (const b of $('result-tabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === name);
+  for (const b of $('result-tabs').querySelectorAll('button'))
+    b.classList.toggle('active', b.dataset.tab === name);
   for (const c of document.querySelectorAll('.tab-content')) c.hidden = c.dataset.tab !== name;
 }
-for (const b of $('result-tabs').querySelectorAll('button')) b.onclick = () => showTab(b.dataset.tab);
+for (const b of $('result-tabs').querySelectorAll('button'))
+  b.onclick = () => showTab(b.dataset.tab);
 
 /* ------------------------------------------------------------------------ */
 /* Running                                                                  */
@@ -260,7 +291,9 @@ function logLine(text, cls = '') {
   log.scrollTop = log.scrollHeight;
 }
 
-function status(text) { $('status').textContent = text; }
+function status(text) {
+  $('status').textContent = text;
+}
 
 function setBusy(busy) {
   $('btn-run').disabled = busy;
@@ -269,9 +302,13 @@ function setBusy(busy) {
 }
 
 function sunArgs() {
-  const dirs = $('sun').value.split(/[;\s]+/).map((s) => s.trim()).filter(Boolean);
+  const dirs = $('sun')
+    .value.split(/[;\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   for (const d of dirs) {
-    if (!/^-?[\d.]+,-?[\d.]+$/.test(d)) throw new Error(`Direction du soleil invalide : « ${d} » (attendu azimut,élévation)`);
+    if (!/^-?[\d.]+,-?[\d.]+$/.test(d))
+      throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
   }
   return dirs.flatMap((d) => ['-D', d]);
 }
@@ -286,7 +323,7 @@ function extraArgs() {
 }
 
 async function solstice(label, args, outputs) {
-  if (!project.scene || !project.files[project.scene]) throw new Error('Aucun fichier de scène sélectionné.');
+  if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
   logLine(`$ solstice ${args.join(' ')}`, 'cmd');
   status(`${label}…`);
   current = runSolstice({
@@ -297,9 +334,12 @@ async function solstice(label, args, outputs) {
   });
   const result = await current.promise;
   current = null;
-  logLine(`→ code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`, result.code ? 'err' : 'ok');
+  logLine(
+    `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
+    result.code ? 'err' : 'ok',
+  );
   if (result.code !== 0) {
-    throw new Error(`solstice a échoué (code ${result.code}), voir le journal.`);
+    throw new Error(`solstice failed (exit code ${result.code}), see the log.`);
   }
   return result;
 }
@@ -307,14 +347,18 @@ async function solstice(label, args, outputs) {
 async function runGeometryPreview() {
   try {
     const dirs = sunArgs().slice(0, 2);
-    const result = await solstice('Géométrie', [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene], ['geometry.obj']);
+    const result = await solstice(
+      'Geometry',
+      [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene],
+      ['geometry.obj'],
+    );
     const [first] = parseGeometry(result.files['geometry.obj'] ?? '');
     viewer.setGeometry(first.mesh);
     viewer.setSun(first.sun?.vector);
     viewer.setPaths(null);
     viewer.setReceiverMaps([], '');
     updateMapFields(null);
-    status('Géométrie chargée.');
+    status('Geometry loaded.');
   } catch (err) {
     reportError(err);
   }
@@ -322,11 +366,11 @@ async function runGeometryPreview() {
 
 function reportError(err) {
   if (err?.cancelled) {
-    status('Interrompu.');
-    logLine('Interrompu par l’utilisateur.', 'err');
+    status('Cancelled.');
+    logLine('Cancelled by the user.', 'err');
     return;
   }
-  status(`Erreur : ${err.message}`);
+  status(`Error: ${err.message}`);
   logLine(String(err.message), 'err');
 }
 
@@ -341,34 +385,75 @@ $('btn-run').onclick = async () => {
     const receivers = project.receivers ? ['-R', project.receivers] : [];
     const extra = extraArgs();
 
-    const geo = await solstice('Géométrie', [...dirs.slice(0, 2), ...extra, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene], ['geometry.obj']);
+    const geo = await solstice(
+      'Geometry',
+      [
+        ...dirs.slice(0, 2),
+        ...extra,
+        '-g',
+        'format=obj:split=object',
+        '-o',
+        'geometry.obj',
+        '-f',
+        project.scene,
+      ],
+      ['geometry.obj'],
+    );
     const [first] = parseGeometry(geo.files['geometry.obj'] ?? '');
     viewer.setGeometry(first.mesh, { fit: !viewer.sceneSize });
     viewer.setSun(first.sun?.vector);
 
     const t0 = performance.now();
-    const sim = await solstice('Simulation Monte-Carlo', [
-      ...threads, '-n', String(Number($('realisations').value) || 10000), ...dirs, ...receivers, ...extra,
-      '-o', 'simulation.txt', '-f', project.scene,
-    ], ['simulation.txt']);
+    const sim = await solstice(
+      'Monte Carlo simulation',
+      [
+        ...threads,
+        '-n',
+        String(Number($('realisations').value) || 10000),
+        ...dirs,
+        ...receivers,
+        ...extra,
+        '-o',
+        'simulation.txt',
+        '-f',
+        project.scene,
+      ],
+      ['simulation.txt'],
+    );
     const text = sim.files['simulation.txt'] ?? '';
     lastSimulation = { text, results: parseSimulation(text), elapsed: performance.now() - t0 };
     showResults(0);
 
     const nPaths = Number($('paths').value) || 0;
     if (nPaths > 0) {
-      const p = await solstice('Chemins radiatifs', [
-        ...threads, '-n', String(nPaths), ...dirs.slice(0, 2), ...receivers, ...extra,
-        '-p', 'default', '-o', 'paths.vtk', '-f', project.scene,
-      ], ['paths.vtk']);
+      const p = await solstice(
+        'Radiative paths',
+        [
+          ...threads,
+          '-n',
+          String(nPaths),
+          ...dirs.slice(0, 2),
+          ...receivers,
+          ...extra,
+          '-p',
+          'default',
+          '-o',
+          'paths.vtk',
+          '-f',
+          project.scene,
+        ],
+        ['paths.vtk'],
+      );
       const [paths] = parsePaths(p.files['paths.vtk'] ?? '');
       viewer.setPaths(paths?.paths ?? null);
     } else {
       viewer.setPaths(null);
     }
     const s = lastSimulation.results[0];
-    status(`Simulation terminée : ${s.counts.realisations} réalisations en ${(lastSimulation.elapsed / 1000).toFixed(2)} s`
-      + `${s.counts.failed ? `, ${s.counts.failed} échecs` : ''}.`);
+    status(
+      `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.`,
+    );
   } catch (err) {
     reportError(err);
   } finally {
@@ -394,7 +479,9 @@ function updateMapFields(result) {
   const fields = new Set();
   for (const map of result?.maps ?? []) for (const c of map.cellData) fields.add(c.name);
   for (const f of fields) select.add(new Option(f.replaceAll('_', ' '), f));
-  select.value = fields.has(previous) ? previous : ([...fields].find((f) => /Absorbed/.test(f)) ?? [...fields][0] ?? '');
+  select.value = fields.has(previous)
+    ? previous
+    : ([...fields].find((f) => /Absorbed/.test(f)) ?? [...fields][0] ?? '');
   select.onchange = () => applyMap(result);
   applyMap(result);
 }
@@ -428,12 +515,30 @@ $('btn-render').onclick = async () => {
   try {
     const dirs = sunArgs();
     const size = $('img-size').value.trim();
-    if (!/^\d+x\d+$/.test(size)) throw new Error('Taille d’image invalide (ex. 800x600).');
-    const opts = [`img=${size}`, `spp=${Math.max(1, Number($('img-spp').value) || 1)}`, `rmode=${$('img-mode').value}`];
+    if (!/^\d+x\d+$/.test(size)) throw new Error('Invalid image size (e.g. 800x600).');
+    const opts = [
+      `img=${size}`,
+      `spp=${Math.max(1, Number($('img-spp').value) || 1)}`,
+      `rmode=${$('img-mode').value}`,
+    ];
     const camera = $('img-camera').value.trim();
     if (camera) opts.push(camera);
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
-    const res = await solstice('Rendu', [...threads, ...dirs, ...extraArgs(), '-r', opts.join(':'), '-o', 'render.ppm', '-f', project.scene], ['render.ppm']);
+    const res = await solstice(
+      'Rendering',
+      [
+        ...threads,
+        ...dirs,
+        ...extraArgs(),
+        '-r',
+        opts.join(':'),
+        '-o',
+        'render.ppm',
+        '-f',
+        project.scene,
+      ],
+      ['render.ppm'],
+    );
     const images = parseRendering(res.files['render.ppm'] ?? '');
     const out = $('render-output');
     out.innerHTML = '';
@@ -442,17 +547,20 @@ $('btn-render').onclick = async () => {
       const canvas = document.createElement('canvas');
       canvas.width = image.width;
       canvas.height = image.height;
-      canvas.getContext('2d').putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
+      canvas
+        .getContext('2d')
+        .putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
       const cap = document.createElement('figcaption');
-      cap.textContent = `Soleil ${sun.azimuth}°, ${sun.elevation}° — ${image.width}×${image.height} `;
+      cap.textContent = `Sun ${sun.azimuth}°, ${sun.elevation}° — ${image.width}×${image.height} `;
       const dl = document.createElement('button');
       dl.textContent = 'PNG';
-      dl.onclick = () => canvas.toBlob((b) => download(b, `solstice-${sun.azimuth}-${sun.elevation}.png`));
+      dl.onclick = () =>
+        canvas.toBlob((b) => download(b, `solstice-${sun.azimuth}-${sun.elevation}.png`));
       cap.appendChild(dl);
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(`Rendu terminé en ${(res.elapsed / 1000).toFixed(2)} s.`);
+    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.`);
   } catch (err) {
     reportError(err);
   } finally {
@@ -471,4 +579,11 @@ if (restoreProject()) {
 }
 
 // Exposed for automated tests and debugging.
-window.solsticeWeb = { project, viewer, runSolstice, get lastSimulation() { return lastSimulation; } };
+window.solsticeWeb = {
+  project,
+  viewer,
+  runSolstice,
+  get lastSimulation() {
+    return lastSimulation;
+  },
+};

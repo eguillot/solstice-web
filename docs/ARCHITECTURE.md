@@ -1,0 +1,131 @@
+# Architecture
+
+solstice-web has two parts that only meet through files and command line
+arguments:
+
+1. **`wasm/`** — the Solstice command line program and its whole dependency
+   chain compiled to a single WebAssembly module, `solstice.mjs` +
+   `solstice.wasm`.
+2. **`web/`** — a static web application that prepares input files, runs that
+   module in Web Workers and visualises what it writes.
+
+```
+┌──────────────────────────── browser tab (cross-origin isolated) ────────────────────────────┐
+│                                                                                              │
+│  main thread                                                                                 │
+│  ┌──────────────┐  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐                      │
+│  │ main.js      │  │ parsers.js  │  │ results.js   │  │ viewer.js     │                      │
+│  │ project, UI, │  │ output →    │  │ tables, CSV  │  │ three.js:     │                      │
+│  │ run sequence │  │ JS objects  │  │              │  │ geometry, maps│                      │
+│  └──────┬───────┘  └─────▲───────┘  └──────────────┘  │ paths         │                      │
+│         │ runner.js       │ output files               └───────────────┘                      │
+│         ▼ (one Worker per solstice invocation)                                               │
+│  ┌──────────────────────────────────────────────────────────────────────────────┐           │
+│  │ solstice.worker.js                                                            │           │
+│  │  MEMFS /project ← project files      argv ← UI options                        │           │
+│  │  solstice.mjs / solstice.wasm  (PROXY_TO_PTHREAD: main() runs in a pthread)   │           │
+│  │    └─ pthreads = nested Workers on one SharedArrayBuffer:                     │           │
+│  │         OpenMP threads (Monte Carlo loops), Embree tasking threads (BVH)      │           │
+│  │  onExit → read -o output file(s) → postMessage                                │           │
+│  └──────────────────────────────────────────────────────────────────────────────┘           │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+## The WebAssembly module
+
+Built by `wasm/build.sh` (details in [WASM_BUILD.md](WASM_BUILD.md)):
+
+- Every library (RSys, Star-SP, Embree, Star-3D, Star-3DUT, Star-STL, Clipper2,
+  Polygon, Star-CPR, Star-SF, Star-CEM, Solstice-Solver, Solstice-Anim,
+  libyaml) is compiled with Emscripten as a static archive, then linked with
+  Solstice's `main.o` into one module. There is no dynamic linking.
+- Emscripten link settings that matter:
+
+  | Setting | Why |
+  | --- | --- |
+  | `-pthread -fopenmp` | real threads; OpenMP from Emscripten's libomp port |
+  | `-sPROXY_TO_PTHREAD` | `main()` runs in a pthread, so the worker hosting the module keeps its event loop free and can spawn more threads on demand |
+  | `-sPTHREAD_POOL_SIZE=min(cores,32)` | pre-spawned thread workers |
+  | `-sMALLOC=mimalloc` | dlmalloc's global lock serialised the threads (×2.3 on 4 threads once removed) |
+  | `-sALLOW_MEMORY_GROWTH -sMAXIMUM_MEMORY=4GB` | scenes of any size up to the wasm32 limit |
+  | `-sMODULARIZE -sEXPORT_ES6` | `createSolstice(options)` factory, one instance per run |
+  | `-sEXIT_RUNTIME` | `onExit(code)` fires when `main()` returns |
+  | `-sENVIRONMENT=web,worker,node -lnodefs.js` | the same file runs in the browser and in Node.js (tests, CLI) |
+  | `-sEXPORTED_RUNTIME_METHODS=FS,NODEFS` | file system access from JS |
+
+## Running Solstice: one worker per invocation
+
+Solstice is a command line program: it parses `argv`, reads files, writes an
+output and exits; its runtime cannot be reused after `exit`. `runner.js`
+therefore creates a fresh Worker (and a fresh module instance) for each
+invocation (ADR 0004). Cancelling a run is `worker.terminate()`.
+
+`solstice.worker.js`:
+
+1. imports the module from `solstice/solstice.mjs` (served from `public/`, not
+   bundled: the Emscripten loader locates its `.wasm` and spawns its thread
+   workers relative to its own URL);
+2. in `preRun`, writes every project file under `/project` (subdirectories
+   included, so a scene can reference `assets/room.stl`) and `chdir`s there;
+3. streams stdout/stderr lines to the page;
+4. in `onExit`, reads the requested output files (`-o …`) and posts them.
+
+## Run sequences (main.js)
+
+| Button | Invocations |
+| --- | --- |
+| example load / project restore | `-D <first> -g format=obj:split=object -o geometry.obj` |
+| **Simulate** | geometry dump (as above), then `-t T -n N -D … -R rcv -o simulation.txt`, then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
+| **Render** | `-t T -D … -r img=WxH:spp=S:rmode=M[:camera] -o render.ppm` |
+
+Extra options typed by the user are appended to every invocation.
+
+## Parsing and visualisation
+
+`parsers.js` turns the text outputs into plain objects
+([solstice-outputs.md](solstice-outputs.md)). It has no DOM dependency and is
+unit tested on real outputs (`web/tests/fixtures/`).
+
+`viewer.js` (three.js, Z up) shows:
+
+- the OBJ geometry, one mesh per group, coloured by material type
+  (`mirror`, `matte`, `dielectric`, `virtual`…);
+- receiver maps: each VTK triangle coloured by the selected cell array
+  (inferno colormap, min–max legend); the receiver's own mesh is hidden while
+  its map is shown;
+- radiative paths: line segments coloured by the path type lookup table written
+  by Solstice;
+- the sun direction as an arrow.
+
+`cameraForSolstice()` converts the three.js camera into `-r pos=…:tgt=…:up=…:fov=…`
+(Solstice expects a horizontal field of view in [30, 120] degrees).
+
+## Project state
+
+`main.js` keeps the project as `{ files: {path: Uint8Array}, scene, receivers,
+active }`. Text files are edited in a `<textarea>`; binary files (e.g. binary
+STL) are kept as bytes. The project and run options are persisted to
+`localStorage` (files above 4 MB are not persisted).
+
+## Cross-origin isolation
+
+`SharedArrayBuffer`, hence pthreads, is only available to cross-origin isolated
+pages (ADR 0003):
+
+- `vite dev` / `vite preview` send `COOP: same-origin` and `COEP: require-corp`
+  (`web/vite.config.js`);
+- on static hosts, `index.html` registers `public/coi-serviceworker.js`, which
+  re-serves every response with these headers, and reloads once.
+
+The header shows whether the page is isolated and how many cores are
+available.
+
+## Tests
+
+| Level | Tool | What |
+| --- | --- | --- |
+| engine | `tests/reference.sh` | upstream `test_solstice_simulation` driver on the 9 `yaml/*.ref` cases, wasm build run by Node.js |
+| parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
+| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example + one rendering on the production build, no console error |
+
+CI (`.github/workflows/pages.yml`) runs all three before deploying.

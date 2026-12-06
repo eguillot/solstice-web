@@ -1,0 +1,20 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[{Makefile,*.mk}]
+indent_style = tab
+
+# Solstice outputs and patches are byte-exact test inputs: never reformat.
+[{web/tests/fixtures/**,wasm/patches/**}]
+insert_final_newline = unset
+trim_trailing_whitespace = unset

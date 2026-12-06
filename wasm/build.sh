@@ -306,5 +306,5 @@ em++ -O3 -pthread -fopenmp -fexceptions \
   -o "${OUT}/solstice.mjs"
 
 echo "${EMSDK_VERSION}" > "${OUT}/EMSDK_VERSION"
-step done
+step "done"
 ls -l "${OUT}"

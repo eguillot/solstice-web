@@ -1,5 +1,5 @@
 # =============================================================================
-# heliostat-field.yaml — ILLUSTRATIVE EXAMPLE, NOT YET VALIDATED WITH SOLSTICE.
+# heliostat-field.yaml — example from eguillot/solstice-gui (runs with Solstice 0.11).
 #
 # A tiny central-receiver plant: two heliostats instantiated from a template,
 # a cylindrical tower, a virtual receiver and an STL control room.
@@ -43,7 +43,8 @@
     geometry:
     - material: *concrete
       cylinder: {radius: 2, height: 40, slices: 32}
-      # TODO(verify): Q2 — is the cylinder centred on z = 0 or based at z = 0?
+      # Checked with Solstice 0.11 (solstice-web, `-g` dump): the cylinder is
+      # centred on z = 0, hence the +20 translation for a tower based at z = 0.
       transform: {translation: [0, 0, 20]}
     children:
     - name: receiver

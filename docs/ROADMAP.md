@@ -1,0 +1,53 @@
+# Roadmap
+
+Tick a box when the feature lands (with tests and docs).
+
+## M0 — Solstice runs in the browser ✅
+
+- [x] Reproducible Emscripten build of Solstice 0.11 and its dependency chain
+      (`wasm/build.sh`, pinned revisions, portability patches)
+- [x] Embree 4.4 on WebAssembly SIMD128
+- [x] Multi-threading: OpenMP (libomp port) + Embree tasking, mimalloc
+- [x] Duplicate symbol check in the build
+- [x] Node.js CLI wrapper (`wasm/solstice-node.mjs`)
+- [x] Upstream reference cases pass (`tests/reference.sh`, 9/9)
+
+## M1 — Usable web application ✅
+
+- [x] Project with scene, receivers and auxiliary files (text and binary),
+      import/download, persisted in localStorage
+- [x] Simulation with several sun directions and free extra options
+- [x] Results tables (global, receivers, primaries, receiver × primary),
+      energy balance, CSV and raw export
+- [x] 3D view: geometry, sun direction, receiver flux maps, radiative paths
+- [x] Image rendering (draft / path tracing), camera from the 3D view
+- [x] Cancel a running computation
+- [x] Bundled examples (tower plant, heliostat field + STL, beam down)
+- [x] Static deployment with cross-origin isolation service worker
+- [x] Parser unit tests, Playwright smoke test, CI + GitHub Pages
+
+## M2 — Comfort
+
+- [ ] YAML editor with syntax highlighting, line numbers and error locations
+      (CodeMirror 6; needs an ADR)
+- [ ] Map `solstice` error messages to editor lines
+- [ ] Download/upload the whole project as a zip
+- [ ] Progress indication during long runs (realisations done / total)
+- [ ] Sun position from location and time in the UI (`-L`, `-T`, `-A`)
+- [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
+- [ ] 2D flux map view with profile cuts and export (CSV, PNG)
+- [ ] Simulation over a day / a year (series of sun directions) with charts
+- [ ] Share a project through a URL (compressed in the fragment)
+
+## M3 — Integration
+
+- [ ] Use solstice-gui's scene editor (eguillot/solstice-gui) with this engine
+- [ ] Packaged as an npm module (`createSolstice` + parsers) for other apps
+- [ ] Offline support (service worker cache, installable PWA)
+
+## M4 — Engine
+
+- [ ] Memory64 build for scenes above 4 GB
+- [ ] Relaxed SIMD / wider SIMD paths in Embree when browsers support them
+- [ ] Track upstream Solstice releases (`|Méso|Star>` 2026 Ademe effort)
+- [ ] Upstream the portability patches (Random123, Star-SP, Embree includes)

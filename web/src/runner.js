@@ -41,7 +41,7 @@ export function runSolstice({ files, args, outputs = [], onLine = () => {} }) {
     promise,
     cancel: () => {
       worker.terminate();
-      settle.reject(Object.assign(new Error('Interrompu'), { cancelled: true }));
+      settle.reject(Object.assign(new Error('Cancelled'), { cancelled: true }));
     },
   };
 }

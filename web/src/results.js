@@ -1,83 +1,112 @@
 // HTML rendering of parsed simulation results.
 
 const GLOBAL_LABELS = {
-  potentialFlux: ['Flux potentiel', 'W', 'Flux maximal interceptable par les primaires orientées et planes'],
-  absorbedFlux: ['Flux absorbé', 'W', 'Part du flux absorbée par l’ensemble des récepteurs'],
-  cosFactor: ['Facteur cosinus', '', 'Cosinus moyen entre le soleil et la normale des primaires'],
-  shadowLoss: ['Pertes par ombrage', 'W', 'Flux potentiel intercepté avant d’atteindre une primaire'],
-  missingLoss: ['Pertes par débordement', 'W', 'Flux atteignant une primaire mais non absorbé par un récepteur'],
-  materialsLoss: ['Pertes matériaux', 'W', 'Flux absorbé par les géométries non réceptrices'],
-  atmosphericLoss: ['Pertes atmosphériques', 'W', 'Extinction par l’atmosphère le long des chemins'],
+  potentialFlux: [
+    'Potential flux',
+    'W',
+    'Maximum flux the primaries could intercept if properly oriented and flat',
+  ],
+  absorbedFlux: ['Absorbed flux', 'W', 'Flux absorbed by all the receivers'],
+  cosFactor: ['Cosine factor', '', 'Mean cosine between the sun direction and the primary normals'],
+  shadowLoss: ['Shadow loss', 'W', 'Potential flux intercepted before reaching a primary'],
+  missingLoss: ['Missing loss', 'W', 'Flux reaching a primary but not absorbed by any receiver'],
+  materialsLoss: ['Materials loss', 'W', 'Flux absorbed by non-receiver geometries'],
+  atmosphericLoss: ['Atmospheric loss', 'W', 'Atmospheric extinction along the radiative paths'],
 };
 
 const SIDE_LABELS = {
-  incomingFlux: 'Flux incident',
-  absorbedFlux: 'Flux absorbé',
-  efficiency: 'Efficacité',
-  inMatLoss: 'Pertes matériaux (inc.)',
-  inAtmLoss: 'Pertes atm. (inc.)',
-  absMatLoss: 'Pertes matériaux (abs.)',
-  absAtmLoss: 'Pertes atm. (abs.)',
+  incomingFlux: 'Incoming flux',
+  absorbedFlux: 'Absorbed flux',
+  efficiency: 'Efficiency',
+  inMatLoss: 'Materials loss (in.)',
+  inAtmLoss: 'Atm. loss (in.)',
+  absMatLoss: 'Materials loss (abs.)',
+  absAtmLoss: 'Atm. loss (abs.)',
 };
 
 const fmt = (x) => {
   if (!Number.isFinite(x)) return '—';
   const a = Math.abs(x);
   if (a !== 0 && (a >= 1e6 || a < 1e-3)) return x.toExponential(4);
-  return x.toLocaleString('fr-FR', { maximumSignificantDigits: 6 });
+  return x.toLocaleString('en-US', { maximumSignificantDigits: 6 });
 };
 const est = ({ E, SE }) => `${fmt(E)} <span class="se">± ${fmt(SE)}</span>`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+  );
 
 function csv(rows) {
-  return rows.map((r) => r.map((v) => (typeof v === 'string' && /[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')).join('\n');
+  return rows
+    .map((r) =>
+      r
+        .map((v) => (typeof v === 'string' && /[",;\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v))
+        .join(','),
+    )
+    .join('\n');
 }
 
 export function renderResults(container, simulation, index, { onSelectSun, onDownload, download }) {
   const r = simulation.results[index];
   if (!r) {
-    container.innerHTML = '<p class="muted">Aucun résultat.</p>';
+    container.innerHTML = '<p class="muted">No result.</p>';
     return;
   }
   const g = r.global;
   const potential = g.potentialFlux?.E ?? 0;
   const pct = (x) => (potential > 0 ? `${((100 * x) / potential).toFixed(2)} %` : '');
 
-  const sunOptions = simulation.results.map((s, i) => `<option value="${i}" ${i === index ? 'selected' : ''}>`
-    + `${s.sun.azimuth}°, ${s.sun.elevation}°</option>`).join('');
+  const sunOptions = simulation.results
+    .map(
+      (s, i) =>
+        `<option value="${i}" ${i === index ? 'selected' : ''}>` +
+        `${s.sun.azimuth}°, ${s.sun.elevation}°</option>`,
+    )
+    .join('');
 
   // Energy balance: potential * cos = absorbed + losses (see solstice-output(5)).
   const lhs = potential * (g.cosFactor?.E ?? 0);
-  const rhs = ['absorbedFlux', 'shadowLoss', 'missingLoss', 'materialsLoss', 'atmosphericLoss']
-    .reduce((acc, k) => acc + (g[k]?.E ?? 0), 0);
+  const rhs = [
+    'absorbedFlux',
+    'shadowLoss',
+    'missingLoss',
+    'materialsLoss',
+    'atmosphericLoss',
+  ].reduce((acc, k) => acc + (g[k]?.E ?? 0), 0);
 
   let html = `
     <div class="results-head">
-      <label>Direction du soleil <select id="res-sun">${sunOptions}</select></label>
-      <span class="muted">vecteur (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
-        ${r.counts.realisations.toLocaleString('fr-FR')} réalisations ·
-        ${r.counts.failed} échec(s)</span>
+      <label>Sun direction <select id="res-sun">${sunOptions}</select></label>
+      <span class="muted">vector (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
+        ${r.counts.realisations.toLocaleString('en-US')} realisations ·
+        ${r.counts.failed} failure(s)</span>
       <span class="spacer"></span>
-      <button id="res-dl">Sortie brute</button>
+      <button id="res-dl">Raw output</button>
       <button id="res-csv">CSV</button>
     </div>
-    <h3>Résultats globaux</h3>
-    <table class="data"><thead><tr><th>Grandeur</th><th>Estimation ± écart-type</th><th>% du potentiel</th></tr></thead><tbody>`;
+    <h3>Global results</h3>
+    <table class="data"><thead><tr><th>Quantity</th><th>Estimate ± std. error</th><th>% of potential</th></tr></thead><tbody>`;
   for (const [key, [label, unit, help]] of Object.entries(GLOBAL_LABELS)) {
     if (!g[key]) continue;
-    html += `<tr title="${esc(help)}"><td>${label}${unit ? ` <span class="unit">(${unit})</span>` : ''}</td>`
-      + `<td>${est(g[key])}</td><td>${unit === 'W' ? pct(g[key].E) : ''}</td></tr>`;
+    html +=
+      `<tr title="${esc(help)}"><td>${label}${unit ? ` <span class="unit">(${unit})</span>` : ''}</td>` +
+      `<td>${est(g[key])}</td><td>${unit === 'W' ? pct(g[key].E) : ''}</td></tr>`;
   }
   html += `</tbody></table>
-    <p class="muted small">Bilan : potentiel × cosinus = ${fmt(lhs)} W ;
-      absorbé + pertes = ${fmt(rhs)} W (écart ${lhs ? ((100 * (rhs - lhs)) / lhs).toFixed(3) : 0} %).</p>`;
+    <p class="muted small">Energy balance: potential × cosine = ${fmt(lhs)} W;
+      absorbed + losses = ${fmt(rhs)} W (difference ${lhs ? ((100 * (rhs - lhs)) / lhs).toFixed(3) : 0} %).</p>`;
 
   if (r.receivers.length) {
-    html += '<h3>Récepteurs</h3><table class="data"><thead><tr><th>Récepteur</th><th>Face</th><th>Surface (m²)</th>';
+    html +=
+      '<h3>Receivers</h3><table class="data"><thead><tr><th>Receiver</th><th>Side</th><th>Area (m²)</th>';
     for (const label of Object.values(SIDE_LABELS)) html += `<th>${label}</th>`;
     html += '</tr></thead><tbody>';
     for (const rcv of r.receivers) {
-      for (const [sideName, side] of [['avant', rcv.front], ['arrière', rcv.back]]) {
+      for (const [sideName, side] of [
+        ['front', rcv.front],
+        ['back', rcv.back],
+      ]) {
         if (!side.valid) continue;
         html += `<tr><td>${esc(rcv.name)}</td><td>${sideName}</td><td>${fmt(rcv.area)}</td>`;
         for (const key of Object.keys(SIDE_LABELS)) html += `<td>${est(side[key])}</td>`;
@@ -88,15 +117,18 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
   }
 
   if (r.primaries.length) {
-    html += `<h3>Primaires (${r.primaries.length})</h3><table class="data"><thead><tr>
-      <th>Primaire</th><th>Surface (m²)</th><th>Échantillons</th><th>Facteur cosinus</th><th>Pertes par ombrage (W)</th>`;
-    for (const rcv of r.receivers) html += `<th>→ ${esc(rcv.name)} absorbé (W)</th>`;
+    html += `<h3>Primaries (${r.primaries.length})</h3><table class="data"><thead><tr>
+      <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
+    for (const rcv of r.receivers) html += `<th>→ ${esc(rcv.name)} absorbed (W)</th>`;
     html += '</tr></thead><tbody>';
     const byPair = new Map(r.receiverXprimary.map((x) => [`${x.receiverId}:${x.primaryId}`, x]));
-    const primaries = [...r.primaries].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+    const primaries = [...r.primaries].sort((a, b) =>
+      a.name.localeCompare(b.name, 'en', { numeric: true }),
+    );
     for (const p of primaries) {
-      html += `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('fr-FR')}</td>`
-        + `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
+      html +=
+        `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('en-US')}</td>` +
+        `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
       for (const rcv of r.receivers) {
         const x = byPair.get(`${rcv.id}:${p.id}`);
         const v = x ? (rcv.front.valid ? x.front : x.back).absorbedFlux : null;
@@ -108,8 +140,13 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
   }
 
   if (r.maps.length) {
-    html += `<h3>Cartes de flux</h3><p class="muted small">${r.maps.map((m) => `${esc(m.title)} : ${m.polygons.length} triangles, `
-      + `${m.cellData.map((c) => esc(c.name)).join(', ')}`).join('<br>')}. Affichées dans la vue 3D.</p>`;
+    html += `<h3>Flux maps</h3><p class="muted small">${r.maps
+      .map(
+        (m) =>
+          `${esc(m.title)}: ${m.polygons.length} triangles, ` +
+          `${m.cellData.map((c) => esc(c.name)).join(', ')}`,
+      )
+      .join('<br>')}. Displayed in the 3D view.</p>`;
   }
 
   container.innerHTML = html;
@@ -119,9 +156,13 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
     const rows = [['section', 'name', 'side', 'quantity', 'E', 'SE']];
     for (const [k, v] of Object.entries(g)) rows.push(['global', '', '', k, v.E, v.SE]);
     for (const rcv of r.receivers) {
-      for (const [sideName, side] of [['front', rcv.front], ['back', rcv.back]]) {
+      for (const [sideName, side] of [
+        ['front', rcv.front],
+        ['back', rcv.back],
+      ]) {
         if (!side.valid) continue;
-        for (const [k, v] of Object.entries(side)) if (v && typeof v === 'object') rows.push(['receiver', rcv.name, sideName, k, v.E, v.SE]);
+        for (const [k, v] of Object.entries(side))
+          if (v && typeof v === 'object') rows.push(['receiver', rcv.name, sideName, k, v.E, v.SE]);
       }
     }
     for (const p of r.primaries) {

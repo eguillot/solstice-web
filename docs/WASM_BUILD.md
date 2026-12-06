@@ -1,0 +1,157 @@
+# WebAssembly build
+
+`wasm/build.sh` builds Solstice and its dependency chain with Emscripten and
+writes `web/public/solstice/solstice.mjs` and `solstice.wasm`.
+
+```sh
+./wasm/build.sh [output-dir]
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `EMSDK` | (unset) | use an installed, activated emsdk; otherwise emsdk 7.0.3 is installed in `wasm/.work/emsdk` |
+| `WORK` | `wasm/.work` | sources, build trees, install prefix |
+| `JOBS` | `nproc` | parallel make jobs |
+
+The script is incremental: each source tree records the fetched revision
+(`.fetched`) and a successful build (`.built`). Delete `wasm/.work/src/<dir>`
+to rebuild one library, or `wasm/.work` to start over. Solstice itself is
+always re-made (cheap) and the module is always re-linked.
+
+## Dependency chain
+
+The revisions mirror the native release build of
+[eguillot/solstice-scripts](https://github.com/eguillot/solstice-scripts),
+`solstice-build/Dockerfile-resolute`: Star-Build `583cb3f` with the *jdpipe*
+forks of solstice, solstice-anim, solstice-solver and libyaml.
+
+| Directory | Source | Revision | Build | Notes |
+| --- | --- | --- | --- | --- |
+| `rsys` | gitlab.com/vaplv/rsys | `0.15` | POSIX make | |
+| `random123` | gitlab.com/meso-star/random123 | `v1.14.0` | headers | patch: accept `__wasm__` |
+| `star-sp` | gitlab.com/meso-star/star-sp | `0.15` | POSIX make, C++ | `AES_CFLAGS=` (no AES-NI); patch: URNG types |
+| `embree` | github.com/embree/embree | `v4.4.0` | CMake | see below; patch: libc++ includes |
+| `star-3d` | gitlab.com/meso-star/star-3d | `0.10.1` | POSIX make | symbol renames |
+| `star-3dut` | gitlab.com/meso-star/star-3dut | `0.4` | POSIX make | symbol rename |
+| `star-stl` | gitlab.com/meso-star/star-stl | `0.7` | POSIX make | |
+| `clipper2` | github.com/AngusJohnson/Clipper2 | `Clipper2_1.1.1` | CMake, static | Star-Build fixes + `<iterator>` |
+| `polygon` | gitlab.com/vaplv/polygon | `0.2` | POSIX make | |
+| `star-cpr` | gitlab.com/meso-star/star-cpr | `0.5` | POSIX make, C++ | |
+| `star-sf` | gitlab.com/meso-star/star-sf | `0.10` | POSIX make | scalar code path (no rsimd) |
+| `star-cem` | gitlab.com/meso-star/star-cem | `0.1` | POSIX make | |
+| `ssol` | gitlab.com/jdpipe/solstice-solver | `24639a4` | POSIX make, OpenMP | `-Dinline=__inline`, symbol renames |
+| `sanim` | gitlab.com/jdpipe/solstice-anim | `78ac19f` | POSIX make | |
+| `solstice` | gitlab.com/jdpipe/solstice | `f5ee7a7` | POSIX make, OpenMP | objects only, linked by `build.sh` |
+| `libyaml` | github.com/jdpipe/libyaml | `a6cc7b5` | autotools (`emconfigure`) | |
+
+### |Méso|Star> POSIX Makefiles
+
+All Star-Engine projects share the same `config.mk` conventions, so they are
+built by one helper, `mkmeso`, which overrides:
+
+- `CC=emcc CXX=em++ AR=emar RANLIB=emranlib`,
+- `LD=wasm-ld` for the `ld -r` step that merges objects into `lib<name>.o`,
+- `OBJCOPY=true`: `llvm-objcopy` cannot `--localize-hidden` WebAssembly objects
+  (see *Symbol clashes*),
+- `LIB_TYPE=STATIC BUILD_TYPE=RELEASE`,
+- `CFLAGS_HARDENED=-pthread …` (replaces the native hardening flags, which
+  target x86 and ELF), `LDFLAGS_HARDENED=` (empty).
+
+Everything is compiled with `-pthread`: WebAssembly objects with and without
+shared memory cannot be linked together.
+
+### Embree 4.4
+
+Embree has upstream Emscripten support: with `EMSCRIPTEN` it forces
+`-pthread -msimd128 -fexceptions` and `EMBREE_MAX_ISA=SSE2`, the SSE2
+intrinsics being translated to WebAssembly SIMD128 by Emscripten's
+`<emmintrin.h>`. Options match Star-Build's `embree4.mk`, plus:
+
+- `EMBREE_TASKING_SYSTEM=INTERNAL` (no TBB),
+- `EMBREE_STATIC_LIB=ON`,
+- `FLAGS_SSE2="-msse -msse2"`: Embree's default adds `-mno-sse4.2`, which
+  recent clang rejects for wasm32.
+
+`embree.patch` adds `<type_traits>`, `<exception>` and `<iterator>` to
+`common/sys/platform.h`: recent libc++ no longer provides them transitively.
+
+The `embree4.pc` file is written by `build.sh` and lists the internal static
+archives (`sys`, `math`, `simd`, `lexers`, `tasking`) with
+`-DEMBREE_STATIC_LIB`.
+
+### OpenMP
+
+Emscripten 7 ships a port of LLVM's libomp (`system/lib/openmp`), linked when
+`-fopenmp` is passed. Solstice-Solver's `#pragma omp parallel for` loops
+therefore run on real threads. Emscripten's `omp.h` uses `inline`, unknown to
+`-std=c89`: Solstice and Solstice-Solver are compiled with `-Dinline=__inline`.
+
+### Symbol clashes
+
+The native static libraries hide their internal symbols with
+`objcopy --localize-hidden`. That does not work on WebAssembly objects, so
+internal functions with the same name in two libraries collide, and wasm-ld
+may silently pick the wrong one (a *signature mismatch* warning at best).
+The clashes are renamed at compile time:
+
+| Symbol | Libraries | Rename |
+| --- | --- | --- |
+| `mesh_create` | star-3d, star-3dut | `s3dut_mesh_create__` in star-3dut |
+| `log_error`, `log_warning` | star-3d, solstice-solver | `s3d_…__`, `ssol_…__` |
+
+`build.sh` lists every global symbol defined by the archives and **fails** if
+one is defined twice, so a future clash cannot go unnoticed (ADR 0006).
+`libClipper2Z.a` is removed after install: it defines the same symbols as
+`libClipper2.a` and is not used.
+
+### Link
+
+`ssol.pc` omits its `star-cem` dependency upstream: `-lscem` is added
+explicitly. See [ARCHITECTURE.md](ARCHITECTURE.md) for the Emscripten link
+settings.
+
+## Patches
+
+`wasm/patches/<dir>.patch` is applied with `git apply` right after the sources
+of `<dir>` are fetched. Patches are for portability only.
+
+| Patch | Why |
+| --- | --- |
+| `random123.patch` | the architecture whitelist in `features/gccfeatures.h` rejects wasm |
+| `star-sp.patch` | `rng_cxx` declared `uint64_t operator()` with a narrower `result_type`; libc++ rejects such URNGs |
+| `embree.patch` | missing standard includes with recent libc++ |
+| `clipper2.patch` | Star-Build's fixes (version, install destination, `<cstdint>`) + `<iterator>` |
+
+To create or update a patch: edit the tree in `wasm/.work/src/<dir>`, then
+`git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`.
+
+## Upgrading Solstice or a dependency
+
+1. Change the revision in the `fetch` line of `build.sh` (tag or full commit).
+2. Run `./wasm/build.sh`; the tree is re-fetched because `.fetched` differs.
+   If a patch no longer applies, update or drop it.
+3. Run `./tests/reference.sh` and `cd web && npm run test:e2e`.
+4. Check the output formats did not change (`docs/solstice-outputs.md`), else
+   update the parsers, fixtures (`web/tests/fixtures/`) and tests.
+5. Update this file's table, `CHANGELOG.md` and the version shown in
+   `web/index.html`.
+
+The CI caches `wasm/.work` keyed on the hash of `build.sh` and the patches, so
+any such change rebuilds from scratch.
+
+## Upgrading Emscripten
+
+Change `EMSDK_VERSION` in `build.sh` **and** `version` in
+`.github/workflows/pages.yml`. Emscripten ≥ 7 is required for libomp. Check
+the warnings of the link step and the thread scaling
+(`node wasm/solstice-node.mjs -t 1` vs `-t 4` on a large `-n`).
+
+## Debugging tips
+
+- `node wasm/solstice-node.mjs …` runs the exact browser module with the host
+  file system mounted: reproduce any browser issue there first.
+- Build a debug module: replace `-O3` by `-O1 -g -sASSERTIONS=2` in the link
+  step (and `BUILD_TYPE=DEBUG` for the libraries you investigate).
+- A hang at start-up in the browser usually means the thread pool is
+  exhausted while a thread blocks: keep `PROXY_TO_PTHREAD`.
+- *function signature mismatch* warnings at link time mean a symbol clash.

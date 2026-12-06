@@ -54,7 +54,9 @@ const estimate = (values, i) => ({ E: values[i], SE: values[i + 1] });
 
 function readSide(values, offset) {
   const side = {};
-  SIDE_KEYS.forEach((key, k) => { side[key] = estimate(values, offset + 2 * k); });
+  SIDE_KEYS.forEach((key, k) => {
+    side[key] = estimate(values, offset + 2 * k);
+  });
   // Both sides are always written; -1 marks a non receiving side.
   side.valid = side.incomingFlux.E !== -1;
   return side;
@@ -124,7 +126,9 @@ function parseSimulationBlock(sun, lines) {
     const values = numbers(tokens.slice(2));
     const side = (offset) => {
       const s = {};
-      rxpKeys.forEach((key, j) => { s[key] = estimate(values, offset + 2 * j); });
+      rxpKeys.forEach((key, j) => {
+        s[key] = estimate(values, offset + 2 * j);
+      });
       return s;
     };
     result.receiverXprimary.push({
@@ -199,7 +203,10 @@ export function parseVtkPolyData(text) {
       let components = 1;
       if (/^\d+$/.test(tokens[t])) components = Number(take());
       let table = 'default';
-      if (tokens[t] === 'LOOKUP_TABLE') { take(); table = take(); }
+      if (tokens[t] === 'LOOKUP_TABLE') {
+        take();
+        table = take();
+      }
       const values = new Float64Array(nCells * components);
       for (let k = 0; k < values.length; k += 1) values[k] = Number(take());
       out.cellData.push({ name, components, table, values });

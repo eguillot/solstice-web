@@ -1,150 +1,188 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solstice Web</title>
-  <meta name="description" content="Solstice, le simulateur Monte-Carlo de centrales solaires à concentration de |Méso|Star>, compilé en WebAssembly et exécuté dans le navigateur.">
-  <script>
-    // Multi-threaded WebAssembly needs cross-origin isolation. On hosts that
-    // cannot send the COOP/COEP headers, a service worker adds them; the page
-    // reloads once when it takes control.
-    (function () {
-      if (window.crossOriginIsolated || !window.isSecureContext || !('serviceWorker' in navigator)) return;
-      var key = 'solstice-coi-reload';
-      navigator.serviceWorker.register('coi-serviceworker.js').then(function (reg) {
-        var reload = function () {
-          if (sessionStorage.getItem(key)) return; // avoid reload loops
-          sessionStorage.setItem(key, '1');
-          location.reload();
-        };
-        if (reg.active && !navigator.serviceWorker.controller) reload();
-        navigator.serviceWorker.addEventListener('controllerchange', reload);
-      });
-    })();
-    if (window.crossOriginIsolated) sessionStorage.removeItem('solstice-coi-reload');
-  </script>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">☀</span>
-      <strong>Solstice Web</strong>
-      <span class="muted" id="version">Solstice 0.11 · WebAssembly</span>
-    </div>
-    <div class="env" id="env"></div>
-    <nav>
-      <a href="https://gitlab.com/meso-star/solstice" target="_blank" rel="noopener">Solstice</a>
-      <a href="https://gitlab.com/meso-star/solstice/-/tree/master/doc" target="_blank" rel="noopener">Documentation</a>
-      <a href="https://github.com/eguillot/solstice-web" target="_blank" rel="noopener">Code source</a>
-    </nav>
-  </header>
-
-  <main class="layout">
-    <section class="panel editor-panel">
-      <div class="toolbar">
-        <label>Exemple
-          <select id="example-select"></select>
-        </label>
-        <button id="btn-new" title="Projet vide">Nouveau</button>
-        <label class="button" title="Ajouter des fichiers (YAML, STL, spectres...)">
-          Importer<input type="file" id="file-input" multiple hidden>
-        </label>
-        <button id="btn-download" title="Télécharger le fichier courant">Télécharger</button>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solstice Web</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="Solstice, the Monte Carlo simulator of concentrated solar plants by |Méso|Star>, compiled to WebAssembly and running in the browser."
+    />
+    <script>
+      // Multi-threaded WebAssembly needs cross-origin isolation. On hosts that
+      // cannot send the COOP/COEP headers, a service worker adds them; the page
+      // reloads once when it takes control.
+      (function () {
+        if (
+          window.crossOriginIsolated ||
+          !window.isSecureContext ||
+          !('serviceWorker' in navigator)
+        )
+          return;
+        var key = 'solstice-coi-reload';
+        navigator.serviceWorker.register('coi-serviceworker.js').then(function (reg) {
+          var reload = function () {
+            if (sessionStorage.getItem(key)) return; // avoid reload loops
+            sessionStorage.setItem(key, '1');
+            location.reload();
+          };
+          if (reg.active && !navigator.serviceWorker.controller) reload();
+          navigator.serviceWorker.addEventListener('controllerchange', reload);
+        });
+      })();
+      if (window.crossOriginIsolated) sessionStorage.removeItem('solstice-coi-reload');
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">☀</span>
+        <strong>Solstice Web</strong>
+        <span class="muted" id="version">Solstice 0.11 · WebAssembly</span>
       </div>
-      <div class="file-roles">
-        <label>Scène <select id="scene-select"></select></label>
-        <label>Récepteurs <select id="receivers-select"></select></label>
-      </div>
-      <div class="tabs" id="file-tabs"></div>
-      <div class="editor-wrap">
-        <textarea id="editor" spellcheck="false" wrap="off"></textarea>
-        <div id="binary-note" class="binary-note" hidden></div>
-      </div>
-    </section>
+      <div class="env" id="env"></div>
+      <nav>
+        <a href="https://gitlab.com/meso-star/solstice" target="_blank" rel="noopener">Solstice</a>
+        <a
+          href="https://gitlab.com/meso-star/solstice/-/tree/master/doc"
+          target="_blank"
+          rel="noopener"
+          >Documentation</a
+        >
+        <a href="https://github.com/eguillot/solstice-web" target="_blank" rel="noopener"
+          >Source code</a
+        >
+      </nav>
+    </header>
 
-    <section class="panel run-panel">
-      <form class="run-form" id="run-form" onsubmit="return false">
-        <label title="Une ou plusieurs directions « azimut,élévation » en degrés, séparées par « ; ». Azimut 0° = +X, sens trigonométrique.">
-          Soleil (az,él)
-          <input id="sun" value="270,55" size="12">
-        </label>
-        <label title="Nombre de réalisations Monte-Carlo (-n)">
-          Réalisations
-          <input id="realisations" type="number" min="1" step="1" value="100000">
-        </label>
-        <label title="Nombre de threads (-t)">
-          Threads
-          <input id="threads" type="number" min="1" step="1" value="4">
-        </label>
-        <label title="Nombre de chemins radiatifs à afficher dans la vue 3D (-p), 0 pour aucun">
-          Chemins
-          <input id="paths" type="number" min="0" step="1" value="100">
-        </label>
-        <label class="grow" title="Options supplémentaires passées à solstice, ex. « -I 950 » ou « -L 43.6,1.4 -T 2026-06-21T12:00:00 »">
-          Options
-          <input id="extra" placeholder="-I 950">
-        </label>
-        <button id="btn-run" class="primary">▶ Simuler</button>
-        <button id="btn-stop" disabled>■ Stop</button>
-      </form>
-
-      <div class="tabs result-tabs" id="result-tabs">
-        <button data-tab="view" class="active">Vue 3D</button>
-        <button data-tab="results">Résultats</button>
-        <button data-tab="render">Rendu image</button>
-        <button data-tab="log">Journal</button>
-      </div>
-
-      <div class="tab-content" data-tab="view">
-        <div id="viewer" class="viewer"></div>
-        <div class="viewer-overlay">
-          <label>Carte de flux
-            <select id="map-field"><option value="">—</option></select>
+    <main class="layout">
+      <section class="panel editor-panel">
+        <div class="toolbar">
+          <label
+            >Example
+            <select id="example-select"></select>
           </label>
-          <div class="legend" id="legend" hidden>
-            <div class="bar" id="legend-bar"></div>
-            <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
-          </div>
-          <div class="path-legend">
-            <span style="--c:#0000ff">atteint un récepteur</span>
-            <span style="--c:#00ffff">manque les récepteurs</span>
-            <span style="--c:#ffff00">occulté</span>
-            <span style="--c:#ff0000">milieu imprévu</span>
-          </div>
-          <button id="btn-fit">Recadrer</button>
+          <button id="btn-new" title="Empty project">New</button>
+          <label class="button" title="Add files (YAML, STL, spectra...)">
+            Import<input type="file" id="file-input" multiple hidden />
+          </label>
+          <button id="btn-download" title="Download the current file">Download</button>
         </div>
-      </div>
+        <div class="file-roles">
+          <label
+            >Scene
+            <select id="scene-select"></select
+          ></label>
+          <label
+            >Receivers
+            <select id="receivers-select"></select
+          ></label>
+        </div>
+        <div class="tabs" id="file-tabs"></div>
+        <div class="editor-wrap">
+          <textarea id="editor" spellcheck="false" wrap="off"></textarea>
+          <div id="binary-note" class="binary-note" hidden></div>
+        </div>
+      </section>
 
-      <div class="tab-content scroll" data-tab="results" hidden>
-        <div id="results"><p class="muted">Lancez une simulation pour afficher les résultats.</p></div>
-      </div>
-
-      <div class="tab-content scroll" data-tab="render" hidden>
-        <form class="run-form" onsubmit="return false">
-          <label>Image <input id="img-size" value="800x600" size="9"></label>
-          <label>Échantillons/pixel <input id="img-spp" type="number" value="16" min="1"></label>
-          <label>Mode
-            <select id="img-mode">
-              <option value="pt">path tracing (pt)</option>
-              <option value="draft">brouillon (draft)</option>
-            </select>
+      <section class="panel run-panel">
+        <form class="run-form" id="run-form" onsubmit="return false;">
+          <label
+            title='One or more sun directions "azimuth,elevation" in degrees, separated by ";". Azimuth 0° = +X, counter-clockwise.'
+          >
+            Sun (az,el)
+            <input id="sun" value="270,55" size="12" />
           </label>
-          <label class="grow">Caméra <input id="img-camera" placeholder="auto (ou pos=…:tgt=…:up=…:fov=…)"></label>
-          <button id="btn-camera" title="Reprendre le point de vue de la vue 3D">📷 Vue 3D</button>
-          <button id="btn-render" class="primary">🖼 Rendre</button>
+          <label title="Number of Monte Carlo realisations (-n)">
+            Realisations
+            <input id="realisations" type="number" min="1" step="1" value="100000" />
+          </label>
+          <label title="Number of threads (-t)">
+            Threads
+            <input id="threads" type="number" min="1" step="1" value="4" />
+          </label>
+          <label title="Number of radiative paths drawn in the 3D view (-p), 0 for none">
+            Paths
+            <input id="paths" type="number" min="0" step="1" value="100" />
+          </label>
+          <label
+            class="grow"
+            title='Extra solstice options, e.g. "-I 950" or "-L 43.6,1.4 -T 2026-06-21T12:00:00"'
+          >
+            Options
+            <input id="extra" placeholder="-I 950" />
+          </label>
+          <button id="btn-run" class="primary">▶ Simulate</button>
+          <button id="btn-stop" disabled>■ Stop</button>
         </form>
-        <div id="render-output" class="render-output"><p class="muted">Rendu par lancer de rayons (draft) ou path tracing Monte-Carlo (pt) avec le moteur de Solstice.</p></div>
-      </div>
 
-      <div class="tab-content" data-tab="log" hidden>
-        <pre id="log" class="log"></pre>
-      </div>
+        <div class="tabs result-tabs" id="result-tabs">
+          <button data-tab="view" class="active">3D view</button>
+          <button data-tab="results">Results</button>
+          <button data-tab="render">Image rendering</button>
+          <button data-tab="log">Log</button>
+        </div>
 
-      <div class="statusbar" id="status">Prêt.</div>
-    </section>
-  </main>
+        <div class="tab-content" data-tab="view">
+          <div id="viewer" class="viewer"></div>
+          <div class="viewer-overlay">
+            <label
+              >Flux map
+              <select id="map-field">
+                <option value="">—</option>
+              </select>
+            </label>
+            <div class="legend" id="legend" hidden>
+              <div class="bar" id="legend-bar"></div>
+              <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
+            </div>
+            <div class="path-legend">
+              <span style="--c: #0000ff">reaches a receiver</span>
+              <span style="--c: #00ffff">misses the receivers</span>
+              <span style="--c: #ffff00">occluded</span>
+              <span style="--c: #ff0000">unforeseen medium</span>
+            </div>
+            <button id="btn-fit">Fit view</button>
+          </div>
+        </div>
 
-  <script type="module" src="./src/main.js"></script>
-</body>
+        <div class="tab-content scroll" data-tab="results" hidden>
+          <div id="results"><p class="muted">Run a simulation to display the results.</p></div>
+        </div>
+
+        <div class="tab-content scroll" data-tab="render" hidden>
+          <form class="run-form" onsubmit="return false;">
+            <label>Image <input id="img-size" value="800x600" size="9" /></label>
+            <label>Samples/pixel <input id="img-spp" type="number" value="16" min="1" /></label>
+            <label
+              >Mode
+              <select id="img-mode">
+                <option value="pt">path tracing (pt)</option>
+                <option value="draft">draft (ray casting)</option>
+              </select>
+            </label>
+            <label class="grow"
+              >Camera <input id="img-camera" placeholder="auto (or pos=…:tgt=…:up=…:fov=…)"
+            /></label>
+            <button id="btn-camera" title="Use the viewpoint of the 3D view">📷 3D view</button>
+            <button id="btn-render" class="primary">🖼 Render</button>
+          </form>
+          <div id="render-output" class="render-output">
+            <p class="muted">
+              Ray casting (draft) or Monte Carlo path tracing (pt) with the Solstice engine.
+            </p>
+          </div>
+        </div>
+
+        <div class="tab-content" data-tab="log" hidden>
+          <pre id="log" class="log"></pre>
+        </div>
+
+        <div class="statusbar" id="status">Ready.</div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>

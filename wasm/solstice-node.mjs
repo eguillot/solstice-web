@@ -12,12 +12,16 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const modulePath = process.env.SOLSTICE_WASM_MODULE
-  ?? path.join(here, '..', 'web', 'public', 'solstice', 'solstice.mjs');
+const modulePath =
+  process.env.SOLSTICE_WASM_MODULE ??
+  path.join(here, '..', 'web', 'public', 'solstice', 'solstice.mjs');
 const { default: createSolstice } = await import(pathToFileURL(modulePath).href);
 
 // Ignore EPIPE when the output is piped into e.g. head.
-process.stdout.on('error', (err) => { if (err.code === 'EPIPE') process.exit(0); throw err; });
+process.stdout.on('error', (err) => {
+  if (err.code === 'EPIPE') process.exit(0);
+  throw err;
+});
 
 const cwd = process.cwd();
 const mountPoint = '/host';
@@ -30,12 +34,14 @@ await createSolstice({
   noExitRuntime: false,
   print: (line) => process.stdout.write(`${line}\n`),
   printErr: (line) => process.stderr.write(`${line}\n`),
-  preRun: [(Module) => {
-    // Mount the host root and move into the current directory, so that both
-    // relative and absolute host paths resolve.
-    Module.FS.mkdir(mountPoint);
-    Module.FS.mount(Module.NODEFS, { root: '/' }, mountPoint);
-    Module.FS.chdir(path.posix.join(mountPoint, cwd));
-  }],
+  preRun: [
+    (Module) => {
+      // Mount the host root and move into the current directory, so that both
+      // relative and absolute host paths resolve.
+      Module.FS.mkdir(mountPoint);
+      Module.FS.mount(Module.NODEFS, { root: '/' }, mountPoint);
+      Module.FS.chdir(path.posix.join(mountPoint, cwd));
+    },
+  ],
   onExit: (code) => process.exit(code),
 });

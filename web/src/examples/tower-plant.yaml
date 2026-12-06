@@ -1,11 +1,13 @@
-# Mini centrale à tour : 12 héliostats visent un récepteur plan au sommet
-# d'une tour de 40 m. Le récepteur est discrétisé (slices) pour produire une
-# carte de flux absorbé (per_primitive dans le fichier des récepteurs).
-# Unités : mètres, degrés. Repère : Z vers le haut, champ au nord (+Y).
+# Small tower plant: 12 heliostats aim at a flat receiver on top of a 40 m
+# tower. The receiver is discretised (slices) to produce a flux map
+# (per_primitive in the receivers file).
+# Units: metres, degrees. Frame: Z up, field north of the tower (+Y), so the
+# sun is in the south for azimuths around 270 degrees.
+# Run: solstice -D 270,55 -n 100000 -R tower-plant_receiver.yaml tower-plant.yaml
 
 - sun: &sun
     dni: 900                       # W/m2
-    pillbox: {half_angle: 0.2664}  # demi-angle apparent du soleil (deg)
+    pillbox: {half_angle: 0.2664}  # apparent half angle of the sun (deg)
 
 - material: &mirror
     front: {mirror: {reflectivity: 0.93, slope_error: 0.002}}
@@ -42,7 +44,7 @@
     children:
     - name: receiver
       primary: 0
-      # Plan vertical face au champ (normale +Y), centré à 42 m.
+      # Vertical plane facing the field (normal +Y), centred at 42 m.
       transform: {translation: [0, 3.2, 42], rotation: [-90, 0, 0]}
       anchors: [{name: aim, position: [0, 0, 0]}]
       geometry:

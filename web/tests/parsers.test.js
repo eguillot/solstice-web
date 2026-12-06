@@ -4,10 +4,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  parseGeometry, parseObj, parsePaths, parsePpm, parseRendering, parseSimulation,
+  parseGeometry,
+  parseObj,
+  parsePaths,
+  parsePpm,
+  parseRendering,
+  parseSimulation,
 } from '../src/parsers.js';
 
-const fixture = (name, encoding = 'utf8') => readFileSync(new URL(`fixtures/${name}`, import.meta.url), encoding);
+const fixture = (name, encoding = 'utf8') =>
+  readFileSync(new URL(`fixtures/${name}`, import.meta.url), encoding);
 
 test('simulation: one block per sun direction', () => {
   const results = parseSimulation(fixture('simulation.txt'));
@@ -19,7 +25,13 @@ test('simulation: one block per sun direction', () => {
 
 test('simulation: header, global and per entity results', () => {
   const [r] = parseSimulation(fixture('simulation.txt'));
-  assert.deepEqual(r.counts, { global: 7, receivers: 1, primaries: 2, realisations: 500, failed: 0 });
+  assert.deepEqual(r.counts, {
+    global: 7,
+    receivers: 1,
+    primaries: 2,
+    realisations: 500,
+    failed: 0,
+  });
   assert.equal(Object.keys(r.global).length, 7);
   assert.ok(r.global.potentialFlux.E > 0);
   assert.ok(r.global.cosFactor.E > 0 && r.global.cosFactor.E <= 1);
@@ -27,7 +39,8 @@ test('simulation: header, global and per entity results', () => {
   // Energy conservation (solstice-output(5)).
   const g = r.global;
   const lhs = g.potentialFlux.E * g.cosFactor.E;
-  const rhs = g.absorbedFlux.E + g.shadowLoss.E + g.missingLoss.E + g.materialsLoss.E + g.atmosphericLoss.E;
+  const rhs =
+    g.absorbedFlux.E + g.shadowLoss.E + g.missingLoss.E + g.materialsLoss.E + g.atmosphericLoss.E;
   assert.ok(Math.abs(lhs - rhs) / lhs < 0.05, `${lhs} vs ${rhs}`);
 
   assert.equal(r.receivers.length, 1);
@@ -38,8 +51,14 @@ test('simulation: header, global and per entity results', () => {
   assert.ok('efficiency' in rcv.front);
 
   assert.equal(r.primaries.length, 2);
-  assert.deepEqual(r.primaries.map((p) => p.name).sort(), ['H1.pivot.reflector', 'H2.pivot.reflector']);
-  assert.equal(r.primaries.reduce((n, p) => n + p.samples, 0), 500);
+  assert.deepEqual(r.primaries.map((p) => p.name).sort(), [
+    'H1.pivot.reflector',
+    'H2.pivot.reflector',
+  ]);
+  assert.equal(
+    r.primaries.reduce((n, p) => n + p.samples, 0),
+    500,
+  );
   assert.equal(r.receiverXprimary.length, 2);
 });
 
@@ -50,7 +69,10 @@ test('simulation: receiver maps', () => {
   assert.equal(map.title, 'tower.receiver');
   assert.equal(map.points.length % 3, 0);
   assert.ok(map.polygons.length > 0);
-  assert.deepEqual(map.cellData.map((c) => c.name), ['Front_faces_Incoming_flux', 'Back_faces_Incoming_flux']);
+  assert.deepEqual(
+    map.cellData.map((c) => c.name),
+    ['Front_faces_Incoming_flux', 'Back_faces_Incoming_flux'],
+  );
   for (const c of map.cellData) {
     assert.equal(c.components, 2);
     assert.equal(c.values.length, 2 * map.polygons.length);
@@ -76,8 +98,16 @@ test('geometry: OBJ documents with per document indices', () => {
 });
 
 test('OBJ: standard global indices', () => {
-  const mesh = parseObj('g a\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\ng b\nv 0 0 1\nv 1 0 1\nv 0 1 1\nf 4 5 6\n');
-  assert.deepEqual(mesh.groups.map((g) => g.faces), [[0, 1, 2], [3, 4, 5]]);
+  const mesh = parseObj(
+    'g a\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\ng b\nv 0 0 1\nv 1 0 1\nv 0 1 1\nf 4 5 6\n',
+  );
+  assert.deepEqual(
+    mesh.groups.map((g) => g.faces),
+    [
+      [0, 1, 2],
+      [3, 4, 5],
+    ],
+  );
 });
 
 test('paths: polylines and path types', () => {

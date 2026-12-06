@@ -1,0 +1,52 @@
+# Open questions
+
+Facts we rely on but have not fully verified. Reference an entry from the code
+with `TODO(verify): Q<n>`. Move answered entries to *Answered* with the source.
+
+## Open
+
+### Q1 — Upstream acceptance of the portability patches
+
+Would |Méso|Star> and the Random123/Embree maintainers accept the patches in
+`wasm/patches/`? The Star-SP one (URNG `result_type`) is also a latent bug
+with any recent libc++ on native builds.
+
+### Q3 — Radiative path types other than "reaches a receiver"
+
+Only the value 0.5 (blue) has been observed in path dumps. The mapping of 0,
+0.75 and 1.0 (red, turquoise, yellow) is inferred from the lookup table order
+and the Solstice 0.4 release notes. Needs a scene with occlusions and misses.
+See `docs/solstice-outputs.md`.
+
+### Q4 — Thread count and Embree
+
+Embree's internal tasking system sizes its thread pool on the number of
+hardware threads, independently of `-t`. With `-t 1` the BVH build may still
+use several workers. Is it worth passing `threads=N` to `rtcNewDevice`
+(requires a Star-3D change)?
+
+### Q5 — Memory growth cost with pthreads
+
+Emscripten warns that `-pthread` + `ALLOW_MEMORY_GROWTH` can slow down JS
+accesses to the heap. Measured impact is negligible for Solstice (all heavy
+work is in wasm), but large output files read through `FS.readFile` could be
+affected. Consider `-sGROWABLE_ARRAYBUFFERS` once widely supported.
+
+### Q6 — Determinism across thread counts
+
+Native Solstice results depend on the number of threads (per-thread RNG
+streams). Same in the browser; is a reproducibility mode (`-t 1` + `-G`)
+worth exposing in the UI?
+
+## Answered
+
+### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?
+
+**Centred.** In the `heliostat-field` example, a cylinder of height 40
+translated by +20 spans z ∈ [0, 40] in the `-g` dump of Solstice 0.11
+(checked with this build). Also an open question of solstice-gui (its Q2).
+
+### Q0 — Are OBJ vertex indices global?
+
+**No** for `split=object|geometry`: indices restart after each `---`
+separator (`solstice_dump.c`). Handled by `parseObj()`.

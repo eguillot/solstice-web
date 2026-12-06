@@ -1,0 +1,29 @@
+# web/
+
+Static web application running the WebAssembly build of Solstice
+(Vite, vanilla JavaScript, three.js).
+
+| Path                          | Purpose                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `index.html`                  | page layout, cross-origin isolation bootstrap                      |
+| `src/main.js`                 | composition root: project state, UI wiring, run sequences          |
+| `src/runner.js`               | one Worker per solstice invocation                                 |
+| `src/solstice.worker.js`      | MEMFS setup, runs `main()`, returns output files                   |
+| `src/parsers.js`              | pure parsers of Solstice outputs                                   |
+| `src/results.js`              | results tables and CSV export                                      |
+| `src/viewer.js`               | three.js view (geometry, flux maps, paths)                         |
+| `src/examples/`               | bundled example projects                                           |
+| `public/coi-serviceworker.js` | COOP/COEP headers on static hosts                                  |
+| `public/solstice/`            | build output of `../wasm/build.sh` (git-ignored)                   |
+| `tests/`                      | unit tests (`node --test`), fixtures, `e2e/` Playwright smoke test |
+
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+Architecture: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).

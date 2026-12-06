@@ -1,0 +1,90 @@
+# Agent guide — solstice-web
+
+## Project in five lines
+
+solstice-web runs [Solstice](https://gitlab.com/meso-star/solstice), Méso-Star's
+Monte Carlo simulator of concentrated solar plants, **in the browser**. The real
+C code and its dependency chain are compiled to WebAssembly with Emscripten
+(`wasm/`), and a static web app (`web/`) edits a project, runs `solstice` in Web
+Workers and displays results, flux maps, paths and rendered images.
+Docs live in [`docs/`](docs/): start with `ARCHITECTURE.md` and `WASM_BUILD.md`.
+
+## Commands
+
+```sh
+./wasm/build.sh            # build web/public/solstice/solstice.{mjs,wasm} (first run ~10 min)
+./tests/reference.sh       # upstream reference cases against the wasm build
+node wasm/solstice-node.mjs [solstice options] scene.yaml   # wasm build as a CLI
+
+cd web
+npm install                # install
+npm run dev                # dev server (http://localhost:5173), COOP/COEP headers on
+npm test                   # parser unit tests (node --test)
+npm run lint               # ESLint + Prettier check
+npm run build              # production build in web/dist/
+npm run test:e2e           # headless Chromium on the production build (CHROMIUM_PATH optional)
+npm run format             # Prettier write + ESLint fix
+```
+
+## Map
+
+| Path | Purpose |
+| --- | --- |
+| `wasm/build.sh` | fetch pinned sources, apply patches, build every library statically, link `solstice.mjs/.wasm` |
+| `wasm/patches/` | minimal portability patches, one `<dir>.patch` per source tree |
+| `wasm/solstice-node.mjs` | Node.js CLI wrapper (NODEFS mount of the host file system) |
+| `wasm/.work/` | git-ignored: sources, builds, install prefix |
+| `tests/reference.sh` | native upstream test driver + wasm build on `yaml/*.ref` |
+| `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
+| `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
+| `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
+| `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM (no DOM) |
+| `web/src/results.js` | HTML tables of simulation results |
+| `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
+| `web/src/examples/` | bundled example projects + `index.js` registry |
+| `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
+| `web/tests/` | parser unit tests, `fixtures/` (real Solstice outputs), `e2e/` |
+| `docs/` | architecture, wasm build, output formats, roadmap, ADRs, open questions |
+
+## Rules
+
+1. **Do not fork Solstice's behaviour.** The engine is upstream code; patches in
+   `wasm/patches/` are for portability only (includes, types, arch checks),
+   never for algorithms. Anything else goes upstream.
+2. **Pin everything.** Every source in `build.sh` is a tag or a commit, the
+   emsdk version is fixed. Changing one is an explicit, documented change in
+   `docs/WASM_BUILD.md` and `CHANGELOG.md`.
+3. **The reference tests decide.** `tests/reference.sh` must pass after any
+   change to `wasm/`. A build that links but drifts from the references is broken.
+4. **Solstice is a CLI.** The app talks to it only through command line
+   arguments, input files and output files, like a user would (ADR 0004). No
+   custom C entry points unless an ADR says otherwise.
+5. **Parsers are pure** and follow `solstice-output(5)`; document format quirks
+   in `docs/solstice-outputs.md` and cover them with a fixture-based test.
+6. **No new runtime dependency without an ADR** in `docs/decisions/`.
+7. **Cross-origin isolation is mandatory** (SharedArrayBuffer): never load
+   cross-origin resources that lack CORP headers.
+8. Coordinates are Solstice's: right-handed, **Z up**, azimuth 0° = +X,
+   counter-clockwise.
+9. Everything is written in **English**: code, comments, UI, docs, commits.
+10. Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`,
+    `chore:`, `refactor:`). Tick the matching box in `docs/ROADMAP.md` when a
+    feature lands.
+
+## Definition of done
+
+- `cd web && npm run lint && npm test && npm run build && npm run test:e2e` green.
+- If `wasm/` changed: `./wasm/build.sh && ./tests/reference.sh` green, and the
+  duplicate symbol check in `build.sh` passes.
+- Docs updated (architecture, wasm build notes, output formats, roadmap box,
+  open questions, changelog).
+- New behaviour → a fixture, an example or an e2e step exercising it.
+
+## Skills (`.claude/skills/`)
+
+| Skill | Use when |
+| --- | --- |
+| `wasm-build` | building, debugging or changing the WebAssembly build, upgrading Solstice or a dependency, adding a patch |
+| `solstice-outputs` | touching `parsers.js`, `results.js` or anything interpreting Solstice output files |
+| `verify` | before declaring any change done: which checks to run and how to read failures |
+| `add-example` | adding a bundled example project |

@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project. Format:
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] — 2026-12-06
+
+### Added
+
+- WebAssembly build of Solstice 0.11 (jdpipe fork `f5ee7a7`) and its
+  dependency chain with Emscripten 7.0.3: Embree 4.4 on SIMD128, OpenMP via
+  libomp, mimalloc, duplicate symbol check (`wasm/build.sh`).
+- Portability patches for Random123, Star-SP, Embree and Clipper2.
+- Node.js CLI wrapper `wasm/solstice-node.mjs`.
+- `tests/reference.sh`: the 9 upstream reference cases pass.
+- Web application: project editing, multi-threaded simulations, results
+  tables with CSV export, 3D view with flux maps and radiative paths, image
+  rendering, three examples.
+- Cross-origin isolation service worker for static hosting.
+- Parser unit tests, Playwright smoke test, GitHub Actions build and Pages
+  deployment.
+- Documentation: architecture, WebAssembly build, output formats, roadmap,
+  open questions, ADRs, agent guide and skills.

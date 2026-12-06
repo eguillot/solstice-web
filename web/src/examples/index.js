@@ -4,17 +4,17 @@ const urls = import.meta.glob('./**/*.{yaml,stl}', { query: '?url', import: 'def
 
 export const EXAMPLES = [
   {
-    id: 'tour-centrale',
-    title: 'Mini centrale à tour (12 héliostats, carte de flux)',
-    scene: 'tour-centrale.yaml',
-    receivers: 'tour-centrale_receiver.yaml',
-    files: ['tour-centrale.yaml', 'tour-centrale_receiver.yaml'],
+    id: 'tower-plant',
+    title: 'Small tower plant (12 heliostats, flux map)',
+    scene: 'tower-plant.yaml',
+    receivers: 'tower-plant_receiver.yaml',
+    files: ['tower-plant.yaml', 'tower-plant_receiver.yaml'],
     sun: '270,55',
     realisations: 100000,
   },
   {
     id: 'heliostat-field',
-    title: 'Champ d’héliostats + STL (solstice-gui)',
+    title: 'Heliostat field + STL (solstice-gui)',
     scene: 'heliostat-field.yaml',
     receivers: 'heliostat-field_receiver.yaml',
     files: ['heliostat-field.yaml', 'heliostat-field_receiver.yaml', 'assets/control-room.stl'],
@@ -23,7 +23,7 @@ export const EXAMPLES = [
   },
   {
     id: 'beam-down',
-    title: 'Beam down (test de référence Solstice)',
+    title: 'Beam down (Solstice reference case)',
     scene: 'beam_down.yaml',
     receivers: 'beam_down_receiver.yaml',
     files: ['beam_down.yaml', 'beam_down_receiver.yaml'],
@@ -36,7 +36,7 @@ export async function loadExample(example) {
   const files = {};
   await Promise.all(example.files.map(async (name) => {
     const url = urls[`./${name}`];
-    if (!url) throw new Error(`Fichier d'exemple manquant : ${name}`);
+    if (!url) throw new Error(`Missing example file: ${name}`);
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
     files[name] = bytes;
   }));

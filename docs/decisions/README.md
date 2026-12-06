@@ -1,0 +1,13 @@
+# Architecture decision records
+
+| # | Decision |
+| --- | --- |
+| [0001](0001-compile-solstice-to-wasm.md) | Compile the real Solstice to WebAssembly |
+| [0002](0002-emscripten-openmp-mimalloc.md) | Emscripten ≥ 7 with libomp and mimalloc for multi-threading |
+| [0003](0003-static-hosting-cross-origin-isolation.md) | Static hosting with a cross-origin isolation service worker |
+| [0004](0004-one-worker-per-cli-run.md) | Drive Solstice as a CLI, one Web Worker per invocation |
+| [0005](0005-vanilla-js-vite-three.md) | Vanilla JavaScript, Vite and three.js for the web app |
+| [0006](0006-symbol-clash-renaming.md) | Rename clashing internal symbols at compile time, check in the build |
+
+New ADR: copy the format (Status, Date, Context, Decision, Consequences),
+next number, add it to this table.

@@ -1,0 +1,71 @@
+// End-to-end smoke test: serve the production build with `vite preview`,
+// open it in headless Chromium and run every example (geometry, Monte Carlo
+// simulation, radiative paths) plus one image rendering.
+//
+//   npm run build && npm run test:e2e
+//
+// Set CHROMIUM_PATH to use a preinstalled Chromium instead of the one
+// downloaded by `npx playwright install chromium`.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+const STATUS = '#status';
+const server = await preview({ preview: { port: 0, open: false }, logLevel: 'warn' });
+const url = server.resolvedUrls.local[0];
+const browser = await chromium.launch(
+  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
+);
+const errors = [];
+
+async function waitStatus(page, pattern, timeout = 120000) {
+  await page.waitForFunction(
+    ([sel, src]) => new RegExp(src).test(document.querySelector(sel).textContent),
+    [STATUS, pattern.source],
+    { timeout },
+  );
+  const text = await page.textContent(STATUS);
+  assert.doesNotMatch(text, /Error/, text);
+  return text;
+}
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+
+  await page.goto(url);
+  assert.equal(
+    await page.evaluate(() => crossOriginIsolated),
+    true,
+    'page is not cross-origin isolated',
+  );
+  await waitStatus(page, /Geometry loaded|Error/);
+
+  for (const id of ['tower-plant', 'heliostat-field', 'beam-down']) {
+    await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await page.selectOption('#example-select', id);
+    await waitStatus(page, /Geometry loaded|Error/);
+    await page.fill('#realisations', '20000');
+    await page.fill('#paths', '20');
+    await page.click('#btn-run');
+    const text = await waitStatus(page, /Simulation done|Error/);
+    const sim = await page.evaluate(() => window.solsticeWeb.lastSimulation.results[0]);
+    assert.equal(sim.counts.realisations, 20000);
+    assert.equal(sim.counts.failed, 0);
+    assert.ok(sim.global.potentialFlux.E > 0);
+    console.log(`ok ${id}: ${text}`);
+  }
+
+  await page.click('[data-tab=render]');
+  await page.fill('#img-size', '160x120');
+  await page.fill('#img-spp', '2');
+  await page.click('#btn-render');
+  console.log(`ok rendering: ${await waitStatus(page, /Rendering done|Error/)}`);
+  assert.equal(await page.locator('#render-output canvas').count(), 1);
+
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+}

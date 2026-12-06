@@ -15,7 +15,11 @@ function mkdirs(FS, filePath) {
   for (const part of parts) {
     if (!part) continue;
     dir += `/${part}`;
-    try { FS.mkdir(dir); } catch { /* exists */ }
+    try {
+      FS.mkdir(dir);
+    } catch {
+      /* exists */
+    }
   }
 }
 
@@ -30,23 +34,27 @@ self.onmessage = async ({ data }) => {
       arguments: args,
       print: (line) => post({ type: 'stdout', line }),
       printErr: (line) => post({ type: 'stderr', line }),
-      preRun: [(Module) => {
-        module = Module;
-        const { FS } = Module;
-        FS.mkdir(WORKDIR);
-        for (const [name, content] of Object.entries(files)) {
-          const target = `${WORKDIR}/${name}`;
-          mkdirs(FS, target);
-          FS.writeFile(target, content);
-        }
-        FS.chdir(WORKDIR);
-      }],
+      preRun: [
+        (Module) => {
+          module = Module;
+          const { FS } = Module;
+          FS.mkdir(WORKDIR);
+          for (const [name, content] of Object.entries(files)) {
+            const target = `${WORKDIR}/${name}`;
+            mkdirs(FS, target);
+            FS.writeFile(target, content);
+          }
+          FS.chdir(WORKDIR);
+        },
+      ],
       onExit: (code) => {
         const result = {};
         for (const name of outputs) {
           try {
             result[name] = module.FS.readFile(`${WORKDIR}/${name}`, { encoding: 'utf8' });
-          } catch { /* not produced */ }
+          } catch {
+            /* not produced */
+          }
         }
         post({ type: 'exit', code, files: result, elapsed: performance.now() - started });
       },
