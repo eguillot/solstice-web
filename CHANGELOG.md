@@ -11,7 +11,8 @@ All notable changes to this project. Format:
 - Sun positions from a location and UTC times (*Sun: Location & time*): the
   app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
   its time, elevation and azimuth from north, and flags night times
-  ([docs/sun-position.md](docs/sun-position.md)).
+  ([docs/sun-position.md](docs/sun-position.md)). Impossible dates and times
+  are refused; sun options left in *Options* trigger a warning.
 - `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
   reproducible).
 

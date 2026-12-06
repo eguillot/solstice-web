@@ -22,7 +22,14 @@ line, and writes one output block per computation.
   +X is east.
 - **`-T`**: UTC, `YYYY-MM-DDThh:mm:ss` (the app also accepts `hh:mm` and adds
   `:00`). There is no time zone or daylight saving handling: convert local time
-  to UTC first.
+  to UTC first. The app refuses impossible dates and times (`2026-02-30`,
+  `24:00`), which JavaScript's `Date` would silently normalise
+  (`web/src/sunargs.js`).
+
+The sun is positioned by the *Sun* selector only. If the free *Options* also
+contain `-D`, `-L`, `-T` or `-A` (projects or links made before the selector
+existed), Solstice adds those positions to the selector's: the status line
+warns and suggests moving them to the selector.
 
 The app shows, for each block, the elevation and the azimuth from north
 (compass azimuth, computed from the vector Solstice writes), and the equivalent

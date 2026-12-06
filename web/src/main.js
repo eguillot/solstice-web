@@ -12,6 +12,7 @@ import {
 import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
+import { directionArgs, firstSunArgs, locationTimeArgs, sunOptionsIn } from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
 import {
   SHARE_MAX_LENGTH,
@@ -412,44 +413,20 @@ function setBusy(busy) {
   $('btn-stop').disabled = !busy;
 }
 
-const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
-
 /** Solstice arguments positioning the sun: -D per direction, or -A, -L and -T per time. */
 function sunArgs() {
   if ($('sun-mode').value === 'time') {
-    const location = $('sun-location').value.replace(/\s+/g, '');
-    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(location);
-    if (!m || Math.abs(Number(m[1])) > 90 || Math.abs(Number(m[2])) > 180) {
-      throw new Error(
-        `Invalid location "${location}" (expected latitude,longitude in degrees, e.g. 43.605,1.445)`,
-      );
-    }
-    const times = splitList($('sun-times').value).map((t) => {
-      const full = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t) ? `${t}:00` : t;
-      if (
-        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(full) ||
-        Number.isNaN(Date.parse(`${full}Z`))
-      ) {
-        throw new Error(`Invalid time "${t}" (expected UTC YYYY-MM-DDThh:mm[:ss])`);
-      }
-      return full;
-    });
-    if (!times.length) throw new Error('No time given (Times, UTC).');
-    return ['-A', $('sun-algo').value, '-L', location, ...times.flatMap((t) => ['-T', t])];
+    return locationTimeArgs($('sun-location').value, $('sun-times').value, $('sun-algo').value);
   }
-  const dirs = splitList($('sun').value);
-  for (const d of dirs) {
-    if (!/^-?[\d.]+,-?[\d.]+$/.test(d))
-      throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
-  }
-  if (!dirs.length) throw new Error('No sun direction given.');
-  return dirs.flatMap((d) => ['-D', d]);
+  return directionArgs($('sun').value);
 }
 
-/** Arguments for the first sun position only (geometry dump: pivots depend on the sun). */
-function firstSunArgs() {
-  const args = sunArgs();
-  return args[0] === '-D' ? args.slice(0, 2) : args.slice(0, 6);
+/** Warning when Options also position the sun (projects made before the Sun selector). */
+function extraSunWarning() {
+  const flags = sunOptionsIn(extraArgs());
+  return flags.length
+    ? ` Warning: Options contain ${flags.join(', ')}, which add to the sun positions of the Sun selector; move them there.`
+    : '';
 }
 
 function extraArgs() {
@@ -485,7 +462,7 @@ async function solstice(label, args, outputs) {
 
 async function runGeometryPreview() {
   try {
-    const dirs = firstSunArgs();
+    const dirs = firstSunArgs(sunArgs());
     const result = await solstice(
       'Geometry',
       [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene],
@@ -535,7 +512,7 @@ $('btn-run').onclick = async () => {
     const geo = await solstice(
       'Geometry',
       [
-        ...firstSunArgs(),
+        ...firstSunArgs(sunArgs()),
         ...extra,
         '-g',
         'format=obj:split=object',
@@ -579,7 +556,7 @@ $('btn-run').onclick = async () => {
           ...threads,
           '-n',
           String(nPaths),
-          ...firstSunArgs(),
+          ...firstSunArgs(sunArgs()),
           ...receivers,
           ...extra,
           '-p',
@@ -599,7 +576,7 @@ $('btn-run').onclick = async () => {
     const s = lastSimulation.results[0];
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${extraSunWarning()}`,
     );
   } catch (err) {
     reportError(err);
@@ -724,7 +701,7 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.`);
+    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${extraSunWarning()}`);
   } catch (err) {
     reportError(err);
   } finally {
