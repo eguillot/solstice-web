@@ -6,6 +6,16 @@ import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
 import { drawFluxMaps } from './fluxmap-png.js';
+import {
+  SHARE_MAX_LENGTH,
+  SHARE_PREFIX,
+  SHARE_WARN_LENGTH,
+  decodeShare,
+  deserializeProject,
+  encodeShare,
+  serializeProject,
+  shareData,
+} from './share.js';
 import { renderResults } from './results.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +37,7 @@ $('env').innerHTML = isolated
 /* Project: a set of files, one scene and one receivers file                */
 /* ------------------------------------------------------------------------ */
 const project = {
-  files: {}, // name -> Uint8Array
+  files: Object.create(null), // name -> Uint8Array (no prototype: any file name is safe)
   scene: '',
   receivers: '',
   active: '',
@@ -43,9 +53,16 @@ const isText = (bytes) => {
 };
 const isTextName = (name) => /\.(ya?ml|txt|csv|dat|obj)$/i.test(name);
 
+const RUN_OPTIONS = ['sun', 'realisations', 'paths', 'extra'];
+const runOptions = () => Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
+function applyRunOptions(options) {
+  for (const k of RUN_OPTIONS)
+    if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
+}
+
 function saveProject() {
   try {
-    const files = {};
+    const files = Object.create(null);
     for (const [name, bytes] of Object.entries(project.files)) {
       if (bytes.length > 4e6) continue; // keep localStorage small
       let bin = '';
@@ -61,10 +78,7 @@ function saveProject() {
         scene: project.scene,
         receivers: project.receivers,
         active: project.active,
-        sun: $('sun').value,
-        realisations: $('realisations').value,
-        paths: $('paths').value,
-        extra: $('extra').value,
+        ...runOptions(),
       }),
     );
   } catch {
@@ -76,7 +90,7 @@ function restoreProject() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || !Object.keys(saved.files).length) return false;
-    project.files = {};
+    project.files = Object.create(null);
     for (const [name, b64] of Object.entries(saved.files)) {
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -88,10 +102,7 @@ function restoreProject() {
       receivers: saved.receivers,
       active: saved.active,
     });
-    if (saved.sun) $('sun').value = saved.sun;
-    if (saved.realisations) $('realisations').value = saved.realisations;
-    if (saved.paths) $('paths').value = saved.paths;
-    if (saved.extra) $('extra').value = saved.extra;
+    applyRunOptions(saved);
     return true;
   } catch {
     return false;
@@ -99,7 +110,7 @@ function restoreProject() {
 }
 
 function setFiles(files, scene, receivers) {
-  project.files = files;
+  project.files = Object.assign(Object.create(null), files);
   project.scene = scene;
   project.receivers = receivers;
   project.active = scene;
@@ -240,6 +251,76 @@ $('btn-new').onclick = () => {
     'receivers.yaml',
   );
 };
+
+/* Share links: the project compressed into the URL fragment (share.js). */
+async function shareUrl() {
+  const data = await encodeShare(serializeProject(project, runOptions()));
+  const url = `${location.origin}${location.pathname}${location.search}${SHARE_PREFIX}${data}`;
+  if (url.length > SHARE_MAX_LENGTH) {
+    throw new Error(
+      `the project is too large for a link (${Math.round(url.length / 1024)} kB); share its files instead`,
+    );
+  }
+  return url;
+}
+
+let lastShareUrl = '';
+$('btn-share').onclick = async () => {
+  const pending = shareUrl();
+  let copied = false;
+  try {
+    // Safari only lets a page write to the clipboard during the click: hand it
+    // a promise of the text (ClipboardItem) rather than awaiting first.
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      const blob = pending.then((url) => new Blob([url], { type: 'text/plain' }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+    } else {
+      await navigator.clipboard.writeText(await pending);
+    }
+    copied = true;
+  } catch {
+    /* clipboard refused: show the link instead */
+  }
+  try {
+    const url = await pending;
+    lastShareUrl = url;
+    const size = `${url.length.toLocaleString('en')} characters`;
+    const warning =
+      url.length > SHARE_WARN_LENGTH ? ' Long link: some mail or chat apps may cut it.' : '';
+    status(
+      copied
+        ? `Share link copied to the clipboard (${size}).${warning}`
+        : `Share link: ${size}.${warning}`,
+    );
+    if (!copied) prompt('Copy this link to share the project:', url);
+  } catch (error) {
+    status(`Share failed: ${error.message}`);
+  }
+};
+
+/** Open the project of a share link, if the page URL holds one. Returns true when opened. */
+async function openSharedProject() {
+  const data = shareData(location.hash);
+  if (data === null) return false;
+  history.replaceState(null, '', `${location.pathname}${location.search}`);
+  try {
+    const shared = deserializeProject(await decodeShare(data));
+    const hasProject = localStorage.getItem(STORAGE_KEY) !== null;
+    if (hasProject && !confirm('Open the shared project? It replaces the current project.')) {
+      return false;
+    }
+    applyRunOptions(shared.options);
+    setFiles(shared.files, shared.scene, shared.receivers);
+    project.active = shared.active;
+    refreshFileUi();
+    saveProject();
+    status('Shared project opened.');
+    return true;
+  } catch (error) {
+    status(`Invalid share link: ${error.message}`);
+    return false;
+  }
+}
 
 $('file-input').onchange = async (event) => {
   for (const file of event.target.files) {
@@ -593,12 +674,27 @@ $('btn-render').onclick = async () => {
 /* ------------------------------------------------------------------------ */
 /* Start                                                                    */
 /* ------------------------------------------------------------------------ */
-if (restoreProject()) {
-  refreshFileUi();
-  runGeometryPreview();
-} else {
-  openExample(EXAMPLES[0]);
+async function start() {
+  // On a static host the page may reload once to become cross-origin isolated
+  // (index.html): leave a share link to the reloaded page. The timeout only
+  // guards against a service worker that never takes control.
+  if (shareData(location.hash) !== null) {
+    status('Opening the shared project…');
+    await Promise.race([
+      window.coiNoReload ?? Promise.resolve(),
+      new Promise((resolve) => setTimeout(resolve, 10000)),
+    ]);
+  }
+  if (await openSharedProject()) {
+    runGeometryPreview();
+  } else if (restoreProject()) {
+    refreshFileUi();
+    runGeometryPreview();
+  } else {
+    openExample(EXAMPLES[0]);
+  }
 }
+start();
 
 // Exposed for automated tests and debugging.
 window.solsticeWeb = {
@@ -607,5 +703,8 @@ window.solsticeWeb = {
   runSolstice,
   get lastSimulation() {
     return lastSimulation;
+  },
+  get lastShareUrl() {
+    return lastShareUrl;
   },
 };

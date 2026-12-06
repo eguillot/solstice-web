@@ -41,6 +41,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
+| `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |

@@ -8,6 +8,9 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Share a project through a link: *Share* copies a URL whose fragment holds
+  the compressed project (files and run options); opening it restores the
+  project (ADR 0007).
 - Save receiver flux maps as PNG or CSV from the 3D view. The PNG holds every
   receiver map in one image, on the 3D view's colour scale, each seen from the
   side of the selected field, with a colour bar in W/m², size, orientation and

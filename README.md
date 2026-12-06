@@ -23,6 +23,8 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   receiver **flux maps** (`per_primitive`) and of sampled **radiative paths**
   (`-p`). Flux maps are saved as PNG (map, colour bar in W/m², size) or CSV
   (one row per triangle).
+- **Share links**: the whole project compressed in the URL fragment, nothing
+  sent to a server.
 - **Image rendering** (`-r`): ray casting (`draft`) or Monte Carlo path tracing
   (`pt`), optionally from the viewpoint of the 3D view.
 
