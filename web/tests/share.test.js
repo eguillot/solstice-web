@@ -65,3 +65,34 @@ test('share: malformed or hostile links are rejected', async () => {
   const p = deserializeProject({ v: 1, scene: 'x.yaml', files: { 'a.yaml': { text: '' } } });
   assert.equal(p.scene, '');
 });
+
+test('share: prototype names are plain file names', async () => {
+  const files = Object.create(null);
+  files.__proto__ = new TextEncoder().encode('a');
+  files.constructor = new TextEncoder().encode('b');
+  files['scene.yaml'] = new TextEncoder().encode('- sun: {dni: 1}\n');
+  const link = await encodeShare(
+    serializeProject({ files, scene: 'scene.yaml', receivers: '', active: '__proto__' }),
+  );
+  const back = deserializeProject(await decodeShare(link));
+  assert.deepEqual(Object.keys(back.files).sort(), ['__proto__', 'constructor', 'scene.yaml']);
+  assert.equal(new TextDecoder().decode(back.files.__proto__), 'a');
+  assert.equal(back.active, '__proto__');
+  assert.equal(Object.getPrototypeOf(back.files), null);
+  assert.equal({}.polluted, undefined);
+  // Roles naming an inherited property, not a file, are dropped.
+  const roles = deserializeProject(
+    JSON.parse(
+      '{"v":1,"scene":"constructor","receivers":"toString","files":{"a.yaml":{"text":""}}}',
+    ),
+  );
+  assert.deepEqual([roles.scene, roles.receivers, roles.active], ['', '', '']);
+});
+
+test('share: decompressed size is bounded', async () => {
+  // 1 MB of one character compresses to about 1 kB: a small link, a large payload.
+  const bomb = await encodeShare({ v: 1, files: { 'a.txt': { text: 'a'.repeat(1 << 20) } } });
+  assert.ok(bomb.length < 4096, `${bomb.length}`);
+  await assert.rejects(decodeShare(bomb, { maxBytes: 256 * 1024 }), /expands beyond/);
+  assert.equal((await decodeShare(bomb)).files['a.txt'].text.length, 1 << 20);
+});

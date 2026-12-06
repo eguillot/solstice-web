@@ -14,6 +14,8 @@ export const SHARE_PREFIX = '#project=';
 export const SHARE_WARN_LENGTH = 32 * 1024;
 /** Hard limit: Chromium refuses URLs above 2 MB. */
 export const SHARE_MAX_LENGTH = 2 * 1024 * 1024 - 4096;
+/** Decompressed size limit, so that a crafted link cannot exhaust the tab's memory. */
+export const SHARE_MAX_DECODED = 64 * 1024 * 1024;
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
@@ -32,14 +34,37 @@ function fromBase64(b64) {
   return bytes;
 }
 
-async function pipe(bytes, stream) {
-  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
-  return new Uint8Array(await out.arrayBuffer());
+/** Run bytes through a (de)compression stream, stopping above `limit` output bytes. */
+async function pipe(bytes, stream, limit = Infinity) {
+  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Error(`share link expands beyond ${Math.round(limit / 1048576)} MB`);
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out;
 }
+
+// File maps have no prototype: a file may be named "__proto__" or
+// "constructor" without touching Object.prototype or being shadowed by it.
+const fileMap = () => Object.create(null);
 
 /** Plain JSON-able description of a project; text files stay readable text. */
 export function serializeProject(project, options = {}) {
-  const files = {};
+  const files = fileMap();
   for (const [path, bytes] of Object.entries(project.files)) {
     let text = null;
     try {
@@ -66,7 +91,7 @@ export function deserializeProject(data) {
   }
   if (data.v !== SHARE_VERSION) throw new Error(`unsupported share link version ${data.v}`);
   const encoder = new TextEncoder();
-  const files = {};
+  const files = fileMap();
   for (const [path, file] of Object.entries(data.files)) {
     if (
       typeof path !== 'string' ||
@@ -80,7 +105,7 @@ export function deserializeProject(data) {
     else if (typeof file?.base64 === 'string') files[path] = fromBase64(file.base64);
     else throw new Error(`invalid file ${path}`);
   }
-  const known = (name) => (typeof name === 'string' && name in files ? name : '');
+  const known = (name) => (typeof name === 'string' && Object.hasOwn(files, name) ? name : '');
   return {
     files,
     scene: known(data.scene),
@@ -97,11 +122,11 @@ export async function encodeShare(data) {
   return toBase64(packed).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
-/** Inverse of encodeShare. Throws on malformed data. */
-export async function decodeShare(text) {
+/** Inverse of encodeShare. Throws on malformed data or above `maxBytes` decompressed. */
+export async function decodeShare(text, { maxBytes = SHARE_MAX_DECODED } = {}) {
   const b64 = text.replaceAll('-', '+').replaceAll('_', '/');
   const packed = fromBase64(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
-  const json = await pipe(packed, new DecompressionStream('deflate-raw'));
+  const json = await pipe(packed, new DecompressionStream('deflate-raw'), maxBytes);
   return JSON.parse(utf8.decode(json));
 }
 

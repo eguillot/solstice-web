@@ -37,7 +37,7 @@ $('env').innerHTML = isolated
 /* Project: a set of files, one scene and one receivers file                */
 /* ------------------------------------------------------------------------ */
 const project = {
-  files: {}, // name -> Uint8Array
+  files: Object.create(null), // name -> Uint8Array (no prototype: any file name is safe)
   scene: '',
   receivers: '',
   active: '',
@@ -62,7 +62,7 @@ function applyRunOptions(options) {
 
 function saveProject() {
   try {
-    const files = {};
+    const files = Object.create(null);
     for (const [name, bytes] of Object.entries(project.files)) {
       if (bytes.length > 4e6) continue; // keep localStorage small
       let bin = '';
@@ -90,7 +90,7 @@ function restoreProject() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved || !Object.keys(saved.files).length) return false;
-    project.files = {};
+    project.files = Object.create(null);
     for (const [name, b64] of Object.entries(saved.files)) {
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -110,7 +110,7 @@ function restoreProject() {
 }
 
 function setFiles(files, scene, receivers) {
-  project.files = files;
+  project.files = Object.assign(Object.create(null), files);
   project.scene = scene;
   project.receivers = receivers;
   project.active = scene;
@@ -675,17 +675,15 @@ $('btn-render').onclick = async () => {
 /* Start                                                                    */
 /* ------------------------------------------------------------------------ */
 async function start() {
-  // On a static host the page reloads once to become cross-origin isolated
-  // (index.html): keep a share link for the reloaded page, unless the reload
-  // does not happen.
-  const reloadPending =
-    !isolated &&
-    window.isSecureContext &&
-    'serviceWorker' in navigator &&
-    !sessionStorage.getItem('solstice-coi-reload');
-  if (shareData(location.hash) !== null && reloadPending) {
+  // On a static host the page may reload once to become cross-origin isolated
+  // (index.html): leave a share link to the reloaded page. The timeout only
+  // guards against a service worker that never takes control.
+  if (shareData(location.hash) !== null) {
     status('Opening the shared project…');
-    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await Promise.race([
+      window.coiNoReload ?? Promise.resolve(),
+      new Promise((resolve) => setTimeout(resolve, 10000)),
+    ]);
   }
   if (await openSharedProject()) {
     runGeometryPreview();

@@ -125,7 +125,9 @@ roles, run options) into the URL fragment, `#project=<base64url(deflate-raw(JSON
 and copies the link. At start-up, a page whose URL holds such a fragment opens
 that project (after confirmation if a project is saved), then clears the
 fragment. When the page is about to reload for cross-origin isolation, the
-fragment is left for the reloaded page.
+fragment is left for the reloaded page: `index.html` resolves
+`window.coiNoReload` once it knows no reload will happen. Decoding is capped
+at 64 MB and file maps have no prototype (any file name is safe).
 
 ## Cross-origin isolation
 
@@ -146,6 +148,6 @@ available.
 | --- | --- | --- |
 | engine | `tests/reference.sh` | upstream `test_solstice_simulation` driver on the 9 `yaml/*.ref` cases, wasm build run by Node.js |
 | parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
-| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example + one rendering on the production build, no console error |
+| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
 
 CI (`.github/workflows/pages.yml`) runs all three before deploying.

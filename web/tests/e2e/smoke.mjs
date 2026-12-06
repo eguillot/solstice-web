@@ -1,8 +1,8 @@
 // End-to-end smoke test: serve the production build with `vite preview`,
 // open it in headless Chromium and run every example (geometry, Monte Carlo
 // simulation, radiative paths, flux map), the flux map CSV and PNG export,
-// the no-map hint, a share link opened in a fresh context, plus one image
-// rendering.
+// the no-map hint, a share link opened in a fresh context and on a static
+// host (service worker reload), plus one image rendering.
 //
 //   npm run build && npm run test:e2e
 //
@@ -10,6 +10,8 @@
 // downloaded by `npx playwright install chromium`.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -20,6 +22,30 @@ const browser = await chromium.launch(
   process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
 );
 const errors = [];
+
+/** Plain static file server, without the COOP/COEP headers of vite preview. */
+async function serveStatic(root) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+  Object.assign(types, {
+    '.wasm': 'application/wasm',
+    '.css': 'text/css',
+    '.svg': 'image/svg+xml',
+  });
+  const server = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    const file = join(root, path.endsWith('/') ? `${path}index.html` : path);
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
+      res.end(body);
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return { server, url: `http://localhost:${server.address().port}/` };
+}
 
 async function waitStatus(page, pattern, timeout = 120000) {
   await page.waitForFunction(
@@ -119,6 +145,23 @@ try {
   assert.equal(await other.evaluate(() => location.hash), '');
   await context.close();
   console.log(`ok share link: ${link.length} characters`);
+
+  // Same link on a static host without COOP/COEP headers (like GitHub Pages):
+  // the service worker reloads the page once, the reloaded page opens the project.
+  const staticHost = await serveStatic(new URL('../../dist/', import.meta.url).pathname);
+  const pagesContext = await browser.newContext();
+  const pages = await pagesContext.newPage();
+  pages.on('pageerror', (e) => errors.push(String(e)));
+  let documentLoads = 0;
+  pages.on('request', (r) => (documentLoads += r.isNavigationRequest() ? 1 : 0));
+  await pages.goto(staticHost.url + new URL(link).hash);
+  await waitStatus(pages, /Geometry loaded|Error|Invalid/);
+  assert.equal(await pages.evaluate(() => crossOriginIsolated), true);
+  assert.equal(documentLoads, 2, 'one reload for cross-origin isolation');
+  assert.deepEqual(await projectFiles(pages), await projectFiles(page));
+  await pagesContext.close();
+  staticHost.server.close();
+  console.log('ok share link on a static host (service worker reload)');
 
   await page.click('[data-tab=render]');
   await page.fill('#img-size', '160x120');
