@@ -40,6 +40,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
+| `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
@@ -85,6 +86,6 @@ npm run format             # Prettier write + ESLint fix
 | Skill | Use when |
 | --- | --- |
 | `wasm-build` | building, debugging or changing the WebAssembly build, upgrading Solstice or a dependency, adding a patch |
-| `solstice-outputs` | touching `parsers.js`, `results.js` or anything interpreting Solstice output files |
+| `solstice-outputs` | touching `parsers.js`, `results.js`, `fluxmap.js` or anything interpreting Solstice output files |
 | `verify` | before declaring any change done: which checks to run and how to read failures |
 | `add-example` | adding a bundled example project |

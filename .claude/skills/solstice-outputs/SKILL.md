@@ -1,6 +1,6 @@
 ---
 name: solstice-outputs
-description: Read or change how the app interprets Solstice output files — simulation results, receiver maps, OBJ geometry dumps, radiative path VTK, PPM renderings — in web/src/parsers.js, results.js or viewer.js.
+description: Read or change how the app interprets Solstice output files — simulation results, receiver maps, OBJ geometry dumps, radiative path VTK, PPM renderings — in web/src/parsers.js, results.js, fluxmap.js or viewer.js.
 ---
 
 # Interpreting Solstice outputs

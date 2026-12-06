@@ -1,13 +1,14 @@
 // End-to-end smoke test: serve the production build with `vite preview`,
 // open it in headless Chromium and run every example (geometry, Monte Carlo
-// simulation, radiative paths, flux map), the no-map hint, plus one image
-// rendering.
+// simulation, radiative paths, flux map), the flux map CSV and PNG export,
+// the no-map hint, plus one image rendering.
 //
 //   npm run build && npm run test:e2e
 //
 // Set CHROMIUM_PATH to use a preinstalled Chromium instead of the one
 // downloaded by `npx playwright install chromium`.
 import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -60,6 +61,22 @@ try {
     assert.equal(await page.locator('#map-hint').isHidden(), true);
     console.log(`ok ${id}: ${text}`);
   }
+
+  // Save the beam-down flux map (5000 triangles) as CSV and PNG.
+  const saved = async (button) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+    const path = await download.path();
+    return { name: download.suggestedFilename(), bytes: await readFile(path) };
+  };
+  const csv = await saved('#btn-map-csv');
+  const rows = csv.bytes.toString().trimEnd().split('\n');
+  assert.match(rows[0], /^receiver,triangle,x,y,z,area_m2,estimate_W_m2,std_error_W_m2$/);
+  assert.equal(rows.length, 5001);
+  const png = await saved('#btn-map-png');
+  assert.match(png.name, /^fluxmap-tower\.receptor-.*\.png$/);
+  assert.equal(png.bytes.subarray(1, 4).toString(), 'PNG');
+  if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
+  console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.

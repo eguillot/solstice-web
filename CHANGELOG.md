@@ -8,8 +8,10 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Save receiver flux maps as PNG (map seen from the front side, colour bar in
+  W/m², size and orientation) or CSV (one row per triangle: centroid, area,
+  estimate, standard error), from the 3D view.
 - The viewer explains how to get a flux map when a simulation produced none.
-- Roadmap: saving flux maps as PNG and CSV.
 
 ### Changed
 
