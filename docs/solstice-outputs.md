@@ -16,8 +16,21 @@ Every mode writes, for each `-D` option (in order), a line
 
 followed by the block for that direction. `(x, y, z)` is the propagation
 direction of sunlight (from the sun towards the scene). Azimuth 0° is +X,
-counter-clockwise; elevation 90° is the zenith. `splitBySun()` cuts the output
-on these lines.
+counter-clockwise; elevation 90° is the zenith.
+
+With a location and times (`-L lat,lon -T time`, one block per `-T`), the line
+is instead
+
+```
+#--- Sun location and time: <latitude> <longitude> <YYYY-MM-DDThh:mm:ss> (<x> <y> <z>)
+```
+
+with the same vector convention (+X east, +Y north with a location). The
+parser derives the elevation, the `-D` azimuth and the azimuth from north from
+the vector (`sunAngles()`); a block whose sun is below the horizon (elevation
+≤ 0) is still written by Solstice. See [sun-position.md](sun-position.md).
+
+`splitBySun()` cuts the output on both kinds of lines.
 
 ## Simulation (default mode)
 
