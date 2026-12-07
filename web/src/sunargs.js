@@ -1,0 +1,172 @@
+// Command line arguments positioning the sun (-D, or -A -L -T), built from
+// the run panel inputs and validated before Solstice sees them. Pure
+// functions, no DOM. See docs/sun-position.md.
+import { solarPosition, solsticeDirection } from './spa.js';
+
+const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
+
+// A decimal number as Solstice reads it with strtod: 90, 90., .5, -12.25.
+const DECIMAL = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
+const DIRECTION_RE = new RegExp(`^${DECIMAL},${DECIMAL}$`);
+
+/** "az,el;az,el" -> ['-D', 'az,el', …]. Throws on a malformed direction. */
+export function directionArgs(text) {
+  const dirs = splitList(text);
+  for (const d of dirs) {
+    if (!DIRECTION_RE.test(d)) {
+      throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
+    }
+  }
+  if (!dirs.length) throw new Error('No sun direction given.');
+  return dirs.flatMap((d) => ['-D', d]);
+}
+
+/** "lat,lon" in degrees, north and east positive. Throws when out of range. */
+export function parseLocation(text) {
+  const location = text.replace(/\s+/g, '');
+  const m = new RegExp(`^(${DECIMAL}),(${DECIMAL})$`).exec(location);
+  if (!m || Math.abs(Number(m[1])) > 90 || Math.abs(Number(m[2])) > 180) {
+    throw new Error(
+      `Invalid location "${text.trim()}" (expected latitude,longitude in degrees, e.g. 43.605,1.445)`,
+    );
+  }
+  return location;
+}
+
+/**
+ * UTC times "YYYY-MM-DDThh:mm[:ss]" separated by spaces or ";", returned as
+ * "YYYY-MM-DDThh:mm:ss" (the format of -T). Impossible dates and times
+ * (2026-02-30, 24:00) are refused: Date normalises them silently, so the
+ * value must survive a round trip through toISOString().
+ */
+export function parseUtcTimes(text) {
+  const times = splitList(text).map((t) => {
+    const full = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t) ? `${t}:00` : t;
+    const date = new Date(`${full}Z`);
+    if (
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(full) ||
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 19) !== full
+    ) {
+      throw new Error(`Invalid time "${t}" (expected UTC YYYY-MM-DDThh:mm[:ss])`);
+    }
+    return full;
+  });
+  if (!times.length) throw new Error('No time given (Times, UTC).');
+  return times;
+}
+
+/** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the positions. */
+export function locationTimeArgs(location, times, algorithm) {
+  if (!['psa', 'meeus'].includes(algorithm)) throw new Error(`Unknown algorithm "${algorithm}"`);
+  const args = ['-A', algorithm, '-L', parseLocation(location)];
+  for (const t of parseUtcTimes(times)) args.push('-T', t);
+  return args;
+}
+
+/** Arguments for the first sun position only (geometry dump, paths). */
+export function firstSunArgs(args) {
+  return args[0] === '-D' ? args.slice(0, 2) : args.slice(0, 6);
+}
+
+/**
+ * Sun options (-D, -L, -T, -A) found in free extra arguments, e.g. typed in
+ * Options before the Sun selector existed. Solstice accepts them glued to
+ * their value (-L43.6,1.4), as getopt does.
+ */
+export function sunOptionsIn(args) {
+  const found = new Set();
+  for (const arg of args) {
+    const m = /^-([DLTA])/.exec(arg);
+    if (m) found.add(`-${m[1]}`);
+  }
+  return [...found];
+}
+
+/** UT1 - UTC in seconds, |ΔUT1| < 0.9 s (IERS Bulletin A); empty means 0. */
+export function parseDeltaUT1(text) {
+  const value = text.trim() === '' ? 0 : Number(text);
+  if (!Number.isFinite(value) || Math.abs(value) > 0.9) {
+    throw new Error(`Invalid ΔUT1 "${text}" (expected seconds in [-0.9, 0.9])`);
+  }
+  return value;
+}
+
+/**
+ * Sun positions computed in the app with the NREL SPA (spa.js), passed to
+ * Solstice as -D directions (+X east, +Y north, as with -L). With
+ * `refraction` (default), the apparent sun of a standard atmosphere; without,
+ * the geometric sun, as Solstice's psa and meeus. Times at which that sun is
+ * below the horizon are left out (`night`).
+ * Returns { args, suns, night }: suns[i] describes the i-th -D block.
+ */
+export function spaPlan(
+  location,
+  times,
+  { deltaUT1 = 0, refraction = true, pressure, temperature, elevation } = {},
+) {
+  const [latitude, longitude] = parseLocation(location).split(',').map(Number);
+  const suns = [];
+  const night = [];
+  for (const time of parseUtcTimes(times)) {
+    const p = solarPosition({
+      date: new Date(`${time}Z`),
+      latitude,
+      longitude,
+      deltaUT1,
+      pressure,
+      temperature,
+      elevation,
+    });
+    const sunElevation = refraction ? p.elevation : p.details.e0;
+    if (sunElevation <= 0) {
+      night.push(time);
+      continue;
+    }
+    const d = solsticeDirection({ azimuth: p.azimuth, elevation: sunElevation });
+    suns.push({
+      time,
+      location: { latitude, longitude },
+      compass: p.azimuth,
+      elevation: sunElevation,
+      refraction,
+      direction: `${d.azimuth.toFixed(6)},${d.elevation.toFixed(6)}`,
+    });
+  }
+  return { args: suns.flatMap((s) => ['-D', s.direction]), suns, night };
+}
+
+// Solstice writes the -D angles of a block header with 6 significant digits.
+const HEADER_PRECISION = 2e-3;
+const angleDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+/**
+ * Give the -D blocks of an SPA run their time and location back (labels,
+ * file names), in place. `blocks` are parsed outputs ({ sun, … }), in the
+ * order of the -D options; each must carry the direction its sun was given
+ * (header angles), else it is left as is. Blocks after the SPA ones (-D in
+ * Options) are left as is too.
+ * Returns the number of SPA blocks whose direction did not match.
+ */
+export function annotateSpaBlocks(blocks, suns) {
+  let mismatches = 0;
+  blocks.forEach((block, i) => {
+    const s = suns[i];
+    if (!s) return;
+    const [azimuth, elevation] = s.direction.split(',').map(Number);
+    if (
+      !(angleDiff(block.sun.azimuth, azimuth) <= HEADER_PRECISION) ||
+      !(Math.abs(block.sun.elevation - elevation) <= HEADER_PRECISION)
+    ) {
+      mismatches += 1;
+      return;
+    }
+    Object.assign(block.sun, {
+      time: s.time,
+      location: s.location,
+      compass: Number(s.compass.toFixed(4)),
+      algorithm: s.refraction === false ? 'spa, no refraction' : 'spa, refraction',
+    });
+  });
+  return mismatches;
+}

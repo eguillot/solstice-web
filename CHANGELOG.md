@@ -8,6 +8,40 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Sun positions from a location and UTC times (*Sun: Location & time*): the
+  app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
+  its time, elevation and azimuth from north, and flags night times
+  ([docs/sun-position.md](docs/sun-position.md)). Impossible dates and times
+  are refused; sun options left in *Options* trigger a warning.
+- NREL Solar Position Algorithm in the app (`spa`, the new default of
+  *Location & time*): sun positions computed in JavaScript (±0.0003°, with
+  refraction and an optional ΔUT1) and passed to Solstice as `-D`; night times
+  are left out of the run. Validated on the published test case and against
+  pvlib on 440 cases, and against JPL Horizons on 132 cases (within 0.0006°,
+  `web/tests/make-horizons-fixture.mjs`).
+- *Refraction* selector for `spa`: apparent sun (default) or geometric sun,
+  shown in the results; ADR 0008 records why the app computes sun positions.
+- `THIRD_PARTY_NOTICES.txt`, served with the app: pvlib's BSD-3 notice for the
+  SPA tables.
+- `tests/sun-position.mjs`, run by `tests/reference.sh`: Solstice's `-A psa`
+  positions against JPL Horizons, and the known offset of `-A meeus`
+  (Star-CEM 0.1 sidereal time bug, 0.3–0.7°, labelled *inaccurate* in the UI,
+  [OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)), so that an upstream fix shows
+  up.
+
+- `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
+  reproducible).
+
+### Changed
+
+- Sun directions are validated before running; `.5` and `90.` stay accepted,
+  as Solstice reads them.
+
+### Fixed
+
+- Outputs of runs with `-L`/`-T` (block header `#--- Sun location and time`)
+  were not parsed: such runs showed no result.
+
 - Share a project through a link: *Share* copies a URL whose fragment holds
   the compressed project (files and run options); opening it restores the
   project (ADR 0007).

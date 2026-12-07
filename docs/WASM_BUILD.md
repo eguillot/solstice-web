@@ -113,7 +113,9 @@ settings.
 ## Patches
 
 `wasm/patches/<dir>.patch` is applied with `git apply` right after the sources
-of `<dir>` are fetched. Patches are for portability only.
+of `<dir>` are fetched. Patches are for portability only: results must
+match native Solstice, even where upstream is wrong (`-A meeus`,
+OPEN_QUESTIONS Q8, is to be reported upstream, not patched).
 
 | Patch | Why |
 | --- | --- |
@@ -123,7 +125,10 @@ of `<dir>` are fetched. Patches are for portability only.
 | `clipper2.patch` | Star-Build's fixes (version, install destination, `<cstdint>`) + `<iterator>` |
 
 To create or update a patch: edit the tree in `wasm/.work/src/<dir>`, then
-`git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`.
+`git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`. A local
+`wasm/.work` applies patches only when it fetches a tree: delete
+`wasm/.work/src/<dir>/.fetched` and `.built` (then `git checkout .` there) to
+rebuild with a new patch.
 
 ## Upgrading Solstice or a dependency
 

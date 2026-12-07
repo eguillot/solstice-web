@@ -3,7 +3,9 @@
 # Solstice (yaml/*.ref), using the upstream test driver
 # (src/test_solstice_simulation.c) compiled natively. Each reference case is
 # re-run through Node.js (wasm/solstice-node.mjs) and every Monte-Carlo
-# estimate must agree with the reference within its uncertainty.
+# estimate must agree with the reference within its uncertainty. Then the sun
+# positions of -A psa|meeus are checked against JPL Horizons
+# (tests/sun-position.mjs).
 #
 # Usage: tests/reference.sh   (after wasm/build.sh)
 set -eu
@@ -35,4 +37,7 @@ for ref in *.ref; do
     status=1
   fi
 done
+
+# Sun positions computed by Star-CEM (-A psa|meeus) against JPL Horizons.
+node "${ROOT}/tests/sun-position.mjs" || status=1
 exit "${status}"

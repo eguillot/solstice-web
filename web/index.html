@@ -101,10 +101,65 @@
       <section class="panel run-panel">
         <form class="run-form" id="run-form" onsubmit="return false;">
           <label
+            title="Give sun directions (-D), or let Solstice compute them from a location and UTC times (-L, -T, -A)"
+          >
+            Sun
+            <select id="sun-mode">
+              <option value="direction">Directions</option>
+              <option value="time">Location &amp; time</option>
+            </select>
+          </label>
+          <label
+            data-sun="direction"
             title='One or more sun directions "azimuth,elevation" in degrees, separated by ";". Azimuth 0° = +X, counter-clockwise.'
           >
-            Sun (az,el)
+            Directions (az,el)
             <input id="sun" value="270,55" size="12" />
+          </label>
+          <label
+            data-sun="time"
+            title="Latitude and longitude of the plant in degrees, north and east positive (-L). With a location, +X is east and +Y north."
+          >
+            Location (lat,lon)
+            <input id="sun-location" value="43.605,1.445" size="14" />
+          </label>
+          <label
+            data-sun="time"
+            class="grow"
+            title='One or more times in UTC, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";" (-T). One computation per time.'
+          >
+            Times (UTC)
+            <input id="sun-times" value="2026-06-21T12:00" />
+          </label>
+          <label
+            data-sun="time"
+            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction optional), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is off by 0.3-0.7° in Star-CEM 0.1 (sidereal time bug, reported upstream). See docs/sun-position.md."
+          >
+            Algorithm
+            <select id="sun-algo">
+              <option value="spa">spa (app, NREL)</option>
+              <option value="psa">psa (Solstice)</option>
+              <option value="meeus">meeus (Solstice, inaccurate)</option>
+            </select>
+          </label>
+          <label
+            data-sun="time"
+            data-algo="spa"
+            title="UT1 - UTC in seconds, from IERS Bulletin A (|ΔUT1| &lt; 0.9 s). Leave 0 if unknown: up to 0.004° of error in azimuth."
+          >
+            ΔUT1 (s)
+            <input id="sun-dut1" value="0" size="5" />
+          </label>
+          <label
+            data-sun="time"
+            data-algo="spa"
+            title="With refraction (default): the apparent sun, standard atmosphere (1013.25 hPa, 15 °C), about 0.01° higher at 45° of elevation, up to 0.5° at the horizon. Without: the geometric sun, as psa and meeus, for comparisons. Night times are those below the horizon in the chosen case."
+          >
+            Refraction
+            <select id="sun-refraction">
+              <option value="on">standard atmosphere</option>
+              <option value="off">none (geometric)</option>
+            </select>
           </label>
           <label title="Number of Monte Carlo realisations (-n)">
             Realisations
@@ -118,10 +173,7 @@
             Paths
             <input id="paths" type="number" min="0" step="1" value="100" />
           </label>
-          <label
-            class="grow"
-            title='Extra solstice options, e.g. "-I 950" or "-L 43.6,1.4 -T 2026-06-21T12:00:00"'
-          >
+          <label class="grow" title='Extra solstice options, e.g. "-I 950"'>
             Options
             <input id="extra" placeholder="-I 950" />
           </label>

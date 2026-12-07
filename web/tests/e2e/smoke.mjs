@@ -2,7 +2,8 @@
 // open it in headless Chromium and run every example (geometry, Monte Carlo
 // simulation, radiative paths, flux map), the flux map CSV and PNG export,
 // the no-map hint, a share link opened in a fresh context and on a static
-// host (service worker reload), plus one image rendering.
+// host (service worker reload), one image rendering, and sun positions from a
+// location and times.
 //
 //   npm run build && npm run test:e2e
 //
@@ -169,6 +170,78 @@ try {
   await page.click('#btn-render');
   console.log(`ok rendering: ${await waitStatus(page, /Rendering done|Error/)}`);
   assert.equal(await page.locator('#render-output canvas').count(), 1);
+
+  // Sun positions computed by Solstice from a location and UTC times (-L, -T,
+  // -A): one result per time, a warning for the night time.
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.selectOption('#example-select', 'tower-plant');
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.selectOption('#sun-mode', 'time');
+  assert.equal(await page.locator('#sun-location').isVisible(), true);
+  assert.equal(await page.locator('#sun').isVisible(), false);
+  await page.fill('#sun-location', '43.605,1.445');
+  await page.fill('#sun-times', '2026-06-21T08:00 2026-06-21T12:00 2026-06-21T02:00');
+  await page.selectOption('#sun-algo', 'psa');
+  await page.fill('#paths', '0');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('[data-tab=view]');
+  await page.click('#btn-run');
+  const timeStatus = await waitStatus(page, /Simulation done|Error/);
+  assert.match(timeStatus, /Warning: sun below the horizon \(2026-06-21 02:00:00\)/);
+  const suns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.elevation]),
+  );
+  assert.deepEqual(
+    suns.map(([t]) => t),
+    ['2026-06-21T08:00:00', '2026-06-21T12:00:00', '2026-06-21T02:00:00'],
+  );
+  assert.ok(Math.abs(suns[1][1] - 69.82) < 0.01, `${suns[1][1]}`);
+  await page.click('[data-tab=results]');
+  await page.selectOption('#res-sun', '2');
+  assert.equal(await page.locator('#results .warning').count(), 1);
+  console.log(`ok location and time: ${timeStatus}`);
+
+  // Same times with the NREL SPA computed in the app (-D per time): the night
+  // time is skipped before running, the others keep their time labels.
+  await page.selectOption('#sun-algo', 'spa');
+  assert.equal(await page.locator('#sun-dut1').isVisible(), true);
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  const spaStatus = await waitStatus(page, /Simulation done|Error/);
+  assert.match(spaStatus, /Skipped, sun below the horizon: 2026-06-21 02:00:00/);
+  const spaSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [
+      r.sun.time,
+      r.sun.elevation,
+      r.sun.algorithm,
+    ]),
+  );
+  assert.deepEqual(
+    spaSuns.map(([t, , a]) => [t, a]),
+    [
+      ['2026-06-21T08:00:00', 'spa, refraction'],
+      ['2026-06-21T12:00:00', 'spa, refraction'],
+    ],
+  );
+  // psa (no refraction) and SPA (refraction ~0.006° at 70°) agree within 0.02°.
+  assert.ok(Math.abs(spaSuns[1][1] - suns[1][1]) < 0.02, `${spaSuns[1][1]} vs ${suns[1][1]}`);
+  console.log(`ok location and time (spa): ${spaStatus}`);
+
+  // Without refraction: the geometric sun, lower, closer to psa.
+  assert.equal(await page.locator('#sun-refraction').isVisible(), true);
+  await page.selectOption('#sun-refraction', 'off');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  const geoSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.elevation, r.sun.algorithm]),
+  );
+  assert.equal(geoSuns[1][1], 'spa, no refraction');
+  assert.ok(geoSuns[1][0] < spaSuns[1][1], `${geoSuns[1][0]} vs ${spaSuns[1][1]}`);
+  assert.ok(Math.abs(geoSuns[1][0] - suns[1][1]) < 0.01, `${geoSuns[1][0]} vs ${suns[1][1]}`);
+  assert.match(await page.locator('#results').innerText(), /spa, no refraction/);
+  await page.selectOption('#sun-refraction', 'on');
+  console.log('ok location and time (spa, no refraction)');
 
   assert.deepEqual(errors, []);
 } finally {

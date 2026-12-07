@@ -21,6 +21,11 @@
   color-scheme: dark;
 }
 
+/* The hidden attribute wins over component display rules (e.g. flex labels). */
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -441,4 +446,12 @@ table.data tr:hover td {
   .viewer-overlay {
     max-width: 200px;
   }
+}
+
+.warning {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ko);
+  color: var(--ko);
+  background: rgba(255, 107, 107, 0.08);
 }

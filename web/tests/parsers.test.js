@@ -10,6 +10,9 @@ import {
   parsePpm,
   parseRendering,
   parseSimulation,
+  sunAngles,
+  sunLabel,
+  sunSlug,
 } from '../src/parsers.js';
 
 const fixture = (name, encoding = 'utf8') =>
@@ -131,4 +134,46 @@ test('rendering: one PPM per sun direction', () => {
 test('PPM: binary P6', () => {
   const img = parsePpm(`P6\n# comment\n2 1\n255\n${String.fromCharCode(255, 0, 0, 0, 128, 255)}`);
   assert.deepEqual([...img.rgba], [255, 0, 0, 255, 0, 128, 255, 255]);
+});
+
+test('simulation: sun positions from a location and times (-L, -T)', () => {
+  const results = parseSimulation(fixture('simulation-time.txt'));
+  assert.deepEqual(
+    results.map((r) => r.sun.time),
+    ['2026-06-21T08:00:00', '2026-06-21T12:00:00', '2026-06-21T02:00:00'],
+  );
+  const noon = results[1].sun;
+  assert.deepEqual(noon.location, { latitude: 43.605, longitude: 1.445 });
+  // Toulouse, June solstice, 12:00 UTC (solar noon ~11:54 UTC): the sun is
+  // just past south, near its maximum elevation 90 - 43.6 + 23.44 = 69.84°.
+  assert.ok(Math.abs(noon.elevation - 69.82) < 0.01, `${noon.elevation}`);
+  assert.ok(Math.abs(noon.compass - 182.63) < 0.01, `${noon.compass}`);
+  // 08:00 UTC, by hand: hour angle -59°, declination 23.44° give
+  // sin(el) = sin(lat) sin(dec) + cos(lat) cos(dec) cos(H) -> el = 38.06°,
+  // cos(Az) = (sin(dec) - sin(el) sin(lat)) / (cos(el) cos(lat)) -> Az = 92.7°.
+  const morning = results[0].sun;
+  assert.ok(Math.abs(morning.elevation - 38.06) < 0.1, `${morning.elevation}`);
+  assert.ok(Math.abs(morning.compass - 92.7) < 0.3, `${morning.compass}`);
+  assert.ok(results[2].sun.elevation < 0, 'night: below the horizon');
+  // Same blocks as with -D: results and maps parse.
+  assert.ok(results[1].global.potentialFlux.E > 0);
+  assert.equal(results[1].maps.length, 1);
+  assert.equal(sunSlug(noon), '2026-06-21T12-00-00');
+  assert.match(
+    sunLabel(noon),
+    /^2026-06-21 12:00:00 UTC \(elevation 69\.82°, azimuth 182\.63° from north\)$/,
+  );
+});
+
+test('sun angles: -D convention and compass azimuth', () => {
+  // -D 180,45 writes the vector (0.707107, 0, -0.707107).
+  assert.deepEqual(sunAngles([0.707107, -8.65956e-17, -0.707107]), {
+    azimuth: 180,
+    elevation: 45,
+    compass: 270,
+  });
+  const [first] = parseSimulation(fixture('simulation.txt'));
+  assert.equal(first.sun.time, undefined);
+  assert.equal(sunLabel(first.sun), '180°, 45°');
+  assert.equal(sunSlug(first.sun), '180-45');
 });

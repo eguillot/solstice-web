@@ -25,23 +25,77 @@ export const SIDE_KEYS = [
   'efficiency',
 ];
 
-const SUN_RE = /^#--- Sun direction: (\S+) (\S+) \((\S+) (\S+) (\S+)\)/;
+const NUM = '(\\S+)';
+const VECTOR = `\\(${NUM} ${NUM} ${NUM}\\)`;
+// -D azimuth,elevation
+const SUN_DIRECTION_RE = new RegExp(`^#--- Sun direction: ${NUM} ${NUM} ${VECTOR}`);
+// -L latitude,longitude -T time (sun position computed by Solstice, -A algorithm)
+const SUN_TIME_RE = new RegExp(`^#--- Sun location and time: ${NUM} ${NUM} ${NUM} ${VECTOR}`);
 
-/** Split an output into one chunk per sun direction. */
+const DEG = 180 / Math.PI;
+const round = (x, digits = 4) => Number(x.toFixed(digits));
+
+/**
+ * Sun position from a propagation vector (from the sun towards the scene):
+ * azimuth and elevation in the convention of -D (azimuth 0° = +X,
+ * counter-clockwise), and the compass azimuth (from +Y, clockwise), which is
+ * the azimuth from north when +X is east and +Y north, as with -L.
+ */
+export function sunAngles(vector) {
+  const [x, y, z] = vector.map((v) => -v); // towards the sun
+  const norm = Math.hypot(x, y, z) || 1;
+  const elevation = Math.asin(Math.max(-1, Math.min(1, z / norm))) * DEG;
+  const azimuth = (Math.atan2(y, x) * DEG + 360) % 360;
+  const compass = (Math.atan2(x, y) * DEG + 360) % 360;
+  return { azimuth: round(azimuth), elevation: round(elevation), compass: round(compass) };
+}
+
+function parseSunHeader(line) {
+  let m = SUN_DIRECTION_RE.exec(line);
+  if (m) {
+    const vector = [Number(m[3]), Number(m[4]), Number(m[5])];
+    return { azimuth: Number(m[1]), elevation: Number(m[2]), vector };
+  }
+  m = SUN_TIME_RE.exec(line);
+  if (m) {
+    const vector = [Number(m[4]), Number(m[5]), Number(m[6])];
+    const { azimuth, elevation, compass } = sunAngles(vector);
+    return {
+      azimuth,
+      elevation,
+      compass,
+      vector,
+      location: { latitude: Number(m[1]), longitude: Number(m[2]) },
+      time: m[3],
+    };
+  }
+  return null;
+}
+
+/** Short human readable name of a sun block. */
+export function sunLabel(sun) {
+  if (sun.time) {
+    return `${sun.time.replace('T', ' ')} UTC (elevation ${sun.elevation.toFixed(2)}°, azimuth ${sun.compass.toFixed(2)}° from north)`;
+  }
+  return `${sun.azimuth}°, ${sun.elevation}°`;
+}
+
+/** File name friendly identifier of a sun block. */
+export function sunSlug(sun) {
+  return sun.time ? sun.time.replaceAll(':', '-') : `${sun.azimuth}-${sun.elevation}`;
+}
+
+/**
+ * Split an output into one chunk per sun direction: one per -D option, or
+ * one per -T option (with -L), in the order of the command line.
+ */
 export function splitBySun(text) {
   const blocks = [];
   let current = null;
   for (const line of text.split('\n')) {
-    const m = SUN_RE.exec(line);
-    if (m) {
-      current = {
-        sun: {
-          azimuth: Number(m[1]),
-          elevation: Number(m[2]),
-          vector: [Number(m[3]), Number(m[4]), Number(m[5])],
-        },
-        lines: [],
-      };
+    const sun = parseSunHeader(line);
+    if (sun) {
+      current = { sun, lines: [] };
       blocks.push(current);
     } else if (current) {
       current.lines.push(line);

@@ -38,6 +38,45 @@ Native Solstice results depend on the number of threads (per-thread RNG
 streams). Same in the browser; is a reproducibility mode (`-t 1` + `-G`)
 worth exposing in the UI?
 
+### Q7 — Which PSA coefficients does Star-CEM use, and over which years are they valid?
+
+`scem_psa.c` (Star-CEM 0.1) does not use the coefficients of Blanco-Muriel et
+al. (2001), which were fitted for 1999–2015. Its coefficients look like those
+of the 2020 update of the algorithm (Blanco, Milidonis & Bonanos, *Solar
+Energy*, 2020, fitted for 2020–2050), but this is not stated in the source.
+To confirm with |Méso|Star>, together with the treatment of refraction (none
+seen in the code). Measured against JPL Horizons (refraction removed,
+`tests/sun-position.mjs`), `psa` stays within 0.007° since 2020 and 0.009°
+since 1990, which supports the 2020 coefficients.
+
+### Q8 — Star-CEM 0.1 `meeus`: wrong sidereal time constants (to report upstream, not patched here)
+
+`-A meeus` is off by 0.3–0.7°, growing by about 0.009° a year: 0.316° in
+2000, 0.40° in 2010, 0.54° in 2026, 0.71° in 2045 (against the NREL SPA,
+refraction removed). `sun_position_from_earth_meeus` in `scem_meeus.c`
+computes the Greenwich mean sidereal time as
+
+    280.1470 + 360.9856235 * (jd - 2451545)
+
+while Meeus, *Astronomical Algorithms*, eq. 12.4, gives
+
+    280.46061837 + 360.98564736629 * (jd - 2451545)   (+ small T² and T³ terms)
+
+The difference, 0.3136° + 2.39e-5° per day since J2000, reproduces the
+measured error at every date. The constants are those of the simplified
+sidereal time of Strous (aa.quae.nl, "Position of the Sun"), used with Meeus'
+solar coordinates, which they do not match.
+
+**Not patched here** (owner's decision, rule 1): a given `-A meeus` run must
+give the same result in the web build as in native Solstice with Star-CEM
+0.1, even though that result is wrong. The UI labels `meeus` *inaccurate* and
+defaults to `spa`. `tests/sun-position.mjs` checks the known offset, so that a
+Star-CEM upgrade with the fix shows up.
+
+To report to |Méso|Star> (Star-CEM), with the proposed fix: the apparent
+sidereal time of Meeus (eq. 12.4 plus the nutation in right ascension, ch. 12
+and 22), tried in a local build: within 0.011° of JPL Horizons.
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?
