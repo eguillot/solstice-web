@@ -461,6 +461,9 @@ try {
   await page.waitForFunction(() =>
     /dni =/.test(new TextDecoder().decode(window.solsticeWeb.project.files['tower-plant.yaml'])),
   );
+  // From the 3D & results layout: the error shows the editor, without
+  // changing the remembered layout.
+  await page.click('.layout-switch button[data-focus="run"]');
   await page.click('#btn-run');
   await page.waitForFunction(
     (sel) => /Error/.test(document.querySelector(sel).textContent),
@@ -470,6 +473,13 @@ try {
   const message = await page.textContent(STATUS);
   assert.match(message, new RegExp(`tower-plant\\.yaml:${dniLine + 1}:\\d+: `), message);
   await page.waitForSelector('#editor .cm-lintRange-error');
+  assert.deepEqual(
+    await page.evaluate(() => [
+      document.querySelector('.layout').dataset.focus,
+      localStorage.getItem('solstice-web-layout'),
+    ]),
+    ['both', 'run'],
+  );
   assert.equal(
     await page.evaluate(() => {
       const { view } = window.solsticeWeb.editor;

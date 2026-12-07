@@ -63,6 +63,9 @@ const theme = EditorView.theme(
  * parser (libyaml) decides, at the next run.
  */
 export function yamlDiagnostics(state) {
+  // Note: in a block scalar (| or >), whitespace beyond the scalar's own
+  // indentation is content, where tabs are allowed; this check flags them
+  // anyway (rare in Solstice files, and only a warning).
   const found = [];
   const doc = state.doc;
   for (let n = 1; n <= doc.lines; n += 1) {
@@ -104,8 +107,15 @@ export function yamlDiagnostics(state) {
 
 /** Diagnostic of a Solstice error (1-based line and column) in a document. */
 export function solsticeDiagnostic(doc, error) {
-  const line = doc.line(Math.min(Math.max(error.line, 1), doc.lines));
-  const from = Math.min(line.from + Math.max(error.column - 1, 0), line.to);
+  let line = doc.line(Math.min(Math.max(error.line, 1), doc.lines));
+  let from = Math.min(line.from + Math.max(error.column - 1, 0), line.to);
+  if (from === line.to) {
+    // At or past the end of the line (libyaml often points just after the
+    // mistake): mark the whole line, or the previous non-empty one, so that
+    // the error is underlined, not only in the gutter.
+    while (!line.text.trim() && line.number > 1) line = doc.line(line.number - 1);
+    from = line.from;
+  }
   const by = error.by.map((b) => `\n  by ${b.file}:${b.line}:${b.column}`).join('');
   return {
     from,
@@ -206,7 +216,7 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
     forceLinting(view);
   }
 
-  /** Put the cursor at a 1-based line and column of the shown file. */
+  /** Put the cursor (and the focus) at a 1-based line and column of the shown file. */
   function goTo(line, column = 1) {
     const doc = view.state.doc;
     const l = doc.line(Math.min(Math.max(line, 1), doc.lines));
@@ -215,6 +225,7 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
       selection: { anchor: pos },
       effects: EditorView.scrollIntoView(pos, { y: 'center' }),
     });
+    view.focus();
   }
 
   return {

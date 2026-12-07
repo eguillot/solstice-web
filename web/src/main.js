@@ -670,6 +670,12 @@ function extraArgs() {
   return out;
 }
 
+// Located errors of the current action (startAction() at each user action).
+let actionErrors = [];
+function startAction() {
+  actionErrors = [];
+}
+
 async function solstice(label, args, outputs) {
   if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
   logLine(`$ solstice ${args.join(' ')}`, 'cmd');
@@ -690,12 +696,14 @@ async function solstice(label, args, outputs) {
     `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
     result.code ? 'err' : 'ok',
   );
-  // Errors located in project files: marked in the editor, the first one
-  // opened, until the next run.
+  // Errors located in project files: marked in the editor, those of every
+  // invocation of the action (geometry, simulation, paths…) until the next
+  // action; the first one of a failed invocation opened.
   const errors = parseSolsticeErrors(stderr.join('\n')).filter((e) =>
     Object.hasOwn(project.files, e.file),
   );
-  editor.showErrors(errors);
+  actionErrors.push(...errors);
+  editor.showErrors(actionErrors);
   if (result.code !== 0) {
     const [first] = errors;
     if (first) {
@@ -714,12 +722,14 @@ function showError(error) {
     refreshFileUi();
   }
   if (document.querySelector('.layout').dataset.focus === 'run') {
-    setLayout(COMPACT.matches ? 'editor' : 'both');
+    // Shown, not remembered: the user's layout choice stays.
+    setLayout(COMPACT.matches ? 'editor' : 'both', { remember: false });
   }
   editor.goTo(error.line, error.column);
 }
 
 async function runGeometryPreview() {
+  startAction();
   try {
     const dirs = firstSunArgs(readSun().args);
     const result = await solstice(
@@ -761,6 +771,7 @@ function reportError(err) {
 $('btn-stop').onclick = () => current?.cancel();
 
 $('btn-run').onclick = async () => {
+  startAction();
   setBusy(true);
   log.textContent = '';
   try {
@@ -974,6 +985,7 @@ $('btn-camera').onclick = () => {
 };
 
 $('btn-render').onclick = async () => {
+  startAction();
   setBusy(true);
   try {
     const sun = readSun();

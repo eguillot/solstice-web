@@ -1,6 +1,6 @@
 # 0009 — CodeMirror 6 for the project file editor
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-07
 
 ## Context

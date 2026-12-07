@@ -48,7 +48,13 @@ test('editor: Solstice error locations', () => {
   assert.equal(doc.sliceString(d.from, d.to), 'dni 900');
   assert.equal(d.severity, 'error');
   assert.equal(d.message, 'did not find expected key.\n  by a.yaml:1:3');
-  // Past the end of the (since shortened) text: clamped to the last line.
+  // At the end of a line, or on an empty line: a whole line is marked.
+  const end = solsticeDiagnostic(doc, { ...error, line: 1, column: 12, by: [] });
+  assert.equal(doc.sliceString(end.from, end.to), '- sun: &sun');
+  const blank = Text.of(['- sun:', '    dni 900', '', '- material: x']);
+  const empty = solsticeDiagnostic(blank, { ...error, line: 3, column: 1, by: [] });
+  assert.equal(blank.sliceString(empty.from, empty.to), '    dni 900');
+  // Past the end of the (since shortened) text: the last line is marked.
   const past = solsticeDiagnostic(doc, { ...error, line: 99, column: 99, by: [] });
-  assert.equal(past.from, doc.length);
+  assert.equal(doc.sliceString(past.from, past.to), '    pillbox: {half_angle: 0.27}');
 });
