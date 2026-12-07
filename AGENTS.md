@@ -44,6 +44,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
+| `web/src/zip.js`, `projectzip.js` | ZIP files; project as a zip with a manifest (ADR 0010, no DOM) |
 | `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
 | `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |

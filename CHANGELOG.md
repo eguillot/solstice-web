@@ -8,6 +8,12 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Save .zip* downloads the whole project as a zip file: its files at their
+  paths and `solstice-web-project.json` (scene and receivers roles, active
+  file, run options). *Import* of a zip opens it as the project; a zipped
+  folder of Solstice files without that manifest opens too, with guessed
+  roles (ADR 0010; no new dependency).
+
 - Editor: CodeMirror 6 (ADR 0009) instead of a plain text area, with YAML
   highlighting, line numbers, search (Ctrl/Cmd+F) and per-file undo. YAML
   syntax problems (including tabs in indentation) are underlined while
@@ -84,6 +90,10 @@ All notable changes to this project. Format:
   the global results are unchanged from the upstream reference.
 
 ### Fixed
+
+- Opening a share link in a tab with a project kept that project's run
+  options where the link had empty ones (e.g. *Options*): every option is now
+  reset to its default first.
 
 - *Fit view* and the double-click no longer keep turning after a flick of
   the view (inertia of the damped controls).

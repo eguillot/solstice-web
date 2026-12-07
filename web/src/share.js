@@ -58,6 +58,18 @@ async function pipe(bytes, stream, limit = Infinity) {
   return out;
 }
 
+/**
+ * A project file path: relative, "/" separators, no empty, "." or ".."
+ * component, so that two different paths never name the same file.
+ */
+export function isSafePath(path) {
+  return (
+    typeof path === 'string' &&
+    !path.includes('\\') &&
+    path.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
+  );
+}
+
 // File maps have no prototype: a file may be named "__proto__" or
 // "constructor" without touching Object.prototype or being shadowed by it.
 const fileMap = () => Object.create(null);
@@ -93,12 +105,7 @@ export function deserializeProject(data) {
   const encoder = new TextEncoder();
   const files = fileMap();
   for (const [path, file] of Object.entries(data.files)) {
-    if (
-      typeof path !== 'string' ||
-      !path ||
-      path.startsWith('/') ||
-      path.split('/').includes('..')
-    ) {
+    if (!isSafePath(path)) {
       throw new Error(`invalid file path ${JSON.stringify(path)}`);
     }
     if (typeof file?.text === 'string') files[path] = encoder.encode(file.text);

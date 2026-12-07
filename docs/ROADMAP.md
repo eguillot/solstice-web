@@ -42,7 +42,7 @@ Tick a box when the feature lands (with tests and docs).
 - [x] YAML editor with syntax highlighting, line numbers and error locations
       (CodeMirror 6, ADR 0009)
 - [x] Map `solstice` error messages to editor lines
-- [ ] Download/upload the whole project as a zip
+- [x] Download/upload the whole project as a zip (ADR 0010, no dependency)
 - [ ] Progress indication during long runs (realisations done / total)
 - [x] Sun position from a location and UTC times in the UI, computed by
       Solstice (`-L`, `-T`, `-A psa|meeus`, Star-CEM, ≈ 0.01°); night times

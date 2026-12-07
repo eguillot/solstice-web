@@ -17,6 +17,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, captions)             |
 | `src/colormap.js`             | flux map colormap (pure)                                           |
 | `src/share.js`                | share links: project <-> compressed URL fragment (pure)            |
+| `src/zip.js`, `projectzip.js` | ZIP files, project <-> zip with its manifest (pure)                |
 | `src/sunargs.js`              | sun positioning arguments, validation (pure)                       |
 | `src/spa.js`, `spa-tables.js` | NREL Solar Position Algorithm (pure)                               |
 | `src/localtime.js`            | time zones to UTC, solar noon (pure)                               |
