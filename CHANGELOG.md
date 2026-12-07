@@ -6,6 +6,8 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-07
+
 ### Added
 
 - Progress of a simulation or rendering in the status bar: sun positions done
@@ -127,3 +129,7 @@ All notable changes to this project. Format:
   deployment.
 - Documentation: architecture, WebAssembly build, output formats, roadmap,
   open questions, ADRs, agent guide and skills.
+
+[Unreleased]: https://github.com/eguillot/solstice-web/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/eguillot/solstice-web/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/eguillot/solstice-web/releases/tag/v0.1.0
