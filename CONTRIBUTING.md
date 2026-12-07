@@ -34,6 +34,26 @@ cd web && npm install && npm run dev
    `build(wasm): bump solstice to 0.12`, `fix(parsers): …`.
 6. Open a pull request using the template.
 
+## Releasing
+
+Versions follow [SemVer](https://semver.org/); the CHANGELOG follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+1. In a pull request, move the *Unreleased* entries of `CHANGELOG.md` under
+   `## [X.Y.Z] — YYYY-MM-DD`, update the compare links at the end of the
+   file, and set the version with `cd web && npm version X.Y.Z
+   --no-git-tag-version`.
+2. Once it is merged, run the **Release** workflow (*Actions → Release → Run
+   workflow*) with the version and `main`. It checks that the tag does not
+   exist and that `web/package.json` holds that version, tags the commit
+   (`vX.Y.Z`) and publishes a GitHub release whose notes are the CHANGELOG
+   section (`scripts/release-notes.sh`). An older version can be tagged
+   afterwards by giving its full commit SHA as the ref; it does not become
+   *Latest*.
+
+Without GitHub: `git tag -a vX.Y.Z && git push origin vX.Y.Z`, and
+`scripts/release-notes.sh X.Y.Z` prints the notes.
+
 ## Style
 
 - English everywhere: code, comments, UI strings, docs, commits.

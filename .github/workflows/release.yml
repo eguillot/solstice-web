@@ -1,0 +1,69 @@
+name: Release
+
+# Tag a version and publish its GitHub release, from the Actions tab
+# (Run workflow). The release notes are the version's section of
+# CHANGELOG.md at that commit, and web/package.json must hold the same
+# version, so a release is always cut in the repository first
+# (CONTRIBUTING.md, "Releasing"). Without GitHub, the same steps are
+# `git tag -a vX.Y.Z` and `scripts/release-notes.sh X.Y.Z`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without "v", e.g. 0.2.0'
+        required: true
+      ref:
+        description: Commit to tag (branch, or full SHA for an older version)
+        required: true
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Check the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
+            || { echo "::error::invalid version ${VERSION} (X.Y.Z)"; exit 1; }
+          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::tag v${VERSION} already exists"; exit 1
+          fi
+          package=$(node -p "require('./web/package.json').version")
+          [ "${package}" = "${VERSION}" ] \
+            || { echo "::error::web/package.json says ${package}, not ${VERSION}"; exit 1; }
+          scripts/release-notes.sh "${VERSION}" > "${RUNNER_TEMP}/notes.md"
+          cat "${RUNNER_TEMP}/notes.md"
+
+      - name: Tag and publish the release
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "v${VERSION}" -m "v${VERSION}"
+          git push origin "v${VERSION}"
+          # "Latest" only for the highest version (an older version can be
+          # tagged afterwards without taking that place).
+          highest=$(git tag -l 'v[0-9]*' | sort -V | tail -n 1)
+          latest=$([ "${highest}" = "v${VERSION}" ] && echo true || echo false)
+          # The date of the CHANGELOG heading, else of the commit.
+          date=$(sed -n "s/^## \\[${VERSION}\\] — //p" CHANGELOG.md | head -n 1)
+          [ -n "${date}" ] || date=$(git log -1 --format=%cs)
+          gh release create "v${VERSION}" --verify-tag --latest="${latest}" \
+            --title "v${VERSION} — ${date}" --notes-file "${RUNNER_TEMP}/notes.md"
