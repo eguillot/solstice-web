@@ -17,8 +17,18 @@ All notable changes to this project. Format:
   *Location & time*): sun positions computed in JavaScript (±0.0003°, with
   refraction and an optional ΔUT1) and passed to Solstice as `-D`; night times
   are left out of the run. Validated on the published test case and against
-  pvlib on 440 cases. Star-CEM's `meeus` is labelled inaccurate (0.3–0.7°,
-  [OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)).
+  pvlib on 440 cases, and against JPL Horizons on 132 cases (within 0.0006°,
+  `web/tests/make-horizons-fixture.mjs`).
+- `tests/sun-position.mjs`, run by `tests/reference.sh`: Solstice's `-A psa`
+  and `-A meeus` positions against JPL Horizons.
+
+### Changed
+
+- `wasm/patches/star-cem.patch`: `-A meeus` uses the apparent sidereal time of
+  Meeus instead of wrong constants that put the sun 0.3–0.7° off (0.011°
+  now). The only algorithmic patch of the build, decided by the project owner
+  and labelled *patched* in the UI; to report upstream
+  ([OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)).
 - `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
   reproducible).
 

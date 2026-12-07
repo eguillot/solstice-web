@@ -41,8 +41,10 @@ The app shows, for each block, the elevation and the azimuth from north
 | *Algorithm* | Computed by | Method | Measured accuracy |
 | --- | --- | --- | --- |
 | `spa` (default) | the app | NREL Solar Position Algorithm (Reda & Andreas), VSOP87 based, with refraction | ±0.0003° (published), ≈ 0.004° with ΔUT1 unknown |
-| `psa` | Solstice, `-A psa` | Plataforma Solar de Almería algorithm (Blanco et al.), no refraction | 0.003–0.005° geometric (see Q7) |
-| `meeus` | Solstice, `-A meeus` | Low accuracy method of J. Meeus, *Astronomical Algorithms* | **0.3–0.7°, growing with time** (Star-CEM bug, Q8) |
+| `psa` | Solstice, `-A psa` | Plataforma Solar de Almería algorithm (Blanco et al.), no refraction | 0.007° since 2020, 0.009° since 1990 (see Q7) |
+| `meeus` | Solstice, `-A meeus`, **patched** | Low accuracy method of J. Meeus, *Astronomical Algorithms*, no refraction | 0.011° (0.3–0.7° unpatched, Q8) |
+
+Accuracies are measured against JPL Horizons without refraction (below).
 
 ### `spa`: NREL SPA in the app
 
@@ -58,7 +60,17 @@ from pvlib (BSD-3), which copies them from the report. Checks
 - agreement with pvlib's SPA within 1e-7° on 440 cases (11 sites including
   the South pole, the date line and Tromsø, 2000–2050;
   `web/tests/fixtures/spa-pvlib.json`, made by `web/tests/make-spa-fixture.py`;
-  pvlib is a test oracle, not a dependency).
+  pvlib is a test oracle, not a dependency);
+- agreement with [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) (DE
+  ephemeris, measured Earth orientation) within 0.0006° on the sky and 0.0003°
+  in elevation, on 132 cases (same 11 sites, 1990–2026, apparent positions
+  without refraction; the SPA gets the measured UT1 − UTC of the IERS and the
+  matching TT − UT1). The largest difference seen is 0.00045°. At 89.99° S,
+  1 km from the pole, only the elevation is compared: polar motion, which
+  Horizons includes and the SPA does not, moves the local north by up to 1°
+  there. `web/tests/fixtures/sun-horizons.json` is made by
+  `web/tests/make-horizons-fixture.mjs` (network access to ssd.jpl.nasa.gov
+  and datacenter.iers.org; not run by `npm test`).
 
 Inputs and defaults:
 
@@ -82,15 +94,19 @@ The results show, for each block, the time, the location and `spa`, as with
 
 The revision of Solstice built here (jdpipe fork `f5ee7a7`) links
 |Méso|Star>'s [Star-CEM](https://gitlab.com/meso-star/star-cem) 0.1 (2025),
-which offers `-A psa` and `-A meeus`. Compared with the app's SPA (refraction
-removed, same instants, 2000–2045):
+which offers `-A psa` and `-A meeus`. `tests/sun-position.mjs` (run by
+`tests/reference.sh`) checks them against the Horizons cases (South pole left
+out):
 
-- `psa` stays within 0.003–0.005°, far below the apparent half-angle of the
-  sun (0.27°) and mirror slope errors (mrad);
-- `meeus` is off by 0.32° in 2000, 0.40° in 2010, 0.54° in 2026 and 0.71° in
-  2045. The error comes from the sidereal time constants of Star-CEM 0.1
-  (Q8); the app keeps the option, labelled *inaccurate*, since Solstice offers
-  it, and does not patch Star-CEM (rule 1). Use `spa` or `psa`.
+- `psa` stays within 0.007° since 2020 (0.009° since 1990: the coefficients
+  are fitted for 2020–2050), far below the apparent half-angle of the sun
+  (0.27°) and mirror slope errors (mrad);
+- `meeus`, as released in Star-CEM 0.1, is off by 0.32° in 2000, 0.40° in
+  2010, 0.54° in 2026 and 0.71° in 2045, because of wrong sidereal time
+  constants (Q8). This build patches it (`wasm/patches/star-cem.patch`, the
+  one algorithmic patch, decided by the project owner): it is now within
+  0.011°. The UI labels it *patched*: a native Solstice with Star-CEM 0.1
+  gives different `meeus` positions.
 
 ## Sun below the horizon
 

@@ -113,7 +113,10 @@ settings.
 ## Patches
 
 `wasm/patches/<dir>.patch` is applied with `git apply` right after the sources
-of `<dir>` are fetched. Patches are for portability only.
+of `<dir>` are fetched. Patches are for portability only, with one
+exception decided by the project owner: `star-cem.patch` fixes a wrong
+result (the sidereal time of `-A meeus`, OPEN_QUESTIONS Q8), until it is
+fixed upstream.
 
 | Patch | Why |
 | --- | --- |
@@ -121,9 +124,13 @@ of `<dir>` are fetched. Patches are for portability only.
 | `star-sp.patch` | `rng_cxx` declared `uint64_t operator()` with a narrower `result_type`; libc++ rejects such URNGs |
 | `embree.patch` | missing standard includes with recent libc++ |
 | `clipper2.patch` | Star-Build's fixes (version, install destination, `<cstdint>`) + `<iterator>` |
+| `star-cem.patch` | **not portability**: apparent sidereal time of Meeus in `-A meeus` (was 0.3–0.7° off; checked against JPL Horizons by `tests/sun-position.mjs`) |
 
 To create or update a patch: edit the tree in `wasm/.work/src/<dir>`, then
-`git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`.
+`git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`. A local
+`wasm/.work` applies patches only when it fetches a tree: delete
+`wasm/.work/src/<dir>/.fetched` and `.built` (then `git checkout .` there) to
+rebuild with a new patch.
 
 ## Upgrading Solstice or a dependency
 

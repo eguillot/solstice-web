@@ -45,11 +45,11 @@ al. (2001), which were fitted for 1999–2015. Its coefficients look like those
 of the 2020 update of the algorithm (Blanco, Milidonis & Bonanos, *Solar
 Energy*, 2020, fitted for 2020–2050), but this is not stated in the source.
 To confirm with |Méso|Star>, together with the treatment of refraction (none
-seen in the code). Measured against the app's NREL SPA (refraction removed),
-`psa` stays within 0.003–0.005° from 2000 to 2045, which supports the 2020
-coefficients.
+seen in the code). Measured against JPL Horizons (refraction removed,
+`tests/sun-position.mjs`), `psa` stays within 0.007° since 2020 and 0.009°
+since 1990, which supports the 2020 coefficients.
 
-### Q8 — Star-CEM 0.1 `meeus`: wrong sidereal time constants (to report upstream)
+### Q8 — Star-CEM 0.1 `meeus`: wrong sidereal time constants (patched here, to report upstream)
 
 `-A meeus` is off by 0.3–0.7°, growing by about 0.009° a year: 0.316° in
 2000, 0.40° in 2010, 0.54° in 2026, 0.71° in 2045 (against the NREL SPA,
@@ -63,9 +63,16 @@ while Meeus, *Astronomical Algorithms*, eq. 12.4, gives
     280.46061837 + 360.98564736629 * (jd - 2451545)   (+ small T² and T³ terms)
 
 The difference, 0.3136° + 2.39e-5° per day since J2000, reproduces the
-measured error at every date. To report to |Méso|Star> (Star-CEM); not patched
-here, since `wasm/patches/` is for portability only (rule 1). The app labels
-`meeus` as inaccurate and defaults to `spa`.
+measured error at every date. The constants are those of the simplified
+sidereal time of Strous (aa.quae.nl, "Position of the Sun"), used with Meeus'
+solar coordinates, which they do not match.
+
+**Patched in this build** (owner's decision, the one exception to rule 1):
+`wasm/patches/star-cem.patch` replaces it with the apparent sidereal time of
+Meeus (eq. 12.4 plus the nutation in right ascension, ch. 12 and 22). Against
+JPL Horizons, `meeus` is now within 0.011° (`tests/sun-position.mjs`). The UI
+labels it *patched*. Still to report to |Méso|Star> (Star-CEM), with this
+patch; drop it once fixed upstream.
 
 ## Answered
 

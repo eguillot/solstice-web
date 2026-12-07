@@ -133,13 +133,13 @@
           </label>
           <label
             data-sun="time"
-            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction included), passed to Solstice as -D. psa, meeus: computed by Solstice (-A); meeus is off by 0.3-0.7° in Star-CEM 0.1. See docs/sun-position.md."
+            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction included), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is patched in this build (its sidereal time was 0.3-0.7° off in Star-CEM 0.1). See docs/sun-position.md."
           >
             Algorithm
             <select id="sun-algo">
               <option value="spa">spa (app, NREL)</option>
               <option value="psa">psa (Solstice)</option>
-              <option value="meeus">meeus (Solstice, inaccurate)</option>
+              <option value="meeus">meeus (Solstice, patched)</option>
             </select>
           </label>
           <label
