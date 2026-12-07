@@ -128,8 +128,10 @@ overlaps its near side: its caption says so when the planarity
 ## Project state
 
 `main.js` keeps the project as `{ files: {path: Uint8Array}, scene, receivers,
-active }`. Text files are edited in a `<textarea>`; binary files (e.g. binary
-STL) are kept as bytes. The project and run options are persisted to
+active }`. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
+YAML highlighting, line numbers, search, warnings for YAML syntax while
+typing, and the errors of the last Solstice run on their lines
+(`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to
 `localStorage` (files above 4 MB are not persisted).
 
 **Share links** (`share.js`, ADR 0007): *Share* compresses the project (files,

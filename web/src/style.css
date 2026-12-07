@@ -253,23 +253,17 @@ input[type='number'] {
   min-height: 0;
   position: relative;
 }
+/* CodeMirror (src/editor.js holds its theme). */
 #editor {
-  width: 100%;
   height: 100%;
-  resize: none;
-  border: none;
-  border-radius: 0;
-  outline: none;
-  padding: 10px 12px;
+  font-size: 13px;
   background: #151a23;
-  color: #dfe6f1;
-  font:
-    13px/1.5 ui-monospace,
-    'SF Mono',
-    Menlo,
-    Consolas,
-    monospace;
-  tab-size: 2;
+}
+#editor .cm-editor {
+  height: 100%;
+}
+#editor .cm-editor.cm-focused {
+  outline: none;
 }
 .binary-note {
   padding: 20px;

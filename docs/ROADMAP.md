@@ -39,9 +39,9 @@ Tick a box when the feature lands (with tests and docs).
 - [ ] Checked on a real iPhone and iPad (Safari iOS): file import, downloads,
       share link, and the 4 GB shared WebAssembly memory (Q9); added to the
       home screen (standalone), the top bar also needs the top safe area
-- [ ] YAML editor with syntax highlighting, line numbers and error locations
-      (CodeMirror 6; needs an ADR)
-- [ ] Map `solstice` error messages to editor lines
+- [x] YAML editor with syntax highlighting, line numbers and error locations
+      (CodeMirror 6, ADR 0009)
+- [x] Map `solstice` error messages to editor lines
 - [ ] Download/upload the whole project as a zip
 - [ ] Progress indication during long runs (realisations done / total)
 - [x] Sun position from a location and UTC times in the UI, computed by

@@ -95,6 +95,39 @@ reads binary `P6` (passed as a latin1 string) for robustness.
 Sub-options used by the app: `img=WxH`, `spp=N`, `rmode=draft|pt`,
 `pos=x,y,z`, `tgt=x,y,z`, `up=x,y,z`, `fov=deg` (horizontal, in [30, 120]).
 
+## Error messages (standard error)
+
+Solstice reports input errors on its standard error, one per line, as
+
+```
+<file>:<line>:<column>: <message>
+<tab>by <file>:<line>:<column>
+```
+
+with 1-based lines and columns, `<file>` as given on the command line or in
+the scene (relative to the working directory), and one `by` line per
+enclosing YAML node, innermost first. Examples (fixture
+`web/tests/fixtures/solstice-errors.txt`, from `tests/make-fixtures.sh`):
+
+```
+tower-plant.yaml:10:5: did not find expected key.
+tower-plant.yaml:9:10: invalid floating point number `abc'.
+	by tower-plant.yaml:9:5
+	by tower-plant.yaml:8:3
+```
+
+Quirks:
+
+- A libyaml syntax error points where libyaml noticed it, often the line
+  *after* the mistake (`dni 900` on line 9 gives line 10 above).
+- Some errors carry no location (`Could not open the list of receivers
+  `missing.yaml'.`): `parseSolsticeErrors()` leaves them out; they stay in
+  the log.
+
+`parseSolsticeErrors()` returns `[{file, line, column, message, by}]`; the
+app keeps those whose file is in the project and marks them in the editor
+(ADR 0009).
+
 ## Not parsed (yet)
 
 - `-G` RNG state files (binary, passed through untouched),

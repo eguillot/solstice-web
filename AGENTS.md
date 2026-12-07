@@ -39,7 +39,8 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
-| `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM (no DOM) |
+| `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
+| `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |

@@ -1,4 +1,5 @@
 import './style.css';
+import { createEditor } from './editor.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
 import {
@@ -6,6 +7,7 @@ import {
   parsePaths,
   parseRendering,
   parseSimulation,
+  parseSolsticeErrors,
   sunLabel,
   sunSlug,
 } from './parsers.js';
@@ -45,6 +47,7 @@ const $ = (id) => document.getElementById(id);
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();
 const STORAGE_KEY = 'solstice-web-project-v1';
+const editor = createEditor($('editor'), { onChange: (text) => editorChanged(text) });
 
 /* ------------------------------------------------------------------------ */
 /* Environment                                                              */
@@ -305,6 +308,7 @@ function restoreProject() {
 }
 
 function setFiles(files, scene, receivers) {
+  editor.forget();
   project.files = Object.assign(Object.create(null), files);
   project.scene = scene;
   project.receivers = receivers;
@@ -347,6 +351,7 @@ function refreshFileUi() {
       event.stopPropagation();
       if (!confirm(`Remove ${name} from the project?`)) return;
       delete project.files[name];
+      editor.forget(name);
       if (project.active === name) project.active = project.scene !== name ? project.scene : '';
       if (project.scene === name) project.scene = '';
       if (project.receivers === name) project.receivers = '';
@@ -371,41 +376,29 @@ function refreshFileUi() {
   tabs.appendChild(add);
 
   const bytes = project.files[project.active];
-  const editor = $('editor');
   const note = $('binary-note');
   if (!bytes) {
-    editor.value = '';
-    editor.disabled = true;
+    editor.setFile('', '');
+    $('editor').hidden = false;
     note.hidden = true;
   } else if (isTextName(project.active) || isText(bytes)) {
-    editor.disabled = false;
-    editor.hidden = false;
+    $('editor').hidden = false;
     note.hidden = true;
-    editor.value = textDecoder.decode(bytes);
+    editor.setFile(project.active, textDecoder.decode(bytes));
   } else {
-    editor.hidden = true;
+    $('editor').hidden = true;
     note.hidden = false;
     note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
 }
 
 let saveTimer = 0;
-$('editor').addEventListener('input', () => {
+function editorChanged(text) {
   if (!project.active) return;
-  project.files[project.active] = textEncoder.encode($('editor').value);
+  project.files[project.active] = textEncoder.encode(text);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
-});
-$('editor').addEventListener('keydown', (event) => {
-  // Insert spaces for Tab: YAML forbids tabs for indentation.
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    const el = event.target;
-    const { selectionStart: s, selectionEnd: e } = el;
-    el.setRangeText('  ', s, e, 'end');
-    el.dispatchEvent(new Event('input'));
-  }
-});
+}
 $('scene-select').onchange = (e) => {
   project.scene = e.target.value;
   saveProject();
@@ -677,15 +670,25 @@ function extraArgs() {
   return out;
 }
 
+// Located errors of the current action (startAction() at each user action).
+let actionErrors = [];
+function startAction() {
+  actionErrors = [];
+}
+
 async function solstice(label, args, outputs) {
   if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
   logLine(`$ solstice ${args.join(' ')}`, 'cmd');
   status(`${label}…`);
+  const stderr = [];
   current = runSolstice({
     files: project.files,
     args,
     outputs,
-    onLine: (stream, line) => logLine(line, stream === 'stderr' ? 'err' : ''),
+    onLine: (stream, line) => {
+      if (stream === 'stderr') stderr.push(line);
+      logLine(line, stream === 'stderr' ? 'err' : '');
+    },
   });
   const result = await current.promise;
   current = null;
@@ -693,13 +696,40 @@ async function solstice(label, args, outputs) {
     `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
     result.code ? 'err' : 'ok',
   );
+  // Errors located in project files: marked in the editor, those of every
+  // invocation of the action (geometry, simulation, paths…) until the next
+  // action; the first one of a failed invocation opened.
+  const errors = parseSolsticeErrors(stderr.join('\n')).filter((e) =>
+    Object.hasOwn(project.files, e.file),
+  );
+  actionErrors.push(...errors);
+  editor.showErrors(actionErrors);
   if (result.code !== 0) {
+    const [first] = errors;
+    if (first) {
+      showError(first);
+      throw new Error(`${first.file}:${first.line}:${first.column}: ${first.message}`);
+    }
     throw new Error(`solstice failed (exit code ${result.code}), see the log.`);
   }
   return result;
 }
 
+/** Open the file of a Solstice error at its line, the editor visible. */
+function showError(error) {
+  if (project.active !== error.file) {
+    project.active = error.file;
+    refreshFileUi();
+  }
+  if (document.querySelector('.layout').dataset.focus === 'run') {
+    // Shown, not remembered: the user's layout choice stays.
+    setLayout(COMPACT.matches ? 'editor' : 'both', { remember: false });
+  }
+  editor.goTo(error.line, error.column);
+}
+
 async function runGeometryPreview() {
+  startAction();
   try {
     const dirs = firstSunArgs(readSun().args);
     const result = await solstice(
@@ -741,6 +771,7 @@ function reportError(err) {
 $('btn-stop').onclick = () => current?.cancel();
 
 $('btn-run').onclick = async () => {
+  startAction();
   setBusy(true);
   log.textContent = '';
   try {
@@ -954,6 +985,7 @@ $('btn-camera').onclick = () => {
 };
 
 $('btn-render').onclick = async () => {
+  startAction();
   setBusy(true);
   try {
     const sun = readSun();
@@ -1043,6 +1075,7 @@ start();
 
 // Exposed for automated tests and debugging.
 window.solsticeWeb = {
+  editor,
   project,
   viewer,
   runSolstice,

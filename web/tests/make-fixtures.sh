@@ -24,3 +24,20 @@ $solstice -n 500 -L 43.605,1.445 -A psa -T 2026-06-21T08:00:00 -T 2026-06-21T12:
 $solstice -D 180,45 -g format=obj:split=object "$scene" > "$out/geometry.obj"
 $solstice -n 5 -D 180,45 -p default "$scene" > "$out/paths.vtk"
 $solstice -D 180,45 -D 90,60 -r img=8x6:spp=1 "$scene" > "$out/render.ppm"
+# Error messages ("file:line:column: message", "<tab>by file:line:column"),
+# on broken copies of the tower plant example; stderr only.
+tmp=$(mktemp -d)
+cp tower-plant.yaml tower-plant_receiver.yaml "$tmp"
+: > "$out/solstice-errors.txt"
+for edit in 's/dni: 900/dni 900/' 's/dni: 900/dnii: 900/' 's/dni: 900/dni: abc/' 's/^    dni/\tdni/'; do
+  sed "$edit" tower-plant.yaml > "$tmp/tower-plant.yaml"
+  (cd "$tmp" && $solstice -n 10 -D 270,55 -R tower-plant_receiver.yaml tower-plant.yaml \
+    > /dev/null 2>> "$out/solstice-errors.txt") || true
+done
+cp tower-plant.yaml "$tmp"
+sed 's/per_primitive/per_primitiv/' tower-plant_receiver.yaml > "$tmp/r.yaml"
+(cd "$tmp" && $solstice -n 10 -D 270,55 -R r.yaml tower-plant.yaml \
+  > /dev/null 2>> "$out/solstice-errors.txt") || true
+(cd "$tmp" && $solstice -n 10 -D 270,55 -R missing.yaml tower-plant.yaml \
+  > /dev/null 2>> "$out/solstice-errors.txt") || true
+rm -r "$tmp"

@@ -388,3 +388,33 @@ export function parsePpm(text) {
 export function parseRendering(text) {
   return splitBySun(text).map(({ sun, lines }) => ({ sun, image: parsePpm(lines.join('\n')) }));
 }
+
+/**
+ * Error locations in Solstice's standard error: "file:line:column: message",
+ * then one "<tab>by file:line:column" line per enclosing YAML node (outermost
+ * last). Lines and columns are 1-based. Other lines (e.g. "Could not open
+ * the list of receivers `missing.yaml'.") have no location and are left out.
+ * Returns [{ file, line, column, message, by: [{ file, line, column }] }].
+ */
+export function parseSolsticeErrors(text) {
+  const errors = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\r$/, '');
+    const by = /^\s+by (.+):(\d+):(\d+)$/.exec(line);
+    if (by) {
+      errors.at(-1)?.by.push({ file: by[1], line: Number(by[2]), column: Number(by[3]) });
+      continue;
+    }
+    const m = /^(\S[^:]*):(\d+):(\d+): (.+)$/.exec(line);
+    if (m) {
+      errors.push({
+        file: m[1],
+        line: Number(m[2]),
+        column: Number(m[3]),
+        message: m[4],
+        by: [],
+      });
+    }
+  }
+  return errors;
+}

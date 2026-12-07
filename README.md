@@ -25,6 +25,8 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   receiver **flux maps** (`per_primitive`) and of sampled **radiative paths**
   (`-p`). Flux maps are saved as PNG (map, colour bar in W/m², size) or CSV
   (one row per triangle).
+- **Editor** (CodeMirror): YAML highlighting, line numbers, search; YAML
+  syntax warnings while typing, Solstice's errors marked on their line.
 - **Share links**: the whole project compressed in the URL fragment, nothing
   sent to a server.
 - **Image rendering** (`-r`): ray casting (`draft`) or Monte Carlo path tracing
@@ -115,7 +117,8 @@ and the page reloads once on first visit.
 See [docs/ROADMAP.md](docs/ROADMAP.md) and
 [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md). In short: 4 GB memory cap
 (wasm32), files referenced by the scene must be imported with the same
-relative path, plain-text editor without YAML validation.
+relative path; the editor checks YAML syntax only, Solstice checks the rest
+at each run (its errors are then marked on their lines).
 
 ## License
 

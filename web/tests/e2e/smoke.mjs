@@ -214,9 +214,9 @@ try {
   // how to get a map. The beam-down example is still loaded.
   await page.click('.file-tab[title="beam_down_receiver.yaml"]');
   await page.evaluate(() => {
-    const editor = document.querySelector('#editor');
-    editor.value = editor.value.replace(/, per_primitive: \w+/g, '');
-    editor.dispatchEvent(new Event('input'));
+    const { view } = window.solsticeWeb.editor;
+    const text = view.state.doc.toString().replace(/, per_primitive: \w+/g, '');
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
   });
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
   await page.click('#btn-run');
@@ -434,6 +434,65 @@ try {
   await page.fill('#sun-tz', 'UTC');
   await page.selectOption('#sun-algo', 'spa');
   console.log('ok local times and solar noon');
+
+  // Editor (CodeMirror): typed text reaches the project, YAML highlighting
+  // and line numbers; a Solstice error is located in the editor (file, line,
+  // marker), and cleared once the file is fixed.
+  await page.selectOption('#sun-mode', 'direction');
+  await page.selectOption('#example-select', 'tower-plant');
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.click('.layout-switch button[data-focus="both"]');
+  assert.ok((await page.locator('#editor .cm-lineNumbers .cm-gutterElement').count()) > 10);
+  assert.ok((await page.locator('#editor .cm-line span[class]').count()) > 10, 'highlighting');
+  const dniLine = await page.evaluate(() => {
+    const { view } = window.solsticeWeb.editor;
+    const line =
+      view.state.doc
+        .toString()
+        .split('\n')
+        .findIndex((l) => /^\s+dni:/.test(l)) + 1;
+    const { from, text } = view.state.doc.line(line);
+    const at = from + text.indexOf('dni:') + 3;
+    view.dispatch({ selection: { anchor: at, head: at + 1 } }); // the colon
+    view.focus();
+    return line;
+  });
+  await page.keyboard.type(' ='); // "dni =": no longer a key
+  await page.waitForFunction(() =>
+    /dni =/.test(new TextDecoder().decode(window.solsticeWeb.project.files['tower-plant.yaml'])),
+  );
+  // From the 3D & results layout: the error shows the editor, without
+  // changing the remembered layout.
+  await page.click('.layout-switch button[data-focus="run"]');
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /Error/.test(document.querySelector(sel).textContent),
+    STATUS,
+    { timeout: 120000 },
+  );
+  const message = await page.textContent(STATUS);
+  assert.match(message, new RegExp(`tower-plant\\.yaml:${dniLine + 1}:\\d+: `), message);
+  await page.waitForSelector('#editor .cm-lintRange-error');
+  assert.deepEqual(
+    await page.evaluate(() => [
+      document.querySelector('.layout').dataset.focus,
+      localStorage.getItem('solstice-web-layout'),
+    ]),
+    ['both', 'run'],
+  );
+  assert.equal(
+    await page.evaluate(() => {
+      const { view } = window.solsticeWeb.editor;
+      return view.state.doc.lineAt(view.state.selection.main.head).number;
+    }),
+    dniLine + 1,
+    'cursor on the reported line',
+  );
+  await page.keyboard.press('Control+z'); // undo the edit: valid again
+  await page.waitForSelector('#editor .cm-lintRange-error', { state: 'detached' });
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done/);
+  console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
 
   assert.deepEqual(errors, []);
 } finally {
