@@ -58,14 +58,15 @@ async function pipe(bytes, stream, limit = Infinity) {
   return out;
 }
 
-/** A project file path: relative, "/" separators, no ".." component. */
+/**
+ * A project file path: relative, "/" separators, no empty, "." or ".."
+ * component, so that two different paths never name the same file.
+ */
 export function isSafePath(path) {
   return (
     typeof path === 'string' &&
-    path !== '' &&
-    !path.startsWith('/') &&
     !path.includes('\\') &&
-    !path.split('/').includes('..')
+    path.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
   );
 }
 

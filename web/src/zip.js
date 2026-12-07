@@ -154,11 +154,13 @@ export async function readZip(bytes, { maxBytes = 256 * 1024 * 1024 } = {}) {
   if (count === 0xffff || at === 0xffffffff) throw new Error('ZIP64 files are not supported');
 
   const decoder = new TextDecoder();
+  const corrupt = (what) => new Error(`corrupt zip file (${what})`);
+  const names = new Set();
   const files = [];
   let total = 0;
   for (let k = 0; k < count; k += 1) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50) {
-      throw new Error('corrupt zip file (central directory)');
+      throw corrupt('central directory');
     }
     const flags = view.getUint16(at + 8, true);
     const method = view.getUint16(at + 10, true);
@@ -181,11 +183,14 @@ export async function readZip(bytes, { maxBytes = 256 * 1024 * 1024 } = {}) {
     if (total > maxBytes) {
       throw new Error(`zip file expands beyond ${Math.round(maxBytes / 1048576)} MB`);
     }
-    if (view.getUint32(localAt, true) !== 0x04034b50) {
-      throw new Error(`corrupt zip file (${name})`);
+    if (names.has(name)) throw new Error(`duplicate entry ${JSON.stringify(name)} in the zip`);
+    names.add(name);
+    if (localAt + 30 > bytes.length || view.getUint32(localAt, true) !== 0x04034b50) {
+      throw corrupt(name);
     }
     const dataAt =
       localAt + 30 + view.getUint16(localAt + 26, true) + view.getUint16(localAt + 28, true);
+    if (dataAt + compressedSize > bytes.length) throw corrupt(`${name}: truncated`);
     const data = bytes.subarray(dataAt, dataAt + compressedSize);
     let content;
     if (method === 0) content = data.slice();
@@ -193,11 +198,11 @@ export async function readZip(bytes, { maxBytes = 256 * 1024 * 1024 } = {}) {
       try {
         content = await pipe(data, new DecompressionStream('deflate-raw'), size);
       } catch {
-        throw new Error(`corrupt zip file (${name}: invalid compressed data)`);
+        throw corrupt(`${name}: invalid compressed data`);
       }
     } else throw new Error(`${name}: compression method ${method} is not supported`);
     if (content.length !== size || crc32(content) !== crc) {
-      throw new Error(`corrupt zip file (${name}: size or CRC mismatch)`);
+      throw corrupt(`${name}: size or CRC mismatch`);
     }
     files.push({ name, bytes: content });
   }

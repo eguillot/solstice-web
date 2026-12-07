@@ -509,12 +509,14 @@ try {
   await page.selectOption('#example-select', 'beam-down');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#realisations', '1000');
+  await page.fill('#extra', '-I 950'); // not in the saved project: must not leak into it
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
   page.once('dialog', (dialog) => dialog.accept());
   await page.setInputFiles('#file-input', zipPath);
   await waitStatus(page, /Geometry loaded/);
   assert.deepEqual(await projectFiles(page), savedFiles);
   assert.equal(await page.inputValue('#realisations'), '12345');
+  assert.equal(await page.inputValue('#extra'), '');
   assert.equal(await page.inputValue('#scene-select'), 'tower-plant.yaml');
   assert.equal(await page.inputValue('#receivers-select'), 'tower-plant_receiver.yaml');
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);

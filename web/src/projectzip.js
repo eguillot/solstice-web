@@ -3,10 +3,12 @@
 // roles, the active file and the run options (as in share links, ADR 0007).
 // Any zip of Solstice files opens too: without a manifest, the roles are
 // guessed. Pure, no DOM.
-import { SHARE_VERSION, isSafePath } from './share.js';
+import { isSafePath } from './share.js';
 import { createZip, readZip } from './zip.js';
 
 export const MANIFEST = 'solstice-web-project.json';
+/** Version of the manifest's fields; independent of the share link format. */
+export const MANIFEST_VERSION = 1;
 
 /** Zip bytes of a project ({ files, scene, receivers, active }) and its run options. */
 export async function projectToZip(project, options = {}, { date } = {}) {
@@ -14,7 +16,7 @@ export async function projectToZip(project, options = {}, { date } = {}) {
     throw new Error(`a project file is named ${MANIFEST}, which the zip needs for itself`);
   }
   const manifest = {
-    v: SHARE_VERSION,
+    v: MANIFEST_VERSION,
     scene: project.scene,
     receivers: project.receivers,
     active: project.active,
@@ -72,7 +74,7 @@ export async function projectFromZip(bytes) {
     } catch {
       throw new Error(`invalid ${MANIFEST}`);
     }
-    if (manifest?.v !== SHARE_VERSION) {
+    if (manifest?.v !== MANIFEST_VERSION) {
       throw new Error(`unsupported ${MANIFEST} version ${manifest?.v}`);
     }
     return {

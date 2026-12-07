@@ -149,10 +149,22 @@ function ianaUtcTimes() {
 // Notice for the next status (applyRunOptions runs before the geometry preview).
 let pendingNotice = '';
 
+// The form's own values, before any project: what a run option missing from
+// a saved project, link or zip falls back to.
+const DEFAULT_RUN_OPTIONS = Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
+
+/**
+ * Set the run options of a project (saved, share link, zip): every option
+ * from the defaults first, so that none is left over from the project open
+ * before, then the given ones, empty strings included.
+ */
 function applyRunOptions(options) {
-  for (const k of RUN_OPTIONS)
-    if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
-  if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
+  for (const k of RUN_OPTIONS) {
+    const value = options?.[k];
+    $(k).value = typeof value === 'string' ? value : DEFAULT_RUN_OPTIONS[k];
+    // A select given a value it does not offer is left empty: default.
+    if ($(k).tagName === 'SELECT' && !$(k).value) $(k).value = DEFAULT_RUN_OPTIONS[k];
+  }
   updateSunMode();
   // Saved UTC times come from localStorage or a share link: validated.
   const saved = options?.['sun-times-utc'];

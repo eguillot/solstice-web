@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { crc32, createZip, readZip } from '../src/zip.js';
-import { MANIFEST, projectFromZip, projectToZip } from '../src/projectzip.js';
+import { MANIFEST, MANIFEST_VERSION, projectFromZip, projectToZip } from '../src/projectzip.js';
+import { SHARE_VERSION, isSafePath } from '../src/share.js';
 
 const bytes = (text) => new TextEncoder().encode(text);
 const text = (b) => new TextDecoder().decode(b);
@@ -55,6 +56,28 @@ test('zip: corrupt, truncated and oversized files are refused', async () => {
   bad[30 + 5 + 2] ^= 0xff; // in the deflated data of a.txt
   await assert.rejects(readZip(bad), /corrupt zip file \(a\.txt/);
   await assert.rejects(readZip(zip, { maxBytes: 10 }), /expands beyond/);
+  // Offsets past the end of the file (crafted or cut in the middle): a clear
+  // message, not a RangeError.
+  const far = zip.slice();
+  const cd = far.length - 22 - (46 + 5);
+  new DataView(far.buffer).setUint32(cd + 42, 1e6, true); // local header offset
+  await assert.rejects(readZip(far), /corrupt zip file \(a\.txt\)/);
+  const long = zip.slice();
+  new DataView(long.buffer).setUint32(cd + 20, 1e6, true); // compressed size
+  await assert.rejects(readZip(long), /corrupt zip file \(a\.txt: truncated\)/);
+});
+
+test('zip: duplicate names and ambiguous paths are refused', async () => {
+  const twice = await createZip([
+    { name: 'a.yaml', bytes: bytes('1') },
+    { name: 'a.yaml', bytes: bytes('2') },
+  ]);
+  await assert.rejects(readZip(twice), /duplicate entry "a\.yaml"/);
+  for (const path of ['', '/a', 'a//b', './a', 'a/./b', 'a/', '../a', 'a\\b']) {
+    assert.equal(isSafePath(path), false, path);
+  }
+  assert.equal(isSafePath('assets/mesh.stl'), true);
+  assert.equal(isSafePath('.hidden/a..b.yaml'), true);
 });
 
 test('project zip: round trip with the manifest', async () => {
@@ -74,6 +97,9 @@ test('project zip: round trip with the manifest', async () => {
   assert.ok(names.includes(MANIFEST));
   const back = await projectFromZip(zip);
   assert.equal(back.manifest, true);
+  const manifest = JSON.parse(text((await readZip(zip)).find((e) => e.name === MANIFEST).bytes));
+  assert.equal(manifest.v, MANIFEST_VERSION); // its own version, not the share link's
+  assert.equal(typeof SHARE_VERSION, 'number');
   assert.deepEqual(Object.keys(back.files).sort(), Object.keys(project.files).sort());
   assert.deepEqual(Array.from(back.files['assets/mesh.stl']), [0, 1, 2, 255]);
   assert.equal(back.scene, project.scene);

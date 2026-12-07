@@ -91,6 +91,10 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Opening a share link in a tab with a project kept that project's run
+  options where the link had empty ones (e.g. *Options*): every option is now
+  reset to its default first.
+
 - *Fit view* and the double-click no longer keep turning after a flick of
   the view (inertia of the damped controls).
 
