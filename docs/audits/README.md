@@ -8,4 +8,4 @@ the source of truth if the project leaves GitHub.
 
 | Audit | Revision | Findings |
 | --- | --- | --- |
-| [2026-12](2026-12-audit.md) | `ebe3fbb` | 2 high, 7 medium, 6 low |
+| [2026-12](2026-12-audit.md) | `ebe3fbb` | 2 high, 7 medium, 6 low; milestone [Audit 2026-12](https://github.com/eguillot/solstice-web/milestone/1) |
