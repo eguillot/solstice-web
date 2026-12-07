@@ -1,5 +1,6 @@
 import './style.css';
 import { createEditor } from './editor.js';
+import { createProgress, progressLabel, sunBlockCount } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
@@ -747,22 +748,53 @@ function startAction() {
   actionErrors = [];
 }
 
-async function solstice(label, args, outputs) {
+/**
+ * Run solstice once. With `stdoutFile`, its standard output is the result
+ * file (instead of -o): its "#--- Sun" headers then show the progress, one
+ * block per sun position (progress.js).
+ */
+async function solstice(label, args, outputs, { stdoutFile } = {}) {
   if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
-  logLine(`$ solstice ${args.join(' ')}`, 'cmd');
+  logLine(`$ solstice ${args.join(' ')}${stdoutFile ? ` > ${stdoutFile}` : ''}`, 'cmd');
   status(`${label}…`);
   const stderr = [];
+  const progress = stdoutFile ? createProgress(sunBlockCount(args), performance.now()) : null;
+  const showProgress = () => {
+    const state = progress.state(performance.now());
+    const bar = $('progress-bar');
+    // One block: no fraction to show, an indeterminate bar.
+    if (state.total > 1) bar.value = state.fraction;
+    else bar.removeAttribute('value');
+    $('progress-text').textContent = progressLabel(state);
+  };
+  let timer = 0;
+  if (progress) {
+    showProgress();
+    $('progress').hidden = false;
+    timer = setInterval(showProgress, 500);
+  }
   current = runSolstice({
     files: project.files,
     args,
     outputs,
+    stdoutFile,
     onLine: (stream, line) => {
       if (stream === 'stderr') stderr.push(line);
       logLine(line, stream === 'stderr' ? 'err' : '');
     },
+    onBlock: () => {
+      progress?.block(performance.now());
+      if (progress) showProgress();
+    },
   });
-  const result = await current.promise;
-  current = null;
+  let result;
+  try {
+    result = await current.promise;
+  } finally {
+    clearInterval(timer);
+    $('progress').hidden = true;
+    current = null;
+  }
   logLine(
     `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
     result.code ? 'err' : 'ok',
@@ -880,12 +912,10 @@ $('btn-run').onclick = async () => {
         ...dirs,
         ...receivers,
         ...extra,
-        '-o',
-        'simulation.txt',
-        '-f',
         project.scene,
       ],
-      ['simulation.txt'],
+      [],
+      { stdoutFile: 'simulation.txt' },
     );
     const text = sim.files['simulation.txt'] ?? '';
     const results = parseSimulation(text);
@@ -1073,18 +1103,9 @@ $('btn-render').onclick = async () => {
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
     const res = await solstice(
       'Rendering',
-      [
-        ...threads,
-        ...dirs,
-        ...extraArgs(),
-        '-r',
-        opts.join(':'),
-        '-o',
-        'render.ppm',
-        '-f',
-        project.scene,
-      ],
-      ['render.ppm'],
+      [...threads, ...dirs, ...extraArgs(), '-r', opts.join(':'), project.scene],
+      [],
+      { stdoutFile: 'render.ppm' },
     );
     const images = parseRendering(res.files['render.ppm'] ?? '');
     const sunNote = annotate(images, sun);

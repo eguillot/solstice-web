@@ -535,6 +535,30 @@ try {
   ]);
   console.log(`ok project zip: saved and opened again, zipped folder with guessed roles`);
 
+  // Progress of a long run: blocks done out of the sun positions, elapsed
+  // time and time left, from Solstice's "#--- Sun" headers; hidden at the end.
+  // The results are read from the standard output: same numbers as with -o.
+  await page.selectOption('#example-select', 'heliostat-field');
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.fill('#sun', '180,45;90,60;200,30');
+  await page.fill('#realisations', '400000');
+  await page.fill('#paths', '0');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    () =>
+      /^[12]\/3 sun positions · \d+:\d\d elapsed · about \d+:\d\d left$/.test(
+        document.querySelector('#progress-text').textContent,
+      ),
+    null,
+    { timeout: 120000 },
+  );
+  assert.equal(await page.locator('#progress').isVisible(), true);
+  await waitStatus(page, /Simulation done/);
+  assert.equal(await page.locator('#progress').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.solsticeWeb.lastSimulation.results.length), 3);
+  console.log('ok progress: sun positions done, time left');
+
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

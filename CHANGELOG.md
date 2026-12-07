@@ -8,6 +8,12 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Progress of a simulation or rendering in the status bar: sun positions done
+  out of the total, elapsed time and time left, from the block headers
+  Solstice writes when it starts each sun position (it prints nothing within
+  one). Their results are now read from Solstice's standard output instead of
+  `-o` (the same text); the log shows `> simulation.txt`.
+
 - *Save .zip* downloads the whole project as a zip file: its files at their
   paths and `solstice-web-project.json` (scene and receivers roles, active
   file, run options). *Import* of a zip opens it as the project; a zipped

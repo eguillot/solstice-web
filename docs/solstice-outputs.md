@@ -32,6 +32,11 @@ the vector (`sunAngles()`); a block whose sun is below the horizon (elevation
 
 `splitBySun()` cuts the output on both kinds of lines.
 
+Solstice writes a block's header line when it **starts** that computation,
+and the rest of the block when it ends it (output buffered by line on
+stdout): a new header means the previous block is done. The app uses this for
+its progress bar (`progress.js`); there is no finer progress within a block.
+
 ## Simulation (default mode)
 
 ```

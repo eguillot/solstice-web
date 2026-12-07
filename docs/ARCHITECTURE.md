@@ -26,7 +26,7 @@ arguments:
 │  │  solstice.mjs / solstice.wasm  (PROXY_TO_PTHREAD: main() runs in a pthread)   │           │
 │  │    └─ pthreads = nested Workers on one SharedArrayBuffer:                     │           │
 │  │         OpenMP threads (Monte Carlo loops), Embree tasking threads (BVH)      │           │
-│  │  onExit → read -o output file(s) → postMessage                                │           │
+│  │  onExit → read -o output file(s) or collected stdout → postMessage            │           │
 │  └──────────────────────────────────────────────────────────────────────────────┘           │
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -67,16 +67,29 @@ invocation (ADR 0004). Cancelling a run is `worker.terminate()`.
    workers relative to its own URL);
 2. in `preRun`, writes every project file under `/project` (subdirectories
    included, so a scene can reference `assets/room.stl`) and `chdir`s there;
-3. streams stdout/stderr lines to the page;
-4. in `onExit`, reads the requested output files (`-o …`) and posts them.
+3. streams stdout/stderr lines to the page, or, when the run asks for its
+   standard output as a result file (`stdoutFile`), keeps stdout and posts
+   only its `#--- Sun` block headers, which drive the progress bar;
+4. in `onExit`, reads the requested output files (`-o …`), adds the collected
+   stdout if asked, and posts them.
+
+**Progress** (`progress.js`): Solstice prints nothing during a computation,
+but it writes a `#--- Sun` header when it starts each sun direction or time
+(one computation per `-D` or `-T`). The simulation and the rendering
+therefore read their results from stdout rather than `-o` (byte for byte the
+same text), and the status bar shows the sun positions done out of the total,
+the elapsed time and, after the first one, an estimate of the time left. A
+single sun position only gets the elapsed time. Results are untouched: the
+realisations are never split into chunks, which would change the random
+streams.
 
 ## Run sequences (main.js)
 
 | Button | Invocations |
 | --- | --- |
 | example load / project restore | `-D <first> -g format=obj:split=object -o geometry.obj` |
-| **Simulate** | geometry dump (as above), then `-t T -n N -D … -R rcv -o simulation.txt`, then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
-| **Render** | `-t T -D … -r img=WxH:spp=S:rmode=M[:camera] -o render.ppm` |
+| **Simulate** | geometry dump (as above), then `-t T -n N -D … -R rcv` (stdout, progress), then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
+| **Render** | `-t T -D … -r img=WxH:spp=S:rmode=M[:camera]` (stdout, progress) |
 
 In the *Location & time* sun mode with a Solstice algorithm (`psa`, `meeus`),
 `-D …` is replaced by `-A algo -L lat,lon -T t1 -T t2 …` (only the first time
