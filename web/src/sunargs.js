@@ -1,6 +1,7 @@
 // Command line arguments positioning the sun (-D, or -A -L -T), built from
 // the run panel inputs and validated before Solstice sees them. Pure
 // functions, no DOM. See docs/sun-position.md.
+import { localToUtc, parseTimeZone } from './localtime.js';
 import { solarPosition, solsticeDirection } from './spa.js';
 
 const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
@@ -56,12 +57,40 @@ export function parseUtcTimes(text) {
   return times;
 }
 
+/**
+ * Times typed in a time zone (see localtime.js parseTimeZone): returns
+ * { zone, times: [{ local, utc }] }, in the order typed. `zone` is the label
+ * of the time zone ("UTC", "UTC+02:00", "Europe/Paris").
+ */
+export function parseLocalTimes(text, timeZone = 'UTC') {
+  const tz = parseTimeZone(timeZone);
+  return {
+    zone: tz.label,
+    times: parseUtcTimes(text).map((local) => ({ local, utc: localToUtc(local, tz) })),
+  };
+}
+
 /** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the positions. */
-export function locationTimeArgs(location, times, algorithm) {
+export function locationTimeArgs(location, times, algorithm, timeZone = 'UTC') {
   if (!['psa', 'meeus'].includes(algorithm)) throw new Error(`Unknown algorithm "${algorithm}"`);
   const args = ['-A', algorithm, '-L', parseLocation(location)];
-  for (const t of parseUtcTimes(times)) args.push('-T', t);
+  for (const t of parseLocalTimes(times, timeZone).times) args.push('-T', t.utc);
   return args;
+}
+
+/**
+ * Give blocks positioned from times typed in a time zone their local time
+ * back, in place: sun.local = { time, zone }, for each block whose UTC time
+ * (sun.time) is one of `times` ([{ local, utc }]). Nothing to do in UTC.
+ */
+export function annotateLocalTimes(blocks, { zone, times }) {
+  if (zone === 'UTC') return blocks;
+  const byUtc = new Map(times.map((t) => [t.utc, t.local]));
+  for (const block of blocks) {
+    const local = block.sun?.time && byUtc.get(block.sun.time);
+    if (local) block.sun.local = { time: local, zone };
+  }
+  return blocks;
 }
 
 /** Arguments for the first sun position only (geometry dump, paths). */
@@ -103,12 +132,12 @@ export function parseDeltaUT1(text) {
 export function spaPlan(
   location,
   times,
-  { deltaUT1 = 0, refraction = true, pressure, temperature, elevation } = {},
+  { deltaUT1 = 0, refraction = true, timeZone = 'UTC', pressure, temperature, elevation } = {},
 ) {
   const [latitude, longitude] = parseLocation(location).split(',').map(Number);
   const suns = [];
   const night = [];
-  for (const time of parseUtcTimes(times)) {
+  for (const { utc: time } of parseLocalTimes(times, timeZone).times) {
     const p = solarPosition({
       date: new Date(`${time}Z`),
       latitude,

@@ -75,7 +75,12 @@ function parseSunHeader(line) {
 /** Short human readable name of a sun block. */
 export function sunLabel(sun) {
   if (sun.time) {
-    return `${sun.time.replace('T', ' ')} UTC (elevation ${sun.elevation.toFixed(2)}°, azimuth ${sun.compass.toFixed(2)}° from north)`;
+    const angles = `elevation ${sun.elevation.toFixed(2)}°, azimuth ${sun.compass.toFixed(2)}° from north`;
+    if (sun.local) {
+      // Typed in a time zone (sunargs annotateLocalTimes): local first.
+      return `${sun.local.time.replace('T', ' ')} ${sun.local.zone} (${sun.time.slice(11)} UTC, ${angles})`;
+    }
+    return `${sun.time.replace('T', ' ')} UTC (${angles})`;
   }
   return `${sun.azimuth}°, ${sun.elevation}°`;
 }

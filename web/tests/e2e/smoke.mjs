@@ -295,6 +295,41 @@ try {
   await page.selectOption('#sun-refraction', 'on');
   console.log('ok location and time (spa, no refraction)');
 
+  // Times typed in a time zone, computed by Solstice (psa): Solstice gets UTC,
+  // the results show the local time first.
+  await page.fill('#sun-tz', 'Europe/Paris');
+  await page.fill('#sun-times', '2026-06-21T10:00 2026-06-21T14:00');
+  await page.selectOption('#sun-algo', 'psa');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  const localSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.local?.time]),
+  );
+  assert.deepEqual(localSuns, [
+    ['2026-06-21T08:00:00', '2026-06-21T10:00:00'],
+    ['2026-06-21T12:00:00', '2026-06-21T14:00:00'],
+  ]);
+  assert.match(
+    await page.locator('#res-sun option').nth(1).innerText(),
+    /^2026-06-21 14:00:00 Europe\/Paris \(12:00:00 UTC/,
+  );
+  // Solar noon of the date, in that time zone.
+  await page.click('#btn-noon');
+  assert.equal(await page.inputValue('#sun-times'), '2026-06-21T13:56:02');
+  await page.fill('#sun-times', '2026-12-21'); // a plain date
+  await page.click('#btn-noon');
+  assert.equal(await page.inputValue('#sun-times'), '2026-12-21T12:52:17');
+  await page.fill('#sun-tz', 'Mars/Olympus');
+  await page.click('#btn-noon');
+  await page.waitForFunction(
+    (sel) => /Unknown time zone/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.fill('#sun-tz', 'UTC');
+  await page.selectOption('#sun-algo', 'spa');
+  console.log('ok local times and solar noon');
+
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

@@ -139,10 +139,27 @@
           <label
             data-sun="time"
             class="grow"
-            title='One or more times in UTC, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";" (-T). One computation per time.'
+            title='One or more times in the time zone below, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";". One computation per time.'
           >
-            Times (UTC)
-            <input id="sun-times" value="2026-06-21T12:00" />
+            Times
+            <span class="inline">
+              <input id="sun-times" value="2026-06-21T12:00" />
+              <button
+                type="button"
+                id="btn-noon"
+                title="Replace the times by the solar noon of each of their dates (plain dates such as 2026-06-21 are enough; today if none), at this location, in this time zone"
+              >
+                Solar noon
+              </button>
+            </span>
+          </label>
+          <label
+            data-sun="time"
+            title="Time zone of the times: UTC, a fixed offset (UTC+2, -05:30) or a zone with its daylight saving rules (Europe/Paris). Solstice and the ephemeris get UTC."
+          >
+            Time zone
+            <input id="sun-tz" value="UTC" size="14" list="tz-list" autocomplete="off" />
+            <datalist id="tz-list"></datalist>
           </label>
           <label
             data-sun="time"

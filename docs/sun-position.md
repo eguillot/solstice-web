@@ -21,9 +21,10 @@ line, and writes one output block per computation.
   east and +Y = north** (`scem_sun_position_to_sun_vector`: azimuth from north,
   clockwise). Model the plant in that frame. This is consistent with `-D` when
   +X is east.
-- **`-T`**: UTC, `YYYY-MM-DDThh:mm:ss` (the app also accepts `hh:mm` and adds
-  `:00`). There is no time zone or daylight saving handling: convert local time
-  to UTC first. The app refuses impossible dates and times (`2026-02-30`,
+- **`-T`**: UTC, `YYYY-MM-DDThh:mm:ss`. Solstice has no time zone handling;
+  the app converts the times typed in the *Time zone* field to UTC first (see
+  [Local times](#local-times-and-solar-noon)). The app also accepts `hh:mm`
+  and adds `:00`, and refuses impossible dates and times (`2026-02-30`,
   `24:00`), which JavaScript's `Date` would silently normalise
   (`web/src/sunargs.js`).
 
@@ -116,6 +117,33 @@ out):
   *inaccurate*. The test checks this known offset (hour angle error
   0.3136° + 2.39e-5° per day since J2000), so that an upstream fix shows up.
   Use `spa` or `psa`.
+
+## Local times and solar noon
+
+*Times* are read in the *Time zone* field (`web/src/localtime.js`, saved with
+the run options and share links):
+
+| Time zone | Example | Meaning |
+| --- | --- | --- |
+| `UTC` (default, also empty, `Z`, `GMT`) | `UTC` | times are UTC |
+| fixed offset, ±14 h | `UTC+2`, `+02:00`, `-0530` | local = UTC + offset, all year |
+| IANA zone | `Europe/Paris` | the zone's offsets and daylight saving rules, from the browser (`Intl`) |
+
+- Solstice (`-T`) and the SPA get the UTC times. Results, renderings and file
+  names keep the UTC time; the results and the status line show the local
+  time first: `2026-06-21 14:00:00 Europe/Paris (12:00:00 UTC, …)`.
+- Daylight saving changes: a local time that does not exist (clocks put
+  forward, e.g. `2026-03-29T02:30` in Paris) is refused; a local time that
+  happens twice (clocks put back) is the first one.
+- Time zone rules are those of the browser's ICU data: past changes of a
+  zone's rules are as accurate as that database; a fixed offset avoids any
+  doubt.
+- **Solar noon** (*Solar noon* button): replaces the times by the solar noon
+  of each of their local dates (plain dates such as `2026-06-21` are enough; today if the field is empty or invalid), at
+  the location, in the time zone. Solar noon is the upper transit of the
+  sun's centre across the local meridian, found by Newton iterations on the
+  SPA hour angle: within 1 s of pvlib's `transit_sunrise_sunset`
+  (`web/tests/localtime.test.js`).
 
 ## Sun below the horizon
 

@@ -8,6 +8,10 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Time zone* for the times of *Location & time*: UTC, a fixed offset or an
+  IANA zone (daylight saving rules from the browser); Solstice and the SPA get
+  UTC, the results show the local time first. A *Solar noon* button fills in
+  the solar noon of each date (within 1 s of pvlib).
 - Layout switch in the top bar: *Editor*, *Both* or *3D & results*, to focus
   on one area; remembered in the browser.
 - The legend and controls over the 3D view fold down to a *Legend* button,

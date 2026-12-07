@@ -16,12 +16,17 @@ import {
   annotateSpaBlocks,
   directionArgs,
   firstSunArgs,
+  annotateLocalTimes,
   locationTimeArgs,
+  parseLocalTimes,
+  parseLocation,
+  parseUtcTimes,
   parseDeltaUT1,
   spaPlan,
   sunOptionsIn,
 } from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
+import { parseTimeZone, solarNoons, utcToLocal } from './localtime.js';
 import {
   SHARE_MAX_LENGTH,
   SHARE_PREFIX,
@@ -75,6 +80,7 @@ const RUN_OPTIONS = [
   'sun-location',
   'sun-times',
   'sun-algo',
+  'sun-tz',
   'sun-dut1',
   'sun-refraction',
   'realisations',
@@ -99,6 +105,37 @@ function updateSunMode() {
 }
 $('sun-mode').addEventListener('change', updateSunMode);
 $('sun-algo').addEventListener('change', updateSunMode);
+
+// Time zones offered for the times (the engine's IANA list, when it has one).
+if (Intl.supportedValuesOf) {
+  $('tz-list').append(
+    ...['UTC', ...Intl.supportedValuesOf('timeZone')].map((zone) => new Option(zone)),
+  );
+}
+
+// Solar noon of each date of the times (today if none), in their time zone.
+$('btn-noon').onclick = () => {
+  try {
+    const [latitude, longitude] = parseLocation($('sun-location').value).split(',').map(Number);
+    const tz = parseTimeZone($('sun-tz').value);
+    let times;
+    try {
+      // Plain dates are enough here ("2026-06-21").
+      const text = $('sun-times').value.replace(
+        /(^|[\s;])(\d{4}-\d{2}-\d{2})(?=$|[\s;])/g,
+        '$1$2T12:00',
+      );
+      times = parseUtcTimes(text);
+    } catch {
+      times = [utcToLocal(new Date().toISOString().slice(0, 19), tz)];
+    }
+    $('sun-times').value = solarNoons(times, tz, latitude, longitude).join(' ');
+    saveProject();
+    status(`Solar noon at ${latitude}, ${longitude} (${tz.label}).`);
+  } catch (err) {
+    reportError(err);
+  }
+};
 
 // Layout: both areas, or one of them only (editor / 3D view and results),
 // remembered in this browser.
@@ -467,39 +504,59 @@ function setBusy(busy) {
 
 /**
  * Sun positioning of one action (run, render, preview), read once from the
- * inputs: { args, plan }. args: -D per direction; or, from a location and
- * times, -D per time computed with the SPA, or -A -L -T. plan: the SPA
+ * inputs: { args, plan, times }. args: -D per direction; or, from a location
+ * and times, -D per time computed with the SPA, or -A -L -T. plan: the SPA
  * positions behind the -D (their blocks get their times back from it), null
- * when the user or Solstice positions the sun.
+ * when the user or Solstice positions the sun. times: the times typed and
+ * their UTC equivalents (parseLocalTimes), null for directions.
  */
 function readSun() {
-  if ($('sun-mode').value !== 'time') return { args: directionArgs($('sun').value), plan: null };
+  if ($('sun-mode').value !== 'time') {
+    return { args: directionArgs($('sun').value), plan: null, times: null };
+  }
+  const [location, text, zone] = ['sun-location', 'sun-times', 'sun-tz'].map((id) => $(id).value);
+  const times = parseLocalTimes(text, zone);
   const algo = $('sun-algo').value;
   if (algo !== 'spa') {
-    return {
-      args: locationTimeArgs($('sun-location').value, $('sun-times').value, algo),
-      plan: null,
-    };
+    return { args: locationTimeArgs(location, text, algo, zone), plan: null, times };
   }
-  const plan = spaPlan($('sun-location').value, $('sun-times').value, {
+  const plan = spaPlan(location, text, {
     deltaUT1: parseDeltaUT1($('sun-dut1').value),
     refraction: $('sun-refraction').value !== 'off',
+    timeZone: zone,
   });
   if (!plan.suns.length) {
-    throw new Error(`The sun is below the horizon at every time given (${plan.night.join(', ')}).`);
+    const night = plan.night.map((t) => localLabel(t, times));
+    throw new Error(`The sun is below the horizon at every time given (${night.join(', ')}).`);
   }
-  return { args: plan.args, plan };
+  return { args: plan.args, plan, times };
+}
+
+/** "2026-06-21 14:00:00 Europe/Paris" for a UTC time typed in a time zone. */
+function localLabel(utc, times) {
+  const typed = times?.times.find((t) => t.utc === utc);
+  return times && times.zone !== 'UTC' && typed
+    ? `${typed.local.replace('T', ' ')} ${times.zone}`
+    : utc.replace('T', ' ');
+}
+
+/** When a block's sun was: its time as typed, else its direction. */
+function whenLabel(sun) {
+  if (sun.local) return `${sun.local.time.replace('T', ' ')} ${sun.local.zone}`;
+  return sun.time ? sun.time.replace('T', ' ') : sunLabel(sun);
 }
 
 /**
- * Give the blocks of an SPA run their times back; status text for the times
- * left out (sun below the horizon) and for blocks that did not match.
+ * Give the blocks of a run their times back (SPA plan, local times); status
+ * text for the times left out (sun below the horizon) and for blocks that
+ * did not match.
  */
-function annotate(blocks, plan) {
-  if (!plan) return '';
-  const mismatches = annotateSpaBlocks(blocks, plan.suns);
-  const night = plan.night.length
-    ? ` Skipped, sun below the horizon: ${plan.night.map((t) => t.replace('T', ' ')).join(', ')}.`
+function annotate(blocks, sun) {
+  const mismatches = sun.plan ? annotateSpaBlocks(blocks, sun.plan.suns) : 0;
+  if (sun.times) annotateLocalTimes(blocks, sun.times);
+  if (!sun.plan) return '';
+  const night = sun.plan.night.length
+    ? ` Skipped, sun below the horizon: ${sun.plan.night.map((t) => localLabel(t, sun.times)).join(', ')}.`
     : '';
   const mismatch = mismatches
     ? ` Warning: ${mismatches} result(s) do not match the computed sun directions; their times are not shown.`
@@ -570,7 +627,7 @@ async function runGeometryPreview() {
 function belowHorizonWarning(results) {
   const night = results.filter((r) => r.sun.elevation <= 0);
   if (!night.length) return '';
-  const when = night.map((r) => (r.sun.time ? r.sun.time.replace('T', ' ') : sunLabel(r.sun)));
+  const when = night.map((r) => whenLabel(r.sun));
   return ` Warning: sun below the horizon (${when.join(', ')}): those results are meaningless.`;
 }
 
@@ -633,7 +690,7 @@ $('btn-run').onclick = async () => {
     );
     const text = sim.files['simulation.txt'] ?? '';
     const results = parseSimulation(text);
-    const sunNote = annotate(results, sun.plan);
+    const sunNote = annotate(results, sun);
     lastSimulation = { text, results, elapsed: performance.now() - t0 };
     showResults(0);
 
@@ -796,7 +853,7 @@ $('btn-render').onclick = async () => {
       ['render.ppm'],
     );
     const images = parseRendering(res.files['render.ppm'] ?? '');
-    const sunNote = annotate(images, sun.plan);
+    const sunNote = annotate(images, sun);
     const out = $('render-output');
     out.innerHTML = '';
     for (const { sun, image } of images) {

@@ -292,6 +292,14 @@ input[type='number'] {
 .run-form label.grow input {
   width: 100%;
 }
+.run-form .inline {
+  display: flex;
+  gap: 4px;
+}
+.run-form .inline input {
+  flex: 1;
+  min-width: 12em;
+}
 
 .result-tabs {
   background: var(--panel);
