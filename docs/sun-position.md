@@ -148,8 +148,11 @@ the run options and share links):
   whenever it is reopened (the same principle as rule 1). If this browser's
   rules would give other UTC times, the status line warns, on opening and
   after each run, that the local times shown no longer match the instants
-  used. Editing *Times* or *Time zone* recomputes the UTC times with this
-  browser's rules. The results always show the UTC time next to the local
+  used. This includes a local time that this browser's rules no longer accept
+  (skipped by a new daylight saving rule): its saved instant is still used.
+  Saved UTC times are untrusted input (share links): they are validated like
+  typed times, and an invalid list is ignored with a warning. Editing *Times*
+  or *Time zone* recomputes the UTC times with this browser's rules. The results always show the UTC time next to the local
   one.
 - **Solar noon** (*Solar noon* button): replaces the times by the solar noon
   of each of their local dates (plain dates such as `2026-06-21` are enough; today if the field is empty or invalid), at

@@ -90,6 +90,43 @@ export function locationTimeArgs(
 }
 
 /**
+ * UTC times saved with a project or a share link ("t1 t2 …", untrusted):
+ * validated like typed times. Returns the list, throws when invalid.
+ */
+export function parseSavedUtcTimes(value) {
+  if (typeof value !== 'string' || !value.trim()) throw new Error('No saved UTC times.');
+  const times = parseUtcTimes(value);
+  if (times.join(' ') !== value.trim()) throw new Error(`Invalid saved UTC times "${value}"`);
+  return times;
+}
+
+/**
+ * Times typed in a time zone, pinned to UTC times saved with the project
+ * (repeatability: the instants sent to Solstice do not depend on this
+ * browser's time zone rules). Same shape as parseLocalTimes, plus `rules`:
+ * null when this browser's rules give the same UTC times, else
+ * { utc: [...] } or { error } (a local time they skip, an unknown zone).
+ * Falls back to parseLocalTimes when the saved list does not match the times.
+ */
+export function pinnedLocalTimes(text, timeZone, savedUtc) {
+  const locals = parseUtcTimes(text);
+  if (!Array.isArray(savedUtc) || savedUtc.length !== locals.length) {
+    return { ...parseLocalTimes(text, timeZone), rules: null };
+  }
+  let rules = null;
+  let zone = timeZone.trim();
+  try {
+    const parsed = parseLocalTimes(text, timeZone);
+    zone = parsed.zone;
+    const utc = parsed.times.map((t) => t.utc);
+    if (utc.some((t, i) => t !== savedUtc[i])) rules = { utc };
+  } catch (error) {
+    rules = { error: error.message };
+  }
+  return { zone, times: locals.map((local, i) => ({ local, utc: savedUtc[i] })), rules };
+}
+
+/**
  * Give blocks positioned from times typed in a time zone their local time
  * back, in place: sun.local = { time, zone }, for each block whose UTC time
  * (sun.time) is one of `times` ([{ local, utc }]). Nothing to do in UTC.

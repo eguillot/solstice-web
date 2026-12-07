@@ -21,7 +21,9 @@ import {
   parseDeltaUT1,
   parseLocalTimes,
   parseLocation,
+  parseSavedUtcTimes,
   parseUtcTimes,
+  pinnedLocalTimes,
   spaPlan,
   sunOptionsIn,
 } from './sunargs.js';
@@ -103,35 +105,27 @@ const runOptions = () => ({
 let savedUtc = null; // { text, zone, utc: [...] } from the opened project
 
 /**
- * The times of the inputs (parseLocalTimes), with the saved UTC times when
- * Times and Time zone are those of the opened project. `rulesUtc` lists the
- * UTC times this browser's rules would give, when they differ.
+ * The times of the inputs, with the saved UTC times when Times and Time zone
+ * are those of the opened project (sunargs pinnedLocalTimes), even if this
+ * browser's rules no longer accept them.
  */
 function effectiveTimes(text, zone) {
-  const parsed = parseLocalTimes(text, zone);
-  if (
-    !savedUtc ||
-    savedUtc.text !== text ||
-    savedUtc.zone !== zone ||
-    savedUtc.utc.length !== parsed.times.length
-  ) {
-    return parsed;
+  if (savedUtc && savedUtc.text === text && savedUtc.zone === zone) {
+    return pinnedLocalTimes(text, zone, savedUtc.utc);
   }
-  const differs = parsed.times.some((t, i) => t.utc !== savedUtc.utc[i]);
-  return {
-    ...parsed,
-    times: parsed.times.map((t, i) => ({ ...t, utc: savedUtc.utc[i] })),
-    rulesUtc: differs ? parsed.times.map((t) => t.utc) : null,
-  };
+  return parseLocalTimes(text, zone);
 }
 
 /** Status text when saved UTC times are used instead of this browser's. */
 function savedUtcNote(times) {
-  if (!times?.rulesUtc) return '';
+  if (!times?.rules) return '';
   const fmt = (list) => list.map((t) => t.replace('T', ' ')).join(', ');
+  const rules = times.rules.utc
+    ? `the local times shown would give ${fmt(times.rules.utc)} UTC`
+    : `the local times shown cannot be converted (${times.rules.error})`;
   return (
     ` Warning: the UTC times saved with the project are used (${fmt(times.times.map((t) => t.utc))} UTC);` +
-    ` with this browser's rules for ${times.zone}, the local times shown would give ${fmt(times.rulesUtc)} UTC.`
+    ` with this browser's rules for ${times.zone}, ${rules}.`
   );
 }
 
@@ -156,19 +150,30 @@ function applyRunOptions(options) {
     if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
   if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
   updateSunMode();
+  // Saved UTC times come from localStorage or a share link: validated.
   const saved = options?.['sun-times-utc'];
-  savedUtc =
-    typeof saved === 'string' && /^[\dT:\- ]+$/.test(saved)
-      ? { text: $('sun-times').value, zone: $('sun-tz').value, utc: saved.split(' ') }
-      : null;
+  savedUtc = null;
+  let invalid = '';
+  if (typeof saved === 'string' && saved) {
+    try {
+      savedUtc = {
+        text: $('sun-times').value,
+        zone: $('sun-tz').value,
+        utc: parseSavedUtcTimes(saved),
+      };
+    } catch {
+      invalid = ` Warning: invalid saved UTC times ignored ("${saved.slice(0, 80)}"); the times are converted with this browser's rules.`;
+    }
+  }
   let times = null;
   try {
-    if ($('sun-mode').value === 'time')
+    if ($('sun-mode').value === 'time') {
       times = effectiveTimes($('sun-times').value, $('sun-tz').value);
+    }
   } catch {
     /* invalid inputs: reported when running */
   }
-  pendingNotice = savedUtcNote(times);
+  pendingNotice = invalid + savedUtcNote(times);
 }
 
 /** Show the inputs of the selected way of positioning the sun. */

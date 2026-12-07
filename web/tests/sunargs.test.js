@@ -151,3 +151,35 @@ test('sun args: times in a time zone', async () => {
   assert.equal(utc[0].sun.local, undefined);
   assert.throws(() => parseLocalTimes('2026-03-29T02:30', 'Europe/Paris'), /does not exist/);
 });
+
+test('sun args: UTC times saved with a project', async () => {
+  const { parseSavedUtcTimes, pinnedLocalTimes, spaPlan } = await import('../src/sunargs.js');
+  assert.deepEqual(parseSavedUtcTimes('2026-06-21T12:00:00 2026-12-21T12:00:00'), [
+    '2026-06-21T12:00:00',
+    '2026-12-21T12:00:00',
+  ]);
+  // Untrusted (share links): validated like typed times.
+  for (const bad of ['2026-13-45T99:00:00', '2026-06-21T12:00', '1;2', '', 42]) {
+    assert.throws(() => parseSavedUtcTimes(bad), undefined, String(bad));
+  }
+  // Same rules: nothing to report.
+  const same = pinnedLocalTimes('2026-06-21T14:00', 'Europe/Paris', ['2026-06-21T12:00:00']);
+  assert.equal(same.rules, null);
+  // Other rules (simulated): the saved instants are used, the difference reported.
+  const other = pinnedLocalTimes('2026-06-21T14:00', 'Europe/Paris', ['2026-06-21T13:00:00']);
+  assert.deepEqual(other.times, [{ local: '2026-06-21T14:00:00', utc: '2026-06-21T13:00:00' }]);
+  assert.deepEqual(other.rules, { utc: ['2026-06-21T12:00:00'] });
+  // A local time the current rules skip (clocks put forward) still runs with
+  // its saved instant.
+  const skipped = pinnedLocalTimes('2026-03-29T02:30', 'Europe/Paris', ['2026-03-29T00:30:00']);
+  assert.deepEqual(skipped.times, [{ local: '2026-03-29T02:30:00', utc: '2026-03-29T00:30:00' }]);
+  assert.match(skipped.rules.error, /does not exist/);
+  assert.equal(skipped.zone, 'Europe/Paris');
+  const plan = spaPlan('43.605,1.445', '2026-03-29T02:30', { parsed: skipped });
+  assert.deepEqual(plan.night, ['2026-03-29T00:30:00']); // night in Toulouse, but computed
+  // A saved list that does not match the times is not used.
+  const mismatch = pinnedLocalTimes('2026-06-21T14:00 2026-06-21T15:00', 'Europe/Paris', [
+    '2026-06-21T13:00:00',
+  ]);
+  assert.equal(mismatch.times[0].utc, '2026-06-21T12:00:00');
+});

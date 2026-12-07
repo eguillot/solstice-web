@@ -366,6 +366,14 @@ try {
     ),
     '2026-06-21T14:00:00',
   );
+  // An invalid saved value (hand-edited link or storage) is ignored, with a warning.
+  await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('solstice-web-project-v1'));
+    project['sun-times-utc'] = '2026-13-45T99:00:00';
+    localStorage.setItem('solstice-web-project-v1', JSON.stringify(project));
+  });
+  await page.reload();
+  assert.match(await waitStatus(page, /Geometry loaded/), /invalid saved UTC times ignored/);
   await page.fill('#sun-tz', 'Mars/Olympus');
   await page.click('#btn-noon');
   await page.waitForFunction(
