@@ -31,9 +31,13 @@ Tick a box when the feature lands (with tests and docs).
 - [x] Hide one of the two areas (editor, or 3D view and results) to focus on
       the other: layout switch in the top bar, remembered in the browser
 - [x] Fold the legend and controls over the 3D view
-- [ ] UI usable on iPhone and iPad as well as on computers: touch controls of
-      the 3D view, layout and font sizes for small screens, file import and
-      downloads in Safari iOS, memory limits of the wasm build on mobile
+- [x] UI usable on phones and tablets (checked with touch emulation in
+      Chromium): one area at a time on compact screens, finger-sized controls,
+      16 px fields (no zoom on focus in Safari iOS), safe areas, touch 3D view
+      (one finger turns, two fingers zoom and pan, double tap fits), legend
+      folded by default on phones
+- [ ] Checked on a real iPhone and iPad (Safari iOS): file import, downloads,
+      share link, and the 4 GB shared WebAssembly memory (Q9)
 - [ ] YAML editor with syntax highlighting, line numbers and error locations
       (CodeMirror 6; needs an ADR)
 - [ ] Map `solstice` error messages to editor lines
@@ -70,3 +74,15 @@ Tick a box when the feature lands (with tests and docs).
 - [ ] Relaxed SIMD / wider SIMD paths in Embree when browsers support them
 - [ ] Track upstream Solstice releases (`|Méso|Star>` 2026 Ademe effort)
 - [ ] Upstream the portability patches (Random123, Star-SP, Embree includes)
+
+## M5 — Beyond the browser (long term)
+
+- [ ] Run Solstice on a server as well as in the browser: native `solstice`
+      on the same machine (local helper), on another machine, or on a pool of
+      machines sharing the realisations; same command line, input and output
+      files as the wasm build (ADR 0004), chosen per run in the UI
+- [ ] Scripting API: a third-party script drives the interface, or uses it
+      to show its own work. For instance: aim or stow given heliostats, change
+      the size, position or orientation of receivers and of masks (shutters
+      that control the solar power on a receiver), run, and read the results
+      and flux maps back
