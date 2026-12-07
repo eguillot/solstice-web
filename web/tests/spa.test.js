@@ -58,6 +58,39 @@ test('spa: agrees with pvlib on 440 random cases (11 sites, 2000-2050)', () => {
   assert.ok(worst < 1e-7, `worst ${worst}°`);
 });
 
+test('spa: agrees with JPL Horizons on 132 cases (11 sites, 1990-2026)', () => {
+  // Horizons (JPL DE ephemeris, measured Earth orientation), apparent
+  // topocentric position without refraction, made by make-horizons-fixture.mjs.
+  // The SPA gets the same time scales: measured UT1 - UTC (IERS) and TT - UT1.
+  const { cases } = JSON.parse(
+    readFileSync(new URL('./fixtures/sun-horizons.json', import.meta.url), 'utf8'),
+  );
+  assert.equal(cases.length, 132);
+  const R = Math.PI / 180;
+  for (const c of cases) {
+    const p = solarPosition({
+      date: new Date(`${c.utc}Z`),
+      latitude: c.latitude,
+      longitude: c.longitude,
+      elevation: c.elevation,
+      deltaUT1: c.deltaUT1,
+      deltaT: c.deltaT,
+    });
+    const what = `${c.site} ${c.utc}`;
+    close(p.details.e0, c.airlessElevation, 3e-4, `${what} elevation`);
+    // 1 km from the South pole, polar motion (about 10 m, in Horizons, not in
+    // the SPA) turns the local north by up to 1°: elevation only there.
+    if (Math.abs(c.latitude) > 89) continue;
+    // Angle on the sky between both directions.
+    const [e1, e2] = [p.details.e0 * R, c.airlessElevation * R];
+    const cos =
+      Math.sin(e1) * Math.sin(e2) +
+      Math.cos(e1) * Math.cos(e2) * Math.cos((p.azimuth - c.azimuth) * R);
+    const separation = Math.acos(Math.min(1, cos)) / R;
+    assert.ok(separation <= 6e-4, `${what}: ${separation}° from Horizons`);
+  }
+});
+
 test('spa: ΔT model (Espenak & Meeus polynomials)', () => {
   close(deltaT(2000.5), 64.0, 0.1, '2000');
   close(deltaT(2010.5), 66.9, 0.1, '2010');
