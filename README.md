@@ -86,7 +86,7 @@ node wasm/solstice-node.mjs -D 270,55 -n 100000 -R receivers.yaml scene.yaml
 - [Solstice outputs](docs/solstice-outputs.md): formats parsed by the app and
   their quirks.
 - [Roadmap](docs/ROADMAP.md) · [Open questions](docs/OPEN_QUESTIONS.md) ·
-  [Decisions (ADRs)](docs/decisions/)
+  [Decisions (ADRs)](docs/decisions/) · [Audits](docs/audits/)
 - [Contributing](CONTRIBUTING.md) · [Agent guide](AGENTS.md) ·
   [Changelog](CHANGELOG.md)
 
