@@ -194,8 +194,10 @@ try {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(x) });
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await phone.waitForTimeout(300);
-  assert.notEqual(await shot(), fitted, 'a flick turns the view');
+  // A tap right where the flick ended is not a double tap.
+  await phone.touchscreen.tap(box.x + 300, box.y + box.height / 2);
+  await phone.waitForTimeout(1000);
+  assert.notEqual(await shot(), fitted, 'a flick then a tap turns the view, without fitting');
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
   await phone.touchscreen.tap(cx, cy);
   await phone.waitForTimeout(100);

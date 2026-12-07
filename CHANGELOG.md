@@ -13,8 +13,9 @@ All notable changes to this project. Format:
   kept for larger screens; finger-sized controls and 16 px fields on touch
   screens (Safari iOS does not zoom in on focus); notch safe areas and the
   visible height of mobile browsers; the legend folded by default on phones;
-  a double tap fits the 3D view. A browser refusing the WebAssembly memory
-  gets an explanation (Q9).
+  a double tap fits the 3D view (taps only, not the end of a drag). Memory
+  errors are explained: memory refused at start (likely a phone or tablet,
+  Q9) or exhausted during the run.
 - *Time zone* for the times of *Location & time*: UTC, a fixed offset or an
   IANA zone (daylight saving rules from the browser); Solstice and the SPA get
   UTC, the results show the local time first. A *Solar noon* button fills in

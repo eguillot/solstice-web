@@ -217,11 +217,11 @@ $('btn-noon').onclick = () => {
 };
 
 // Layout: both areas, or one of them only (editor / 3D view and results),
-// remembered in this browser. Compact screens (phones, or any screen too low
-// for two stacked areas) show one area at a time: "Both" then shows the 3D
+// remembered in this browser. Compact screens (phones, portrait or
+// landscape; not short desktop windows) show one area at a time: "Both" then shows the 3D
 // view and results, and the remembered choice is kept for larger screens.
 const LAYOUT_KEY = 'solstice-web-layout';
-const COMPACT = window.matchMedia('(max-width: 600px), (max-height: 500px)');
+const COMPACT = window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
 let layoutChoice = 'both';
 function setLayout(focus, { remember = true } = {}) {
   layoutChoice = ['editor', 'run'].includes(focus) ? focus : 'both';
@@ -888,12 +888,24 @@ function saveMapsPng(result, field, range) {
 $('btn-fit').onclick = () => viewer.fit();
 $('viewer').addEventListener('dblclick', () => viewer.fit());
 // Double tap on touch screens (no dblclick there): two quick taps close by.
+// A tap is a short touch that hardly moved: the end of a drag or a flick is
+// not one.
 {
+  let down = null;
   let lastTap = null;
+  $('viewer').addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      down = { t: event.timeStamp, x: event.clientX, y: event.clientY };
+    }
+  });
   $('viewer').addEventListener('pointerup', (event) => {
-    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    if (event.pointerType !== 'touch' || !event.isPrimary || !down) return;
     const tap = { t: event.timeStamp, x: event.clientX, y: event.clientY };
-    if (
+    const isTap = tap.t - down.t < 250 && Math.hypot(tap.x - down.x, tap.y - down.y) < 10;
+    down = null;
+    if (!isTap) {
+      lastTap = null;
+    } else if (
       lastTap &&
       tap.t - lastTap.t < 350 &&
       Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 30

@@ -37,7 +37,8 @@ Tick a box when the feature lands (with tests and docs).
       (one finger turns, two fingers zoom and pan, double tap fits), legend
       folded by default on phones
 - [ ] Checked on a real iPhone and iPad (Safari iOS): file import, downloads,
-      share link, and the 4 GB shared WebAssembly memory (Q9)
+      share link, and the 4 GB shared WebAssembly memory (Q9); added to the
+      home screen (standalone), the top bar also needs the top safe area
 - [ ] YAML editor with syntax highlighting, line numbers and error locations
       (CodeMirror 6; needs an ADR)
 - [ ] Map `solstice` error messages to editor lines
@@ -77,12 +78,18 @@ Tick a box when the feature lands (with tests and docs).
 
 ## M5 — Beyond the browser (long term)
 
+Each item changes the architecture of a static, browser-only app: each needs
+an ADR before any work starts.
+
 - [ ] Run Solstice on a server as well as in the browser: native `solstice`
       on the same machine (local helper), on another machine, or on a pool of
       machines sharing the realisations; same command line, input and output
-      files as the wasm build (ADR 0004), chosen per run in the UI
+      files as the wasm build (ADR 0004), chosen per run in the UI. ADR:
+      backend or local helper, transport of input and output files, the same
+      versioned Solstice build on both sides for repeatability
 - [ ] Scripting API: a third-party script drives the interface, or uses it
       to show its own work. For instance: aim or stow given heliostats, change
       the size, position or orientation of receivers and of masks (shutters
       that control the solar power on a receiver), run, and read the results
-      and flux maps back
+      and flux maps back. ADR: the API surface, `postMessage` origin checks or
+      a local-only channel, what a script may change

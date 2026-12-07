@@ -550,9 +550,10 @@ table.data tr:hover td {
   }
 }
 
-/* Compact screens (phones, landscape included): one area at a time (main.js
+/* Compact screens (phones, landscape included; not short desktop windows,
+   hence pointer: coarse for the height): one area at a time (main.js
    shows the 3D view and results for "Both"), so "Both" is not offered. */
-@media (max-width: 600px), (max-height: 500px) {
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   .layout-switch button[data-focus='both'] {
     display: none;
   }
