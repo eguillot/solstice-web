@@ -55,6 +55,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | parser unit tests, `fixtures/` (real Solstice outputs), `e2e/` |
 | `docs/` | architecture, wasm build, output formats, sun position, roadmap, ADRs, open questions |
+| `docs/audits/` | dated audits; findings `AUD-nn` mirrored by GitHub issues, closed by the commits that name them |
 
 ## Rules
 

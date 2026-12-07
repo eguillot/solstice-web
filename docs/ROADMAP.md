@@ -2,6 +2,11 @@
 
 Tick a box when the feature lands (with tests and docs).
 
+The [2026-12-07 audit](audits/2026-12-07-audit.md) proposes an order for the open
+items (AUD-08) and adds robustness work to do first in M2: project
+persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
+(AUD-04), adaptive invocations (AUD-02).
+
 ## M0 — Solstice runs in the browser ✅
 
 - [x] Reproducible Emscripten build of Solstice 0.11 and its dependency chain
