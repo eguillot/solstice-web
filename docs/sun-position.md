@@ -42,7 +42,7 @@ The app shows, for each block, the elevation and the azimuth from north
 | --- | --- | --- | --- |
 | `spa` (default) | the app | NREL Solar Position Algorithm (Reda & Andreas), VSOP87 based, with refraction | ±0.0003° (published), ≈ 0.004° with ΔUT1 unknown |
 | `psa` | Solstice, `-A psa` | Plataforma Solar de Almería algorithm (Blanco et al.), no refraction | 0.007° since 2020, 0.009° since 1990 (see Q7) |
-| `meeus` | Solstice, `-A meeus`, **patched** | Low accuracy method of J. Meeus, *Astronomical Algorithms*, no refraction | 0.011° (0.3–0.7° unpatched, Q8) |
+| `meeus` | Solstice, `-A meeus` | Low accuracy method of J. Meeus, *Astronomical Algorithms*, no refraction | **0.3–0.7°, growing with time** (Star-CEM 0.1 bug, Q8) |
 
 Accuracies are measured against JPL Horizons without refraction (below).
 
@@ -78,17 +78,26 @@ Inputs and defaults:
   Leaving it at 0 moves the sun by up to 0.004°.
 - **ΔT** = TT − UT1 from the Espenak–Meeus polynomials (75 s for 2026, about
   6 s above the observed value: < 0.0001° on the sun).
-- **Refraction** with a standard atmosphere, 1013.25 hPa and 15 °C, at sea
-  level (observer elevation 0). It raises the sun by about 0.01° at 45° of
-  elevation and up to 0.5° at the horizon; `psa` and `meeus` ignore it.
+- **Refraction** (*Refraction* selector): by default the apparent sun of a
+  standard atmosphere, 1013.25 hPa and 15 °C, at sea level (observer
+  elevation 0). It raises the sun by about 0.01° at 45° of elevation and up
+  to 0.5° at the horizon; `psa` and `meeus` ignore it. *none (geometric)*
+  sends the geometric sun instead, for comparisons with `psa`, `meeus` or
+  other tools. The results show which (`spa, refraction` or
+  `spa, no refraction`).
 - The direction is converted to `-D` with +X = east and +Y = north (as with
   `-L`): `-D azimuth = 90° − azimuth from north`.
-- Times at which the refracted sun is below the horizon are **left out** of
-  the run and listed in the status line; if every time is a night time, the
-  run is refused.
+- Times at which the sun is below the horizon (refracted or geometric, as
+  sent) are **left out** of the run and listed in the status line; if every
+  time is a night time, the run is refused. `psa` and `meeus` blocks are
+  judged on the geometric elevation Solstice computes.
 
 The results show, for each block, the time, the location and `spa`, as with
 `-T`; the output files contain `#--- Sun direction` headers, like any `-D` run.
+A block gets its time back only if its header direction matches the `-D`
+computed for that time (within the 6 significant digits Solstice writes);
+otherwise the status line warns. Why the app computes positions itself:
+[ADR 0008](decisions/0008-sun-position-computed-in-the-app.md).
 
 ### `psa` and `meeus`: Star-CEM, through Solstice
 
@@ -101,12 +110,12 @@ out):
 - `psa` stays within 0.007° since 2020 (0.009° since 1990: the coefficients
   are fitted for 2020–2050), far below the apparent half-angle of the sun
   (0.27°) and mirror slope errors (mrad);
-- `meeus`, as released in Star-CEM 0.1, is off by 0.32° in 2000, 0.40° in
-  2010, 0.54° in 2026 and 0.71° in 2045, because of wrong sidereal time
-  constants (Q8). This build patches it (`wasm/patches/star-cem.patch`, the
-  one algorithmic patch, decided by the project owner): it is now within
-  0.011°. The UI labels it *patched*: a native Solstice with Star-CEM 0.1
-  gives different `meeus` positions.
+- `meeus` is off by 0.22° in 1990, 0.32° in 2000, 0.40° in 2010, 0.54° in
+  2026 and 0.71° in 2045, because of wrong sidereal time constants in Star-CEM 0.1 (Q8). It is
+  **not patched** (rule 1: results match native Solstice); the UI labels it
+  *inaccurate*. The test checks this known offset (hour angle error
+  0.3136° + 2.39e-5° per day since J2000), so that an upstream fix shows up.
+  Use `spa` or `psa`.
 
 ## Sun below the horizon
 

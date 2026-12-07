@@ -133,13 +133,13 @@
           </label>
           <label
             data-sun="time"
-            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction included), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is patched in this build (its sidereal time was 0.3-0.7° off in Star-CEM 0.1). See docs/sun-position.md."
+            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction optional), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is off by 0.3-0.7° in Star-CEM 0.1 (sidereal time bug, reported upstream). See docs/sun-position.md."
           >
             Algorithm
             <select id="sun-algo">
               <option value="spa">spa (app, NREL)</option>
               <option value="psa">psa (Solstice)</option>
-              <option value="meeus">meeus (Solstice, patched)</option>
+              <option value="meeus">meeus (Solstice, inaccurate)</option>
             </select>
           </label>
           <label
@@ -149,6 +149,17 @@
           >
             ΔUT1 (s)
             <input id="sun-dut1" value="0" size="5" />
+          </label>
+          <label
+            data-sun="time"
+            data-algo="spa"
+            title="With refraction (default): the apparent sun, standard atmosphere (1013.25 hPa, 15 °C), about 0.01° higher at 45° of elevation, up to 0.5° at the horizon. Without: the geometric sun, as psa and meeus, for comparisons. Night times are those below the horizon in the chosen case."
+          >
+            Refraction
+            <select id="sun-refraction">
+              <option value="on">standard atmosphere</option>
+              <option value="off">none (geometric)</option>
+            </select>
           </label>
           <label title="Number of Monte Carlo realisations (-n)">
             Realisations

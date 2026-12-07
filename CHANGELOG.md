@@ -19,18 +19,23 @@ All notable changes to this project. Format:
   are left out of the run. Validated on the published test case and against
   pvlib on 440 cases, and against JPL Horizons on 132 cases (within 0.0006°,
   `web/tests/make-horizons-fixture.mjs`).
+- *Refraction* selector for `spa`: apparent sun (default) or geometric sun,
+  shown in the results; ADR 0008 records why the app computes sun positions.
+- `THIRD_PARTY_NOTICES.txt`, served with the app: pvlib's BSD-3 notice for the
+  SPA tables.
 - `tests/sun-position.mjs`, run by `tests/reference.sh`: Solstice's `-A psa`
-  and `-A meeus` positions against JPL Horizons.
+  positions against JPL Horizons, and the known offset of `-A meeus`
+  (Star-CEM 0.1 sidereal time bug, 0.3–0.7°, labelled *inaccurate* in the UI,
+  [OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)), so that an upstream fix shows
+  up.
+
+- `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
+  reproducible).
 
 ### Changed
 
-- `wasm/patches/star-cem.patch`: `-A meeus` uses the apparent sidereal time of
-  Meeus instead of wrong constants that put the sun 0.3–0.7° off (0.011°
-  now). The only algorithmic patch of the build, decided by the project owner
-  and labelled *patched* in the UI; to report upstream
-  ([OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)).
-- `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
-  reproducible).
+- Sun directions are validated before running; `.5` and `90.` stay accepted,
+  as Solstice reads them.
 
 ### Fixed
 

@@ -83,8 +83,12 @@ In the *Location & time* sun mode with a Solstice algorithm (`psa`, `meeus`),
 for the geometry dump and the paths). With `spa`, the app computes the sun
 positions itself (`spa.js`, through `sunargs.spaPlan`), leaves out night
 times, passes one `-D` per remaining time, and gives the parsed blocks their
-time and location back (`annotateSpaBlocks`); see
-[sun-position.md](sun-position.md).
+time and location back (`annotateSpaBlocks`, only for blocks whose header
+direction matches); see [sun-position.md](sun-position.md) and ADR 0008.
+Each action (run, render, geometry preview) reads the sun inputs once
+(`readSun()` in main.js, `{ args, plan }`) and keeps that plan for its own
+outputs: no module-level state, so a preview or an edit during a run cannot
+mislabel its blocks.
 
 Extra options typed by the user are appended to every invocation.
 

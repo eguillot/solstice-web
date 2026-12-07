@@ -219,13 +219,29 @@ try {
   assert.deepEqual(
     spaSuns.map(([t, , a]) => [t, a]),
     [
-      ['2026-06-21T08:00:00', 'spa'],
-      ['2026-06-21T12:00:00', 'spa'],
+      ['2026-06-21T08:00:00', 'spa, refraction'],
+      ['2026-06-21T12:00:00', 'spa, refraction'],
     ],
   );
   // psa (no refraction) and SPA (refraction ~0.006° at 70°) agree within 0.02°.
   assert.ok(Math.abs(spaSuns[1][1] - suns[1][1]) < 0.02, `${spaSuns[1][1]} vs ${suns[1][1]}`);
   console.log(`ok location and time (spa): ${spaStatus}`);
+
+  // Without refraction: the geometric sun, lower, closer to psa.
+  assert.equal(await page.locator('#sun-refraction').isVisible(), true);
+  await page.selectOption('#sun-refraction', 'off');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  const geoSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.elevation, r.sun.algorithm]),
+  );
+  assert.equal(geoSuns[1][1], 'spa, no refraction');
+  assert.ok(geoSuns[1][0] < spaSuns[1][1], `${geoSuns[1][0]} vs ${spaSuns[1][1]}`);
+  assert.ok(Math.abs(geoSuns[1][0] - suns[1][1]) < 0.01, `${geoSuns[1][0]} vs ${suns[1][1]}`);
+  assert.match(await page.locator('#results').innerText(), /spa, no refraction/);
+  await page.selectOption('#sun-refraction', 'on');
+  console.log('ok location and time (spa, no refraction)');
 
   assert.deepEqual(errors, []);
 } finally {

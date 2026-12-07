@@ -5,11 +5,15 @@ import { solarPosition, solsticeDirection } from './spa.js';
 
 const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
 
+// A decimal number as Solstice reads it with strtod: 90, 90., .5, -12.25.
+const DECIMAL = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
+const DIRECTION_RE = new RegExp(`^${DECIMAL},${DECIMAL}$`);
+
 /** "az,el;az,el" -> ['-D', 'az,el', …]. Throws on a malformed direction. */
 export function directionArgs(text) {
   const dirs = splitList(text);
   for (const d of dirs) {
-    if (!/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(d)) {
+    if (!DIRECTION_RE.test(d)) {
       throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
     }
   }
@@ -20,7 +24,7 @@ export function directionArgs(text) {
 /** "lat,lon" in degrees, north and east positive. Throws when out of range. */
 export function parseLocation(text) {
   const location = text.replace(/\s+/g, '');
-  const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(location);
+  const m = new RegExp(`^(${DECIMAL}),(${DECIMAL})$`).exec(location);
   if (!m || Math.abs(Number(m[1])) > 90 || Math.abs(Number(m[2])) > 180) {
     throw new Error(
       `Invalid location "${text.trim()}" (expected latitude,longitude in degrees, e.g. 43.605,1.445)`,
@@ -90,11 +94,17 @@ export function parseDeltaUT1(text) {
 
 /**
  * Sun positions computed in the app with the NREL SPA (spa.js), passed to
- * Solstice as -D directions (+X east, +Y north, as with -L). Times at which
- * the sun is below the horizon are left out (`night`).
+ * Solstice as -D directions (+X east, +Y north, as with -L). With
+ * `refraction` (default), the apparent sun of a standard atmosphere; without,
+ * the geometric sun, as Solstice's psa and meeus. Times at which that sun is
+ * below the horizon are left out (`night`).
  * Returns { args, suns, night }: suns[i] describes the i-th -D block.
  */
-export function spaPlan(location, times, { deltaUT1 = 0, pressure, temperature, elevation } = {}) {
+export function spaPlan(
+  location,
+  times,
+  { deltaUT1 = 0, refraction = true, pressure, temperature, elevation } = {},
+) {
   const [latitude, longitude] = parseLocation(location).split(',').map(Number);
   const suns = [];
   const night = [];
@@ -108,36 +118,55 @@ export function spaPlan(location, times, { deltaUT1 = 0, pressure, temperature, 
       temperature,
       elevation,
     });
-    if (p.elevation <= 0) {
+    const sunElevation = refraction ? p.elevation : p.details.e0;
+    if (sunElevation <= 0) {
       night.push(time);
       continue;
     }
-    const d = solsticeDirection(p);
+    const d = solsticeDirection({ azimuth: p.azimuth, elevation: sunElevation });
     suns.push({
       time,
       location: { latitude, longitude },
       compass: p.azimuth,
-      elevation: p.elevation,
+      elevation: sunElevation,
+      refraction,
       direction: `${d.azimuth.toFixed(6)},${d.elevation.toFixed(6)}`,
     });
   }
   return { args: suns.flatMap((s) => ['-D', s.direction]), suns, night };
 }
 
+// Solstice writes the -D angles of a block header with 6 significant digits.
+const HEADER_PRECISION = 2e-3;
+const angleDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
 /**
  * Give the -D blocks of an SPA run their time and location back (labels,
- * file names), in place. `blocks` are parsed outputs ({ sun, … }).
+ * file names), in place. `blocks` are parsed outputs ({ sun, … }), in the
+ * order of the -D options; each must carry the direction its sun was given
+ * (header angles), else it is left as is. Blocks after the SPA ones (-D in
+ * Options) are left as is too.
+ * Returns the number of SPA blocks whose direction did not match.
  */
 export function annotateSpaBlocks(blocks, suns) {
+  let mismatches = 0;
   blocks.forEach((block, i) => {
     const s = suns[i];
     if (!s) return;
+    const [azimuth, elevation] = s.direction.split(',').map(Number);
+    if (
+      !(angleDiff(block.sun.azimuth, azimuth) <= HEADER_PRECISION) ||
+      !(Math.abs(block.sun.elevation - elevation) <= HEADER_PRECISION)
+    ) {
+      mismatches += 1;
+      return;
+    }
     Object.assign(block.sun, {
       time: s.time,
       location: s.location,
       compass: Number(s.compass.toFixed(4)),
-      algorithm: 'spa',
+      algorithm: s.refraction === false ? 'spa, no refraction' : 'spa, refraction',
     });
   });
-  return blocks;
+  return mismatches;
 }

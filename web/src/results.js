@@ -79,7 +79,7 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
   let html = `
     <div class="results-head">
       <label>Sun <select id="res-sun">${sunOptions}</select></label>
-      <span class="muted">${r.sun.time ? `-D ${r.sun.azimuth},${r.sun.elevation} · ` : ''}vector (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
+      <span class="muted">${r.sun.algorithm ? `${esc(r.sun.algorithm)} · ` : ''}${r.sun.time ? `-D ${r.sun.azimuth},${r.sun.elevation} · ` : ''}vector (${r.sun.vector.map((v) => v.toFixed(4)).join(', ')}) ·
         ${r.counts.realisations.toLocaleString('en-US')} realisations ·
         ${r.counts.failed} failure(s)</span>
       <span class="spacer"></span>

@@ -95,6 +95,26 @@ test('spa: ΔT model (Espenak & Meeus polynomials)', () => {
   close(deltaT(2000.5), 64.0, 0.1, '2000');
   close(deltaT(2010.5), 66.9, 0.1, '2010');
   close(deltaT(2026.5), 75.4, 0.1, '2026'); // the polynomial; measured ΔT is ~69 s
+  // Every segment, against pvlib.spa.calculate_deltat(year, 1) (pvlib 0.16.1).
+  const pvlib = {
+    1650: 50.1332,
+    1750: 13.376,
+    1830: 7.655,
+    1880: -5.0173,
+    1910: 10.4454,
+    1930: 24.1308,
+    1950: 29.087,
+    1970: 40.2347,
+    1985: 54.3664,
+    1995: 60.8294,
+    2010: 66.7187,
+    2030: 77.6426,
+    2100: 202.8381,
+    2200: 442.1813,
+  };
+  for (const [year, value] of Object.entries(pvlib)) {
+    close(deltaT(Number(year) + 1 / 24), value, 1e-4, year); // mid-January
+  }
 });
 
 test('spa: Solstice -D direction (+X east, +Y north)', () => {

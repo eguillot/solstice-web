@@ -76,6 +76,7 @@ const RUN_OPTIONS = [
   'sun-times',
   'sun-algo',
   'sun-dut1',
+  'sun-refraction',
   'realisations',
   'paths',
   'extra',
@@ -426,34 +427,46 @@ function setBusy(busy) {
   $('btn-stop').disabled = !busy;
 }
 
-// Sun positions computed in the app (SPA) for the current run: the -D blocks
-// get their times back from it. Null when Solstice positions the sun.
-let sunPlan = null;
-
 /**
- * Solstice arguments positioning the sun: -D per direction; or, from a
- * location and times, -D per time computed with the SPA, or -A -L -T.
+ * Sun positioning of one action (run, render, preview), read once from the
+ * inputs: { args, plan }. args: -D per direction; or, from a location and
+ * times, -D per time computed with the SPA, or -A -L -T. plan: the SPA
+ * positions behind the -D (their blocks get their times back from it), null
+ * when the user or Solstice positions the sun.
  */
-function sunArgs() {
-  sunPlan = null;
-  if ($('sun-mode').value !== 'time') return directionArgs($('sun').value);
+function readSun() {
+  if ($('sun-mode').value !== 'time') return { args: directionArgs($('sun').value), plan: null };
   const algo = $('sun-algo').value;
-  if (algo !== 'spa') return locationTimeArgs($('sun-location').value, $('sun-times').value, algo);
+  if (algo !== 'spa') {
+    return {
+      args: locationTimeArgs($('sun-location').value, $('sun-times').value, algo),
+      plan: null,
+    };
+  }
   const plan = spaPlan($('sun-location').value, $('sun-times').value, {
     deltaUT1: parseDeltaUT1($('sun-dut1').value),
+    refraction: $('sun-refraction').value !== 'off',
   });
   if (!plan.suns.length) {
     throw new Error(`The sun is below the horizon at every time given (${plan.night.join(', ')}).`);
   }
-  sunPlan = plan;
-  return plan.args;
+  return { args: plan.args, plan };
 }
 
-/** Status text for the times left out of an SPA run (sun below the horizon). */
-function nightWarning() {
-  return sunPlan?.night.length
-    ? ` Skipped, sun below the horizon: ${sunPlan.night.map((t) => t.replace('T', ' ')).join(', ')}.`
+/**
+ * Give the blocks of an SPA run their times back; status text for the times
+ * left out (sun below the horizon) and for blocks that did not match.
+ */
+function annotate(blocks, plan) {
+  if (!plan) return '';
+  const mismatches = annotateSpaBlocks(blocks, plan.suns);
+  const night = plan.night.length
+    ? ` Skipped, sun below the horizon: ${plan.night.map((t) => t.replace('T', ' ')).join(', ')}.`
     : '';
+  const mismatch = mismatches
+    ? ` Warning: ${mismatches} result(s) do not match the computed sun directions; their times are not shown.`
+    : '';
+  return night + mismatch;
 }
 
 /** Warning when Options also position the sun (projects made before the Sun selector). */
@@ -497,7 +510,7 @@ async function solstice(label, args, outputs) {
 
 async function runGeometryPreview() {
   try {
-    const dirs = firstSunArgs(sunArgs());
+    const dirs = firstSunArgs(readSun().args);
     const result = await solstice(
       'Geometry',
       [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene],
@@ -539,7 +552,8 @@ $('btn-run').onclick = async () => {
   setBusy(true);
   log.textContent = '';
   try {
-    const dirs = sunArgs();
+    const sun = readSun();
+    const dirs = sun.args;
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
     const receivers = project.receivers ? ['-R', project.receivers] : [];
     const extra = extraArgs();
@@ -547,7 +561,7 @@ $('btn-run').onclick = async () => {
     const geo = await solstice(
       'Geometry',
       [
-        ...firstSunArgs(sunArgs()),
+        ...firstSunArgs(dirs),
         ...extra,
         '-g',
         'format=obj:split=object',
@@ -581,7 +595,7 @@ $('btn-run').onclick = async () => {
     );
     const text = sim.files['simulation.txt'] ?? '';
     const results = parseSimulation(text);
-    if (sunPlan) annotateSpaBlocks(results, sunPlan.suns);
+    const sunNote = annotate(results, sun.plan);
     lastSimulation = { text, results, elapsed: performance.now() - t0 };
     showResults(0);
 
@@ -593,7 +607,7 @@ $('btn-run').onclick = async () => {
           ...threads,
           '-n',
           String(nPaths),
-          ...firstSunArgs(sunArgs()),
+          ...firstSunArgs(dirs),
           ...receivers,
           ...extra,
           '-p',
@@ -613,7 +627,7 @@ $('btn-run').onclick = async () => {
     const s = lastSimulation.results[0];
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${nightWarning()}${extraSunWarning()}`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`,
     );
   } catch (err) {
     reportError(err);
@@ -692,7 +706,8 @@ $('btn-camera').onclick = () => {
 $('btn-render').onclick = async () => {
   setBusy(true);
   try {
-    const dirs = sunArgs();
+    const sun = readSun();
+    const dirs = sun.args;
     const size = $('img-size').value.trim();
     if (!/^\d+x\d+$/.test(size)) throw new Error('Invalid image size (e.g. 800x600).');
     const opts = [
@@ -719,7 +734,7 @@ $('btn-render').onclick = async () => {
       ['render.ppm'],
     );
     const images = parseRendering(res.files['render.ppm'] ?? '');
-    if (sunPlan) annotateSpaBlocks(images, sunPlan.suns);
+    const sunNote = annotate(images, sun.plan);
     const out = $('render-output');
     out.innerHTML = '';
     for (const { sun, image } of images) {
@@ -739,9 +754,7 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(
-      `Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${nightWarning()}${extraSunWarning()}`,
-    );
+    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${sunNote}${extraSunWarning()}`);
   } catch (err) {
     reportError(err);
   } finally {

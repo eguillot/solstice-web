@@ -38,8 +38,10 @@ Tick a box when the feature lands (with tests and docs).
       flagged ([sun-position.md](sun-position.md))
 - [x] High accuracy ephemeris in JavaScript: NREL SPA (Reda & Andreas,
       ±0.0003°), validated on the published test case and against pvlib,
-      passing `-D` to Solstice; checked against JPL Horizons, as are `psa`
-      (0.007°) and `meeus`, whose sidereal time bug is patched (Q8)
+      passing `-D` to Solstice; checked against JPL Horizons, as is `psa`
+      (0.007°); `meeus` sidereal time bug found (Q8, to report upstream)
+- [ ] Local times: time zone offset (or IANA zone) next to UTC, and a solar
+      noon helper, for the *Location & time* sun mode
 - [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
       faster over long time series
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)

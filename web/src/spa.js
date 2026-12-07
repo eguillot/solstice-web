@@ -43,14 +43,64 @@ function seriesPolynomial(tables, x) {
   return sum;
 }
 
+/** Σ c_i x^i. */
+const poly = (x, ...c) => c.reduceRight((sum, ci) => sum * x + ci, 0);
+
 /**
  * ΔT = TT - UT1 in seconds: polynomial expressions of Espenak and Meeus
- * (NASA, Five Millennium Canon of Solar Eclipses), 1986 onwards. A few
- * seconds of error move the sun by less than 0.0001°.
+ * (NASA, Five Millennium Canon of Solar Eclipses), -500 to 2150, and the
+ * long-term parabola outside. A few seconds of error move the sun by less
+ * than 0.0001°.
  */
 export function deltaT(year) {
   const t = year - 2000;
-  if (year < 1986) return -20 + 32 * ((year - 1820) / 100) ** 2;
+  const longTerm = -20 + 32 * ((year - 1820) / 100) ** 2;
+  if (year < -500) return longTerm;
+  if (year < 500) {
+    return poly(
+      year / 100,
+      10583.6,
+      -1014.41,
+      33.78311,
+      -5.952053,
+      -0.1798452,
+      0.022174192,
+      0.0090316521,
+    );
+  }
+  if (year < 1600) {
+    return poly(
+      (year - 1000) / 100,
+      1574.2,
+      -556.01,
+      71.23472,
+      0.319781,
+      -0.8503463,
+      -0.005050998,
+      0.0083572073,
+    );
+  }
+  if (year < 1700) return poly(year - 1600, 120, -0.9808, -0.01532, 1 / 7129);
+  if (year < 1800) return poly(year - 1700, 8.83, 0.1603, -0.0059285, 0.00013336, -1 / 1174000);
+  if (year < 1860) {
+    return poly(
+      year - 1800,
+      13.72,
+      -0.332447,
+      0.0068612,
+      0.0041116,
+      -0.00037436,
+      0.0000121272,
+      -0.0000001699,
+      0.000000000875,
+    );
+  }
+  if (year < 1900)
+    return poly(year - 1860, 7.62, 0.5737, -0.251754, 0.01680668, -0.0004473624, 1 / 233174);
+  if (year < 1920) return poly(year - 1900, -2.79, 1.494119, -0.0598939, 0.0061966, -0.000197);
+  if (year < 1941) return poly(year - 1920, 21.2, 0.84493, -0.0761, 0.0020936);
+  if (year < 1961) return poly(year - 1950, 29.07, 0.407, -1 / 233, 1 / 2547);
+  if (year < 1986) return poly(year - 1975, 45.45, 1.067, -1 / 260, -1 / 718);
   if (year < 2005) {
     return (
       63.86 +
@@ -62,8 +112,8 @@ export function deltaT(year) {
     );
   }
   if (year < 2050) return 62.92 + 0.32217 * t + 0.005589 * t ** 2;
-  if (year < 2150) return -20 + 32 * ((year - 1820) / 100) ** 2 - 0.5628 * (2150 - year);
-  return -20 + 32 * ((year - 1820) / 100) ** 2;
+  if (year < 2150) return longTerm - 0.5628 * (2150 - year);
+  return longTerm;
 }
 
 /**
