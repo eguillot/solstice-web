@@ -35,6 +35,7 @@ npm run format             # Prettier write + ESLint fix
 | `wasm/solstice-node.mjs` | Node.js CLI wrapper (NODEFS mount of the host file system) |
 | `wasm/.work/` | git-ignored: sources, builds, install prefix |
 | `tests/reference.sh` | native upstream test driver + wasm build on `yaml/*.ref`, then `tests/sun-position.mjs` |
+| `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
 | `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
@@ -99,3 +100,4 @@ npm run format             # Prettier write + ESLint fix
 | `solstice-outputs` | touching `parsers.js`, `results.js`, `fluxmap.js` or anything interpreting Solstice output files |
 | `verify` | before declaring any change done: which checks to run and how to read failures |
 | `add-example` | adding a bundled example project |
+| `release` | cutting a version: CHANGELOG section, package version, then the Release workflow |
