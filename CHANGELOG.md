@@ -8,6 +8,14 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Progress of a simulation or rendering in the status bar: sun positions done
+  out of the total, elapsed time and time left. Solstice prints nothing
+  within one computation, so they now split the sun positions into at most
+  32 invocations of consecutive positions (byte for byte the same output; a
+  single one with `-G` in Options). In Options, `-o` is refused (the app
+  names the output files it reads back), and so are sun options (`-D`, `-L`,
+  `-T`, `-A`), which only warned before: set them with the Sun selector.
+
 - *Save .zip* downloads the whole project as a zip file: its files at their
   paths and `solstice-web-project.json` (scene and receivers roles, active
   file, run options). *Import* of a zip opens it as the project; a zipped

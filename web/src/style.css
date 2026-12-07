@@ -508,7 +508,23 @@ table.data tr:hover td {
   color: var(--ok);
 }
 
+.statusbar .progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.statusbar .progress progress {
+  width: 120px;
+  accent-color: var(--accent);
+}
 .statusbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
   padding: 5px 12px;
   border-top: 1px solid var(--border);
   background: var(--panel);

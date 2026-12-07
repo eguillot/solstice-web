@@ -160,3 +160,7 @@ the warnings of the link step and the thread scaling
 - A hang at start-up in the browser usually means the thread pool is
   exhausted while a thread blocks: keep `PROXY_TO_PTHREAD`.
 - *function signature mismatch* warnings at link time mean a symbol clash.
+- With `PROXY_TO_PTHREAD`, Solstice runs on a pthread and every stdout line
+  is proxied to the main thread of the worker: large outputs on stdout are
+  slow (an 8 MB geometry dump: 36 s against 1.5 s with `-o`). The app writes
+  results with `-o` and only streams the short log lines.

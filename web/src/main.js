@@ -1,5 +1,6 @@
 import './style.css';
 import { createEditor } from './editor.js';
+import { createProgress, progressLabel, sunInvocations } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
@@ -724,12 +725,26 @@ function annotate(blocks, sun) {
   return night + mismatch + savedUtcNote(sun.times);
 }
 
-/** Warning when Options also position the sun (projects made before the Sun selector). */
-function extraSunWarning() {
-  const flags = sunOptionsIn(extraArgs());
-  return flags.length
-    ? ` Warning: Options contain ${flags.join(', ')}, which add to the sun positions of the Sun selector; move them there.`
-    : '';
+/**
+ * Options of a simulation or rendering. Refused: -o (the app names the
+ * output files it reads back) and sun options (-D, -L, -T, -A: the Sun
+ * selector owns the sun positions, which the app splits into invocations).
+ */
+function runExtraArgs() {
+  const extra = extraArgs();
+  const o = extra.find((a) => /^-o/.test(a));
+  if (o) {
+    throw new Error(
+      `Options: remove ${o}; the app chooses the output files. Use the result downloads instead.`,
+    );
+  }
+  const sunFlags = sunOptionsIn(extra);
+  if (sunFlags.length) {
+    throw new Error(
+      `Options: remove ${sunFlags.join(', ')}; set the sun positions with the Sun selector.`,
+    );
+  }
+  return extra;
 }
 
 function extraArgs() {
@@ -747,6 +762,7 @@ function startAction() {
   actionErrors = [];
 }
 
+/** Run solstice once; its output files are in the result's `files`. */
 async function solstice(label, args, outputs) {
   if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
   logLine(`$ solstice ${args.join(' ')}`, 'cmd');
@@ -761,8 +777,12 @@ async function solstice(label, args, outputs) {
       logLine(line, stream === 'stderr' ? 'err' : '');
     },
   });
-  const result = await current.promise;
-  current = null;
+  let result;
+  try {
+    result = await current.promise;
+  } finally {
+    current = null;
+  }
   logLine(
     `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
     result.code ? 'err' : 'ok',
@@ -784,6 +804,48 @@ async function solstice(label, args, outputs) {
     throw new Error(`solstice failed (exit code ${result.code}), see the log.`);
   }
   return result;
+}
+
+/**
+ * Run solstice for every sun position of `sunArgs` (simulation, rendering),
+ * the status bar showing the positions done, the elapsed time and the time
+ * left. Solstice prints nothing within one computation, so the positions are
+ * split into at most MAX_INVOCATIONS invocations of consecutive positions,
+ * `makeArgs(groupArgs)` writing `output` with -o; their outputs, concatenated,
+ * are byte for byte those of a single invocation with every position (one
+ * random generator per position in Solstice). With `joint`, a single
+ * invocation (-G: the random state goes from one position to the next).
+ * Returns the concatenated output text.
+ */
+async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false } = {}) {
+  const runs = sunInvocations(sunArgs, joint ? 1 : undefined);
+  const total = runs.reduce((n, r) => n + r.count, 0);
+  const progress = createProgress(total, performance.now());
+  const showProgress = () => {
+    const state = progress.state(performance.now());
+    const bar = $('progress-bar');
+    // One position: no fraction to show, an indeterminate bar.
+    if (state.total > 1) bar.value = state.fraction;
+    else bar.removeAttribute('value');
+    $('progress-text').textContent = progressLabel(state);
+  };
+  showProgress();
+  $('progress').hidden = false;
+  const timer = setInterval(showProgress, 500);
+  try {
+    let text = '';
+    for (const [i, run] of runs.entries()) {
+      const step = runs.length > 1 ? ` (part ${i + 1}/${runs.length})` : '';
+      const result = await solstice(`${label}${step}`, makeArgs(run.args), [output]);
+      text += result.files[output] ?? '';
+      progress.done(performance.now(), run.count);
+      showProgress();
+    }
+    return text;
+  } finally {
+    clearInterval(timer);
+    $('progress').hidden = true;
+  }
 }
 
 /** Open the file of a Solstice error at its line, the editor visible. */
@@ -850,7 +912,7 @@ $('btn-run').onclick = async () => {
     const dirs = sun.args;
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
     const receivers = project.receivers ? ['-R', project.receivers] : [];
-    const extra = extraArgs();
+    const extra = runExtraArgs();
 
     const geo = await solstice(
       'Geometry',
@@ -871,13 +933,14 @@ $('btn-run').onclick = async () => {
     viewer.setSun(first.sun?.vector);
 
     const t0 = performance.now();
-    const sim = await solstice(
+    const text = await solsticePerSun(
       'Monte Carlo simulation',
-      [
+      dirs,
+      (sunArgs) => [
         ...threads,
         '-n',
         String(Number($('realisations').value) || 10000),
-        ...dirs,
+        ...sunArgs,
         ...receivers,
         ...extra,
         '-o',
@@ -885,9 +948,9 @@ $('btn-run').onclick = async () => {
         '-f',
         project.scene,
       ],
-      ['simulation.txt'],
+      'simulation.txt',
+      { joint: extra.some((a) => /^-G/.test(a)) },
     );
-    const text = sim.files['simulation.txt'] ?? '';
     const results = parseSimulation(text);
     const sunNote = annotate(results, sun);
     lastSimulation = { text, results, elapsed: performance.now() - t0 };
@@ -919,7 +982,7 @@ $('btn-run').onclick = async () => {
       viewer.setPaths(null);
     }
     const s = lastSimulation.results[0];
-    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`;
+    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}`;
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
         `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
@@ -1071,12 +1134,15 @@ $('btn-render').onclick = async () => {
     const camera = $('img-camera').value.trim();
     if (camera) opts.push(camera);
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
-    const res = await solstice(
+    const extra = runExtraArgs();
+    const t0 = performance.now();
+    const ppm = await solsticePerSun(
       'Rendering',
-      [
+      dirs,
+      (sunArgs) => [
         ...threads,
-        ...dirs,
-        ...extraArgs(),
+        ...sunArgs,
+        ...extra,
         '-r',
         opts.join(':'),
         '-o',
@@ -1084,9 +1150,10 @@ $('btn-render').onclick = async () => {
         '-f',
         project.scene,
       ],
-      ['render.ppm'],
+      'render.ppm',
+      { joint: extra.some((a) => /^-G/.test(a)) },
     );
-    const images = parseRendering(res.files['render.ppm'] ?? '');
+    const images = parseRendering(ppm);
     const sunNote = annotate(images, sun);
     const out = $('render-output');
     out.innerHTML = '';
@@ -1107,9 +1174,9 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    const notes = `${sunNote}${extraSunWarning()}`;
+    const notes = `${sunNote}`;
     status(
-      `Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${notes}`,
+      `Rendering done in ${((performance.now() - t0) / 1000).toFixed(2)} s.${notes}`,
       notes ? 'warning' : 'info',
     );
   } catch (err) {

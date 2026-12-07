@@ -30,8 +30,9 @@ line, and writes one output block per computation.
 
 The sun is positioned by the *Sun* selector only. If the free *Options* also
 contain `-D`, `-L`, `-T` or `-A` (projects or links made before the selector
-existed), Solstice adds those positions to the selector's: the status line
-warns and suggests moving them to the selector.
+existed), a simulation or rendering is refused with a message asking to move
+them to the selector: the app splits the selector's positions into several
+invocations, where those options would be repeated.
 
 The app shows, for each block, the elevation and the azimuth from north
 (compass azimuth, computed from the vector Solstice writes), and the equivalent

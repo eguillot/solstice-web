@@ -12,6 +12,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/editor.js`               | CodeMirror editor, YAML warnings, Solstice error locations         |
 | `src/parsers.js`              | pure parsers of Solstice outputs                                   |
 | `src/results.js`              | results tables and CSV export                                      |
+| `src/progress.js`             | run progress: sun positions done, time left (pure)                 |
 | `src/viewer.js`               | three.js view (geometry, flux maps, paths)                         |
 | `src/fluxmap.js`              | flux map CSV and raster for the PNG export (pure)                  |
 | `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, captions)             |

@@ -43,7 +43,9 @@ Tick a box when the feature lands (with tests and docs).
       (CodeMirror 6, ADR 0009)
 - [x] Map `solstice` error messages to editor lines
 - [x] Download/upload the whole project as a zip (ADR 0010, no dependency)
-- [ ] Progress indication during long runs (realisations done / total)
+- [x] Progress indication during long runs: sun positions done out of the
+      total, elapsed time, time left (Solstice prints nothing within one
+      computation, so no realisations done / total)
 - [x] Sun position from a location and UTC times in the UI, computed by
       Solstice (`-L`, `-T`, `-A psa|meeus`, Star-CEM, ≈ 0.01°); night times
       flagged ([sun-position.md](sun-position.md))
