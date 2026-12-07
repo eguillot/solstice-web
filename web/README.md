@@ -9,6 +9,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/main.js`                 | composition root: project state, UI wiring, run sequences          |
 | `src/runner.js`               | one Worker per solstice invocation                                 |
 | `src/solstice.worker.js`      | MEMFS setup, runs `main()`, returns output files                   |
+| `src/editor.js`               | CodeMirror editor, YAML warnings, Solstice error locations         |
 | `src/parsers.js`              | pure parsers of Solstice outputs                                   |
 | `src/results.js`              | results tables and CSV export                                      |
 | `src/viewer.js`               | three.js view (geometry, flux maps, paths)                         |

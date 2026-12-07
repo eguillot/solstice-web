@@ -10,6 +10,7 @@
 | [0006](0006-symbol-clash-renaming.md) | Rename clashing internal symbols at compile time, check in the build |
 | [0007](0007-share-links-in-url-fragment.md) | Share a project through a link in the URL fragment |
 | [0008](0008-sun-position-computed-in-the-app.md) | Compute sun positions in the app (NREL SPA) and pass them as `-D` |
+| [0009](0009-codemirror-editor.md) | CodeMirror 6 for the project file editor |
 
 New ADR: copy the format (Status, Date, Context, Decision, Consequences),
 next number, add it to this table.

@@ -8,6 +8,14 @@ All notable changes to this project. Format:
 
 ### Added
 
+- Editor: CodeMirror 6 (ADR 0009) instead of a plain text area, with YAML
+  highlighting, line numbers, search (Ctrl/Cmd+F) and per-file undo. YAML
+  syntax problems (including tabs in indentation) are underlined while
+  typing, as warnings. The errors Solstice reports
+  (`file:line:column: message`) are marked on their line until the file is
+  edited; when a run fails on one, its file opens at that line and the status
+  shows it.
+
 - Phones and tablets: on compact screens (phones, landscape included) one
   area at a time, *Both* showing the 3D view and results while the choice is
   kept for larger screens; finger-sized controls and 16 px fields on touch

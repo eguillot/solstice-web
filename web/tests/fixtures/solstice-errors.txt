@@ -1,0 +1,9 @@
+tower-plant.yaml:10:5: did not find expected key.
+tower-plant.yaml:9:5: unknown sun parameter `dnii'.
+	by tower-plant.yaml:8:3
+tower-plant.yaml:9:10: invalid floating point number `abc'.
+	by tower-plant.yaml:9:5
+	by tower-plant.yaml:8:3
+tower-plant.yaml:9:1: found character that cannot start any token.
+r.yaml:1:42: unknown receiver parameter `per_primitiv'.
+Could not open the list of receivers `missing.yaml'.

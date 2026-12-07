@@ -10,6 +10,7 @@ import {
   parsePpm,
   parseRendering,
   parseSimulation,
+  parseSolsticeErrors,
   sunAngles,
   sunLabel,
   sunSlug,
@@ -176,4 +177,26 @@ test('sun angles: -D convention and compass azimuth', () => {
   assert.equal(first.sun.time, undefined);
   assert.equal(sunLabel(first.sun), '180°, 45°');
   assert.equal(sunSlug(first.sun), '180-45');
+});
+
+test('error locations: Solstice stderr (YAML errors)', () => {
+  const errors = parseSolsticeErrors(fixture('solstice-errors.txt'));
+  assert.equal(errors.length, 5); // the missing file has no location
+  assert.deepEqual(errors[0], {
+    file: 'tower-plant.yaml',
+    line: 10,
+    column: 5,
+    message: 'did not find expected key.',
+    by: [],
+  });
+  assert.equal(errors[2].message, "invalid floating point number `abc'.");
+  assert.deepEqual(errors[2].by, [
+    { file: 'tower-plant.yaml', line: 9, column: 5 },
+    { file: 'tower-plant.yaml', line: 8, column: 3 },
+  ]);
+  assert.equal(errors[3].column, 1);
+  assert.equal(errors[4].file, 'r.yaml');
+  assert.deepEqual(parseSolsticeErrors("Could not open `x.yaml'.\n"), []);
+  // Paths with directories, Windows line endings.
+  assert.equal(parseSolsticeErrors('geom/a.yaml:3:7: oops.\r\n')[0].file, 'geom/a.yaml');
 });
