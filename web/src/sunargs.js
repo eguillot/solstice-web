@@ -71,11 +71,21 @@ export function parseLocalTimes(text, timeZone = 'UTC') {
   };
 }
 
-/** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the positions. */
-export function locationTimeArgs(location, times, algorithm, timeZone = 'UTC') {
+/**
+ * ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the
+ * positions. `parsed` (parseLocalTimes) may carry UTC times fixed elsewhere
+ * (saved with a project).
+ */
+export function locationTimeArgs(
+  location,
+  times,
+  algorithm,
+  timeZone = 'UTC',
+  parsed = parseLocalTimes(times, timeZone),
+) {
   if (!['psa', 'meeus'].includes(algorithm)) throw new Error(`Unknown algorithm "${algorithm}"`);
   const args = ['-A', algorithm, '-L', parseLocation(location)];
-  for (const t of parseLocalTimes(times, timeZone).times) args.push('-T', t.utc);
+  for (const t of parsed.times) args.push('-T', t.utc);
   return args;
 }
 
@@ -127,18 +137,27 @@ export function parseDeltaUT1(text) {
  * Solstice as -D directions (+X east, +Y north, as with -L). With
  * `refraction` (default), the apparent sun of a standard atmosphere; without,
  * the geometric sun, as Solstice's psa and meeus. Times at which that sun is
- * below the horizon are left out (`night`).
+ * below the horizon are left out (`night`). `parsed` (parseLocalTimes) may
+ * carry UTC times fixed elsewhere (saved with a project).
  * Returns { args, suns, night }: suns[i] describes the i-th -D block.
  */
 export function spaPlan(
   location,
   times,
-  { deltaUT1 = 0, refraction = true, timeZone = 'UTC', pressure, temperature, elevation } = {},
+  {
+    deltaUT1 = 0,
+    refraction = true,
+    timeZone = 'UTC',
+    parsed = parseLocalTimes(times, timeZone),
+    pressure,
+    temperature,
+    elevation,
+  } = {},
 ) {
   const [latitude, longitude] = parseLocation(location).split(',').map(Number);
   const suns = [];
   const night = [];
-  for (const { utc: time } of parseLocalTimes(times, timeZone).times) {
+  for (const { utc: time } of parsed.times) {
     const p = solarPosition({
       date: new Date(`${time}Z`),
       latitude,

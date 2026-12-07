@@ -12,8 +12,9 @@ All notable changes to this project. Format:
   IANA zone (daylight saving rules from the browser); Solstice and the SPA get
   UTC, the results show the local time first. A *Solar noon* button fills in
   the solar noon of each date (within 1 s of pvlib). With an IANA zone, the
-  UTC times are saved with the project and share links, and a warning shows
-  when this browser's time zone rules give others.
+  UTC times are saved with the project and share links and used when it is
+  reopened, even if this browser's time zone rules would give others (with a
+  warning), until *Times* or *Time zone* is edited.
 - Layout switch in the top bar: *Editor*, *Both* or *3D & results*, to focus
   on one area; remembered in the browser.
 - The legend and controls over the 3D view fold down to a *Legend* button,

@@ -329,8 +329,10 @@ try {
     STATUS,
   );
   assert.equal(await page.inputValue('#sun-times'), '2026-06-31');
-  // The UTC times of an IANA zone are saved; if this browser's rules give
-  // others when the project is opened again, the status warns.
+  // The UTC times of an IANA zone are saved with the project. Reopened with
+  // other time zone rules (simulated by tampering with the saved value), the
+  // saved UTC times are the ones sent to Solstice, with a warning; editing
+  // Times recomputes them.
   await page.fill('#sun-times', '2026-06-21T14:00');
   await page.dispatchEvent('#sun-times', 'change');
   const savedProject = await page.evaluate(() =>
@@ -345,7 +347,25 @@ try {
   }, savedProject);
   await page.reload();
   const drift = await waitStatus(page, /Geometry loaded/);
-  assert.match(drift, /instead of 2026-06-21 13:00:00 UTC/);
+  assert.match(drift, /saved with the project are used \(2026-06-21 13:00:00 UTC\)/);
+  assert.match(drift, /would give 2026-06-21 12:00:00 UTC/);
+  await page.click('#btn-run');
+  const pinnedStatus = await waitStatus(page, /Simulation done/);
+  assert.match(pinnedStatus, /saved with the project are used/);
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.local?.time]),
+    ),
+    [['2026-06-21T13:00:00', '2026-06-21T14:00:00']],
+  );
+  await page.fill('#sun-times', '2026-06-21T16:00');
+  await page.dispatchEvent('#sun-times', 'change');
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('solstice-web-project-v1'))['sun-times-utc'],
+    ),
+    '2026-06-21T14:00:00',
+  );
   await page.fill('#sun-tz', 'Mars/Olympus');
   await page.click('#btn-noon');
   await page.waitForFunction(

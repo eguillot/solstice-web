@@ -92,17 +92,55 @@ const runOptions = () => ({
   'sun-times-utc': ianaUtcTimes(),
 });
 
-/**
- * Times typed in an IANA zone depend on the browser's time zone rules: the
- * UTC times they gave are saved with the project and share links, and
- * compared when the project is opened again (repeatability, see
- * docs/sun-position.md). '' when the times are UTC or a fixed offset.
+/*
+ * Times typed in an IANA zone depend on the browser's time zone rules, which
+ * can change between versions. The UTC times they gave are saved with the
+ * project and share links (sun-times-utc) and, when the project is opened
+ * again, they are the ones used, as long as Times and Time zone are not
+ * edited: a saved project sends Solstice the same instants wherever and
+ * whenever it is reopened (docs/sun-position.md).
  */
+let savedUtc = null; // { text, zone, utc: [...] } from the opened project
+
+/**
+ * The times of the inputs (parseLocalTimes), with the saved UTC times when
+ * Times and Time zone are those of the opened project. `rulesUtc` lists the
+ * UTC times this browser's rules would give, when they differ.
+ */
+function effectiveTimes(text, zone) {
+  const parsed = parseLocalTimes(text, zone);
+  if (
+    !savedUtc ||
+    savedUtc.text !== text ||
+    savedUtc.zone !== zone ||
+    savedUtc.utc.length !== parsed.times.length
+  ) {
+    return parsed;
+  }
+  const differs = parsed.times.some((t, i) => t.utc !== savedUtc.utc[i]);
+  return {
+    ...parsed,
+    times: parsed.times.map((t, i) => ({ ...t, utc: savedUtc.utc[i] })),
+    rulesUtc: differs ? parsed.times.map((t) => t.utc) : null,
+  };
+}
+
+/** Status text when saved UTC times are used instead of this browser's. */
+function savedUtcNote(times) {
+  if (!times?.rulesUtc) return '';
+  const fmt = (list) => list.map((t) => t.replace('T', ' ')).join(', ');
+  return (
+    ` Warning: the UTC times saved with the project are used (${fmt(times.times.map((t) => t.utc))} UTC);` +
+    ` with this browser's rules for ${times.zone}, the local times shown would give ${fmt(times.rulesUtc)} UTC.`
+  );
+}
+
+/** UTC times to save with the project: '' unless the times are in an IANA zone. */
 function ianaUtcTimes() {
   try {
     if ($('sun-mode').value !== 'time') return '';
     if (parseTimeZone($('sun-tz').value).kind !== 'iana') return '';
-    return parseLocalTimes($('sun-times').value, $('sun-tz').value)
+    return effectiveTimes($('sun-times').value, $('sun-tz').value)
       .times.map((t) => t.utc)
       .join(' ');
   } catch {
@@ -119,12 +157,18 @@ function applyRunOptions(options) {
   if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
   updateSunMode();
   const saved = options?.['sun-times-utc'];
-  const now = ianaUtcTimes();
-  pendingNotice =
-    typeof saved === 'string' && saved && now && saved !== now
-      ? ` Warning: with this browser's rules for ${$('sun-tz').value}, the times give ` +
-        `${now.replaceAll('T', ' ')} UTC instead of ${saved.replaceAll('T', ' ')} UTC when the project was saved.`
-      : '';
+  savedUtc =
+    typeof saved === 'string' && /^[\dT:\- ]+$/.test(saved)
+      ? { text: $('sun-times').value, zone: $('sun-tz').value, utc: saved.split(' ') }
+      : null;
+  let times = null;
+  try {
+    if ($('sun-mode').value === 'time')
+      times = effectiveTimes($('sun-times').value, $('sun-tz').value);
+  } catch {
+    /* invalid inputs: reported when running */
+  }
+  pendingNotice = savedUtcNote(times);
 }
 
 /** Show the inputs of the selected way of positioning the sun. */
@@ -550,15 +594,16 @@ function readSun() {
     return { args: directionArgs($('sun').value), plan: null, times: null };
   }
   const [location, text, zone] = ['sun-location', 'sun-times', 'sun-tz'].map((id) => $(id).value);
-  const times = parseLocalTimes(text, zone);
+  const times = effectiveTimes(text, zone);
   const algo = $('sun-algo').value;
   if (algo !== 'spa') {
-    return { args: locationTimeArgs(location, text, algo, zone), plan: null, times };
+    return { args: locationTimeArgs(location, text, algo, zone, times), plan: null, times };
   }
   const plan = spaPlan(location, text, {
     deltaUT1: parseDeltaUT1($('sun-dut1').value),
     refraction: $('sun-refraction').value !== 'off',
     timeZone: zone,
+    parsed: times,
   });
   if (!plan.suns.length) {
     const night = plan.night.map((t) => localLabel(t, times));
@@ -589,14 +634,14 @@ function whenLabel(sun) {
 function annotate(blocks, sun) {
   const mismatches = sun.plan ? annotateSpaBlocks(blocks, sun.plan.suns) : 0;
   if (sun.times) annotateLocalTimes(blocks, sun.times);
-  if (!sun.plan) return '';
+  if (!sun.plan) return savedUtcNote(sun.times);
   const night = sun.plan.night.length
     ? ` Skipped, sun below the horizon: ${sun.plan.night.map((t) => localLabel(t, sun.times)).join(', ')}.`
     : '';
   const mismatch = mismatches
     ? ` Warning: ${mismatches} result(s) do not match the computed sun directions; their times are not shown.`
     : '';
-  return night + mismatch;
+  return night + mismatch + savedUtcNote(sun.times);
 }
 
 /** Warning when Options also position the sun (projects made before the Sun selector). */

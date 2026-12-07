@@ -142,9 +142,15 @@ the run options and share links):
   different `-T` to Solstice on another browser or later on. Use UTC or a
   fixed offset for reproducible runs. With an IANA zone, the project and share
   links also store the UTC times computed when they were saved
-  (`sun-times-utc`); when the project is opened again and this browser gives
-  other UTC times, the status line warns and shows both. The results always
-  show the UTC time next to the local one.
+  (`sun-times-utc`). When the project is opened again, **the saved UTC times
+  are used** for `-T` and the SPA, as long as *Times* and *Time zone* are not
+  edited: a saved project sends Solstice the same instants wherever and
+  whenever it is reopened (the same principle as rule 1). If this browser's
+  rules would give other UTC times, the status line warns, on opening and
+  after each run, that the local times shown no longer match the instants
+  used. Editing *Times* or *Time zone* recomputes the UTC times with this
+  browser's rules. The results always show the UTC time next to the local
+  one.
 - **Solar noon** (*Solar noon* button): replaces the times by the solar noon
   of each of their local dates (plain dates such as `2026-06-21` are enough; today if the field is empty or invalid), at
   the location, in the time zone. Solar noon is the upper transit of the
