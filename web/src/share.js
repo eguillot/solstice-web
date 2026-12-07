@@ -5,7 +5,7 @@
 //
 // <data> = base64url(deflate-raw(UTF-8(JSON))), the JSON being
 //   { v: 1, scene, receivers, active,
-//     options: { sun, realisations, paths, extra },
+//     options: { <run option id>: value, …, 'sun-times-utc' },  (RUN_OPTIONS, main.js)
 //     files: { <path>: { text } | { base64 } } }
 
 export const SHARE_VERSION = 1;

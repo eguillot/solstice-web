@@ -167,6 +167,9 @@ input[type='number'] {
   background: var(--ok);
   vertical-align: middle;
 }
+.layout-switch button.notify.warning::after {
+  background: var(--accent);
+}
 .layout-switch button.notify.error::after {
   background: var(--ko);
 }

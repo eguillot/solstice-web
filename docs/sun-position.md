@@ -135,9 +135,16 @@ the run options and share links):
 - Daylight saving changes: a local time that does not exist (clocks put
   forward, e.g. `2026-03-29T02:30` in Paris) is refused; a local time that
   happens twice (clocks put back) is the first one.
-- Time zone rules are those of the browser's ICU data: past changes of a
-  zone's rules are as accurate as that database; a fixed offset avoids any
-  doubt.
+- **Repeatability.** UTC and fixed offsets always give the same UTC times.
+  An IANA zone depends on the browser's time zone database (ICU data): rules
+  for future dates can change between browser versions (a country dropping
+  daylight saving time, for instance), so the same project could send a
+  different `-T` to Solstice on another browser or later on. Use UTC or a
+  fixed offset for reproducible runs. With an IANA zone, the project and share
+  links also store the UTC times computed when they were saved
+  (`sun-times-utc`); when the project is opened again and this browser gives
+  other UTC times, the status line warns and shows both. The results always
+  show the UTC time next to the local one.
 - **Solar noon** (*Solar noon* button): replaces the times by the solar noon
   of each of their local dates (plain dates such as `2026-06-21` are enough; today if the field is empty or invalid), at
   the location, in the time zone. Solar noon is the upper transit of the

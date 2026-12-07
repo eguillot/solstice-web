@@ -121,9 +121,10 @@ try {
   assert.equal(await page.locator('#viewer').isVisible(), false);
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
   // A status while the run panel is hidden puts a dot on its button.
-  await page.evaluate(() => window.solsticeWeb.status('Error: test'));
+  await page.evaluate(() => window.solsticeWeb.status('Error: test', 'error'));
   const runButton = page.locator('.layout-switch button[data-focus="run"]');
-  assert.match((await runButton.getAttribute('class')) ?? '', /notify error/);
+  const dot = (await runButton.getAttribute('class')) ?? '';
+  assert.ok(/\bnotify\b/.test(dot) && /\berror\b/.test(dot), dot);
   await page.click('.layout-switch button[data-focus="both"]');
   assert.equal(await page.locator('#viewer').isVisible(), true);
   assert.doesNotMatch((await runButton.getAttribute('class')) ?? '', /notify/);
@@ -320,6 +321,31 @@ try {
   await page.fill('#sun-times', '2026-12-21'); // a plain date
   await page.click('#btn-noon');
   assert.equal(await page.inputValue('#sun-times'), '2026-12-21T12:52:17');
+  // A typo is reported, the times typed are kept.
+  await page.fill('#sun-times', '2026-06-31');
+  await page.click('#btn-noon');
+  await page.waitForFunction(
+    (sel) => /Invalid time "2026-06-31T12:00"/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.equal(await page.inputValue('#sun-times'), '2026-06-31');
+  // The UTC times of an IANA zone are saved; if this browser's rules give
+  // others when the project is opened again, the status warns.
+  await page.fill('#sun-times', '2026-06-21T14:00');
+  await page.dispatchEvent('#sun-times', 'change');
+  const savedProject = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('solstice-web-project-v1')),
+  );
+  assert.equal(savedProject['sun-times-utc'], '2026-06-21T12:00:00');
+  await page.evaluate((project) => {
+    localStorage.setItem(
+      'solstice-web-project-v1',
+      JSON.stringify({ ...project, 'sun-times-utc': '2026-06-21T13:00:00' }),
+    );
+  }, savedProject);
+  await page.reload();
+  const drift = await waitStatus(page, /Geometry loaded/);
+  assert.match(drift, /instead of 2026-06-21 13:00:00 UTC/);
   await page.fill('#sun-tz', 'Mars/Olympus');
   await page.click('#btn-noon');
   await page.waitForFunction(

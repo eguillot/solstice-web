@@ -35,7 +35,8 @@ export function parseLocation(text) {
 }
 
 /**
- * UTC times "YYYY-MM-DDThh:mm[:ss]" separated by spaces or ";", returned as
+ * Times "YYYY-MM-DDThh:mm[:ss]" (UTC, or wall-clock times read by
+ * parseLocalTimes) separated by spaces or ";", returned as
  * "YYYY-MM-DDThh:mm:ss" (the format of -T). Impossible dates and times
  * (2026-02-30, 24:00) are refused: Date normalises them silently, so the
  * value must survive a round trip through toISOString().
@@ -49,11 +50,11 @@ export function parseUtcTimes(text) {
       Number.isNaN(date.getTime()) ||
       date.toISOString().slice(0, 19) !== full
     ) {
-      throw new Error(`Invalid time "${t}" (expected UTC YYYY-MM-DDThh:mm[:ss])`);
+      throw new Error(`Invalid time "${t}" (expected YYYY-MM-DDThh:mm[:ss])`);
     }
     return full;
   });
-  if (!times.length) throw new Error('No time given (Times, UTC).');
+  if (!times.length) throw new Error('No time given (Times).');
   return times;
 }
 

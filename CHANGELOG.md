@@ -11,14 +11,17 @@ All notable changes to this project. Format:
 - *Time zone* for the times of *Location & time*: UTC, a fixed offset or an
   IANA zone (daylight saving rules from the browser); Solstice and the SPA get
   UTC, the results show the local time first. A *Solar noon* button fills in
-  the solar noon of each date (within 1 s of pvlib).
+  the solar noon of each date (within 1 s of pvlib). With an IANA zone, the
+  UTC times are saved with the project and share links, and a warning shows
+  when this browser's time zone rules give others.
 - Layout switch in the top bar: *Editor*, *Both* or *3D & results*, to focus
   on one area; remembered in the browser.
 - The legend and controls over the 3D view fold down to a *Legend* button,
   to see the whole scene; remembered in the browser. *Fit view* stays next to
   it; a double-click on the view fits it too.
 - In the *Editor* layout, a new status puts a dot on the *3D & results*
-  button (red for an error), since the status bar is hidden.
+  button (green, orange for a warning, red for an error), since the status bar
+  is hidden. Status levels are explicit, not guessed from the text.
 - Sun positions from a location and UTC times (*Sun: Location & time*): the
   app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
   its time, elevation and azimuth from north, and flags night times

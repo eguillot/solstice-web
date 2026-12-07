@@ -13,15 +13,15 @@ import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
 import {
+  annotateLocalTimes,
   annotateSpaBlocks,
   directionArgs,
   firstSunArgs,
-  annotateLocalTimes,
   locationTimeArgs,
+  parseDeltaUT1,
   parseLocalTimes,
   parseLocation,
   parseUtcTimes,
-  parseDeltaUT1,
   spaPlan,
   sunOptionsIn,
 } from './sunargs.js';
@@ -87,12 +87,44 @@ const RUN_OPTIONS = [
   'paths',
   'extra',
 ];
-const runOptions = () => Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
+const runOptions = () => ({
+  ...Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value])),
+  'sun-times-utc': ianaUtcTimes(),
+});
+
+/**
+ * Times typed in an IANA zone depend on the browser's time zone rules: the
+ * UTC times they gave are saved with the project and share links, and
+ * compared when the project is opened again (repeatability, see
+ * docs/sun-position.md). '' when the times are UTC or a fixed offset.
+ */
+function ianaUtcTimes() {
+  try {
+    if ($('sun-mode').value !== 'time') return '';
+    if (parseTimeZone($('sun-tz').value).kind !== 'iana') return '';
+    return parseLocalTimes($('sun-times').value, $('sun-tz').value)
+      .times.map((t) => t.utc)
+      .join(' ');
+  } catch {
+    return '';
+  }
+}
+
+// Notice for the next status (applyRunOptions runs before the geometry preview).
+let pendingNotice = '';
+
 function applyRunOptions(options) {
   for (const k of RUN_OPTIONS)
     if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
   if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
   updateSunMode();
+  const saved = options?.['sun-times-utc'];
+  const now = ianaUtcTimes();
+  pendingNotice =
+    typeof saved === 'string' && saved && now && saved !== now
+      ? ` Warning: with this browser's rules for ${$('sun-tz').value}, the times give ` +
+        `${now.replaceAll('T', ' ')} UTC instead of ${saved.replaceAll('T', ' ')} UTC when the project was saved.`
+      : '';
 }
 
 /** Show the inputs of the selected way of positioning the sun. */
@@ -113,22 +145,20 @@ if (Intl.supportedValuesOf) {
   );
 }
 
-// Solar noon of each date of the times (today if none), in their time zone.
+// Solar noon of each date of the times (today if the field is empty), in
+// their time zone. A typo is reported, never replaced.
 $('btn-noon').onclick = () => {
   try {
     const [latitude, longitude] = parseLocation($('sun-location').value).split(',').map(Number);
     const tz = parseTimeZone($('sun-tz').value);
-    let times;
-    try {
-      // Plain dates are enough here ("2026-06-21").
-      const text = $('sun-times').value.replace(
-        /(^|[\s;])(\d{4}-\d{2}-\d{2})(?=$|[\s;])/g,
-        '$1$2T12:00',
-      );
-      times = parseUtcTimes(text);
-    } catch {
-      times = [utcToLocal(new Date().toISOString().slice(0, 19), tz)];
-    }
+    // Plain dates are enough here ("2026-06-21").
+    const text = $('sun-times').value.replace(
+      /(^|[\s;])(\d{4}-\d{2}-\d{2})(?=$|[\s;])/g,
+      '$1$2T12:00',
+    );
+    const times = text.trim()
+      ? parseUtcTimes(text)
+      : [utcToLocal(new Date().toISOString().slice(0, 19), tz)];
     $('sun-times').value = solarNoons(times, tz, latitude, longitude).join(' ');
     saveProject();
     status(`Solar noon at ${latitude}, ${longitude} (${tz.label}).`);
@@ -150,7 +180,7 @@ function setLayout(focus) {
   }
   if (value !== 'editor') {
     const run = document.querySelector('.layout-switch button[data-focus="run"]');
-    run.classList.remove('notify', 'error');
+    run.classList.remove('notify', 'info', 'warning', 'error');
     run.title = 'Show the 3D view, results and renderings only';
   }
   try {
@@ -401,10 +431,11 @@ $('btn-share').onclick = async () => {
       copied
         ? `Share link copied to the clipboard (${size}).${warning}`
         : `Share link: ${size}.${warning}`,
+      warning ? 'warning' : 'info',
     );
     if (!copied) prompt('Copy this link to share the project:', url);
   } catch (error) {
-    status(`Share failed: ${error.message}`);
+    status(`Share failed: ${error.message}`, 'error');
   }
 };
 
@@ -427,7 +458,7 @@ async function openSharedProject() {
     status('Shared project opened.');
     return true;
   } catch (error) {
-    status(`Invalid share link: ${error.message}`);
+    status(`Invalid share link: ${error.message}`, 'error');
     return false;
   }
 }
@@ -485,13 +516,17 @@ function logLine(text, cls = '') {
   log.scrollTop = log.scrollHeight;
 }
 
-function status(text) {
+const STATUS_LEVELS = ['info', 'warning', 'error'];
+
+/** Show a status: level 'info', 'warning' or 'error' (colour of the dot). */
+function status(text, level = 'info') {
   $('status').textContent = text;
+  $('status').dataset.level = level;
   // In the Editor layout the status bar is hidden: flag the other area.
   if (document.querySelector('.layout').dataset.focus === 'editor') {
     const button = document.querySelector('.layout-switch button[data-focus="run"]');
     button.classList.add('notify');
-    button.classList.toggle('error', text.startsWith('Error'));
+    for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
     button.title = `${text} (show the 3D view and results)`;
   }
 }
@@ -617,7 +652,8 @@ async function runGeometryPreview() {
     viewer.setPaths(null);
     viewer.setReceiverMaps([], '');
     updateMapFields(null);
-    status('Geometry loaded.');
+    status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+    pendingNotice = '';
   } catch (err) {
     reportError(err);
   }
@@ -637,7 +673,7 @@ function reportError(err) {
     logLine('Cancelled by the user.', 'err');
     return;
   }
-  status(`Error: ${err.message}`);
+  status(`Error: ${err.message}`, 'error');
   logLine(String(err.message), 'err');
 }
 
@@ -720,9 +756,11 @@ $('btn-run').onclick = async () => {
       viewer.setPaths(null);
     }
     const s = lastSimulation.results[0];
+    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`;
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
+      notes || s.counts.failed ? 'warning' : 'info',
     );
   } catch (err) {
     reportError(err);
@@ -873,7 +911,11 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${sunNote}${extraSunWarning()}`);
+    const notes = `${sunNote}${extraSunWarning()}`;
+    status(
+      `Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${notes}`,
+      notes ? 'warning' : 'info',
+    );
   } catch (err) {
     reportError(err);
   } finally {
