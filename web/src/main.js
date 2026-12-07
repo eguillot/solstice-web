@@ -1,5 +1,6 @@
 import './style.css';
 import { createEditor } from './editor.js';
+import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
 import {
@@ -513,7 +514,26 @@ async function openSharedProject() {
 }
 
 $('file-input').onchange = async (event) => {
-  for (const file of event.target.files) {
+  // Project zips: by name, or by signature for a file without extension (a
+  // download may lose it; .docx, .ods… are zips too, and stay plain files).
+  const isZip = async (f) =>
+    /\.zip$/i.test(f.name) ||
+    (!/\.[^./]+$/.test(f.name) &&
+      new Uint8Array(await f.slice(0, 4).arrayBuffer()).join() === '80,75,3,4');
+  const files = [...event.target.files];
+  const flags = await Promise.all(files.map(isZip));
+  const zips = files.filter((_, i) => flags[i]);
+  if (zips.length) {
+    const [zip] = zips;
+    event.target.value = '';
+    if (files.length > 1) {
+      status('Import a project .zip on its own, without other files.', 'error');
+      return;
+    }
+    await openProjectZip(zip);
+    return;
+  }
+  for (const file of files) {
     project.files[file.name] = new Uint8Array(await file.arrayBuffer());
     if (!project.scene && /\.ya?ml$/i.test(file.name)) project.scene = file.name;
     project.active = file.name;
@@ -521,6 +541,45 @@ $('file-input').onchange = async (event) => {
   event.target.value = '';
   refreshFileUi();
   saveProject();
+};
+
+/** Open a project saved as a zip (or any zip of Solstice files), replacing the current one. */
+async function openProjectZip(file) {
+  try {
+    const opened = await projectFromZip(new Uint8Array(await file.arrayBuffer()));
+    if (
+      Object.keys(project.files).length &&
+      !confirm(`Open ${file.name}? It replaces the current project.`)
+    ) {
+      return;
+    }
+    if (opened.manifest) applyRunOptions(opened.options);
+    setFiles(opened.files, opened.scene, opened.receivers);
+    project.active = opened.active;
+    refreshFileUi();
+    saveProject();
+    const guessed = opened.manifest
+      ? ''
+      : ` No ${MANIFEST}: scene ${opened.scene || '(none)'} and receivers ${opened.receivers || '(none)'} guessed, run options unchanged.`;
+    status(`Project ${file.name} opened.${guessed}`, guessed ? 'warning' : 'info');
+    if (project.scene) {
+      pendingNotice += guessed; // kept in the "Geometry loaded." status
+      await runGeometryPreview();
+    }
+  } catch (error) {
+    status(`Cannot open ${file.name}: ${error.message}`, 'error');
+  }
+}
+
+$('btn-save-zip').onclick = async () => {
+  try {
+    const zip = await projectToZip(project, runOptions());
+    const base = (project.scene.split('/').pop() || 'solstice-project').replace(/\.ya?ml$/i, '');
+    download(zip, `${base}.zip`, 'application/zip');
+    status(`Project saved as ${base}.zip (${Object.keys(project.files).length} files).`);
+  } catch (error) {
+    status(`Save failed: ${error.message}`, 'error');
+  }
 };
 
 $('btn-download').onclick = () => {

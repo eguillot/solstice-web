@@ -134,6 +134,13 @@ typing, and the errors of the last Solstice run on their lines
 (`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to
 `localStorage` (files above 4 MB are not persisted).
 
+**Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
+the project files and a manifest, `solstice-web-project.json` (roles, active
+file, run options, the share link's `v: 1` fields); *Import* of a zip opens it
+as the project. A zip without manifest (a zipped folder) opens with guessed
+roles. ZIP reading and writing use the browsers' deflate and a CRC-32; paths
+are checked before use and the uncompressed size is capped at 256 MB.
+
 **Share links** (`share.js`, ADR 0007): *Share* compresses the project (files,
 roles, run options) into the URL fragment, `#project=<base64url(deflate-raw(JSON))>`,
 and copies the link. At start-up, a page whose URL holds such a fragment opens

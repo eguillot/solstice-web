@@ -1,0 +1,132 @@
+// Unit tests of the zip files of a project: CRC-32, writing and reading
+// (round trip, a zip made by Info-ZIP), limits and corrupt files, and the
+// project layer (manifest, roles guessed without one).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { crc32, createZip, readZip } from '../src/zip.js';
+import { MANIFEST, projectFromZip, projectToZip } from '../src/projectzip.js';
+
+const bytes = (text) => new TextEncoder().encode(text);
+const text = (b) => new TextDecoder().decode(b);
+const fixture = (name) =>
+  new Uint8Array(readFileSync(new URL(`fixtures/${name}`, import.meta.url)));
+const example = (name) =>
+  new Uint8Array(readFileSync(new URL(`../src/examples/${name}`, import.meta.url)));
+
+test('zip: CRC-32 check value', () => {
+  assert.equal(crc32(bytes('123456789')), 0xcbf43926);
+  assert.equal(crc32(new Uint8Array(0)), 0);
+});
+
+test('zip: round trip (deflated, stored, empty, binary, UTF-8 names)', async () => {
+  const binary = new Uint8Array(1000).map((_, i) => (i * 7919) % 256);
+  const entries = [
+    { name: 'scene.yaml', bytes: bytes('- sun: {dni: 1000}\n'.repeat(50)) },
+    { name: 'a/b/empty.txt', bytes: new Uint8Array(0) },
+    { name: 'mesh.stl', bytes: binary },
+    { name: 'héliostats/ç.yaml', bytes: bytes('x') },
+  ];
+  const zip = await createZip(entries, { date: new Date(2026, 11, 7, 12, 30, 10) });
+  const back = await readZip(zip);
+  assert.deepEqual(
+    back.map((e) => [e.name, Array.from(e.bytes)]),
+    entries.map((e) => [e.name, Array.from(e.bytes)]),
+  );
+  assert.ok(zip.length < 1500, 'the repeated YAML is deflated');
+});
+
+test('zip: reads a zip made by Info-ZIP (folders, stored and deflated)', async () => {
+  const names = (await readZip(fixture('project-folder.zip'))).map((e) => e.name).sort();
+  assert.deepEqual(names, [
+    '__MACOSX/myplant/._tower-plant.yaml',
+    'myplant/.DS_Store',
+    'myplant/assets/empty.txt',
+    'myplant/tower-plant.yaml',
+    'myplant/tower-plant_receiver.yaml',
+  ]);
+});
+
+test('zip: corrupt, truncated and oversized files are refused', async () => {
+  const zip = await createZip([{ name: 'a.txt', bytes: bytes('hello hello hello hello') }]);
+  await assert.rejects(readZip(zip.subarray(0, 20)), /not a zip file/);
+  await assert.rejects(readZip(bytes('PK not really')), /not a zip file/);
+  const bad = zip.slice();
+  bad[30 + 5 + 2] ^= 0xff; // in the deflated data of a.txt
+  await assert.rejects(readZip(bad), /corrupt zip file \(a\.txt/);
+  await assert.rejects(readZip(zip, { maxBytes: 10 }), /expands beyond/);
+});
+
+test('project zip: round trip with the manifest', async () => {
+  const project = {
+    files: Object.assign(Object.create(null), {
+      'tower-plant.yaml': example('tower-plant.yaml'),
+      'tower-plant_receiver.yaml': example('tower-plant_receiver.yaml'),
+      'assets/mesh.stl': new Uint8Array([0, 1, 2, 255]),
+    }),
+    scene: 'tower-plant.yaml',
+    receivers: 'tower-plant_receiver.yaml',
+    active: 'tower-plant_receiver.yaml',
+  };
+  const options = { sun: '270,55', realisations: '20000' };
+  const zip = await projectToZip(project, options);
+  const names = (await readZip(zip)).map((e) => e.name);
+  assert.ok(names.includes(MANIFEST));
+  const back = await projectFromZip(zip);
+  assert.equal(back.manifest, true);
+  assert.deepEqual(Object.keys(back.files).sort(), Object.keys(project.files).sort());
+  assert.deepEqual(Array.from(back.files['assets/mesh.stl']), [0, 1, 2, 255]);
+  assert.equal(back.scene, project.scene);
+  assert.equal(back.receivers, project.receivers);
+  assert.equal(back.active, project.active);
+  assert.deepEqual(back.options, options);
+  // A project file named like the manifest cannot be saved.
+  project.files[MANIFEST] = bytes('{}');
+  await assert.rejects(projectToZip(project), /needs for itself/);
+});
+
+test('project zip: a zipped folder without manifest (roles guessed, junk left out)', async () => {
+  const project = await projectFromZip(fixture('project-folder.zip'));
+  assert.equal(project.manifest, false);
+  assert.deepEqual(Object.keys(project.files).sort(), [
+    'assets/empty.txt',
+    'tower-plant.yaml',
+    'tower-plant_receiver.yaml',
+  ]);
+  assert.equal(project.scene, 'tower-plant.yaml');
+  assert.equal(project.receivers, 'tower-plant_receiver.yaml');
+  assert.equal(text(project.files['tower-plant.yaml']), text(example('tower-plant.yaml')));
+});
+
+test('project zip: unsafe paths and empty or invalid manifests are refused', async () => {
+  const zip = (entries) => createZip(entries.map(([name, t]) => ({ name, bytes: bytes(t) })));
+  await assert.rejects(projectFromZip(await zip([['../evil.yaml', 'x']])), /invalid file path/);
+  await assert.rejects(projectFromZip(await zip([['/abs.yaml', 'x']])), /invalid file path/);
+  await assert.rejects(projectFromZip(await zip([['dir/', '']])), /no project files/);
+  await assert.rejects(
+    projectFromZip(
+      await zip([
+        ['a.yaml', 'x'],
+        [MANIFEST, '{not json'],
+      ]),
+    ),
+    /invalid solstice-web-project/,
+  );
+  await assert.rejects(
+    projectFromZip(
+      await zip([
+        ['a.yaml', 'x'],
+        [MANIFEST, '{"v": 99}'],
+      ]),
+    ),
+    /unsupported/,
+  );
+  // A manifest naming a missing file: role left empty, not an error.
+  const missing = await projectFromZip(
+    await zip([
+      ['a.yaml', 'x'],
+      [MANIFEST, '{"v": 1, "scene": "gone.yaml"}'],
+    ]),
+  );
+  assert.equal(missing.scene, '');
+});

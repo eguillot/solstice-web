@@ -494,6 +494,45 @@ try {
   await waitStatus(page, /Simulation done/);
   console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
 
+  // Project as a zip: saved with its roles and run options, opened again
+  // through Import (replacing the project); a zipped folder without manifest
+  // opens with guessed roles.
+  await page.fill('#realisations', '12345');
+  await page.dispatchEvent('#realisations', 'change');
+  const [zipDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.click('#btn-save-zip'),
+  ]);
+  assert.equal(zipDownload.suggestedFilename(), 'tower-plant.zip');
+  const zipPath = await zipDownload.path();
+  const savedFiles = await projectFiles(page);
+  await page.selectOption('#example-select', 'beam-down');
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.fill('#realisations', '1000');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.setInputFiles('#file-input', zipPath);
+  await waitStatus(page, /Geometry loaded/);
+  assert.deepEqual(await projectFiles(page), savedFiles);
+  assert.equal(await page.inputValue('#realisations'), '12345');
+  assert.equal(await page.inputValue('#scene-select'), 'tower-plant.yaml');
+  assert.equal(await page.inputValue('#receivers-select'), 'tower-plant_receiver.yaml');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.setInputFiles(
+    '#file-input',
+    new URL('../fixtures/project-folder.zip', import.meta.url).pathname,
+  );
+  const guessedStatus = await waitStatus(page, /Geometry loaded/);
+  assert.match(guessedStatus, /guessed/);
+  assert.equal(await page.inputValue('#receivers-select'), 'tower-plant_receiver.yaml');
+  assert.deepEqual(Object.keys(await projectFiles(page)).sort(), [
+    'assets/empty.txt',
+    'tower-plant.yaml',
+    'tower-plant_receiver.yaml',
+  ]);
+  console.log(`ok project zip: saved and opened again, zipped folder with guessed roles`);
+
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

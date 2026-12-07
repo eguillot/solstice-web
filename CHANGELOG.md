@@ -8,6 +8,12 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Save .zip* downloads the whole project as a zip file: its files at their
+  paths and `solstice-web-project.json` (scene and receivers roles, active
+  file, run options). *Import* of a zip opens it as the project; a zipped
+  folder of Solstice files without that manifest opens too, with guessed
+  roles (ADR 0010; no new dependency).
+
 - Editor: CodeMirror 6 (ADR 0009) instead of a plain text area, with YAML
   highlighting, line numbers, search (Ctrl/Cmd+F) and per-file undo. YAML
   syntax problems (including tabs in indentation) are underlined while

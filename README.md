@@ -27,6 +27,8 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   (one row per triangle).
 - **Editor** (CodeMirror): YAML highlighting, line numbers, search; YAML
   syntax warnings while typing, Solstice's errors marked on their line.
+- **Project zip**: *Save .zip* downloads the whole project (files, roles, run
+  options); *Import* opens it again, or any zipped folder of Solstice files.
 - **Share links**: the whole project compressed in the URL fragment, nothing
   sent to a server.
 - **Image rendering** (`-r`): ray casting (`draft`) or Monte Carlo path tracing

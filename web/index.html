@@ -83,10 +83,19 @@
             <select id="example-select"></select>
           </label>
           <button id="btn-new" title="Empty project">New</button>
-          <label class="button" title="Add files (YAML, STL, spectra...)">
+          <label
+            class="button"
+            title="Add files (YAML, STL, spectra...), or open a project saved as a .zip"
+          >
             Import<input type="file" id="file-input" multiple hidden />
           </label>
           <button id="btn-download" title="Download the current file">Download</button>
+          <button
+            id="btn-save-zip"
+            title="Download the whole project (files, scene and receivers roles, run options) as a .zip; Import opens it again"
+          >
+            Save .zip
+          </button>
           <button
             id="btn-share"
             title="Copy a link holding the whole project (files and run options)"
