@@ -111,6 +111,11 @@ function setLayout(focus) {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
+  if (value !== 'editor') {
+    const run = document.querySelector('.layout-switch button[data-focus="run"]');
+    run.classList.remove('notify', 'error');
+    run.title = 'Show the 3D view, results and renderings only';
+  }
   try {
     localStorage.setItem(LAYOUT_KEY, value);
   } catch {
@@ -445,6 +450,13 @@ function logLine(text, cls = '') {
 
 function status(text) {
   $('status').textContent = text;
+  // In the Editor layout the status bar is hidden: flag the other area.
+  if (document.querySelector('.layout').dataset.focus === 'editor') {
+    const button = document.querySelector('.layout-switch button[data-focus="run"]');
+    button.classList.add('notify');
+    button.classList.toggle('error', text.startsWith('Error'));
+    button.title = `${text} (show the 3D view and results)`;
+  }
 }
 
 function setBusy(busy) {
@@ -718,6 +730,7 @@ function saveMapsPng(result, field, range) {
 }
 
 $('btn-fit').onclick = () => viewer.fit();
+$('viewer').addEventListener('dblclick', () => viewer.fit());
 
 // Legend and controls over the 3D view: can be folded to see the whole
 // scene; remembered in this browser.
@@ -841,6 +854,7 @@ window.solsticeWeb = {
   project,
   viewer,
   runSolstice,
+  status,
   get lastSimulation() {
     return lastSimulation;
   },

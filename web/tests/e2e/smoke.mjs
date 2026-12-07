@@ -120,8 +120,13 @@ try {
   assert.equal(await page.locator('#editor').isVisible(), true);
   assert.equal(await page.locator('#viewer').isVisible(), false);
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  // A status while the run panel is hidden puts a dot on its button.
+  await page.evaluate(() => window.solsticeWeb.status('Error: test'));
+  const runButton = page.locator('.layout-switch button[data-focus="run"]');
+  assert.match((await runButton.getAttribute('class')) ?? '', /notify error/);
   await page.click('.layout-switch button[data-focus="both"]');
   assert.equal(await page.locator('#viewer').isVisible(), true);
+  assert.doesNotMatch((await runButton.getAttribute('class')) ?? '', /notify/);
   await page.waitForFunction(
     (w) => Math.abs(document.querySelector('#viewer canvas').clientWidth - w) < 2,
     bothWidth,
@@ -131,7 +136,7 @@ try {
   // The legend over the 3D view folds down to its toggle, and back.
   await page.click('#btn-overlay');
   assert.equal(await page.locator('#map-field').isVisible(), false);
-  assert.equal(await page.locator('#btn-fit').isVisible(), false);
+  assert.equal(await page.locator('#btn-fit').isVisible(), true); // kept within reach
   assert.equal(await page.getAttribute('#btn-overlay', 'aria-expanded'), 'false');
   assert.equal(
     await page.evaluate(() => localStorage.getItem('solstice-web-overlay')),
@@ -140,6 +145,18 @@ try {
   await page.click('#btn-overlay');
   assert.equal(await page.locator('#map-field').isVisible(), true);
   console.log('ok legend toggle');
+
+  // Phone width (iPhone, 375 px): the top bar wraps, nothing overflows sideways.
+  const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await phone.goto(url);
+  await phone.waitForSelector('.layout-switch button[data-focus="run"]');
+  const [scrollWidth, innerWidth] = await phone.evaluate(() => [
+    document.documentElement.scrollWidth,
+    window.innerWidth,
+  ]);
+  assert.ok(scrollWidth <= innerWidth, `${scrollWidth} > ${innerWidth}`);
+  await phone.close();
+  console.log('ok phone width: no horizontal overflow at 375 px');
 
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.

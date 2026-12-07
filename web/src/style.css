@@ -156,6 +156,20 @@ input[type='number'] {
 .layout-switch button + button {
   margin-left: -1px;
 }
+/* New status while the run panel is hidden: dot on its button. */
+.layout-switch button.notify::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: middle;
+}
+.layout-switch button.notify.error::after {
+  background: var(--ko);
+}
 .layout-switch button.active {
   background: var(--panel-2);
   color: var(--text);
@@ -313,8 +327,12 @@ input[type='number'] {
   max-width: 280px;
   font-size: 12px;
 }
-.overlay-toggle {
-  align-self: flex-end;
+.overlay-head {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+.overlay-head button {
   padding: 2px 8px;
   font-size: 11px;
 }
@@ -487,6 +505,34 @@ table.data tr:hover td {
   background: var(--panel);
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Small screens (phones): the top bar wraps, the layout switch gets its own
+   full-width line. */
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 6px 10px;
+  }
+  #version {
+    display: none;
+  }
+  .topbar .env {
+    flex: 1 1 auto;
+    font-size: 12px;
+  }
+  .topbar nav {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .layout-switch {
+    order: 3;
+    width: 100%;
+  }
+  .layout-switch button {
+    flex: 1;
+  }
 }
 
 @media (max-width: 900px) {

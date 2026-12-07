@@ -11,7 +11,10 @@ All notable changes to this project. Format:
 - Layout switch in the top bar: *Editor*, *Both* or *3D & results*, to focus
   on one area; remembered in the browser.
 - The legend and controls over the 3D view fold down to a *Legend* button,
-  to see the whole scene; remembered in the browser.
+  to see the whole scene; remembered in the browser. *Fit view* stays next to
+  it; a double-click on the view fits it too.
+- In the *Editor* layout, a new status puts a dot on the *3D & results*
+  button (red for an error), since the status bar is hidden.
 - Sun positions from a location and UTC times (*Sun: Location & time*): the
   app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
   its time, elevation and azimuth from north, and flags night times
@@ -32,20 +35,8 @@ All notable changes to this project. Format:
   (Star-CEM 0.1 sidereal time bug, 0.3–0.7°, labelled *inaccurate* in the UI,
   [OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)), so that an upstream fix shows
   up.
-
 - `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
   reproducible).
-
-### Changed
-
-- Sun directions are validated before running; `.5` and `90.` stay accepted,
-  as Solstice reads them.
-
-### Fixed
-
-- Outputs of runs with `-L`/`-T` (block header `#--- Sun location and time`)
-  were not parsed: such runs showed no result.
-
 - Share a project through a link: *Share* copies a URL whose fragment holds
   the compressed project (files and run options); opening it restores the
   project (ADR 0007).
@@ -58,9 +49,20 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- The 3D view is not rendered while hidden (*Editor* layout, other result
+  tab), to save battery.
+- On phones (≤ 600 px) the top bar wraps and the layout switch takes a full
+  line, instead of overflowing.
+- Sun directions are validated before running; `.5` and `90.` stay accepted,
+  as Solstice reads them.
 - Beam-down example: the receptor plane is meshed (50 slices) and the
   receivers file requests its absorbed flux map, so the example shows a map;
   the global results are unchanged from the upstream reference.
+
+### Fixed
+
+- Outputs of runs with `-L`/`-T` (block header `#--- Sun location and time`)
+  were not parsed: such runs showed no result.
 
 ## [0.1.0] — 2026-12-06
 

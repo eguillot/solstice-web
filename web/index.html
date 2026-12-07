@@ -204,15 +204,20 @@
         <div class="tab-content" data-tab="view">
           <div id="viewer" class="viewer"></div>
           <div class="viewer-overlay" id="viewer-overlay">
-            <button
-              id="btn-overlay"
-              class="overlay-toggle"
-              aria-expanded="true"
-              aria-controls="overlay-body"
-              title="Hide the legend and controls over the 3D view"
-            >
-              Hide
-            </button>
+            <div class="overlay-head">
+              <button id="btn-fit" title="Fit the view to the scene (or double-click the view)">
+                Fit view
+              </button>
+              <button
+                id="btn-overlay"
+                class="overlay-toggle"
+                aria-expanded="true"
+                aria-controls="overlay-body"
+                title="Hide the legend and controls over the 3D view"
+              >
+                Hide
+              </button>
+            </div>
             <div class="overlay-body" id="overlay-body">
               <label
                 >Flux map
@@ -250,7 +255,6 @@
                 <span style="--c: #ffff00">occluded</span>
                 <span style="--c: #ff0000">unforeseen medium</span>
               </div>
-              <button id="btn-fit">Fit view</button>
             </div>
           </div>
         </div>
