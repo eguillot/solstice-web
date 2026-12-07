@@ -35,7 +35,7 @@ npm run format             # Prettier write + ESLint fix
 | `wasm/solstice-node.mjs` | Node.js CLI wrapper (NODEFS mount of the host file system) |
 | `wasm/.work/` | git-ignored: sources, builds, install prefix |
 | `tests/reference.sh` | native upstream test driver + wasm build on `yaml/*.ref`, then `tests/sun-position.mjs` |
-| `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons |
+| `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
 | `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
@@ -55,9 +55,9 @@ npm run format             # Prettier write + ESLint fix
 
 1. **Do not fork Solstice's behaviour.** The engine is upstream code; patches in
    `wasm/patches/` are for portability only (includes, types, arch checks),
-   never for algorithms. Anything else goes upstream. Single exception,
-   decided by the project owner: `star-cem.patch` (sidereal time of
-   `-A meeus`, `docs/OPEN_QUESTIONS.md` Q8), labelled *patched* in the UI.
+   never for algorithms. Anything else goes upstream: a given run must give
+   the same results in the web build as in native Solstice, even where
+   upstream is wrong (e.g. `-A meeus`, `docs/OPEN_QUESTIONS.md` Q8).
 2. **Pin everything.** Every source in `build.sh` is a tag or a commit, the
    emsdk version is fixed. Changing one is an explicit, documented change in
    `docs/WASM_BUILD.md` and `CHANGELOG.md`.

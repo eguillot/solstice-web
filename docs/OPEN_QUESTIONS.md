@@ -49,7 +49,7 @@ seen in the code). Measured against JPL Horizons (refraction removed,
 `tests/sun-position.mjs`), `psa` stays within 0.007° since 2020 and 0.009°
 since 1990, which supports the 2020 coefficients.
 
-### Q8 — Star-CEM 0.1 `meeus`: wrong sidereal time constants (patched here, to report upstream)
+### Q8 — Star-CEM 0.1 `meeus`: wrong sidereal time constants (to report upstream, not patched here)
 
 `-A meeus` is off by 0.3–0.7°, growing by about 0.009° a year: 0.316° in
 2000, 0.40° in 2010, 0.54° in 2026, 0.71° in 2045 (against the NREL SPA,
@@ -67,12 +67,15 @@ measured error at every date. The constants are those of the simplified
 sidereal time of Strous (aa.quae.nl, "Position of the Sun"), used with Meeus'
 solar coordinates, which they do not match.
 
-**Patched in this build** (owner's decision, the one exception to rule 1):
-`wasm/patches/star-cem.patch` replaces it with the apparent sidereal time of
-Meeus (eq. 12.4 plus the nutation in right ascension, ch. 12 and 22). Against
-JPL Horizons, `meeus` is now within 0.011° (`tests/sun-position.mjs`). The UI
-labels it *patched*. Still to report to |Méso|Star> (Star-CEM), with this
-patch; drop it once fixed upstream.
+**Not patched here** (owner's decision, rule 1): a given `-A meeus` run must
+give the same result in the web build as in native Solstice with Star-CEM
+0.1, even though that result is wrong. The UI labels `meeus` *inaccurate* and
+defaults to `spa`. `tests/sun-position.mjs` checks the known offset, so that a
+Star-CEM upgrade with the fix shows up.
+
+To report to |Méso|Star> (Star-CEM), with the proposed fix: the apparent
+sidereal time of Meeus (eq. 12.4 plus the nutation in right ascension, ch. 12
+and 22), tried in a local build: within 0.011° of JPL Horizons.
 
 ## Answered
 

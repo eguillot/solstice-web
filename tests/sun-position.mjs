@@ -2,8 +2,14 @@
 // Check the sun positions Solstice computes with -L -T -A psa|meeus (Star-CEM,
 // through the WebAssembly build) against JPL Horizons
 // (web/tests/fixtures/sun-horizons.json, apparent positions without
-// refraction: Star-CEM ignores refraction). Reports the largest angle between
-// both directions per algorithm and fails above the expected accuracy.
+// refraction: Star-CEM ignores refraction).
+//
+// - psa must stay within its expected accuracy.
+// - meeus must show the known offset of Star-CEM 0.1 (docs/OPEN_QUESTIONS.md
+//   Q8, not patched here: results match native Solstice): its sidereal time is
+//   off by dH = 0.31362° + 2.3866e-5° per day since J2000, which moves the sun
+//   by dH cos(declination), between 0.917 dH and dH. A Star-CEM upgrade that
+//   fixes the bug fails this check, on purpose: then update Q8 and the UI.
 // The South pole site is left out: 1 km from the pole, polar motion moves the
 // local north by up to 1° (see web/tests/spa.test.js).
 //
@@ -19,9 +25,14 @@ const cli = fileURLToPath(new URL('wasm/solstice-node.mjs', root));
 const { cases } = JSON.parse(
   readFileSync(new URL('web/tests/fixtures/sun-horizons.json', root), 'utf8'),
 );
-// Expected accuracy, degrees: psa (Blanco et al. 2020), meeus (low accuracy
-// method of Meeus, sidereal time patched: wasm/patches/star-cem.patch).
-const TOLERANCE = { psa: 0.015, meeus: 0.02 };
+const MARGIN = 0.02; // degrees: accuracy of the methods themselves
+const J2000 = Date.UTC(2000, 0, 1, 12);
+const meeusOffset = (utc) => 0.31362 + (2.3866e-5 * (Date.parse(`${utc}Z`) - J2000)) / 86400000;
+// [min, max] angle from Horizons, degrees, for a case.
+const EXPECTED = {
+  psa: () => [0, 0.015], // Blanco et al. 2020
+  meeus: (c) => [0.917 * meeusOffset(c.utc) - MARGIN, meeusOffset(c.utc) + MARGIN],
+};
 
 const R = Math.PI / 180;
 function separation(a1, e1, a2, e2) {
@@ -39,9 +50,10 @@ for (const c of cases) {
 }
 
 let status = 0;
-for (const algorithm of Object.keys(TOLERANCE)) {
-  let worst = { angle: 0 };
+for (const [algorithm, expected] of Object.entries(EXPECTED)) {
+  let [low, high] = [Infinity, 0];
   let recent = 0; // since 2020, the fitting period of the PSA coefficients
+  const failures = [];
   for (const list of sites.values()) {
     const { latitude, longitude } = list[0];
     const args = [cli, '-t', '1', '-n', '1', '-A', algorithm, '-L', `${latitude},${longitude}`];
@@ -55,16 +67,21 @@ for (const algorithm of Object.keys(TOLERANCE)) {
       const c = list[i];
       const { elevation, compass } = sunAngles(block.sun.vector);
       const angle = separation(compass, elevation, c.azimuth, c.airlessElevation);
-      if (angle > worst.angle) worst = { angle, site: c.site, utc: c.utc };
+      [low, high] = [Math.min(low, angle), Math.max(high, angle)];
       if (c.utc >= '2020') recent = Math.max(recent, angle);
+      const [min, max] = expected(c);
+      if (angle < min || angle > max) {
+        failures.push(
+          `${c.site} ${c.utc}: ${angle.toFixed(4)}° not in [${min.toFixed(4)}, ${max.toFixed(4)}]`,
+        );
+      }
     });
   }
-  const ok = worst.angle <= TOLERANCE[algorithm];
-  if (!ok) status = 1;
+  if (failures.length) status = 1;
   console.log(
-    `${ok ? 'PASS' : 'FAIL'} sun position ${algorithm}: at most ${worst.angle.toFixed(4)}° ` +
-      `from Horizons (${worst.site} ${worst.utc}; tolerance ${TOLERANCE[algorithm]}°), ` +
-      `${recent.toFixed(4)}° since 2020`,
+    `${failures.length ? 'FAIL' : 'PASS'} sun position ${algorithm}: ` +
+      `${low.toFixed(4)}° to ${high.toFixed(4)}° from Horizons (${recent.toFixed(4)}° at most since 2020)`,
   );
+  for (const f of failures.slice(0, 5)) console.log(`  ${f}`);
 }
 process.exit(status);
