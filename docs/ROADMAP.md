@@ -28,6 +28,11 @@ Tick a box when the feature lands (with tests and docs).
 
 ## M2 — Comfort
 
+- [x] Hide one of the two areas (editor, or 3D view and results) to focus on
+      the other: layout switch in the top bar, remembered in the browser
+- [ ] UI usable on iPhone and iPad as well as on computers: touch controls of
+      the 3D view, layout and font sizes for small screens, file import and
+      downloads in Safari iOS, memory limits of the wasm build on mobile
 - [ ] YAML editor with syntax highlighting, line numbers and error locations
       (CodeMirror 6; needs an ADR)
 - [ ] Map `solstice` error messages to editor lines

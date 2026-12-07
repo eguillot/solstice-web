@@ -127,6 +127,40 @@ input[type='number'] {
   display: grid;
   grid-template-columns: minmax(320px, 38%) 1fr;
 }
+/* Focus on one area: the other one is hidden (layout switch of the top bar). */
+.layout[data-focus='editor'],
+.layout[data-focus='run'] {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.layout[data-focus='editor'] .run-panel,
+.layout[data-focus='run'] .editor-panel {
+  display: none;
+}
+.layout[data-focus='editor'] .editor-panel {
+  border-right: none;
+}
+.layout-switch {
+  display: flex;
+}
+.layout-switch button {
+  border-radius: 0;
+  color: var(--muted);
+}
+.layout-switch button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.layout-switch button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.layout-switch button + button {
+  margin-left: -1px;
+}
+.layout-switch button.active {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
 .panel {
   display: flex;
   flex-direction: column;

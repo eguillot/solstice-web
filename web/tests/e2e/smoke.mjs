@@ -106,6 +106,28 @@ try {
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 
+  // Layout switch: one area at a time, the 3D view takes the whole width;
+  // remembered across reloads.
+  const viewerWidth = () => page.locator('#viewer canvas').evaluate((c) => c.clientWidth);
+  const bothWidth = await viewerWidth();
+  await page.click('.layout-switch button[data-focus="run"]');
+  assert.equal(await page.locator('#editor').isVisible(), false);
+  await page.waitForFunction(
+    (w) => document.querySelector('#viewer canvas').clientWidth > w * 1.3,
+    bothWidth,
+  );
+  await page.click('.layout-switch button[data-focus="editor"]');
+  assert.equal(await page.locator('#editor').isVisible(), true);
+  assert.equal(await page.locator('#viewer').isVisible(), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  await page.click('.layout-switch button[data-focus="both"]');
+  assert.equal(await page.locator('#viewer').isVisible(), true);
+  await page.waitForFunction(
+    (w) => Math.abs(document.querySelector('#viewer canvas').clientWidth - w) < 2,
+    bothWidth,
+  );
+  console.log(`ok layout switch: 3D view ${bothWidth} px wide with the editor, wider alone`);
+
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.
   await page.click('.file-tab[title="beam_down_receiver.yaml"]');

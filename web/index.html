@@ -48,6 +48,19 @@
         <span class="muted" id="version">Solstice 0.11 · WebAssembly</span>
       </div>
       <div class="env" id="env"></div>
+      <div class="layout-switch" role="group" aria-label="Layout">
+        <button data-focus="editor" title="Show the project editor only">Editor</button>
+        <button
+          data-focus="both"
+          class="active"
+          title="Show the editor and the 3D view side by side"
+        >
+          Both
+        </button>
+        <button data-focus="run" title="Show the 3D view, results and renderings only">
+          3D &amp; results
+        </button>
+      </div>
       <nav>
         <a href="https://gitlab.com/meso-star/solstice" target="_blank" rel="noopener">Solstice</a>
         <a
@@ -62,7 +75,7 @@
       </nav>
     </header>
 
-    <main class="layout">
+    <main class="layout" data-focus="both">
       <section class="panel editor-panel">
         <div class="toolbar">
           <label

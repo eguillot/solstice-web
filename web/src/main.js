@@ -99,6 +99,32 @@ function updateSunMode() {
 }
 $('sun-mode').addEventListener('change', updateSunMode);
 $('sun-algo').addEventListener('change', updateSunMode);
+
+// Layout: both areas, or one of them only (editor / 3D view and results),
+// remembered in this browser.
+const LAYOUT_KEY = 'solstice-web-layout';
+function setLayout(focus) {
+  const value = ['editor', 'run'].includes(focus) ? focus : 'both';
+  document.querySelector('.layout').dataset.focus = value;
+  for (const button of document.querySelectorAll('.layout-switch button')) {
+    const active = button.dataset.focus === value;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  try {
+    localStorage.setItem(LAYOUT_KEY, value);
+  } catch {
+    /* private mode: not remembered */
+  }
+}
+for (const button of document.querySelectorAll('.layout-switch button')) {
+  button.addEventListener('click', () => setLayout(button.dataset.focus));
+}
+try {
+  setLayout(localStorage.getItem(LAYOUT_KEY));
+} catch {
+  setLayout('both');
+}
 updateSunMode();
 
 function saveProject() {
