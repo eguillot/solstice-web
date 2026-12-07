@@ -10,6 +10,8 @@ All notable changes to this project. Format:
 
 - Layout switch in the top bar: *Editor*, *Both* or *3D & results*, to focus
   on one area; remembered in the browser.
+- The legend and controls over the 3D view fold down to a *Legend* button,
+  to see the whole scene; remembered in the browser.
 - Sun positions from a location and UTC times (*Sun: Location & time*): the
   app passes `-A psa|meeus -L lat,lon -T …` to Solstice, labels each block with
   its time, elevation and azimuth from north, and flags night times

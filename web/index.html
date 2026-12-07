@@ -203,44 +203,55 @@
 
         <div class="tab-content" data-tab="view">
           <div id="viewer" class="viewer"></div>
-          <div class="viewer-overlay">
-            <label
-              >Flux map
-              <select id="map-field">
-                <option value="">—</option>
-              </select>
-            </label>
-            <p class="map-hint" id="map-hint" hidden>
-              No flux map in this simulation. Add <code>per_primitive: ABSORBED</code> (or
-              <code>INCOMING</code>) to a receiver in the receivers file; the map resolution is the
-              receiver mesh (e.g. <code>slices</code> of a plane).
-            </p>
-            <div class="legend" id="legend" hidden>
-              <div class="bar" id="legend-bar"></div>
-              <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
-              <div class="map-export">
-                Save
-                <button
-                  id="btn-map-png"
-                  title="One image of every receiver map, on the colour scale of the 3D view"
-                >
-                  PNG
-                </button>
-                <button
-                  id="btn-map-csv"
-                  title="One row per triangle: centroid, area, estimate, std. error"
-                >
-                  CSV
-                </button>
+          <div class="viewer-overlay" id="viewer-overlay">
+            <button
+              id="btn-overlay"
+              class="overlay-toggle"
+              aria-expanded="true"
+              aria-controls="overlay-body"
+              title="Hide the legend and controls over the 3D view"
+            >
+              Hide
+            </button>
+            <div class="overlay-body" id="overlay-body">
+              <label
+                >Flux map
+                <select id="map-field">
+                  <option value="">—</option>
+                </select>
+              </label>
+              <p class="map-hint" id="map-hint" hidden>
+                No flux map in this simulation. Add <code>per_primitive: ABSORBED</code> (or
+                <code>INCOMING</code>) to a receiver in the receivers file; the map resolution is
+                the receiver mesh (e.g. <code>slices</code> of a plane).
+              </p>
+              <div class="legend" id="legend" hidden>
+                <div class="bar" id="legend-bar"></div>
+                <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
+                <div class="map-export">
+                  Save
+                  <button
+                    id="btn-map-png"
+                    title="One image of every receiver map, on the colour scale of the 3D view"
+                  >
+                    PNG
+                  </button>
+                  <button
+                    id="btn-map-csv"
+                    title="One row per triangle: centroid, area, estimate, std. error"
+                  >
+                    CSV
+                  </button>
+                </div>
               </div>
+              <div class="path-legend">
+                <span style="--c: #0000ff">reaches a receiver</span>
+                <span style="--c: #00ffff">misses the receivers</span>
+                <span style="--c: #ffff00">occluded</span>
+                <span style="--c: #ff0000">unforeseen medium</span>
+              </div>
+              <button id="btn-fit">Fit view</button>
             </div>
-            <div class="path-legend">
-              <span style="--c: #0000ff">reaches a receiver</span>
-              <span style="--c: #00ffff">misses the receivers</span>
-              <span style="--c: #ffff00">occluded</span>
-              <span style="--c: #ff0000">unforeseen medium</span>
-            </div>
-            <button id="btn-fit">Fit view</button>
           </div>
         </div>
 

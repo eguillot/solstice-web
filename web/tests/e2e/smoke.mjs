@@ -128,6 +128,19 @@ try {
   );
   console.log(`ok layout switch: 3D view ${bothWidth} px wide with the editor, wider alone`);
 
+  // The legend over the 3D view folds down to its toggle, and back.
+  await page.click('#btn-overlay');
+  assert.equal(await page.locator('#map-field').isVisible(), false);
+  assert.equal(await page.locator('#btn-fit').isVisible(), false);
+  assert.equal(await page.getAttribute('#btn-overlay', 'aria-expanded'), 'false');
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('solstice-web-overlay')),
+    'collapsed',
+  );
+  await page.click('#btn-overlay');
+  assert.equal(await page.locator('#map-field').isVisible(), true);
+  console.log('ok legend toggle');
+
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.
   await page.click('.file-tab[title="beam_down_receiver.yaml"]');

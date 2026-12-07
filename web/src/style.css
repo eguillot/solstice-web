@@ -313,6 +313,23 @@ input[type='number'] {
   max-width: 280px;
   font-size: 12px;
 }
+.overlay-toggle {
+  align-self: flex-end;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.overlay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Collapsed: only the toggle stays over the 3D view. */
+.viewer-overlay.collapsed {
+  padding: 4px;
+}
+.viewer-overlay.collapsed .overlay-body {
+  display: none;
+}
 .viewer-overlay label {
   display: flex;
   flex-direction: column;

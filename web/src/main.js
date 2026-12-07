@@ -719,6 +719,29 @@ function saveMapsPng(result, field, range) {
 
 $('btn-fit').onclick = () => viewer.fit();
 
+// Legend and controls over the 3D view: can be folded to see the whole
+// scene; remembered in this browser.
+const OVERLAY_KEY = 'solstice-web-overlay';
+function setOverlay(open) {
+  $('viewer-overlay').classList.toggle('collapsed', !open);
+  $('btn-overlay').textContent = open ? 'Hide' : 'Legend';
+  $('btn-overlay').title = open
+    ? 'Hide the legend and controls over the 3D view'
+    : 'Show the legend and controls (flux map, paths, fit view)';
+  $('btn-overlay').setAttribute('aria-expanded', String(open));
+  try {
+    localStorage.setItem(OVERLAY_KEY, open ? 'open' : 'collapsed');
+  } catch {
+    /* private mode: not remembered */
+  }
+}
+$('btn-overlay').onclick = () => setOverlay($('viewer-overlay').classList.contains('collapsed'));
+try {
+  setOverlay(localStorage.getItem(OVERLAY_KEY) !== 'collapsed');
+} catch {
+  setOverlay(true);
+}
+
 /* ------------------------------------------------------------------------ */
 /* Rendering                                                                */
 /* ------------------------------------------------------------------------ */
