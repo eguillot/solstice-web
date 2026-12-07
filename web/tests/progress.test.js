@@ -1,19 +1,46 @@
-// Unit tests of the run progress (one invocation per sun position, time left).
+// Unit tests of the run progress (sun positions grouped into invocations, time left).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createProgress, formatDuration, perSunArgs, progressLabel } from '../src/progress.js';
+import {
+  MAX_INVOCATIONS,
+  createProgress,
+  formatDuration,
+  progressLabel,
+  sunInvocations,
+} from '../src/progress.js';
 
-test('progress: one argument list per sun position', () => {
-  assert.deepEqual(perSunArgs(['-D', '180,45', '-D', '90,60']), [
-    ['-D', '180,45'],
-    ['-D', '90,60'],
+test('progress: sun positions grouped into invocations', () => {
+  assert.deepEqual(sunInvocations(['-D', '180,45', '-D', '90,60']), [
+    { args: ['-D', '180,45'], count: 1 },
+    { args: ['-D', '90,60'], count: 1 },
   ]);
-  assert.deepEqual(perSunArgs(['-A', 'psa', '-L', '43,1', '-T', 't1', '-T', 't2']), [
-    ['-A', 'psa', '-L', '43,1', '-T', 't1'],
-    ['-A', 'psa', '-L', '43,1', '-T', 't2'],
+  assert.deepEqual(
+    sunInvocations(['-A', 'psa', '-L', '43,1', '-T', 't1', '-T', 't2', '-T', 't3'], 2),
+    [
+      { args: ['-A', 'psa', '-L', '43,1', '-T', 't1', '-T', 't2'], count: 2 },
+      { args: ['-A', 'psa', '-L', '43,1', '-T', 't3'], count: 1 },
+    ],
+  );
+  assert.deepEqual(sunInvocations(['-D90,45', '-D', '10,20'], 1), [
+    { args: ['-D90,45', '-D', '10,20'], count: 2 },
   ]);
-  assert.deepEqual(perSunArgs(['-D90,45', '-D', '10,20']), [['-D90,45'], ['-D', '10,20']]);
-  assert.deepEqual(perSunArgs([]), [[]]);
+  assert.deepEqual(sunInvocations([]), [{ args: [], count: 1 }]);
+
+  // A year at hourly steps: bounded invocations, sizes within one, order
+  // kept, every position once, the -A/-L prefix in each.
+  const times = Array.from({ length: 4401 }, (_, i) => `t${i}`);
+  const runs = sunInvocations(['-A', 'psa', '-L', '43,1', ...times.flatMap((t) => ['-T', t])]);
+  assert.equal(runs.length, MAX_INVOCATIONS);
+  const sizes = runs.map((r) => r.count);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+  for (const r of runs) {
+    assert.deepEqual(r.args.slice(0, 4), ['-A', 'psa', '-L', '43,1']);
+    assert.equal(r.args.length, 4 + 2 * r.count);
+  }
+  assert.deepEqual(
+    runs.flatMap((r) => r.args.slice(4).filter((a) => a !== '-T')),
+    times,
+  );
 });
 
 test('progress: durations', () => {
@@ -32,8 +59,7 @@ test('progress: sun positions done and time left', () => {
   assert.equal(s.done, 1);
   assert.equal(s.fraction, 0.25);
   assert.equal(s.left, 3000 * 3 - 1000); // 3 positions of 3 s, 1 s spent on the current one
-  p.done(7000);
-  p.done(10000);
+  p.done(10000, 2); // an invocation of two positions
   assert.equal(p.state(10000).done, 3);
   assert.equal(p.state(10000).left, 3000);
   assert.equal(p.state(20000).left, 0); // late: never negative

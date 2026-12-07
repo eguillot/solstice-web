@@ -1,6 +1,6 @@
 import './style.css';
 import { createEditor } from './editor.js';
-import { createProgress, perSunArgs, progressLabel } from './progress.js';
+import { createProgress, progressLabel, sunInvocations } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
@@ -725,17 +725,10 @@ function annotate(blocks, sun) {
   return night + mismatch + savedUtcNote(sun.times);
 }
 
-/** Warning when Options also position the sun (projects made before the Sun selector). */
-function extraSunWarning() {
-  const flags = sunOptionsIn(extraArgs());
-  return flags.length
-    ? ` Warning: Options contain ${flags.join(', ')}, which add to the sun positions of the Sun selector; move them there.`
-    : '';
-}
-
 /**
- * Options of a run: -o is refused, the app names the output files it reads
- * back (and runs one invocation per sun position).
+ * Options of a simulation or rendering. Refused: -o (the app names the
+ * output files it reads back) and sun options (-D, -L, -T, -A: the Sun
+ * selector owns the sun positions, which the app splits into invocations).
  */
 function runExtraArgs() {
   const extra = extraArgs();
@@ -743,6 +736,12 @@ function runExtraArgs() {
   if (o) {
     throw new Error(
       `Options: remove ${o}; the app chooses the output files. Use the result downloads instead.`,
+    );
+  }
+  const sunFlags = sunOptionsIn(extra);
+  if (sunFlags.length) {
+    throw new Error(
+      `Options: remove ${sunFlags.join(', ')}; set the sun positions with the Sun selector.`,
     );
   }
   return extra;
@@ -810,16 +809,18 @@ async function solstice(label, args, outputs) {
 /**
  * Run solstice for every sun position of `sunArgs` (simulation, rendering),
  * the status bar showing the positions done, the elapsed time and the time
- * left. Solstice prints nothing within one computation, so there is one
- * invocation per position, `makeArgs(positionArgs)` writing `output` with -o;
- * their outputs, concatenated, are byte for byte those of a single
- * invocation with every position (one random generator per position in
- * Solstice). With `joint`, a single invocation (-G: the random state goes
- * from one position to the next). Returns the concatenated output text.
+ * left. Solstice prints nothing within one computation, so the positions are
+ * split into at most MAX_INVOCATIONS invocations of consecutive positions,
+ * `makeArgs(groupArgs)` writing `output` with -o; their outputs, concatenated,
+ * are byte for byte those of a single invocation with every position (one
+ * random generator per position in Solstice). With `joint`, a single
+ * invocation (-G: the random state goes from one position to the next).
+ * Returns the concatenated output text.
  */
 async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false } = {}) {
-  const runs = joint ? [sunArgs] : perSunArgs(sunArgs);
-  const progress = createProgress(runs.length, performance.now());
+  const runs = sunInvocations(sunArgs, joint ? 1 : undefined);
+  const total = runs.reduce((n, r) => n + r.count, 0);
+  const progress = createProgress(total, performance.now());
   const showProgress = () => {
     const state = progress.state(performance.now());
     const bar = $('progress-bar');
@@ -834,10 +835,10 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
   try {
     let text = '';
     for (const [i, run] of runs.entries()) {
-      const step = runs.length > 1 ? ` (sun position ${i + 1}/${runs.length})` : '';
-      const result = await solstice(`${label}${step}`, makeArgs(run), [output]);
+      const step = runs.length > 1 ? ` (part ${i + 1}/${runs.length})` : '';
+      const result = await solstice(`${label}${step}`, makeArgs(run.args), [output]);
       text += result.files[output] ?? '';
-      progress.done(performance.now());
+      progress.done(performance.now(), run.count);
       showProgress();
     }
     return text;
@@ -981,7 +982,7 @@ $('btn-run').onclick = async () => {
       viewer.setPaths(null);
     }
     const s = lastSimulation.results[0];
-    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`;
+    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}`;
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
         `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
@@ -1173,7 +1174,7 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    const notes = `${sunNote}${extraSunWarning()}`;
+    const notes = `${sunNote}`;
     status(
       `Rendering done in ${((performance.now() - t0) / 1000).toFixed(2)} s.${notes}`,
       notes ? 'warning' : 'info',

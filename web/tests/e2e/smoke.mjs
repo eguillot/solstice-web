@@ -535,9 +535,9 @@ try {
   ]);
   console.log(`ok project zip: saved and opened again, zipped folder with guessed roles`);
 
-  // Progress of a long run: one invocation per sun position (Solstice prints
-  // nothing within one), positions done out of the total, elapsed time and
-  // time left; hidden at the end.
+  // Progress of a long run: the sun positions split into invocations
+  // (Solstice prints nothing within one), positions done out of the total,
+  // elapsed time and time left; hidden at the end.
   await page.selectOption('#example-select', 'heliostat-field');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#sun', '180,45;90,60;200,30');
@@ -561,7 +561,7 @@ try {
     await page.evaluate(
       () => (document.querySelector('#log').textContent.match(/\$ solstice /g) ?? []).length,
     ),
-    4, // geometry, then one simulation per sun position
+    4, // geometry, then one simulation per sun position (3 ≤ MAX_INVOCATIONS)
   );
   console.log('ok progress: sun positions done, time left');
 
@@ -573,8 +573,17 @@ try {
     (sel) => /Options: remove -oout\.txt/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  // Sun options too: the Sun selector owns the positions.
+  await page.fill('#extra', '-D 10,20');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) =>
+      /Options: remove -D; set the sun positions/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
   await page.fill('#extra', '');
-  console.log('ok -o refused in Options');
+  console.log('ok -o and sun options refused in Options');
 
   assert.deepEqual(errors, []);
 } finally {

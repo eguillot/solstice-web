@@ -1,26 +1,39 @@
 // Progress of a run over several sun positions. Solstice prints nothing
-// within one computation (solstice(1)), so the app runs one invocation per
-// sun position (-D, or -T with its -A and -L) and counts the invocations
-// done: elapsed time and, after the first one, the time left. Pure, no DOM.
+// within one computation (solstice(1)), so the app splits the positions into
+// a bounded number of invocations of consecutive positions (-D, or -T with
+// their -A and -L) and counts the positions done: elapsed time and, after the
+// first invocation, the time left. Pure, no DOM.
+
+/** Most invocations of one run: bounds the start-up overhead (≈ 1 s each). */
+export const MAX_INVOCATIONS = 32;
 
 /**
- * One argument list per sun position: ["-D", d] pairs, or each "-T" time with
- * the options before the first "-T" (-A, -L). Values glued to their flag
- * (-D90,45) are kept as typed.
+ * Split sun arguments into at most `max` invocations of consecutive sun
+ * positions, sizes differing by one at most, in order, every position once:
+ * [{ args, count }]. -D values form the positions; with -T, each invocation
+ * repeats the options before the first -T (-A, -L). Values glued to their
+ * flag (-D90,45) are kept as typed. No position: one invocation, as given.
  */
-export function perSunArgs(args) {
-  const runs = [];
+export function sunInvocations(args, max = MAX_INVOCATIONS) {
+  const positions = [];
   const prefix = [];
   for (let i = 0; i < args.length; i += 1) {
     const flag = args[i];
-    const glued = flag.length > 2;
-    const one = glued ? [flag] : [flag, args[i + 1]];
-    if (!glued) i += 1;
-    if (/^-D/.test(flag)) runs.push(one);
-    else if (/^-T/.test(flag)) runs.push([...prefix, ...one]);
+    const one = flag.length > 2 ? [flag] : [flag, args[(i += 1)]];
+    if (/^-[DT]/.test(flag)) positions.push(one);
     else prefix.push(...one);
   }
-  return runs.length ? runs : [args];
+  if (!positions.length) return [{ args, count: 1 }];
+  const groups = Math.min(positions.length, max);
+  const out = [];
+  let at = 0;
+  for (let g = 0; g < groups; g += 1) {
+    const size = Math.floor(positions.length / groups) + (g < positions.length % groups ? 1 : 0);
+    const chunk = positions.slice(at, at + size);
+    at += size;
+    out.push({ args: [...prefix, ...chunk.flat()], count: chunk.length });
+  }
+  return out;
 }
 
 /** "0:07", "12:05", "1:02:03". */
@@ -33,22 +46,22 @@ export function formatDuration(ms) {
 
 /** Progress of `total` sun positions, started at `now` (ms). */
 export function createProgress(total, now) {
-  const ends = []; // times the sun positions were done
+  let done = 0;
+  let last = now; // time the last invocation ended
   return {
     total,
-    /** A sun position is done. */
-    done(at) {
-      ends.push(at);
+    /** `count` sun positions (one invocation) are done. */
+    done(at, count = 1) {
+      done = Math.min(done + count, total);
+      last = at;
     },
     /** { done, total, fraction, elapsed, left } at time `at`; left is null when unknown. */
     state(at) {
-      const done = Math.min(ends.length, total);
       const elapsed = at - now;
       let left = null;
       if (done > 0 && done < total) {
-        // Average time per position (start-up included: each invocation has
-        // its own), minus the time already spent on the current one.
-        const last = ends[done - 1];
+        // Average time per position (start-ups included: each invocation has
+        // its own), minus the time already spent on the current invocation.
         left = Math.max(0, ((last - now) / done) * (total - done) - (at - last));
       }
       return { done, total, fraction: done / total, elapsed, left };

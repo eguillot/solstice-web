@@ -35,9 +35,10 @@ the vector (`sunAngles()`); a block whose sun is below the horizon (elevation
 Solstice writes a block's header line when it starts that computation and
 the rest of the block when it ends it, and prints nothing in between. Each
 sun position starts from a fresh random generator (`solstice_solve()`), so
-the blocks do not depend on each other: one invocation per sun position,
-outputs concatenated, gives byte for byte the output of one invocation with
-every position (checked on simulations, `-L`/`-T` and renderings). The app
+the blocks do not depend on each other: invocations of consecutive sun
+positions, outputs concatenated, give byte for byte the output of one
+invocation with every position (checked on simulations, `-L`/`-T`,
+renderings, and 100 positions in 32 invocations). The app
 relies on this for its progress (`progress.js`), except with `-G`, whose
 random state goes from one position to the next.
 

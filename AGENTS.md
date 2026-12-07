@@ -48,7 +48,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
 | `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
-| `web/src/progress.js` | one invocation per sun position, progress, time left (no DOM) |
+| `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
