@@ -147,17 +147,66 @@ try {
   assert.equal(await page.locator('#map-field').isVisible(), true);
   console.log('ok legend toggle');
 
-  // Phone width (iPhone, 375 px): the top bar wraps, nothing overflows sideways.
-  const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  // Phone (iPhone, 375 px, touch): nothing overflows sideways, one area at a
+  // time ("Both" shows the 3D view and is not offered, the remembered choice
+  // is kept), legend folded, fields at 16 px (no zoom on focus in Safari iOS),
+  // finger-sized controls.
+  const phoneContext = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const phone = await phoneContext.newPage();
   await phone.goto(url);
-  await phone.waitForSelector('.layout-switch button[data-focus="run"]');
-  const [scrollWidth, innerWidth] = await phone.evaluate(() => [
-    document.documentElement.scrollWidth,
-    window.innerWidth,
-  ]);
-  assert.ok(scrollWidth <= innerWidth, `${scrollWidth} > ${innerWidth}`);
-  await phone.close();
-  console.log('ok phone width: no horizontal overflow at 375 px');
+  await waitStatus(phone, /Geometry loaded|Error/);
+  const layout = await phone.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    focus: document.querySelector('.layout').dataset.focus,
+    both: getComputedStyle(document.querySelector('.layout-switch [data-focus="both"]')).display,
+    stored: localStorage.getItem('solstice-web-layout'),
+    overlay: document.querySelector('#viewer-overlay').classList.contains('collapsed'),
+    smallFonts: [...document.querySelectorAll('input, select, textarea')].filter(
+      (e) => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16,
+    ).length,
+    smallTargets: [...document.querySelectorAll('button, select, input, .button')].filter(
+      (e) => e.offsetParent && e.getBoundingClientRect().height < 32,
+    ).length,
+  }));
+  assert.ok(layout.scrollWidth <= layout.innerWidth, JSON.stringify(layout));
+  assert.equal(layout.focus, 'run');
+  assert.equal(layout.both, 'none');
+  assert.equal(layout.stored, null, 'the compact layout is not remembered');
+  assert.equal(layout.overlay, true, 'legend folded on phones');
+  assert.equal(layout.smallFonts, 0, 'fields under 16 px');
+  assert.equal(layout.smallTargets, 0, 'controls under 32 px high');
+  // Touch: a one-finger flick turns the view, a double tap fits it again
+  // (the inertia of the flick included).
+  const canvas = phone.locator('#viewer canvas');
+  const shot = async () => (await canvas.screenshot()).toString('base64');
+  await phone.waitForTimeout(1000);
+  const fitted = await shot();
+  const cdp = await phoneContext.newCDPSession(phone);
+  const box = await canvas.boundingBox();
+  const finger = (x) => [{ x: box.x + x, y: box.y + box.height / 2 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(100) });
+  for (let x = 120; x <= 300; x += 30) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(x) });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await phone.waitForTimeout(300);
+  assert.notEqual(await shot(), fitted, 'a flick turns the view');
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+  await phone.touchscreen.tap(cx, cy);
+  await phone.waitForTimeout(100);
+  await phone.touchscreen.tap(cx, cy);
+  await phone.waitForTimeout(1000);
+  assert.equal(await shot(), fitted, 'a double tap fits the view');
+  await phone.tap('.layout-switch [data-focus="editor"]');
+  assert.equal(await phone.locator('#editor').isVisible(), true);
+  assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  await phoneContext.close();
+  console.log('ok phone: one area at a time, touch controls, double tap to fit, no overflow');
 
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.

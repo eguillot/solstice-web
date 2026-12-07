@@ -5,6 +5,13 @@ export function solsticeModuleUrl() {
   return new URL('solstice/solstice.mjs', document.baseURI).href;
 }
 
+// The browser refusing the WebAssembly memory (shared, up to 4 GB): likely on
+// phones and tablets, whose browsers grant pages less memory.
+function explain(message) {
+  if (!/out of memory|could not allocate memory|WebAssembly\.Memory/i.test(message)) return message;
+  return `${message}\nThe browser refused the memory Solstice needs (possible on phones and tablets): try a smaller scene, or a computer.`;
+}
+
 /**
  * Run solstice once.
  * @param {object} opts
@@ -27,12 +34,12 @@ export function runSolstice({ files, args, outputs = [], onLine = () => {} }) {
         resolve(data);
       } else if (data.type === 'error') {
         worker.terminate();
-        reject(new Error(data.message));
+        reject(new Error(explain(data.message)));
       }
     };
     worker.onerror = (event) => {
       worker.terminate();
-      reject(new Error(event.message || 'Worker error'));
+      reject(new Error(explain(event.message || 'Worker error')));
     };
   });
   // Structured clone copies the buffers: no transfer, the project keeps them.

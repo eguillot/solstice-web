@@ -30,7 +30,8 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
 - **Image rendering** (`-r`): ray casting (`draft`) or Monte Carlo path tracing
   (`pt`), optionally from the viewpoint of the 3D view.
 - **Layout**: editor and 3D view side by side, or one of them alone to focus
-  on it.
+  on it; usable on phones and tablets (touch 3D view, one area at a time on
+  small screens).
 
 Three examples are bundled: a small tower plant with a flux map, the heliostat
 field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui)

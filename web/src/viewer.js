@@ -112,6 +112,11 @@ export class PlantViewer {
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
+    // Drop the inertia of a drag still damping out (a flick on a touch
+    // screen), which would keep turning the fitted view.
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = true;
     this.controls.target.copy(center);
     const dir = new THREE.Vector3(-0.55, -0.85, 0.6).normalize();
     this.camera.position.copy(center).addScaledVector(dir, size * 0.9);
