@@ -106,3 +106,80 @@ test('sun args: SPA plan, night times left out, blocks annotated', async () => {
   assert.equal(parseDeltaUT1('-0.25'), -0.25);
   assert.throws(() => parseDeltaUT1('1.2'), /ΔUT1/);
 });
+
+test('sun args: times in a time zone', async () => {
+  const { annotateLocalTimes, locationTimeArgs, parseLocalTimes, spaPlan } =
+    await import('../src/sunargs.js');
+  const { sunLabel } = await import('../src/parsers.js');
+  const paris = parseLocalTimes('2026-06-21T14:00 2026-12-21T13:00', 'Europe/Paris');
+  assert.deepEqual(paris, {
+    zone: 'Europe/Paris',
+    times: [
+      { local: '2026-06-21T14:00:00', utc: '2026-06-21T12:00:00' },
+      { local: '2026-12-21T13:00:00', utc: '2026-12-21T12:00:00' },
+    ],
+  });
+  assert.deepEqual(locationTimeArgs('43.605,1.445', '2026-06-21T14:00', 'psa', 'UTC+2'), [
+    '-A',
+    'psa',
+    '-L',
+    '43.605,1.445',
+    '-T',
+    '2026-06-21T12:00:00',
+  ]);
+  // The SPA gets the same instants as in UTC.
+  assert.deepEqual(
+    spaPlan('43.605,1.445', '2026-06-21T14:00', { timeZone: 'Europe/Paris' }).args,
+    spaPlan('43.605,1.445', '2026-06-21T12:00').args,
+  );
+  // Blocks get their local time back, matched on their UTC time.
+  const blocks = [
+    { sun: { time: '2026-12-21T12:00:00', elevation: 23, compass: 181 } },
+    { sun: { time: '2026-06-21T12:00:00', elevation: 69.8, compass: 182.6 } },
+    { sun: { azimuth: 180, elevation: 45 } },
+  ];
+  annotateLocalTimes(blocks, paris);
+  assert.deepEqual(blocks[0].sun.local, { time: '2026-12-21T13:00:00', zone: 'Europe/Paris' });
+  assert.equal(blocks[2].sun.local, undefined);
+  assert.equal(
+    sunLabel(blocks[1].sun),
+    '2026-06-21 14:00:00 Europe/Paris (12:00:00 UTC, elevation 69.80°, azimuth 182.60° from north)',
+  );
+  // In UTC, nothing changes.
+  const utc = [{ sun: { time: '2026-06-21T12:00:00' } }];
+  annotateLocalTimes(utc, parseLocalTimes('2026-06-21T12:00'));
+  assert.equal(utc[0].sun.local, undefined);
+  assert.throws(() => parseLocalTimes('2026-03-29T02:30', 'Europe/Paris'), /does not exist/);
+});
+
+test('sun args: UTC times saved with a project', async () => {
+  const { parseSavedUtcTimes, pinnedLocalTimes, spaPlan } = await import('../src/sunargs.js');
+  assert.deepEqual(parseSavedUtcTimes('2026-06-21T12:00:00 2026-12-21T12:00:00'), [
+    '2026-06-21T12:00:00',
+    '2026-12-21T12:00:00',
+  ]);
+  // Untrusted (share links): validated like typed times.
+  for (const bad of ['2026-13-45T99:00:00', '2026-06-21T12:00', '1;2', '', 42]) {
+    assert.throws(() => parseSavedUtcTimes(bad), undefined, String(bad));
+  }
+  // Same rules: nothing to report.
+  const same = pinnedLocalTimes('2026-06-21T14:00', 'Europe/Paris', ['2026-06-21T12:00:00']);
+  assert.equal(same.rules, null);
+  // Other rules (simulated): the saved instants are used, the difference reported.
+  const other = pinnedLocalTimes('2026-06-21T14:00', 'Europe/Paris', ['2026-06-21T13:00:00']);
+  assert.deepEqual(other.times, [{ local: '2026-06-21T14:00:00', utc: '2026-06-21T13:00:00' }]);
+  assert.deepEqual(other.rules, { utc: ['2026-06-21T12:00:00'] });
+  // A local time the current rules skip (clocks put forward) still runs with
+  // its saved instant.
+  const skipped = pinnedLocalTimes('2026-03-29T02:30', 'Europe/Paris', ['2026-03-29T00:30:00']);
+  assert.deepEqual(skipped.times, [{ local: '2026-03-29T02:30:00', utc: '2026-03-29T00:30:00' }]);
+  assert.match(skipped.rules.error, /does not exist/);
+  assert.equal(skipped.zone, 'Europe/Paris');
+  const plan = spaPlan('43.605,1.445', '2026-03-29T02:30', { parsed: skipped });
+  assert.deepEqual(plan.night, ['2026-03-29T00:30:00']); // night in Toulouse, but computed
+  // A saved list that does not match the times is not used.
+  const mismatch = pinnedLocalTimes('2026-06-21T14:00 2026-06-21T15:00', 'Europe/Paris', [
+    '2026-06-21T13:00:00',
+  ]);
+  assert.equal(mismatch.times[0].utc, '2026-06-21T12:00:00');
+});

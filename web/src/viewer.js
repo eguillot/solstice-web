@@ -45,9 +45,13 @@ export class PlantViewer {
 
     this.hiddenByMaps = new Set();
 
+    // Hidden (display: none: Editor layout, another result tab): no size, no
+    // rendering, so that a hidden view costs nothing on battery.
+    this.visible = false;
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = container;
-      if (!w || !h) return;
+      this.visible = w > 0 && h > 0;
+      if (!this.visible) return;
       this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
@@ -56,8 +60,10 @@ export class PlantViewer {
     resize();
 
     const loop = () => {
-      this.controls.update();
-      this.renderer.render(this.scene, this.camera);
+      if (this.visible) {
+        this.controls.update();
+        this.renderer.render(this.scene, this.camera);
+      }
       requestAnimationFrame(loop);
     };
     loop();

@@ -18,6 +18,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/share.js`                | share links: project <-> compressed URL fragment (pure)            |
 | `src/sunargs.js`              | sun positioning arguments, validation (pure)                       |
 | `src/spa.js`, `spa-tables.js` | NREL Solar Position Algorithm (pure)                               |
+| `src/localtime.js`            | time zones to UTC, solar noon (pure)                               |
 | `src/examples/`               | bundled example projects                                           |
 | `public/coi-serviceworker.js` | COOP/COEP headers on static hosts                                  |
 | `public/solstice/`            | build output of `../wasm/build.sh` (git-ignored)                   |

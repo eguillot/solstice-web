@@ -13,15 +13,22 @@ import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
 import {
+  annotateLocalTimes,
   annotateSpaBlocks,
   directionArgs,
   firstSunArgs,
   locationTimeArgs,
   parseDeltaUT1,
+  parseLocalTimes,
+  parseLocation,
+  parseSavedUtcTimes,
+  parseUtcTimes,
+  pinnedLocalTimes,
   spaPlan,
   sunOptionsIn,
 } from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
+import { parseTimeZone, solarNoons, utcToLocal } from './localtime.js';
 import {
   SHARE_MAX_LENGTH,
   SHARE_PREFIX,
@@ -75,18 +82,98 @@ const RUN_OPTIONS = [
   'sun-location',
   'sun-times',
   'sun-algo',
+  'sun-tz',
   'sun-dut1',
   'sun-refraction',
   'realisations',
   'paths',
   'extra',
 ];
-const runOptions = () => Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
+const runOptions = () => ({
+  ...Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value])),
+  'sun-times-utc': ianaUtcTimes(),
+});
+
+/*
+ * Times typed in an IANA zone depend on the browser's time zone rules, which
+ * can change between versions. The UTC times they gave are saved with the
+ * project and share links (sun-times-utc) and, when the project is opened
+ * again, they are the ones used, as long as Times and Time zone are not
+ * edited: a saved project sends Solstice the same instants wherever and
+ * whenever it is reopened (docs/sun-position.md).
+ */
+let savedUtc = null; // { text, zone, utc: [...] } from the opened project
+
+/**
+ * The times of the inputs, with the saved UTC times when Times and Time zone
+ * are those of the opened project (sunargs pinnedLocalTimes), even if this
+ * browser's rules no longer accept them.
+ */
+function effectiveTimes(text, zone) {
+  if (savedUtc && savedUtc.text === text && savedUtc.zone === zone) {
+    return pinnedLocalTimes(text, zone, savedUtc.utc);
+  }
+  return parseLocalTimes(text, zone);
+}
+
+/** Status text when saved UTC times are used instead of this browser's. */
+function savedUtcNote(times) {
+  if (!times?.rules) return '';
+  const fmt = (list) => list.map((t) => t.replace('T', ' ')).join(', ');
+  const rules = times.rules.utc
+    ? `the local times shown would give ${fmt(times.rules.utc)} UTC`
+    : `the local times shown cannot be converted (${times.rules.error})`;
+  return (
+    ` Warning: the UTC times saved with the project are used (${fmt(times.times.map((t) => t.utc))} UTC);` +
+    ` with this browser's rules for ${times.zone}, ${rules}.`
+  );
+}
+
+/** UTC times to save with the project: '' unless the times are in an IANA zone. */
+function ianaUtcTimes() {
+  try {
+    if ($('sun-mode').value !== 'time') return '';
+    if (parseTimeZone($('sun-tz').value).kind !== 'iana') return '';
+    return effectiveTimes($('sun-times').value, $('sun-tz').value)
+      .times.map((t) => t.utc)
+      .join(' ');
+  } catch {
+    return '';
+  }
+}
+
+// Notice for the next status (applyRunOptions runs before the geometry preview).
+let pendingNotice = '';
+
 function applyRunOptions(options) {
   for (const k of RUN_OPTIONS)
     if (typeof options?.[k] === 'string' && options[k]) $(k).value = options[k];
   if (!$('sun-mode').value) $('sun-mode').value = 'direction'; // unknown option value
   updateSunMode();
+  // Saved UTC times come from localStorage or a share link: validated.
+  const saved = options?.['sun-times-utc'];
+  savedUtc = null;
+  let invalid = '';
+  if (typeof saved === 'string' && saved) {
+    try {
+      savedUtc = {
+        text: $('sun-times').value,
+        zone: $('sun-tz').value,
+        utc: parseSavedUtcTimes(saved),
+      };
+    } catch {
+      invalid = ` Warning: invalid saved UTC times ignored ("${saved.slice(0, 80)}"); the times are converted with this browser's rules.`;
+    }
+  }
+  let times = null;
+  try {
+    if ($('sun-mode').value === 'time') {
+      times = effectiveTimes($('sun-times').value, $('sun-tz').value);
+    }
+  } catch {
+    /* invalid inputs: reported when running */
+  }
+  pendingNotice = invalid + savedUtcNote(times);
 }
 
 /** Show the inputs of the selected way of positioning the sun. */
@@ -99,6 +186,66 @@ function updateSunMode() {
 }
 $('sun-mode').addEventListener('change', updateSunMode);
 $('sun-algo').addEventListener('change', updateSunMode);
+
+// Time zones offered for the times (the engine's IANA list, when it has one).
+if (Intl.supportedValuesOf) {
+  $('tz-list').append(
+    ...['UTC', ...Intl.supportedValuesOf('timeZone')].map((zone) => new Option(zone)),
+  );
+}
+
+// Solar noon of each date of the times (today if the field is empty), in
+// their time zone. A typo is reported, never replaced.
+$('btn-noon').onclick = () => {
+  try {
+    const [latitude, longitude] = parseLocation($('sun-location').value).split(',').map(Number);
+    const tz = parseTimeZone($('sun-tz').value);
+    // Plain dates are enough here ("2026-06-21").
+    const text = $('sun-times').value.replace(
+      /(^|[\s;])(\d{4}-\d{2}-\d{2})(?=$|[\s;])/g,
+      '$1$2T12:00',
+    );
+    const times = text.trim()
+      ? parseUtcTimes(text)
+      : [utcToLocal(new Date().toISOString().slice(0, 19), tz)];
+    $('sun-times').value = solarNoons(times, tz, latitude, longitude).join(' ');
+    saveProject();
+    status(`Solar noon at ${latitude}, ${longitude} (${tz.label}).`);
+  } catch (err) {
+    reportError(err);
+  }
+};
+
+// Layout: both areas, or one of them only (editor / 3D view and results),
+// remembered in this browser.
+const LAYOUT_KEY = 'solstice-web-layout';
+function setLayout(focus) {
+  const value = ['editor', 'run'].includes(focus) ? focus : 'both';
+  document.querySelector('.layout').dataset.focus = value;
+  for (const button of document.querySelectorAll('.layout-switch button')) {
+    const active = button.dataset.focus === value;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  if (value !== 'editor') {
+    const run = document.querySelector('.layout-switch button[data-focus="run"]');
+    run.classList.remove('notify', 'info', 'warning', 'error');
+    run.title = 'Show the 3D view, results and renderings only';
+  }
+  try {
+    localStorage.setItem(LAYOUT_KEY, value);
+  } catch {
+    /* private mode: not remembered */
+  }
+}
+for (const button of document.querySelectorAll('.layout-switch button')) {
+  button.addEventListener('click', () => setLayout(button.dataset.focus));
+}
+try {
+  setLayout(localStorage.getItem(LAYOUT_KEY));
+} catch {
+  setLayout('both');
+}
 updateSunMode();
 
 function saveProject() {
@@ -333,10 +480,11 @@ $('btn-share').onclick = async () => {
       copied
         ? `Share link copied to the clipboard (${size}).${warning}`
         : `Share link: ${size}.${warning}`,
+      warning ? 'warning' : 'info',
     );
     if (!copied) prompt('Copy this link to share the project:', url);
   } catch (error) {
-    status(`Share failed: ${error.message}`);
+    status(`Share failed: ${error.message}`, 'error');
   }
 };
 
@@ -359,7 +507,7 @@ async function openSharedProject() {
     status('Shared project opened.');
     return true;
   } catch (error) {
-    status(`Invalid share link: ${error.message}`);
+    status(`Invalid share link: ${error.message}`, 'error');
     return false;
   }
 }
@@ -417,8 +565,19 @@ function logLine(text, cls = '') {
   log.scrollTop = log.scrollHeight;
 }
 
-function status(text) {
+const STATUS_LEVELS = ['info', 'warning', 'error'];
+
+/** Show a status: level 'info', 'warning' or 'error' (colour of the dot). */
+function status(text, level = 'info') {
   $('status').textContent = text;
+  $('status').dataset.level = level;
+  // In the Editor layout the status bar is hidden: flag the other area.
+  if (document.querySelector('.layout').dataset.focus === 'editor') {
+    const button = document.querySelector('.layout-switch button[data-focus="run"]');
+    button.classList.add('notify');
+    for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
+    button.title = `${text} (show the 3D view and results)`;
+  }
 }
 
 function setBusy(busy) {
@@ -429,44 +588,65 @@ function setBusy(busy) {
 
 /**
  * Sun positioning of one action (run, render, preview), read once from the
- * inputs: { args, plan }. args: -D per direction; or, from a location and
- * times, -D per time computed with the SPA, or -A -L -T. plan: the SPA
+ * inputs: { args, plan, times }. args: -D per direction; or, from a location
+ * and times, -D per time computed with the SPA, or -A -L -T. plan: the SPA
  * positions behind the -D (their blocks get their times back from it), null
- * when the user or Solstice positions the sun.
+ * when the user or Solstice positions the sun. times: the times typed and
+ * their UTC equivalents (parseLocalTimes), null for directions.
  */
 function readSun() {
-  if ($('sun-mode').value !== 'time') return { args: directionArgs($('sun').value), plan: null };
+  if ($('sun-mode').value !== 'time') {
+    return { args: directionArgs($('sun').value), plan: null, times: null };
+  }
+  const [location, text, zone] = ['sun-location', 'sun-times', 'sun-tz'].map((id) => $(id).value);
+  const times = effectiveTimes(text, zone);
   const algo = $('sun-algo').value;
   if (algo !== 'spa') {
-    return {
-      args: locationTimeArgs($('sun-location').value, $('sun-times').value, algo),
-      plan: null,
-    };
+    return { args: locationTimeArgs(location, text, algo, zone, times), plan: null, times };
   }
-  const plan = spaPlan($('sun-location').value, $('sun-times').value, {
+  const plan = spaPlan(location, text, {
     deltaUT1: parseDeltaUT1($('sun-dut1').value),
     refraction: $('sun-refraction').value !== 'off',
+    timeZone: zone,
+    parsed: times,
   });
   if (!plan.suns.length) {
-    throw new Error(`The sun is below the horizon at every time given (${plan.night.join(', ')}).`);
+    const night = plan.night.map((t) => localLabel(t, times));
+    throw new Error(`The sun is below the horizon at every time given (${night.join(', ')}).`);
   }
-  return { args: plan.args, plan };
+  return { args: plan.args, plan, times };
+}
+
+/** "2026-06-21 14:00:00 Europe/Paris" for a UTC time typed in a time zone. */
+function localLabel(utc, times) {
+  const typed = times?.times.find((t) => t.utc === utc);
+  return times && times.zone !== 'UTC' && typed
+    ? `${typed.local.replace('T', ' ')} ${times.zone}`
+    : utc.replace('T', ' ');
+}
+
+/** When a block's sun was: its time as typed, else its direction. */
+function whenLabel(sun) {
+  if (sun.local) return `${sun.local.time.replace('T', ' ')} ${sun.local.zone}`;
+  return sun.time ? sun.time.replace('T', ' ') : sunLabel(sun);
 }
 
 /**
- * Give the blocks of an SPA run their times back; status text for the times
- * left out (sun below the horizon) and for blocks that did not match.
+ * Give the blocks of a run their times back (SPA plan, local times); status
+ * text for the times left out (sun below the horizon) and for blocks that
+ * did not match.
  */
-function annotate(blocks, plan) {
-  if (!plan) return '';
-  const mismatches = annotateSpaBlocks(blocks, plan.suns);
-  const night = plan.night.length
-    ? ` Skipped, sun below the horizon: ${plan.night.map((t) => t.replace('T', ' ')).join(', ')}.`
+function annotate(blocks, sun) {
+  const mismatches = sun.plan ? annotateSpaBlocks(blocks, sun.plan.suns) : 0;
+  if (sun.times) annotateLocalTimes(blocks, sun.times);
+  if (!sun.plan) return savedUtcNote(sun.times);
+  const night = sun.plan.night.length
+    ? ` Skipped, sun below the horizon: ${sun.plan.night.map((t) => localLabel(t, sun.times)).join(', ')}.`
     : '';
   const mismatch = mismatches
     ? ` Warning: ${mismatches} result(s) do not match the computed sun directions; their times are not shown.`
     : '';
-  return night + mismatch;
+  return night + mismatch + savedUtcNote(sun.times);
 }
 
 /** Warning when Options also position the sun (projects made before the Sun selector). */
@@ -522,7 +702,8 @@ async function runGeometryPreview() {
     viewer.setPaths(null);
     viewer.setReceiverMaps([], '');
     updateMapFields(null);
-    status('Geometry loaded.');
+    status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+    pendingNotice = '';
   } catch (err) {
     reportError(err);
   }
@@ -532,7 +713,7 @@ async function runGeometryPreview() {
 function belowHorizonWarning(results) {
   const night = results.filter((r) => r.sun.elevation <= 0);
   if (!night.length) return '';
-  const when = night.map((r) => (r.sun.time ? r.sun.time.replace('T', ' ') : sunLabel(r.sun)));
+  const when = night.map((r) => whenLabel(r.sun));
   return ` Warning: sun below the horizon (${when.join(', ')}): those results are meaningless.`;
 }
 
@@ -542,7 +723,7 @@ function reportError(err) {
     logLine('Cancelled by the user.', 'err');
     return;
   }
-  status(`Error: ${err.message}`);
+  status(`Error: ${err.message}`, 'error');
   logLine(String(err.message), 'err');
 }
 
@@ -595,7 +776,7 @@ $('btn-run').onclick = async () => {
     );
     const text = sim.files['simulation.txt'] ?? '';
     const results = parseSimulation(text);
-    const sunNote = annotate(results, sun.plan);
+    const sunNote = annotate(results, sun);
     lastSimulation = { text, results, elapsed: performance.now() - t0 };
     showResults(0);
 
@@ -625,9 +806,11 @@ $('btn-run').onclick = async () => {
       viewer.setPaths(null);
     }
     const s = lastSimulation.results[0];
+    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`;
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${sunNote}${extraSunWarning()}`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
+      notes || s.counts.failed ? 'warning' : 'info',
     );
   } catch (err) {
     reportError(err);
@@ -692,6 +875,30 @@ function saveMapsPng(result, field, range) {
 }
 
 $('btn-fit').onclick = () => viewer.fit();
+$('viewer').addEventListener('dblclick', () => viewer.fit());
+
+// Legend and controls over the 3D view: can be folded to see the whole
+// scene; remembered in this browser.
+const OVERLAY_KEY = 'solstice-web-overlay';
+function setOverlay(open) {
+  $('viewer-overlay').classList.toggle('collapsed', !open);
+  $('btn-overlay').textContent = open ? 'Hide' : 'Legend';
+  $('btn-overlay').title = open
+    ? 'Hide the legend and controls over the 3D view'
+    : 'Show the legend and controls (flux map, paths, fit view)';
+  $('btn-overlay').setAttribute('aria-expanded', String(open));
+  try {
+    localStorage.setItem(OVERLAY_KEY, open ? 'open' : 'collapsed');
+  } catch {
+    /* private mode: not remembered */
+  }
+}
+$('btn-overlay').onclick = () => setOverlay($('viewer-overlay').classList.contains('collapsed'));
+try {
+  setOverlay(localStorage.getItem(OVERLAY_KEY) !== 'collapsed');
+} catch {
+  setOverlay(true);
+}
 
 /* ------------------------------------------------------------------------ */
 /* Rendering                                                                */
@@ -734,7 +941,7 @@ $('btn-render').onclick = async () => {
       ['render.ppm'],
     );
     const images = parseRendering(res.files['render.ppm'] ?? '');
-    const sunNote = annotate(images, sun.plan);
+    const sunNote = annotate(images, sun);
     const out = $('render-output');
     out.innerHTML = '';
     for (const { sun, image } of images) {
@@ -754,7 +961,11 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${sunNote}${extraSunWarning()}`);
+    const notes = `${sunNote}${extraSunWarning()}`;
+    status(
+      `Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${notes}`,
+      notes ? 'warning' : 'info',
+    );
   } catch (err) {
     reportError(err);
   } finally {
@@ -792,6 +1003,7 @@ window.solsticeWeb = {
   project,
   viewer,
   runSolstice,
+  status,
   get lastSimulation() {
     return lastSimulation;
   },

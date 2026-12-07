@@ -48,6 +48,19 @@
         <span class="muted" id="version">Solstice 0.11 · WebAssembly</span>
       </div>
       <div class="env" id="env"></div>
+      <div class="layout-switch" role="group" aria-label="Layout">
+        <button data-focus="editor" title="Show the project editor only">Editor</button>
+        <button
+          data-focus="both"
+          class="active"
+          title="Show the editor and the 3D view side by side"
+        >
+          Both
+        </button>
+        <button data-focus="run" title="Show the 3D view, results and renderings only">
+          3D &amp; results
+        </button>
+      </div>
       <nav>
         <a href="https://gitlab.com/meso-star/solstice" target="_blank" rel="noopener">Solstice</a>
         <a
@@ -62,7 +75,7 @@
       </nav>
     </header>
 
-    <main class="layout">
+    <main class="layout" data-focus="both">
       <section class="panel editor-panel">
         <div class="toolbar">
           <label
@@ -126,10 +139,27 @@
           <label
             data-sun="time"
             class="grow"
-            title='One or more times in UTC, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";" (-T). One computation per time.'
+            title='One or more times in the time zone below, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";". One computation per time.'
           >
-            Times (UTC)
-            <input id="sun-times" value="2026-06-21T12:00" />
+            Times
+            <span class="inline">
+              <input id="sun-times" value="2026-06-21T12:00" />
+              <button
+                type="button"
+                id="btn-noon"
+                title="Replace the times by the solar noon of each of their dates (plain dates such as 2026-06-21 are enough; today if none), at this location, in this time zone"
+              >
+                Solar noon
+              </button>
+            </span>
+          </label>
+          <label
+            data-sun="time"
+            title="Time zone of the times: UTC, a fixed offset (UTC+2, -05:30) or a zone with its daylight saving rules (Europe/Paris). Solstice and the ephemeris get UTC."
+          >
+            Time zone
+            <input id="sun-tz" value="UTC" size="14" list="tz-list" autocomplete="off" />
+            <datalist id="tz-list"></datalist>
           </label>
           <label
             data-sun="time"
@@ -190,44 +220,59 @@
 
         <div class="tab-content" data-tab="view">
           <div id="viewer" class="viewer"></div>
-          <div class="viewer-overlay">
-            <label
-              >Flux map
-              <select id="map-field">
-                <option value="">—</option>
-              </select>
-            </label>
-            <p class="map-hint" id="map-hint" hidden>
-              No flux map in this simulation. Add <code>per_primitive: ABSORBED</code> (or
-              <code>INCOMING</code>) to a receiver in the receivers file; the map resolution is the
-              receiver mesh (e.g. <code>slices</code> of a plane).
-            </p>
-            <div class="legend" id="legend" hidden>
-              <div class="bar" id="legend-bar"></div>
-              <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
-              <div class="map-export">
-                Save
-                <button
-                  id="btn-map-png"
-                  title="One image of every receiver map, on the colour scale of the 3D view"
-                >
-                  PNG
-                </button>
-                <button
-                  id="btn-map-csv"
-                  title="One row per triangle: centroid, area, estimate, std. error"
-                >
-                  CSV
-                </button>
+          <div class="viewer-overlay" id="viewer-overlay">
+            <div class="overlay-head">
+              <button id="btn-fit" title="Fit the view to the scene (or double-click the view)">
+                Fit view
+              </button>
+              <button
+                id="btn-overlay"
+                class="overlay-toggle"
+                aria-expanded="true"
+                aria-controls="overlay-body"
+                title="Hide the legend and controls over the 3D view"
+              >
+                Hide
+              </button>
+            </div>
+            <div class="overlay-body" id="overlay-body">
+              <label
+                >Flux map
+                <select id="map-field">
+                  <option value="">—</option>
+                </select>
+              </label>
+              <p class="map-hint" id="map-hint" hidden>
+                No flux map in this simulation. Add <code>per_primitive: ABSORBED</code> (or
+                <code>INCOMING</code>) to a receiver in the receivers file; the map resolution is
+                the receiver mesh (e.g. <code>slices</code> of a plane).
+              </p>
+              <div class="legend" id="legend" hidden>
+                <div class="bar" id="legend-bar"></div>
+                <div class="ticks"><span id="legend-min"></span><span id="legend-max"></span></div>
+                <div class="map-export">
+                  Save
+                  <button
+                    id="btn-map-png"
+                    title="One image of every receiver map, on the colour scale of the 3D view"
+                  >
+                    PNG
+                  </button>
+                  <button
+                    id="btn-map-csv"
+                    title="One row per triangle: centroid, area, estimate, std. error"
+                  >
+                    CSV
+                  </button>
+                </div>
+              </div>
+              <div class="path-legend">
+                <span style="--c: #0000ff">reaches a receiver</span>
+                <span style="--c: #00ffff">misses the receivers</span>
+                <span style="--c: #ffff00">occluded</span>
+                <span style="--c: #ff0000">unforeseen medium</span>
               </div>
             </div>
-            <div class="path-legend">
-              <span style="--c: #0000ff">reaches a receiver</span>
-              <span style="--c: #00ffff">misses the receivers</span>
-              <span style="--c: #ffff00">occluded</span>
-              <span style="--c: #ff0000">unforeseen medium</span>
-            </div>
-            <button id="btn-fit">Fit view</button>
           </div>
         </div>
 

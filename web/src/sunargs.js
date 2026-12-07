@@ -1,6 +1,7 @@
 // Command line arguments positioning the sun (-D, or -A -L -T), built from
 // the run panel inputs and validated before Solstice sees them. Pure
 // functions, no DOM. See docs/sun-position.md.
+import { localToUtc, parseTimeZone } from './localtime.js';
 import { solarPosition, solsticeDirection } from './spa.js';
 
 const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
@@ -34,7 +35,8 @@ export function parseLocation(text) {
 }
 
 /**
- * UTC times "YYYY-MM-DDThh:mm[:ss]" separated by spaces or ";", returned as
+ * Times "YYYY-MM-DDThh:mm[:ss]" (UTC, or wall-clock times read by
+ * parseLocalTimes) separated by spaces or ";", returned as
  * "YYYY-MM-DDThh:mm:ss" (the format of -T). Impossible dates and times
  * (2026-02-30, 24:00) are refused: Date normalises them silently, so the
  * value must survive a round trip through toISOString().
@@ -48,20 +50,95 @@ export function parseUtcTimes(text) {
       Number.isNaN(date.getTime()) ||
       date.toISOString().slice(0, 19) !== full
     ) {
-      throw new Error(`Invalid time "${t}" (expected UTC YYYY-MM-DDThh:mm[:ss])`);
+      throw new Error(`Invalid time "${t}" (expected YYYY-MM-DDThh:mm[:ss])`);
     }
     return full;
   });
-  if (!times.length) throw new Error('No time given (Times, UTC).');
+  if (!times.length) throw new Error('No time given (Times).');
   return times;
 }
 
-/** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the positions. */
-export function locationTimeArgs(location, times, algorithm) {
+/**
+ * Times typed in a time zone (see localtime.js parseTimeZone): returns
+ * { zone, times: [{ local, utc }] }, in the order typed. `zone` is the label
+ * of the time zone ("UTC", "UTC+02:00", "Europe/Paris").
+ */
+export function parseLocalTimes(text, timeZone = 'UTC') {
+  const tz = parseTimeZone(timeZone);
+  return {
+    zone: tz.label,
+    times: parseUtcTimes(text).map((local) => ({ local, utc: localToUtc(local, tz) })),
+  };
+}
+
+/**
+ * ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the
+ * positions. `parsed` (parseLocalTimes) may carry UTC times fixed elsewhere
+ * (saved with a project).
+ */
+export function locationTimeArgs(
+  location,
+  times,
+  algorithm,
+  timeZone = 'UTC',
+  parsed = parseLocalTimes(times, timeZone),
+) {
   if (!['psa', 'meeus'].includes(algorithm)) throw new Error(`Unknown algorithm "${algorithm}"`);
   const args = ['-A', algorithm, '-L', parseLocation(location)];
-  for (const t of parseUtcTimes(times)) args.push('-T', t);
+  for (const t of parsed.times) args.push('-T', t.utc);
   return args;
+}
+
+/**
+ * UTC times saved with a project or a share link ("t1 t2 …", untrusted):
+ * validated like typed times. Returns the list, throws when invalid.
+ */
+export function parseSavedUtcTimes(value) {
+  if (typeof value !== 'string' || !value.trim()) throw new Error('No saved UTC times.');
+  const times = parseUtcTimes(value);
+  if (times.join(' ') !== value.trim()) throw new Error(`Invalid saved UTC times "${value}"`);
+  return times;
+}
+
+/**
+ * Times typed in a time zone, pinned to UTC times saved with the project
+ * (repeatability: the instants sent to Solstice do not depend on this
+ * browser's time zone rules). Same shape as parseLocalTimes, plus `rules`:
+ * null when this browser's rules give the same UTC times, else
+ * { utc: [...] } or { error } (a local time they skip, an unknown zone).
+ * Falls back to parseLocalTimes when the saved list does not match the times.
+ */
+export function pinnedLocalTimes(text, timeZone, savedUtc) {
+  const locals = parseUtcTimes(text);
+  if (!Array.isArray(savedUtc) || savedUtc.length !== locals.length) {
+    return { ...parseLocalTimes(text, timeZone), rules: null };
+  }
+  let rules = null;
+  let zone = timeZone.trim();
+  try {
+    const parsed = parseLocalTimes(text, timeZone);
+    zone = parsed.zone;
+    const utc = parsed.times.map((t) => t.utc);
+    if (utc.some((t, i) => t !== savedUtc[i])) rules = { utc };
+  } catch (error) {
+    rules = { error: error.message };
+  }
+  return { zone, times: locals.map((local, i) => ({ local, utc: savedUtc[i] })), rules };
+}
+
+/**
+ * Give blocks positioned from times typed in a time zone their local time
+ * back, in place: sun.local = { time, zone }, for each block whose UTC time
+ * (sun.time) is one of `times` ([{ local, utc }]). Nothing to do in UTC.
+ */
+export function annotateLocalTimes(blocks, { zone, times }) {
+  if (zone === 'UTC') return blocks;
+  const byUtc = new Map(times.map((t) => [t.utc, t.local]));
+  for (const block of blocks) {
+    const local = block.sun?.time && byUtc.get(block.sun.time);
+    if (local) block.sun.local = { time: local, zone };
+  }
+  return blocks;
 }
 
 /** Arguments for the first sun position only (geometry dump, paths). */
@@ -97,18 +174,27 @@ export function parseDeltaUT1(text) {
  * Solstice as -D directions (+X east, +Y north, as with -L). With
  * `refraction` (default), the apparent sun of a standard atmosphere; without,
  * the geometric sun, as Solstice's psa and meeus. Times at which that sun is
- * below the horizon are left out (`night`).
+ * below the horizon are left out (`night`). `parsed` (parseLocalTimes) may
+ * carry UTC times fixed elsewhere (saved with a project).
  * Returns { args, suns, night }: suns[i] describes the i-th -D block.
  */
 export function spaPlan(
   location,
   times,
-  { deltaUT1 = 0, refraction = true, pressure, temperature, elevation } = {},
+  {
+    deltaUT1 = 0,
+    refraction = true,
+    timeZone = 'UTC',
+    parsed = parseLocalTimes(times, timeZone),
+    pressure,
+    temperature,
+    elevation,
+  } = {},
 ) {
   const [latitude, longitude] = parseLocation(location).split(',').map(Number);
   const suns = [];
   const night = [];
-  for (const time of parseUtcTimes(times)) {
+  for (const { utc: time } of parsed.times) {
     const p = solarPosition({
       date: new Date(`${time}Z`),
       latitude,

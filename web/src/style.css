@@ -127,6 +127,57 @@ input[type='number'] {
   display: grid;
   grid-template-columns: minmax(320px, 38%) 1fr;
 }
+/* Focus on one area: the other one is hidden (layout switch of the top bar). */
+.layout[data-focus='editor'],
+.layout[data-focus='run'] {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.layout[data-focus='editor'] .run-panel,
+.layout[data-focus='run'] .editor-panel {
+  display: none;
+}
+.layout[data-focus='editor'] .editor-panel {
+  border-right: none;
+}
+.layout-switch {
+  display: flex;
+}
+.layout-switch button {
+  border-radius: 0;
+  color: var(--muted);
+}
+.layout-switch button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.layout-switch button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.layout-switch button + button {
+  margin-left: -1px;
+}
+/* New status while the run panel is hidden: dot on its button. */
+.layout-switch button.notify::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: middle;
+}
+.layout-switch button.notify.warning::after {
+  background: var(--accent);
+}
+.layout-switch button.notify.error::after {
+  background: var(--ko);
+}
+.layout-switch button.active {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -244,6 +295,14 @@ input[type='number'] {
 .run-form label.grow input {
   width: 100%;
 }
+.run-form .inline {
+  display: flex;
+  gap: 4px;
+}
+.run-form .inline input {
+  flex: 1;
+  min-width: 12em;
+}
 
 .result-tabs {
   background: var(--panel);
@@ -278,6 +337,27 @@ input[type='number'] {
   border: 1px solid var(--border);
   max-width: 280px;
   font-size: 12px;
+}
+.overlay-head {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+.overlay-head button {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.overlay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Collapsed: only the toggle stays over the 3D view. */
+.viewer-overlay.collapsed {
+  padding: 4px;
+}
+.viewer-overlay.collapsed .overlay-body {
+  display: none;
 }
 .viewer-overlay label {
   display: flex;
@@ -436,6 +516,34 @@ table.data tr:hover td {
   background: var(--panel);
   color: var(--muted);
   font-size: 12px;
+}
+
+/* Small screens (phones): the top bar wraps, the layout switch gets its own
+   full-width line. */
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 6px 10px;
+  }
+  #version {
+    display: none;
+  }
+  .topbar .env {
+    flex: 1 1 auto;
+    font-size: 12px;
+  }
+  .topbar nav {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .layout-switch {
+    order: 3;
+    width: 100%;
+  }
+  .layout-switch button {
+    flex: 1;
+  }
 }
 
 @media (max-width: 900px) {

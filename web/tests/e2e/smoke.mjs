@@ -106,6 +106,59 @@ try {
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 
+  // Layout switch: one area at a time, the 3D view takes the whole width;
+  // remembered across reloads.
+  const viewerWidth = () => page.locator('#viewer canvas').evaluate((c) => c.clientWidth);
+  const bothWidth = await viewerWidth();
+  await page.click('.layout-switch button[data-focus="run"]');
+  assert.equal(await page.locator('#editor').isVisible(), false);
+  await page.waitForFunction(
+    (w) => document.querySelector('#viewer canvas').clientWidth > w * 1.3,
+    bothWidth,
+  );
+  await page.click('.layout-switch button[data-focus="editor"]');
+  assert.equal(await page.locator('#editor').isVisible(), true);
+  assert.equal(await page.locator('#viewer').isVisible(), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  // A status while the run panel is hidden puts a dot on its button.
+  await page.evaluate(() => window.solsticeWeb.status('Error: test', 'error'));
+  const runButton = page.locator('.layout-switch button[data-focus="run"]');
+  const dot = (await runButton.getAttribute('class')) ?? '';
+  assert.ok(/\bnotify\b/.test(dot) && /\berror\b/.test(dot), dot);
+  await page.click('.layout-switch button[data-focus="both"]');
+  assert.equal(await page.locator('#viewer').isVisible(), true);
+  assert.doesNotMatch((await runButton.getAttribute('class')) ?? '', /notify/);
+  await page.waitForFunction(
+    (w) => Math.abs(document.querySelector('#viewer canvas').clientWidth - w) < 2,
+    bothWidth,
+  );
+  console.log(`ok layout switch: 3D view ${bothWidth} px wide with the editor, wider alone`);
+
+  // The legend over the 3D view folds down to its toggle, and back.
+  await page.click('#btn-overlay');
+  assert.equal(await page.locator('#map-field').isVisible(), false);
+  assert.equal(await page.locator('#btn-fit').isVisible(), true); // kept within reach
+  assert.equal(await page.getAttribute('#btn-overlay', 'aria-expanded'), 'false');
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem('solstice-web-overlay')),
+    'collapsed',
+  );
+  await page.click('#btn-overlay');
+  assert.equal(await page.locator('#map-field').isVisible(), true);
+  console.log('ok legend toggle');
+
+  // Phone width (iPhone, 375 px): the top bar wraps, nothing overflows sideways.
+  const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await phone.goto(url);
+  await phone.waitForSelector('.layout-switch button[data-focus="run"]');
+  const [scrollWidth, innerWidth] = await phone.evaluate(() => [
+    document.documentElement.scrollWidth,
+    window.innerWidth,
+  ]);
+  assert.ok(scrollWidth <= innerWidth, `${scrollWidth} > ${innerWidth}`);
+  await phone.close();
+  console.log('ok phone width: no horizontal overflow at 375 px');
+
   // Without per_primitive (upstream beam_down receivers), the hint explains
   // how to get a map. The beam-down example is still loaded.
   await page.click('.file-tab[title="beam_down_receiver.yaml"]');
@@ -242,6 +295,94 @@ try {
   assert.match(await page.locator('#results').innerText(), /spa, no refraction/);
   await page.selectOption('#sun-refraction', 'on');
   console.log('ok location and time (spa, no refraction)');
+
+  // Times typed in a time zone, computed by Solstice (psa): Solstice gets UTC,
+  // the results show the local time first.
+  await page.fill('#sun-tz', 'Europe/Paris');
+  await page.fill('#sun-times', '2026-06-21T10:00 2026-06-21T14:00');
+  await page.selectOption('#sun-algo', 'psa');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  const localSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.local?.time]),
+  );
+  assert.deepEqual(localSuns, [
+    ['2026-06-21T08:00:00', '2026-06-21T10:00:00'],
+    ['2026-06-21T12:00:00', '2026-06-21T14:00:00'],
+  ]);
+  assert.match(
+    await page.locator('#res-sun option').nth(1).innerText(),
+    /^2026-06-21 14:00:00 Europe\/Paris \(12:00:00 UTC/,
+  );
+  // Solar noon of the date, in that time zone.
+  await page.click('#btn-noon');
+  assert.equal(await page.inputValue('#sun-times'), '2026-06-21T13:56:02');
+  await page.fill('#sun-times', '2026-12-21'); // a plain date
+  await page.click('#btn-noon');
+  assert.equal(await page.inputValue('#sun-times'), '2026-12-21T12:52:17');
+  // A typo is reported, the times typed are kept.
+  await page.fill('#sun-times', '2026-06-31');
+  await page.click('#btn-noon');
+  await page.waitForFunction(
+    (sel) => /Invalid time "2026-06-31T12:00"/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.equal(await page.inputValue('#sun-times'), '2026-06-31');
+  // The UTC times of an IANA zone are saved with the project. Reopened with
+  // other time zone rules (simulated by tampering with the saved value), the
+  // saved UTC times are the ones sent to Solstice, with a warning; editing
+  // Times recomputes them.
+  await page.fill('#sun-times', '2026-06-21T14:00');
+  await page.dispatchEvent('#sun-times', 'change');
+  const savedProject = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('solstice-web-project-v1')),
+  );
+  assert.equal(savedProject['sun-times-utc'], '2026-06-21T12:00:00');
+  await page.evaluate((project) => {
+    localStorage.setItem(
+      'solstice-web-project-v1',
+      JSON.stringify({ ...project, 'sun-times-utc': '2026-06-21T13:00:00' }),
+    );
+  }, savedProject);
+  await page.reload();
+  const drift = await waitStatus(page, /Geometry loaded/);
+  assert.match(drift, /saved with the project are used \(2026-06-21 13:00:00 UTC\)/);
+  assert.match(drift, /would give 2026-06-21 12:00:00 UTC/);
+  await page.click('#btn-run');
+  const pinnedStatus = await waitStatus(page, /Simulation done/);
+  assert.match(pinnedStatus, /saved with the project are used/);
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.time, r.sun.local?.time]),
+    ),
+    [['2026-06-21T13:00:00', '2026-06-21T14:00:00']],
+  );
+  await page.fill('#sun-times', '2026-06-21T16:00');
+  await page.dispatchEvent('#sun-times', 'change');
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('solstice-web-project-v1'))['sun-times-utc'],
+    ),
+    '2026-06-21T14:00:00',
+  );
+  // An invalid saved value (hand-edited link or storage) is ignored, with a warning.
+  await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('solstice-web-project-v1'));
+    project['sun-times-utc'] = '2026-13-45T99:00:00';
+    localStorage.setItem('solstice-web-project-v1', JSON.stringify(project));
+  });
+  await page.reload();
+  assert.match(await waitStatus(page, /Geometry loaded/), /invalid saved UTC times ignored/);
+  await page.fill('#sun-tz', 'Mars/Olympus');
+  await page.click('#btn-noon');
+  await page.waitForFunction(
+    (sel) => /Unknown time zone/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.fill('#sun-tz', 'UTC');
+  await page.selectOption('#sun-algo', 'spa');
+  console.log('ok local times and solar noon');
 
   assert.deepEqual(errors, []);
 } finally {
