@@ -36,9 +36,12 @@ Tick a box when the feature lands (with tests and docs).
 - [x] Sun position from a location and UTC times in the UI, computed by
       Solstice (`-L`, `-T`, `-A psa|meeus`, Star-CEM, ≈ 0.01°); night times
       flagged ([sun-position.md](sun-position.md))
-- [ ] High accuracy ephemeris in JavaScript (NREL SPA, Reda & Andreas, or
-      SG2, Blanc & Wald; VSOP87 class, ≤ 0.001°), validated on the published
-      test values, passing `-D` to Solstice; cross-check of `psa`
+- [x] High accuracy ephemeris in JavaScript: NREL SPA (Reda & Andreas,
+      ±0.0003°), validated on the published test case and against pvlib,
+      passing `-D` to Solstice; `psa` cross-checked (0.003–0.005°), `meeus`
+      bug found (OPEN_QUESTIONS Q8)
+- [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
+      faster over long time series
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
 - [x] Save receiver flux maps as PNG (colormap + legend, scale in W/m²) and
       CSV (one row per triangle: centroid x, y, z, area, estimate, std. error)

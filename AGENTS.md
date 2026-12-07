@@ -43,6 +43,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
 | `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
+| `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |

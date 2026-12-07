@@ -201,6 +201,32 @@ try {
   assert.equal(await page.locator('#results .warning').count(), 1);
   console.log(`ok location and time: ${timeStatus}`);
 
+  // Same times with the NREL SPA computed in the app (-D per time): the night
+  // time is skipped before running, the others keep their time labels.
+  await page.selectOption('#sun-algo', 'spa');
+  assert.equal(await page.locator('#sun-dut1').isVisible(), true);
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  const spaStatus = await waitStatus(page, /Simulation done|Error/);
+  assert.match(spaStatus, /Skipped, sun below the horizon: 2026-06-21 02:00:00/);
+  const spaSuns = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => [
+      r.sun.time,
+      r.sun.elevation,
+      r.sun.algorithm,
+    ]),
+  );
+  assert.deepEqual(
+    spaSuns.map(([t, , a]) => [t, a]),
+    [
+      ['2026-06-21T08:00:00', 'spa'],
+      ['2026-06-21T12:00:00', 'spa'],
+    ],
+  );
+  // psa (no refraction) and SPA (refraction ~0.006° at 70°) agree within 0.02°.
+  assert.ok(Math.abs(spaSuns[1][1] - suns[1][1]) < 0.02, `${spaSuns[1][1]} vs ${suns[1][1]}`);
+  console.log(`ok location and time (spa): ${spaStatus}`);
+
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

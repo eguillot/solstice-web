@@ -63,3 +63,26 @@ test('sun args: sun options left in the free options', () => {
     ['-L', '-T', '-D', '-A'],
   );
 });
+
+test('sun args: SPA plan, night times left out, blocks annotated', async () => {
+  const { spaPlan, annotateSpaBlocks, parseDeltaUT1 } = await import('../src/sunargs.js');
+  const plan = spaPlan('43.605,1.445', '2026-06-21T02:00 2026-06-21T08:00 2026-06-21T12:00');
+  assert.deepEqual(plan.night, ['2026-06-21T02:00:00']);
+  assert.deepEqual(
+    plan.suns.map((s) => s.time),
+    ['2026-06-21T08:00:00', '2026-06-21T12:00:00'],
+  );
+  assert.equal(plan.args.length, 4);
+  assert.equal(plan.args[0], '-D');
+  // 12:00 UTC: just past south (compass ~182.6°) -> -D azimuth 90 - 182.6 + 360 ~ 267.4°.
+  const [az, el] = plan.args[3].split(',').map(Number);
+  assert.ok(Math.abs(az - 267.4) < 0.1 && Math.abs(el - 69.83) < 0.02, plan.args[3]);
+  const blocks = [{ sun: { azimuth: az, elevation: el } }, { sun: {} }];
+  annotateSpaBlocks(blocks, plan.suns.slice(1));
+  assert.equal(blocks[0].sun.time, '2026-06-21T12:00:00');
+  assert.equal(blocks[0].sun.algorithm, 'spa');
+  assert.deepEqual(blocks[1].sun, {});
+  assert.equal(parseDeltaUT1(''), 0);
+  assert.equal(parseDeltaUT1('-0.25'), -0.25);
+  assert.throws(() => parseDeltaUT1('1.2'), /ΔUT1/);
+});

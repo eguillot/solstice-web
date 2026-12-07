@@ -1,6 +1,7 @@
 // Command line arguments positioning the sun (-D, or -A -L -T), built from
 // the run panel inputs and validated before Solstice sees them. Pure
 // functions, no DOM. See docs/sun-position.md.
+import { solarPosition, solsticeDirection } from './spa.js';
 
 const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
 
@@ -51,7 +52,7 @@ export function parseUtcTimes(text) {
   return times;
 }
 
-/** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]. */
+/** ['-A', algo, '-L', location, '-T', t1, '-T', t2, …]: Solstice computes the positions. */
 export function locationTimeArgs(location, times, algorithm) {
   if (!['psa', 'meeus'].includes(algorithm)) throw new Error(`Unknown algorithm "${algorithm}"`);
   const args = ['-A', algorithm, '-L', parseLocation(location)];
@@ -76,4 +77,67 @@ export function sunOptionsIn(args) {
     if (m) found.add(`-${m[1]}`);
   }
   return [...found];
+}
+
+/** UT1 - UTC in seconds, |ΔUT1| < 0.9 s (IERS Bulletin A); empty means 0. */
+export function parseDeltaUT1(text) {
+  const value = text.trim() === '' ? 0 : Number(text);
+  if (!Number.isFinite(value) || Math.abs(value) > 0.9) {
+    throw new Error(`Invalid ΔUT1 "${text}" (expected seconds in [-0.9, 0.9])`);
+  }
+  return value;
+}
+
+/**
+ * Sun positions computed in the app with the NREL SPA (spa.js), passed to
+ * Solstice as -D directions (+X east, +Y north, as with -L). Times at which
+ * the sun is below the horizon are left out (`night`).
+ * Returns { args, suns, night }: suns[i] describes the i-th -D block.
+ */
+export function spaPlan(location, times, { deltaUT1 = 0, pressure, temperature, elevation } = {}) {
+  const [latitude, longitude] = parseLocation(location).split(',').map(Number);
+  const suns = [];
+  const night = [];
+  for (const time of parseUtcTimes(times)) {
+    const p = solarPosition({
+      date: new Date(`${time}Z`),
+      latitude,
+      longitude,
+      deltaUT1,
+      pressure,
+      temperature,
+      elevation,
+    });
+    if (p.elevation <= 0) {
+      night.push(time);
+      continue;
+    }
+    const d = solsticeDirection(p);
+    suns.push({
+      time,
+      location: { latitude, longitude },
+      compass: p.azimuth,
+      elevation: p.elevation,
+      direction: `${d.azimuth.toFixed(6)},${d.elevation.toFixed(6)}`,
+    });
+  }
+  return { args: suns.flatMap((s) => ['-D', s.direction]), suns, night };
+}
+
+/**
+ * Give the -D blocks of an SPA run their time and location back (labels,
+ * file names), in place. `blocks` are parsed outputs ({ sun, … }).
+ */
+export function annotateSpaBlocks(blocks, suns) {
+  blocks.forEach((block, i) => {
+    const s = suns[i];
+    if (!s) return;
+    Object.assign(block.sun, {
+      time: s.time,
+      location: s.location,
+      compass: Number(s.compass.toFixed(4)),
+      algorithm: 'spa',
+    });
+  });
+  return blocks;
 }

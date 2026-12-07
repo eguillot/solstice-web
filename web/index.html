@@ -133,13 +133,22 @@
           </label>
           <label
             data-sun="time"
-            title="Sun position algorithm of Solstice (-A): psa (Blanco et al., Plataforma Solar de Almería) or meeus (low accuracy method of Meeus, Astronomical Algorithms). See docs/sun-position.md."
+            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction included), passed to Solstice as -D. psa, meeus: computed by Solstice (-A); meeus is off by 0.3-0.7° in Star-CEM 0.1. See docs/sun-position.md."
           >
             Algorithm
             <select id="sun-algo">
-              <option value="psa">psa</option>
-              <option value="meeus">meeus</option>
+              <option value="spa">spa (app, NREL)</option>
+              <option value="psa">psa (Solstice)</option>
+              <option value="meeus">meeus (Solstice, inaccurate)</option>
             </select>
+          </label>
+          <label
+            data-sun="time"
+            data-algo="spa"
+            title="UT1 - UTC in seconds, from IERS Bulletin A (|ΔUT1| &lt; 0.9 s). Leave 0 if unknown: up to 0.004° of error in azimuth."
+          >
+            ΔUT1 (s)
+            <input id="sun-dut1" value="0" size="5" />
           </label>
           <label title="Number of Monte Carlo realisations (-n)">
             Realisations

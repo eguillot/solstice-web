@@ -13,6 +13,12 @@ All notable changes to this project. Format:
   its time, elevation and azimuth from north, and flags night times
   ([docs/sun-position.md](docs/sun-position.md)). Impossible dates and times
   are refused; sun options left in *Options* trigger a warning.
+- NREL Solar Position Algorithm in the app (`spa`, the new default of
+  *Location & time*): sun positions computed in JavaScript (±0.0003°, with
+  refraction and an optional ΔUT1) and passed to Solstice as `-D`; night times
+  are left out of the run. Validated on the published test case and against
+  pvlib on 440 cases. Star-CEM's `meeus` is labelled inaccurate (0.3–0.7°,
+  [OPEN_QUESTIONS Q8](docs/OPEN_QUESTIONS.md)).
 - `web/tests/make-fixtures.sh` regenerates the parser fixtures (one thread,
   reproducible).
 

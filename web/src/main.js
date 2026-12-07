@@ -12,7 +12,15 @@ import {
 import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
 import { mapsToCsv } from './fluxmap.js';
-import { directionArgs, firstSunArgs, locationTimeArgs, sunOptionsIn } from './sunargs.js';
+import {
+  annotateSpaBlocks,
+  directionArgs,
+  firstSunArgs,
+  locationTimeArgs,
+  parseDeltaUT1,
+  spaPlan,
+  sunOptionsIn,
+} from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
 import {
   SHARE_MAX_LENGTH,
@@ -67,6 +75,7 @@ const RUN_OPTIONS = [
   'sun-location',
   'sun-times',
   'sun-algo',
+  'sun-dut1',
   'realisations',
   'paths',
   'extra',
@@ -82,9 +91,13 @@ function applyRunOptions(options) {
 /** Show the inputs of the selected way of positioning the sun. */
 function updateSunMode() {
   const mode = $('sun-mode').value;
-  for (const el of document.querySelectorAll('[data-sun]')) el.hidden = el.dataset.sun !== mode;
+  const algo = $('sun-algo').value;
+  for (const el of document.querySelectorAll('[data-sun]')) {
+    el.hidden = el.dataset.sun !== mode || (el.dataset.algo && el.dataset.algo !== algo);
+  }
 }
 $('sun-mode').addEventListener('change', updateSunMode);
+$('sun-algo').addEventListener('change', updateSunMode);
 updateSunMode();
 
 function saveProject() {
@@ -413,12 +426,34 @@ function setBusy(busy) {
   $('btn-stop').disabled = !busy;
 }
 
-/** Solstice arguments positioning the sun: -D per direction, or -A, -L and -T per time. */
+// Sun positions computed in the app (SPA) for the current run: the -D blocks
+// get their times back from it. Null when Solstice positions the sun.
+let sunPlan = null;
+
+/**
+ * Solstice arguments positioning the sun: -D per direction; or, from a
+ * location and times, -D per time computed with the SPA, or -A -L -T.
+ */
 function sunArgs() {
-  if ($('sun-mode').value === 'time') {
-    return locationTimeArgs($('sun-location').value, $('sun-times').value, $('sun-algo').value);
+  sunPlan = null;
+  if ($('sun-mode').value !== 'time') return directionArgs($('sun').value);
+  const algo = $('sun-algo').value;
+  if (algo !== 'spa') return locationTimeArgs($('sun-location').value, $('sun-times').value, algo);
+  const plan = spaPlan($('sun-location').value, $('sun-times').value, {
+    deltaUT1: parseDeltaUT1($('sun-dut1').value),
+  });
+  if (!plan.suns.length) {
+    throw new Error(`The sun is below the horizon at every time given (${plan.night.join(', ')}).`);
   }
-  return directionArgs($('sun').value);
+  sunPlan = plan;
+  return plan.args;
+}
+
+/** Status text for the times left out of an SPA run (sun below the horizon). */
+function nightWarning() {
+  return sunPlan?.night.length
+    ? ` Skipped, sun below the horizon: ${sunPlan.night.map((t) => t.replace('T', ' ')).join(', ')}.`
+    : '';
 }
 
 /** Warning when Options also position the sun (projects made before the Sun selector). */
@@ -545,7 +580,9 @@ $('btn-run').onclick = async () => {
       ['simulation.txt'],
     );
     const text = sim.files['simulation.txt'] ?? '';
-    lastSimulation = { text, results: parseSimulation(text), elapsed: performance.now() - t0 };
+    const results = parseSimulation(text);
+    if (sunPlan) annotateSpaBlocks(results, sunPlan.suns);
+    lastSimulation = { text, results, elapsed: performance.now() - t0 };
     showResults(0);
 
     const nPaths = Number($('paths').value) || 0;
@@ -576,7 +613,7 @@ $('btn-run').onclick = async () => {
     const s = lastSimulation.results[0];
     status(
       `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${extraSunWarning()}`,
+        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${belowHorizonWarning(lastSimulation.results)}${nightWarning()}${extraSunWarning()}`,
     );
   } catch (err) {
     reportError(err);
@@ -682,6 +719,7 @@ $('btn-render').onclick = async () => {
       ['render.ppm'],
     );
     const images = parseRendering(res.files['render.ppm'] ?? '');
+    if (sunPlan) annotateSpaBlocks(images, sunPlan.suns);
     const out = $('render-output');
     out.innerHTML = '';
     for (const { sun, image } of images) {
@@ -701,7 +739,9 @@ $('btn-render').onclick = async () => {
       fig.append(canvas, cap);
       out.appendChild(fig);
     }
-    status(`Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${extraSunWarning()}`);
+    status(
+      `Rendering done in ${(res.elapsed / 1000).toFixed(2)} s.${nightWarning()}${extraSunWarning()}`,
+    );
   } catch (err) {
     reportError(err);
   } finally {
