@@ -24,12 +24,7 @@ function mkdirs(FS, filePath) {
 }
 
 self.onmessage = async ({ data }) => {
-  const { moduleUrl, files, args, outputs, stdoutFile } = data;
-  // With stdoutFile, the standard output is the result file (what -o would
-  // write): kept here, returned at exit, and only the "#--- Sun" block headers
-  // are posted, as progress (Solstice writes one when it starts a sun
-  // direction or time).
-  const stdout = [];
+  const { moduleUrl, files, args, outputs } = data;
   const post = (msg) => self.postMessage(msg);
   // 'start' until the module is instantiated (its memory allocated), then
   // 'run': tells a refused memory from one exhausted by the run.
@@ -40,12 +35,7 @@ self.onmessage = async ({ data }) => {
     const started = performance.now();
     await createSolstice({
       arguments: args,
-      print: stdoutFile
-        ? (line) => {
-            stdout.push(line);
-            if (line.startsWith('#--- Sun')) post({ type: 'block', line });
-          }
-        : (line) => post({ type: 'stdout', line }),
+      print: (line) => post({ type: 'stdout', line }),
       printErr: (line) => post({ type: 'stderr', line }),
       preRun: [
         (Module) => {
@@ -70,7 +60,6 @@ self.onmessage = async ({ data }) => {
             /* not produced */
           }
         }
-        if (stdoutFile) result[stdoutFile] = stdout.length ? `${stdout.join('\n')}\n` : '';
         post({ type: 'exit', code, files: result, elapsed: performance.now() - started });
       },
       onAbort: (what) => post({ type: 'error', message: `Abort: ${what}`, phase }),

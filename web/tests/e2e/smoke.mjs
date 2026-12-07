@@ -535,9 +535,9 @@ try {
   ]);
   console.log(`ok project zip: saved and opened again, zipped folder with guessed roles`);
 
-  // Progress of a long run: blocks done out of the sun positions, elapsed
-  // time and time left, from Solstice's "#--- Sun" headers; hidden at the end.
-  // The results are read from the standard output: same numbers as with -o.
+  // Progress of a long run: one invocation per sun position (Solstice prints
+  // nothing within one), positions done out of the total, elapsed time and
+  // time left; hidden at the end.
   await page.selectOption('#example-select', 'heliostat-field');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#sun', '180,45;90,60;200,30');
@@ -557,7 +557,24 @@ try {
   await waitStatus(page, /Simulation done/);
   assert.equal(await page.locator('#progress').isVisible(), false);
   assert.equal(await page.evaluate(() => window.solsticeWeb.lastSimulation.results.length), 3);
+  assert.equal(
+    await page.evaluate(
+      () => (document.querySelector('#log').textContent.match(/\$ solstice /g) ?? []).length,
+    ),
+    4, // geometry, then one simulation per sun position
+  );
   console.log('ok progress: sun positions done, time left');
+
+  // -o in Options is refused: the app names the output files it reads back.
+  await page.fill('#extra', '-oout.txt');
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /Options: remove -oout\.txt/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.fill('#extra', '');
+  console.log('ok -o refused in Options');
 
   assert.deepEqual(errors, []);
 } finally {

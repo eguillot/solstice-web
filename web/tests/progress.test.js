@@ -1,13 +1,19 @@
-// Unit tests of the run progress (blocks of a Solstice run, time left).
+// Unit tests of the run progress (one invocation per sun position, time left).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createProgress, formatDuration, progressLabel, sunBlockCount } from '../src/progress.js';
+import { createProgress, formatDuration, perSunArgs, progressLabel } from '../src/progress.js';
 
-test('progress: blocks of a command line', () => {
-  assert.equal(sunBlockCount(['-n', '10', '-D', '180,45', '-D', '90,60', 'a.yaml']), 2);
-  assert.equal(sunBlockCount(['-L', '43,1', '-T', '2026-06-21T12:00:00', '-T180', 'a.yaml']), 2);
-  assert.equal(sunBlockCount(['-D90,45', '-I', '950']), 1); // attached value
-  assert.equal(sunBlockCount(['a.yaml']), 1);
+test('progress: one argument list per sun position', () => {
+  assert.deepEqual(perSunArgs(['-D', '180,45', '-D', '90,60']), [
+    ['-D', '180,45'],
+    ['-D', '90,60'],
+  ]);
+  assert.deepEqual(perSunArgs(['-A', 'psa', '-L', '43,1', '-T', 't1', '-T', 't2']), [
+    ['-A', 'psa', '-L', '43,1', '-T', 't1'],
+    ['-A', 'psa', '-L', '43,1', '-T', 't2'],
+  ]);
+  assert.deepEqual(perSunArgs(['-D90,45', '-D', '10,20']), [['-D90,45'], ['-D', '10,20']]);
+  assert.deepEqual(perSunArgs([]), [[]]);
 });
 
 test('progress: durations', () => {
@@ -18,22 +24,21 @@ test('progress: durations', () => {
   assert.equal(formatDuration(-5), '0:00');
 });
 
-test('progress: blocks done and time left', () => {
+test('progress: sun positions done and time left', () => {
   const p = createProgress(4, 1000);
   assert.deepEqual(p.state(1500), { done: 0, total: 4, fraction: 0, elapsed: 500, left: null });
-  p.block(2000); // first block starts after 1 s of start-up
-  assert.equal(p.state(3000).done, 0);
-  assert.equal(p.state(3000).left, null);
-  p.block(5000); // first block took 3 s
-  const s = p.state(6000);
+  p.done(4000); // first position took 3 s
+  const s = p.state(5000);
   assert.equal(s.done, 1);
   assert.equal(s.fraction, 0.25);
-  assert.equal(s.left, 3000 * 3 - 1000); // 3 blocks of 3 s, 1 s spent on the current one
-  p.block(8000);
-  p.block(11000);
-  assert.equal(p.state(11000).done, 3);
-  assert.equal(p.state(11000).left, 3000);
+  assert.equal(s.left, 3000 * 3 - 1000); // 3 positions of 3 s, 1 s spent on the current one
+  p.done(7000);
+  p.done(10000);
+  assert.equal(p.state(10000).done, 3);
+  assert.equal(p.state(10000).left, 3000);
   assert.equal(p.state(20000).left, 0); // late: never negative
-  assert.equal(progressLabel(p.state(12000)), '3/4 sun positions · 0:11 elapsed · about 0:02 left');
+  assert.equal(progressLabel(p.state(11000)), '3/4 sun positions · 0:10 elapsed · about 0:02 left');
+  p.done(13000);
+  assert.equal(p.state(13000).left, null);
   assert.equal(progressLabel(createProgress(1, 0).state(65000)), '1:05 elapsed');
 });
