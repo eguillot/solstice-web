@@ -217,10 +217,15 @@ $('btn-noon').onclick = () => {
 };
 
 // Layout: both areas, or one of them only (editor / 3D view and results),
-// remembered in this browser.
+// remembered in this browser. Compact screens (phones, portrait or
+// landscape; not short desktop windows) show one area at a time: "Both" then shows the 3D
+// view and results, and the remembered choice is kept for larger screens.
 const LAYOUT_KEY = 'solstice-web-layout';
-function setLayout(focus) {
-  const value = ['editor', 'run'].includes(focus) ? focus : 'both';
+const COMPACT = window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
+let layoutChoice = 'both';
+function setLayout(focus, { remember = true } = {}) {
+  layoutChoice = ['editor', 'run'].includes(focus) ? focus : 'both';
+  const value = COMPACT.matches && layoutChoice === 'both' ? 'run' : layoutChoice;
   document.querySelector('.layout').dataset.focus = value;
   for (const button of document.querySelectorAll('.layout-switch button')) {
     const active = button.dataset.focus === value;
@@ -232,8 +237,9 @@ function setLayout(focus) {
     run.classList.remove('notify', 'info', 'warning', 'error');
     run.title = 'Show the 3D view, results and renderings only';
   }
+  if (!remember) return;
   try {
-    localStorage.setItem(LAYOUT_KEY, value);
+    localStorage.setItem(LAYOUT_KEY, layoutChoice);
   } catch {
     /* private mode: not remembered */
   }
@@ -241,10 +247,11 @@ function setLayout(focus) {
 for (const button of document.querySelectorAll('.layout-switch button')) {
   button.addEventListener('click', () => setLayout(button.dataset.focus));
 }
+COMPACT.addEventListener('change', () => setLayout(layoutChoice, { remember: false }));
 try {
-  setLayout(localStorage.getItem(LAYOUT_KEY));
+  setLayout(localStorage.getItem(LAYOUT_KEY), { remember: false });
 } catch {
-  setLayout('both');
+  setLayout('both', { remember: false });
 }
 updateSunMode();
 
@@ -533,8 +540,12 @@ function download(content, name, type = 'application/octet-stream') {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
+  // Attached while clicked (some browsers ignore detached links); the URL
+  // lives long enough for Safari on iOS, which asks before saving.
+  document.body.append(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -876,6 +887,36 @@ function saveMapsPng(result, field, range) {
 
 $('btn-fit').onclick = () => viewer.fit();
 $('viewer').addEventListener('dblclick', () => viewer.fit());
+// Double tap on touch screens (no dblclick there): two quick taps close by.
+// A tap is a short touch that hardly moved: the end of a drag or a flick is
+// not one.
+{
+  let down = null;
+  let lastTap = null;
+  $('viewer').addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' && event.isPrimary) {
+      down = { t: event.timeStamp, x: event.clientX, y: event.clientY };
+    }
+  });
+  $('viewer').addEventListener('pointerup', (event) => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !down) return;
+    const tap = { t: event.timeStamp, x: event.clientX, y: event.clientY };
+    const isTap = tap.t - down.t < 250 && Math.hypot(tap.x - down.x, tap.y - down.y) < 10;
+    down = null;
+    if (!isTap) {
+      lastTap = null;
+    } else if (
+      lastTap &&
+      tap.t - lastTap.t < 350 &&
+      Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 30
+    ) {
+      viewer.fit();
+      lastTap = null;
+    } else {
+      lastTap = tap;
+    }
+  });
+}
 
 // Legend and controls over the 3D view: can be folded to see the whole
 // scene; remembered in this browser.
@@ -894,10 +935,12 @@ function setOverlay(open) {
   }
 }
 $('btn-overlay').onclick = () => setOverlay($('viewer-overlay').classList.contains('collapsed'));
+// Folded by default on compact screens, where it would hide most of the view.
 try {
-  setOverlay(localStorage.getItem(OVERLAY_KEY) !== 'collapsed');
+  const stored = localStorage.getItem(OVERLAY_KEY);
+  setOverlay(stored ? stored !== 'collapsed' : !COMPACT.matches);
 } catch {
-  setOverlay(true);
+  setOverlay(!COMPACT.matches);
 }
 
 /* ------------------------------------------------------------------------ */

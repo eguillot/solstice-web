@@ -5,6 +5,24 @@ export function solsticeModuleUrl() {
   return new URL('solstice/solstice.mjs', document.baseURI).href;
 }
 
+const MEMORY_ERROR =
+  /out of memory|could not allocate memory|cannot enlarge memory|WebAssembly\.Memory|\bOOM\b/i;
+
+// Memory errors, explained: refused when the module starts (the browser
+// grants less than the build asks for: likely on phones and tablets, Q9), or
+// exhausted during the run (scene, realisations or threads too large for the
+// 4 GB of the build or for the device).
+function explain(message, phase) {
+  if (!MEMORY_ERROR.test(message)) return message;
+  if (phase === 'start') {
+    return `${message}\nThe browser refused the memory Solstice needs to start (possible on phones and tablets): try on a computer.`;
+  }
+  if (phase === 'run') {
+    return `${message}\nSolstice ran out of memory during the run: try fewer threads, realisations or paths, or a smaller scene.`;
+  }
+  return `${message}\nOut of memory: try fewer threads, realisations or paths, a smaller scene, or a computer.`;
+}
+
 /**
  * Run solstice once.
  * @param {object} opts
@@ -27,12 +45,12 @@ export function runSolstice({ files, args, outputs = [], onLine = () => {} }) {
         resolve(data);
       } else if (data.type === 'error') {
         worker.terminate();
-        reject(new Error(data.message));
+        reject(new Error(explain(data.message, data.phase)));
       }
     };
     worker.onerror = (event) => {
       worker.terminate();
-      reject(new Error(event.message || 'Worker error'));
+      reject(new Error(explain(event.message || 'Worker error')));
     };
   });
   // Structured clone copies the buffers: no transfer, the project keeps them.

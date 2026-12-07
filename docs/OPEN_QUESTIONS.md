@@ -77,6 +77,20 @@ To report to |Méso|Star> (Star-CEM), with the proposed fix: the apparent
 sidereal time of Meeus (eq. 12.4 plus the nutation in right ascension, ch. 12
 and 22), tried in a local build: within 0.011° of JPL Horizons.
 
+### Q9 — Does Safari on iOS / iPadOS accept the WebAssembly memory of the build?
+
+The build creates a shared `WebAssembly.Memory` of 128 MB growing up to 4 GB
+(`-sMAXIMUM_MEMORY=4GB`, needed by pthreads). Some browsers reserve the
+whole maximum up front for a shared memory; iOS gives a page far less address
+space than a computer, so the instantiation might fail there ("Out of
+memory"), whatever the scene. Not checked: no iPhone or iPad in the test
+setup (Chromium only). The app shows a clear message if the browser refuses
+the memory.
+
+To find out on a real device: open the site, run the tower plant example. If
+it fails, a lower `MAXIMUM_MEMORY` (2 GB, 1 GB) for a mobile variant of the
+build is the next thing to try (an explicit build change, `docs/WASM_BUILD.md`).
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?

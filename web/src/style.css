@@ -37,6 +37,10 @@ body {
 body {
   display: flex;
   flex-direction: column;
+  /* Visible height on mobile browsers (their toolbars come and go). */
+  height: 100dvh;
+  /* Notch and home indicator (viewport-fit=cover). */
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 a {
@@ -546,10 +550,70 @@ table.data tr:hover td {
   }
 }
 
+/* Compact screens (phones, landscape included; not short desktop windows,
+   hence pointer: coarse for the height): one area at a time (main.js
+   shows the 3D view and results for "Both"), so "Both" is not offered. */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .layout-switch button[data-focus='both'] {
+    display: none;
+  }
+  #version {
+    display: none;
+  }
+  .layout-switch button[data-focus='editor'] {
+    border-radius: 6px 0 0 6px;
+  }
+  /* Short screens: the run panel scrolls, the 3D view keeps a usable size. */
+  .run-panel {
+    overflow-y: auto;
+  }
+  .run-panel .tab-content {
+    flex: none;
+    height: max(280px, 70dvh);
+  }
+  .editor-panel {
+    overflow-y: auto;
+  }
+  .editor-panel .editor-wrap {
+    flex: none;
+    height: max(240px, 60dvh);
+  }
+}
+
+/* Touch screens (phones, tablets): finger-sized controls, and fields at
+   16 px so that Safari on iOS does not zoom in when one gets the focus. */
+@media (pointer: coarse) {
+  button,
+  .button,
+  select,
+  input {
+    min-height: 40px;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+  }
+  select,
+  input,
+  textarea,
+  #editor {
+    font-size: 16px;
+  }
+  .file-tab .close {
+    display: inline-block;
+    padding: 0 6px;
+    opacity: 0.8;
+  }
+  .viewer-overlay button,
+  .viewer-overlay select {
+    min-height: 36px;
+  }
+}
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
-    grid-template-rows: 45vh 1fr;
+    grid-template-rows: 45dvh 1fr;
   }
   .viewer-overlay {
     max-width: 200px;

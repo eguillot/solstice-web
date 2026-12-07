@@ -26,6 +26,9 @@ function mkdirs(FS, filePath) {
 self.onmessage = async ({ data }) => {
   const { moduleUrl, files, args, outputs } = data;
   const post = (msg) => self.postMessage(msg);
+  // 'start' until the module is instantiated (its memory allocated), then
+  // 'run': tells a refused memory from one exhausted by the run.
+  let phase = 'start';
   try {
     const { default: createSolstice } = await import(/* @vite-ignore */ moduleUrl);
     let module = null;
@@ -36,6 +39,7 @@ self.onmessage = async ({ data }) => {
       printErr: (line) => post({ type: 'stderr', line }),
       preRun: [
         (Module) => {
+          phase = 'run';
           module = Module;
           const { FS } = Module;
           FS.mkdir(WORKDIR);
@@ -58,11 +62,11 @@ self.onmessage = async ({ data }) => {
         }
         post({ type: 'exit', code, files: result, elapsed: performance.now() - started });
       },
-      onAbort: (what) => post({ type: 'error', message: `Abort: ${what}` }),
+      onAbort: (what) => post({ type: 'error', message: `Abort: ${what}`, phase }),
     });
   } catch (err) {
     // An exit() call surfaces as an ExitStatus exception in some code paths.
     if (err && err.name === 'ExitStatus') return;
-    post({ type: 'error', message: String(err?.stack ?? err) });
+    post({ type: 'error', message: String(err?.stack ?? err), phase });
   }
 };
