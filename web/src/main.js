@@ -6,6 +6,17 @@ import { EXAMPLES, loadExample } from './examples/index.js';
 import { newFilePath } from './paths.js';
 import { runSolstice } from './runner.js';
 import {
+  OUTPUTS,
+  checkedOptions,
+  geometryArgs,
+  isJoint,
+  pathCount,
+  pathsArgs,
+  renderArgs,
+  renderOptions,
+  simulationArgs,
+} from './runplan.js';
+import {
   parseGeometry,
   parsePaths,
   parseRendering,
@@ -21,7 +32,6 @@ import {
   annotateLocalTimes,
   annotateSpaBlocks,
   directionArgs,
-  firstSunArgs,
   locationTimeArgs,
   parseDeltaUT1,
   parseLocalTimes,
@@ -30,7 +40,6 @@ import {
   parseUtcTimes,
   pinnedLocalTimes,
   spaPlan,
-  sunOptionsIn,
 } from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
 import { parseTimeZone, solarNoons, utcToLocal } from './localtime.js';
@@ -787,37 +796,6 @@ function annotate(blocks, sun) {
   return night + mismatch + savedUtcNote(sun.times);
 }
 
-/**
- * Options of a simulation or rendering. Refused: -o (the app names the
- * output files it reads back) and sun options (-D, -L, -T, -A: the Sun
- * selector owns the sun positions, which the app splits into invocations).
- */
-function runExtraArgs() {
-  const extra = extraArgs();
-  const o = extra.find((a) => /^-o/.test(a));
-  if (o) {
-    throw new Error(
-      `Options: remove ${o}; the app chooses the output files. Use the result downloads instead.`,
-    );
-  }
-  const sunFlags = sunOptionsIn(extra);
-  if (sunFlags.length) {
-    throw new Error(
-      `Options: remove ${sunFlags.join(', ')}; set the sun positions with the Sun selector.`,
-    );
-  }
-  return extra;
-}
-
-function extraArgs() {
-  // Minimal shell-like splitting with quotes.
-  const out = [];
-  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
-  let m;
-  while ((m = re.exec($('extra').value))) out.push(m[1] ?? m[2] ?? m[3]);
-  return out;
-}
-
 /** SHA-256 of the project files as the run starts, when the option asks for it. */
 async function runInputs() {
   if (!$('input-hashes').value) return undefined;
@@ -948,13 +926,9 @@ function showError(error) {
 async function runGeometryPreview() {
   startAction();
   try {
-    const dirs = firstSunArgs(readSun().args);
-    const result = await solstice(
-      'Geometry',
-      [...dirs, '-g', 'format=obj:split=object', '-o', 'geometry.obj', '-f', project.scene],
-      ['geometry.obj'],
-    );
-    const [first] = parseGeometry(result.files['geometry.obj'] ?? '');
+    const args = geometryArgs({ sun: readSun().args, scene: project.scene });
+    const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
+    const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
     viewer.setGeometry(first.mesh);
     viewer.setSun(first.sun?.vector);
     viewer.setPaths(null);
@@ -993,48 +967,32 @@ $('btn-run').onclick = async () => {
   log.textContent = '';
   try {
     const sun = readSun();
-    const dirs = sun.args;
-    const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
-    const receivers = project.receivers ? ['-R', project.receivers] : [];
-    const extra = runExtraArgs();
+    const extra = checkedOptions($('extra').value);
     const inputs = await runInputs();
+    const common = {
+      threads: $('threads').value,
+      receivers: project.receivers,
+      extra,
+      scene: project.scene,
+    };
 
     const geo = await solstice(
       'Geometry',
-      [
-        ...firstSunArgs(dirs),
-        ...extra,
-        '-g',
-        'format=obj:split=object',
-        '-o',
-        'geometry.obj',
-        '-f',
-        project.scene,
-      ],
-      ['geometry.obj'],
+      geometryArgs({ sun: sun.args, extra, scene: project.scene }),
+      [OUTPUTS.geometry],
     );
-    const [first] = parseGeometry(geo.files['geometry.obj'] ?? '');
+    const [first] = parseGeometry(geo.files[OUTPUTS.geometry] ?? '');
     viewer.setGeometry(first.mesh, { fit: !viewer.sceneSize });
     viewer.setSun(first.sun?.vector);
 
     const t0 = performance.now();
+    const realisations = $('realisations').value;
     const text = await solsticePerSun(
       'Monte Carlo simulation',
-      dirs,
-      (sunArgs) => [
-        ...threads,
-        '-n',
-        String(Number($('realisations').value) || 10000),
-        ...sunArgs,
-        ...receivers,
-        ...extra,
-        '-o',
-        'simulation.txt',
-        '-f',
-        project.scene,
-      ],
-      'simulation.txt',
-      { joint: extra.some((a) => /^-G/.test(a)) },
+      sun.args,
+      (group) => simulationArgs({ ...common, realisations, sun: group }),
+      OUTPUTS.simulation,
+      { joint: isJoint(extra) },
     );
     const results = parseSimulation(text);
     const sunNote = annotate(results, sun);
@@ -1043,28 +1001,13 @@ $('btn-run').onclick = async () => {
     lastSimulation = { text, results, elapsed: performance.now() - t0, run };
     showResults(0);
 
-    const nPaths = Number($('paths').value) || 0;
-    if (nPaths > 0) {
-      const p = await solstice(
-        'Radiative paths',
-        [
-          ...threads,
-          '-n',
-          String(nPaths),
-          ...firstSunArgs(dirs),
-          ...receivers,
-          ...extra,
-          '-p',
-          'default',
-          '-o',
-          'paths.vtk',
-          '-f',
-          project.scene,
-        ],
-        ['paths.vtk'],
-      );
-      const [paths] = parsePaths(p.files['paths.vtk'] ?? '');
-      viewer.setPaths(paths?.paths ?? null);
+    const paths = pathCount($('paths').value);
+    if (paths > 0) {
+      const p = await solstice('Radiative paths', pathsArgs({ ...common, paths, sun: sun.args }), [
+        OUTPUTS.paths,
+      ]);
+      const [drawn] = parsePaths(p.files[OUTPUTS.paths] ?? '');
+      viewer.setPaths(drawn?.paths ?? null);
     } else {
       viewer.setPaths(null);
     }
@@ -1232,35 +1175,21 @@ $('btn-render').onclick = async () => {
   try {
     const sun = readSun();
     const inputs = await runInputs();
-    const dirs = sun.args;
-    const size = $('img-size').value.trim();
-    if (!/^\d+x\d+$/.test(size)) throw new Error('Invalid image size (e.g. 800x600).');
-    const opts = [
-      `img=${size}`,
-      `spp=${Math.max(1, Number($('img-spp').value) || 1)}`,
-      `rmode=${$('img-mode').value}`,
-    ];
-    const camera = $('img-camera').value.trim();
-    if (camera) opts.push(camera);
-    const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
-    const extra = runExtraArgs();
+    const render = renderOptions({
+      size: $('img-size').value,
+      spp: $('img-spp').value,
+      mode: $('img-mode').value,
+      camera: $('img-camera').value,
+    });
+    const threads = $('threads').value;
+    const extra = checkedOptions($('extra').value);
     const t0 = performance.now();
     const ppm = await solsticePerSun(
       'Rendering',
-      dirs,
-      (sunArgs) => [
-        ...threads,
-        ...sunArgs,
-        ...extra,
-        '-r',
-        opts.join(':'),
-        '-o',
-        'render.ppm',
-        '-f',
-        project.scene,
-      ],
-      'render.ppm',
-      { joint: extra.some((a) => /^-G/.test(a)) },
+      sun.args,
+      (group) => renderArgs({ threads, sun: group, extra, render, scene: project.scene }),
+      OUTPUTS.render,
+      { joint: isJoint(extra) },
     );
     const images = parseRendering(ppm);
     const run = { commands: actionCommands, date: new Date(), inputs };

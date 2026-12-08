@@ -40,6 +40,7 @@ npm run format             # Prettier write + ESLint fix
 | `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
 | `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
+| `web/src/runplan.js` | command line of every invocation (geometry, simulation, paths, rendering), Options checks (no DOM) |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
 | `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
