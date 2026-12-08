@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { colormap } from './colormap.js';
+import { mapPlane } from './fluxmap.js';
 
 const MATERIAL_COLORS = {
   mirror: 0x9fc7e8,
@@ -67,6 +68,8 @@ export class PlantViewer {
     this.scene.add(this.axes);
 
     this.hiddenByMaps = new Set();
+    // Thumbnails of receiver maps (thumbnails()), until the next geometry.
+    this.thumbnailCache = new WeakMap();
 
     // Hidden (display: none: Editor layout, another result tab): no size, no
     // rendering, so that a hidden view costs nothing on battery.
@@ -105,6 +108,7 @@ export class PlantViewer {
   /** Display the meshes of parseObj(). */
   setGeometry(mesh, { fit = true } = {}) {
     PlantViewer.clear(this.geometryGroup);
+    this.thumbnailCache = new WeakMap();
     // The OBJ holds one vertex array for all groups: give each group only the
     // vertices it uses. Sharing the whole array made every group compute
     // normals over, and upload, all the vertices (gigabytes for a field of a
@@ -273,6 +277,127 @@ export class PlantViewer {
       fov: Number(fov.toFixed(1)),
       aspect: this.camera.aspect,
     };
+  }
+
+  /**
+   * A view of a receiver map in its plant: centred on the receiver, looking
+   * at its side `side` ('front' or 'back') from above, far enough to show
+   * most of the plant around it (the mirrors aiming at a tower receiver come
+   * in the foreground). Returns { position, target } (THREE.Vector3).
+   */
+  mapView(map, side = 'front', fov = 40, aspect = 1.6) {
+    const box = new THREE.Box3().setFromArray(map.points);
+    const target = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length() || 1;
+    const plane = mapPlane(map, side);
+    const sceneSize = this.sceneSize ?? size * 10;
+    const sceneCenter = this.sceneCenter ?? target;
+    // Direction from the receiver to the camera: its normal on the chosen
+    // side; for a curved receiver (no meaningful mean normal), towards the
+    // centre of the plant.
+    let dir = new THREE.Vector3(...plane.normal);
+    if (plane.planarity < 0.5) {
+      dir = sceneCenter.clone().sub(target).setZ(0);
+      if (dir.lengthSq() < 1e-12) dir.set(-0.55, -0.85, 0);
+      dir.normalize();
+    }
+    const horizontal = Math.hypot(dir.x, dir.y);
+    if (horizontal < 0.3) {
+      // Horizontal receiver: seen from the slanting default direction.
+      dir.x += -0.55 * 0.6;
+      dir.y += -0.85 * 0.6;
+    } else {
+      dir.z += 0.8; // from above, over the mirrors
+    }
+    dir.normalize();
+    // Width shown: most of the plant, at least a few times the receiver.
+    const shown = Math.max(3 * size, 0.8 * sceneSize);
+    const hfov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect);
+    const distance = shown / 2 / Math.tan(hfov / 2);
+    return { position: target.clone().addScaledVector(dir, distance), target, distance };
+  }
+
+  /**
+   * JPEG data URLs of the plant framed on receiver maps (mapView), seen from
+   * their side `side`: the receiver in solid yellow and outlined, the flux
+   * colours, paths, sun arrow and axes left out, so that an image depends on
+   * the map and the side only and is kept until the next geometry. Rendered
+   * with the view's own renderer, resized once for all of them.
+   */
+  thumbnails(maps, { side = 'front', width = 320, height = 200 } = {}) {
+    const key = `${side}:${width}x${height}`;
+    const urls = maps.map((map) => this.thumbnailCache.get(map)?.get(key));
+    const missing = maps.filter((_, i) => !urls[i]);
+    if (!missing.length) return urls;
+    const fov = 40;
+    const hidden = [this.pathsGroup, this.sunGroup, this.axes, this.mapsGroup].filter(
+      (o) => o.visible,
+    );
+    hidden.forEach((o) => {
+      o.visible = false;
+    });
+    const previous = this.renderer.getSize(new THREE.Vector2());
+    this.renderer.setSize(width, height, false);
+    try {
+      for (const map of missing) {
+        const view = this.mapView(map, side, fov, width / height);
+        const camera = new THREE.PerspectiveCamera(
+          fov,
+          width / height,
+          view.distance / 200,
+          view.distance * 50,
+        );
+        camera.up.set(0, 0, 1);
+        camera.position.copy(view.position);
+        camera.lookAt(view.target);
+        const marker = new THREE.Group();
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(map.points, 3));
+        geometry.setIndex(map.polygons.flatMap((ids) => ids.slice(0, 3)));
+        marker.add(
+          new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({ color: 0xffd34d, side: THREE.DoubleSide }),
+          ),
+          new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d),
+        );
+        this.scene.add(marker);
+        // The other receivers' own meshes, hidden while their maps are shown.
+        const others = this.geometryGroup.children.filter(
+          (o) => this.hiddenByMaps.has(o.name) && o.name !== map.title,
+        );
+        others.forEach((o) => {
+          o.visible = true;
+        });
+        this.renderer.render(this.scene, camera);
+        others.forEach((o) => {
+          o.visible = false;
+        });
+        const url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+        this.scene.remove(marker);
+        PlantViewer.clear(marker);
+        if (!this.thumbnailCache.has(map)) this.thumbnailCache.set(map, new Map());
+        this.thumbnailCache.get(map).set(key, url);
+      }
+    } finally {
+      hidden.forEach((o) => {
+        o.visible = true;
+      });
+      this.renderer.setSize(previous.x, previous.y, false);
+      if (this.visible) this.renderer.render(this.scene, this.camera);
+    }
+    return maps.map((map) => this.thumbnailCache.get(map).get(key));
+  }
+
+  /** Move the camera to the view of a receiver map (mapView). */
+  focusMap(map, side = 'front') {
+    const view = this.mapView(map, side, this.camera.fov, this.camera.aspect);
+    const damping = this.controls.enableDamping;
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = damping;
+    this.controls.target.copy(view.target);
+    this.camera.position.copy(view.position);
   }
 
   screenshot() {

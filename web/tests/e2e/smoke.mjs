@@ -118,6 +118,40 @@ try {
     console.log(`ok ${id}: ${text}`);
   }
 
+  // Flux maps in the Results tab, before the primaries: one card per map
+  // with the plant framed on the receiver (JPEG) and the 2D map; a click on
+  // the scene shows the receiver in the 3D view.
+  await page.click('#result-tabs button[data-tab=results]');
+  const cards = await page.evaluate(() =>
+    [...document.querySelectorAll('#res-maps .map-card')].map((c) => ({
+      scene: c.querySelector('.map-scene img').src.slice(0, 23),
+      width: c.querySelector('.map-2d').width,
+      text: c.querySelector('figcaption').innerText,
+    })),
+  );
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].scene, 'data:image/jpeg;base64,');
+  assert.ok(cards[0].width > 0);
+  assert.match(
+    cards[0].text,
+    /^tower\.receptor\n5,000 triangles · 25 m²\nPower [\d.,]+ ± [\d.,]+ W\nFlux density: mean .+ · min .+ · max .+ W\/m²$/,
+  );
+  assert.equal(
+    await page.evaluate(() => {
+      const maps = document.querySelector('#res-maps');
+      const primaries = [...document.querySelectorAll('#results h3')].find((h) =>
+        h.textContent.startsWith('Primaries'),
+      );
+      return (
+        !primaries || !!(maps.compareDocumentPosition(primaries) & Node.DOCUMENT_POSITION_FOLLOWING)
+      );
+    }),
+    true,
+  );
+  await page.click('#res-maps .map-scene');
+  assert.equal(await page.locator('#viewer').isVisible(), true);
+  console.log(`ok flux map cards: ${cards[0].text.replaceAll('\n', ' · ')}`);
+
   // Save the beam-down flux map (5000 triangles) as CSV and PNG.
   const saved = async (button) => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.click(button)]);

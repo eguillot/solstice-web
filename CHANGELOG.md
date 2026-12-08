@@ -8,6 +8,12 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Results* tab: the flux maps come first, before the primaries table. Each
+  map has a card with a thumbnail of the plant framed on the receiver
+  (a click shows it in the 3D view), the map in 2D on the 3D view's colour
+  scale, its area, power with its standard error (from the correlated
+  triangle estimates, OPEN_QUESTIONS Q10), mean, minimum and maximum flux
+  density, and a selector of the quantity shown.
 - User guide for laboratory users (AUD-10, `docs/USER_GUIDE.md`): open a
   project, run, read the results, render, export, keep and share, with
   screenshots; the browsers checked and expected to work, the hardware;
