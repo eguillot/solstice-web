@@ -12,6 +12,7 @@
 | [0008](0008-sun-position-computed-in-the-app.md) | Compute sun positions in the app (NREL SPA) and pass them as `-D` |
 | [0009](0009-codemirror-editor.md) | CodeMirror 6 for the project file editor |
 | [0010](0010-project-zip.md) | Save and open a whole project as a zip file |
+| [0011](0011-project-in-indexeddb.md) | Keep the project in IndexedDB, and say when it is not saved |
 
 New ADR: copy the format (Status, Date, Context, Decision, Consequences),
 next number, add it to this table.

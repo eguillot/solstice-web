@@ -44,11 +44,16 @@ import {
   shareData,
 } from './share.js';
 import { renderResults } from './results.js';
+import {
+  createProjectStore,
+  indexedDbBackend,
+  legacyLocalStorage,
+  projectRecord,
+} from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();
-const STORAGE_KEY = 'solstice-web-project-v1';
 const editor = createEditor($('editor'), { onChange: (text) => editorChanged(text) });
 
 /* ------------------------------------------------------------------------ */
@@ -272,53 +277,55 @@ try {
 }
 updateSunMode();
 
-function saveProject() {
-  try {
-    const files = Object.create(null);
-    for (const [name, bytes] of Object.entries(project.files)) {
-      if (bytes.length > 4e6) continue; // keep localStorage small
-      let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+/*
+ * Persistence (storage.js, ADR 0011): the project goes to IndexedDB, saves
+ * are queued, and a save that fails is shown (status warning and the
+ * "Not saved" mark next to the file roles) until one succeeds again.
+ */
+let saveFailed = false;
+let saveTimer = 0; // debounced save of editor changes
+const store = createProjectStore({
+  backend: indexedDbBackend(),
+  legacy: legacyLocalStorage(),
+  onSaved(error) {
+    const mark = $('save-state');
+    if (error) {
+      const reason = error.name === 'QuotaExceededError' ? 'storage quota exceeded' : error.message;
+      mark.hidden = false;
+      mark.title = `The project is not saved in this browser (${reason}): a reload brings back the last saved state. Use Save .zip to keep it.`;
+      if (!saveFailed) {
+        status(
+          `Warning: the project is not saved in this browser (${reason}). Use Save .zip to keep it.`,
+          'warning',
+        );
       }
-      files[name] = btoa(bin);
+      saveFailed = true;
+    } else {
+      mark.hidden = true;
+      if (saveFailed) status('Project saved in this browser again.');
+      saveFailed = false;
     }
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        files,
-        scene: project.scene,
-        receivers: project.receivers,
-        active: project.active,
-        ...runOptions(),
-      }),
-    );
-  } catch {
-    /* quota or private mode: ignore */
-  }
+  },
+});
+
+function saveProject() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  store.save(projectRecord(project, runOptions()));
 }
 
-function restoreProject() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved || !Object.keys(saved.files).length) return false;
-    project.files = Object.create(null);
-    for (const [name, b64] of Object.entries(saved.files)) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-      project.files[name] = bytes;
-    }
-    Object.assign(project, {
-      scene: saved.scene,
-      receivers: saved.receivers,
-      active: saved.active,
-    });
-    applyRunOptions(saved);
-    return true;
-  } catch {
-    return false;
-  }
+/** Open the project saved in this browser. Returns true when there is one. */
+async function restoreProject() {
+  const saved = await store.load();
+  if (!saved) return false;
+  project.files = Object.assign(Object.create(null), saved.files);
+  Object.assign(project, {
+    scene: saved.scene,
+    receivers: saved.receivers,
+    active: saved.active,
+  });
+  applyRunOptions(saved.options);
+  return true;
 }
 
 function setFiles(files, scene, receivers) {
@@ -406,7 +413,6 @@ function refreshFileUi() {
   }
 }
 
-let saveTimer = 0;
 function editorChanged(text) {
   if (!project.active) return;
   project.files[project.active] = textEncoder.encode(text);
@@ -422,6 +428,10 @@ $('receivers-select').onchange = (e) => {
   saveProject();
 };
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
+// Leaving with an editor change still waiting for its debounced save.
+addEventListener('pagehide', () => {
+  if (saveTimer) saveProject();
+});
 
 const exampleSelect = $('example-select');
 exampleSelect.add(new Option('— choose —', ''));
@@ -509,8 +519,10 @@ async function openSharedProject() {
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   try {
     const shared = deserializeProject(await decodeShare(data));
-    const hasProject = localStorage.getItem(STORAGE_KEY) !== null;
-    if (hasProject && !confirm('Open the shared project? It replaces the current project.')) {
+    if (
+      (await store.has()) &&
+      !confirm('Open the shared project? It replaces the current project.')
+    ) {
       return false;
     }
     applyRunOptions(shared.options);
@@ -1202,7 +1214,7 @@ async function start() {
   }
   if (await openSharedProject()) {
     runGeometryPreview();
-  } else if (restoreProject()) {
+  } else if (await restoreProject()) {
     refreshFileUi();
     runGeometryPreview();
   } else {
@@ -1218,6 +1230,7 @@ window.solsticeWeb = {
   viewer,
   runSolstice,
   status,
+  store,
   get lastSimulation() {
     return lastSimulation;
   },

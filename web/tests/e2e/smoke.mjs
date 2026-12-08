@@ -59,6 +59,25 @@ async function waitStatus(page, pattern, timeout = 120000) {
   return text;
 }
 
+/** A run option of the project saved in the browser, once saves are done. */
+function savedOption(page, name) {
+  return page.evaluate(async (key) => {
+    const { store } = window.solsticeWeb;
+    await store.flush();
+    return (await store.load()).options[key];
+  }, name);
+}
+
+/** Change run options of the saved project behind the app's back. */
+function tamperSavedOptions(page, options) {
+  return page.evaluate(async (patch) => {
+    const { store } = window.solsticeWeb;
+    await store.flush();
+    const record = await store.load();
+    await store.save({ ...record, options: { ...record.options, ...patch } });
+  }, options);
+}
+
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -393,16 +412,8 @@ try {
   // Times recomputes them.
   await page.fill('#sun-times', '2026-06-21T14:00');
   await page.dispatchEvent('#sun-times', 'change');
-  const savedProject = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem('solstice-web-project-v1')),
-  );
-  assert.equal(savedProject['sun-times-utc'], '2026-06-21T12:00:00');
-  await page.evaluate((project) => {
-    localStorage.setItem(
-      'solstice-web-project-v1',
-      JSON.stringify({ ...project, 'sun-times-utc': '2026-06-21T13:00:00' }),
-    );
-  }, savedProject);
+  assert.equal(await savedOption(page, 'sun-times-utc'), '2026-06-21T12:00:00');
+  await tamperSavedOptions(page, { 'sun-times-utc': '2026-06-21T13:00:00' });
   await page.reload();
   const drift = await waitStatus(page, /Geometry loaded/);
   assert.match(drift, /saved with the project are used \(2026-06-21 13:00:00 UTC\)/);
@@ -418,18 +429,9 @@ try {
   );
   await page.fill('#sun-times', '2026-06-21T16:00');
   await page.dispatchEvent('#sun-times', 'change');
-  assert.equal(
-    await page.evaluate(
-      () => JSON.parse(localStorage.getItem('solstice-web-project-v1'))['sun-times-utc'],
-    ),
-    '2026-06-21T14:00:00',
-  );
+  assert.equal(await savedOption(page, 'sun-times-utc'), '2026-06-21T14:00:00');
   // An invalid saved value (hand-edited link or storage) is ignored, with a warning.
-  await page.evaluate(() => {
-    const project = JSON.parse(localStorage.getItem('solstice-web-project-v1'));
-    project['sun-times-utc'] = '2026-13-45T99:00:00';
-    localStorage.setItem('solstice-web-project-v1', JSON.stringify(project));
-  });
+  await tamperSavedOptions(page, { 'sun-times-utc': '2026-13-45T99:00:00' });
   await page.reload();
   assert.match(await waitStatus(page, /Geometry loaded/), /invalid saved UTC times ignored/);
   await page.fill('#sun-tz', 'Mars/Olympus');
@@ -591,6 +593,78 @@ try {
   );
   await page.fill('#extra', '');
   console.log('ok -o and sun options refused in Options');
+
+  // Persistence (AUD-01): a project above the old localStorage quota is
+  // saved whole and comes back after a reload; a failed save is shown until
+  // a save succeeds again.
+  const big = Buffer.alloc(12e6, 7);
+  await page.setInputFiles('#file-input', {
+    name: 'big.bin',
+    mimeType: 'application/octet-stream',
+    buffer: big,
+  });
+  await page.fill('#realisations', '7777');
+  await page.dispatchEvent('#realisations', 'change');
+  assert.equal(await savedOption(page, 'realisations'), '7777');
+  await page.reload();
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(
+    await page.evaluate(() => window.solsticeWeb.project.files['big.bin']?.length),
+    big.length,
+  );
+  assert.equal(await page.inputValue('#realisations'), '7777');
+  assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), true);
+  await page.evaluate(() => {
+    window.realPut = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('quota', 'QuotaExceededError');
+    };
+  });
+  await page.fill('#realisations', '8888');
+  await page.dispatchEvent('#realisations', 'change');
+  assert.match(
+    await waitStatus(page, /not saved in this browser/),
+    /storage quota exceeded\). Use Save .zip/,
+  );
+  // The mark is shown (its panel may be hidden by the current layout).
+  assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), false);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = window.realPut;
+  });
+  await page.dispatchEvent('#realisations', 'change');
+  await waitStatus(page, /Project saved in this browser again/);
+  assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), true);
+  assert.equal(await savedOption(page, 'realisations'), '8888');
+  // The localStorage project of versions up to 0.2.0 is opened, moved to
+  // IndexedDB, and its entry removed.
+  const legacyContext = await browser.newContext();
+  await legacyContext.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem(
+      'solstice-web-project-v1',
+      JSON.stringify({
+        files: { 'legacy.yaml': btoa('- sun: {dni: 1000}\n'), 'x.bin': btoa('\x00\xff') },
+        scene: 'legacy.yaml',
+        receivers: '',
+        active: 'legacy.yaml',
+        realisations: '4242',
+      }),
+    );
+  });
+  const legacy = await legacyContext.newPage();
+  legacy.on('pageerror', (e) => errors.push(String(e)));
+  await legacy.goto(url);
+  await legacy.waitForFunction(() => window.solsticeWeb?.project.scene === 'legacy.yaml');
+  assert.deepEqual(Object.keys(await projectFiles(legacy)).sort(), ['legacy.yaml', 'x.bin']);
+  assert.deepEqual((await projectFiles(legacy))['x.bin'], [0, 255]);
+  assert.equal(await legacy.inputValue('#realisations'), '4242');
+  await legacy.fill('#realisations', '4343');
+  await legacy.dispatchEvent('#realisations', 'change');
+  assert.equal(await savedOption(legacy, 'realisations'), '4343');
+  assert.equal(await legacy.evaluate(() => localStorage.getItem('solstice-web-project-v1')), null);
+  await legacyContext.close();
+  console.log('ok persistence: 12 MB project kept, failed save shown, legacy project migrated');
 
   assert.deepEqual(errors, []);
 } finally {

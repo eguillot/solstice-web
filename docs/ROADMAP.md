@@ -20,7 +20,7 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
 ## M1 — Usable web application ✅
 
 - [x] Project with scene, receivers and auxiliary files (text and binary),
-      import/download, persisted in localStorage
+      import/download, persisted in the browser (IndexedDB since AUD-01)
 - [x] Simulation with several sun directions and free extra options
 - [x] Results tables (global, receivers, primaries, receiver × primary),
       energy balance, CSV and raw export

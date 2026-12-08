@@ -13,7 +13,8 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
 
 - **Project editing**: scene file (`solstice-input(5)`), receivers file
   (`solstice-receiver(5)`) and auxiliary files (STL, spectra…) imported from
-  disk. The project is kept in the browser (localStorage).
+  disk. The project is kept in the browser (IndexedDB), with a warning if it
+  cannot be saved; *Save .zip* keeps a copy on disk.
 - **Multi-threaded Monte Carlo simulation** (`solstice -n … -D … -R …`), with
   one or more sun directions, or a location and times in any time zone (sun
   position computed in the app with the NREL SPA and passed as `-D`, or by
