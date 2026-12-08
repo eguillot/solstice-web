@@ -1,0 +1,148 @@
+# User guide
+
+Solstice Web runs [Solstice](https://www.meso-star.com/solstice/solstice.html)
+in the browser: a project (a scene, a receivers file and the files they
+use) is edited on the left, run with **Simulate**, and its results are shown
+on the right. The engine is Solstice itself, compiled to WebAssembly: the
+input files and the results are those of the
+[manual pages](https://www.meso-star.com/solstice/solstice-docs.html), which
+remain the reference for the scene format.
+
+- [Open a project](#open-a-project)
+- [Run a simulation](#run-a-simulation)
+- [Read the results](#read-the-results)
+- [Render an image](#render-an-image)
+- [Keep and share a project](#keep-and-share-a-project)
+- [Browsers and hardware](#browsers-and-hardware)
+- [Privacy: what leaves the browser](#privacy-what-leaves-the-browser)
+- [Cite](#cite)
+
+![Tower plant example after Simulate: the scene in the editor, the plant, its radiative paths and the receiver flux map in the 3D view](images/guide-simulate.png)
+
+## Open a project
+
+- **Example**: a bundled project (a small tower plant, a heliostat field,
+  MICROSOL-R, a linear Fresnel plant, a solar tower, a beam-down). Its
+  geometry is shown at once.
+- **Import**: add files from disk (YAML, STL, spectra…), or open a project
+  saved as a `.zip`. Files referenced by the scene must be imported with the
+  same relative path as in the scene.
+- **New**: an empty project with a scene and a receivers file.
+- **+** in the file tabs creates a text file; **×** removes one.
+
+**Scene** and **Receivers** choose the two roles among the YAML files of the
+project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstice-input.5.html),
+[solstice-receiver(5)](https://www.meso-star.com/solstice/man/man5/solstice-receiver.5.html)).
+The editor highlights YAML and warns on its syntax while you type; Solstice
+checks the rest at each run, and its errors are marked on their lines.
+
+**Editor**, **Both** and **3D & results** (top bar) choose what is shown;
+on a phone, one area at a time.
+
+## Run a simulation
+
+1. **Sun**: either **Directions**, one or more `azimuth,elevation` pairs in
+   degrees separated by `;` (azimuth 0° = +X, counter-clockwise, Z up), or
+   **Location & time**: latitude and longitude, times and their time zone,
+   and the algorithm that computes the sun position (`spa`, computed by the
+   app, the most accurate; `psa` and `meeus`, computed by Solstice; see
+   [sun-position.md](sun-position.md)). Times when the sun is below the
+   horizon are left out (`spa`) or flagged.
+2. **Realisations** (`-n`), **Threads** (`-t`, the cores of this computer by
+   default) and **Paths**: the number of radiative paths drawn in the 3D view
+   (0 for none).
+3. **Options**: other `solstice` options, e.g. `-G 42` (random seed). `-o`
+   and the sun options are refused: the app names the output files and the
+   *Sun* selector owns the sun positions.
+4. **Simulate**. The status bar shows the sun positions done, the elapsed
+   time and the time left; **Stop** cancels. The **Log** tab holds every
+   command line and what Solstice printed.
+
+Several sun positions are run in a few invocations of Solstice, whose
+outputs are byte for byte those of a single invocation.
+
+## Read the results
+
+![Results tab: global results, receivers and primaries with their standard errors](images/guide-results.png)
+
+- **3D view**: the plant, the sun direction, the radiative paths (coloured by
+  outcome) and the receiver flux maps, with their colour scale. **Save PNG**
+  or **CSV** exports the map shown: the CSV has one row per triangle
+  (centroid, area, estimate, standard error).
+- **Results**: for each sun position (selector), the global results, the
+  receivers and the primaries, each estimate with its standard error, as
+  defined in
+  [solstice-output(5)](https://www.meso-star.com/solstice/man/man5/solstice-output.5.html).
+  **CSV** exports the tables; **Raw output** downloads the file written by
+  Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
+- **Provenance**: every export says how it was made. CSV files start with
+  `# ` lines, PNG files carry text chunks, and **Provenance** downloads a
+  sidecar of the raw output. They give the version and commit of the app,
+  the Solstice revision, the date, the thread count and every command line;
+  with **Input checksums** set to SHA-256, also the checksum and import date
+  of every project file. Results depend on the thread count, so keep it to
+  reproduce a result.
+
+## Render an image
+
+**Image rendering**: size, samples per pixel, and path tracing or draft ray
+casting. **📷 3D view** takes the camera of the 3D view; **🖼 Render** renders
+one image per sun position, each with a **PNG** button.
+
+## Keep and share a project
+
+- The project and the run options are **saved in this browser**
+  automatically, and come back on the next visit. A *Not saved* mark appears
+  if the browser refuses to store it (e.g. quota exceeded).
+- **Save .zip** downloads the whole project: files, roles and run options.
+  **Import** opens it again, here or in another browser.
+- **Share** copies a link that holds the whole project. Large projects give
+  long links; above about 2 MB, use **Save .zip** instead.
+- **Download** saves the file open in the editor.
+
+## Browsers and hardware
+
+| Browser | Status |
+| --- | --- |
+| Chrome, Edge, Chromium (desktop) | checked: the CI runs every example in Chromium |
+| Firefox, Safari (desktop), recent versions | expected to work (they have every feature listed below), not checked |
+| Safari on iPhone / iPad | not checked; the memory of the build may be refused ([Q9](OPEN_QUESTIONS.md)) |
+
+The app needs WebAssembly with threads and SIMD, `SharedArrayBuffer` (the
+page must be *cross-origin isolated*: the server or the bundled service
+worker sends the headers; on the first visit the page may reload once for
+that), module Web Workers, WebGL 2, IndexedDB and `CompressionStream`. The
+top bar shows *multi-threaded* and the number of cores when the page is
+isolated; otherwise reload it.
+
+Hardware: any recent computer. The computation uses every core given in
+**Threads**; its time grows with the number of realisations and the size of
+the scene. A scene and its run must fit in 4 GB of memory (32-bit
+WebAssembly).
+
+## Privacy: what leaves the browser
+
+Nothing about a project leaves the browser, by design (static hosting,
+[ADR 0003](decisions/0003-static-hosting-cross-origin-isolation.md); share
+links in the URL fragment, [ADR 0007](decisions/0007-share-links-in-url-fragment.md);
+storage in the browser, [ADR 0011](decisions/0011-project-in-indexeddb.md)):
+
+- Solstice runs in the page, on this computer. No file, scene or result is
+  sent to a server; there is no account, no analytics and no third-party
+  script.
+- The project is saved in the browser's own storage (IndexedDB) on this
+  computer.
+- A share link holds the project in its `#…` fragment, which browsers do not
+  send to the server. Whoever receives the link receives the project, and
+  the mail or chat service that carries it can read it.
+- The site is static files. Its host sees the requests for those files (the
+  address of the computer, as for any web page), not what is done with
+  them.
+- The *Solstice*, *Documentation* and *Source code* links open other sites.
+
+## Cite
+
+Cite Solstice and its validation article, and the version of Solstice Web
+you used (it is in every export, see *Provenance*). The references are in
+the [README](../README.md#credits-and-references) and in `CITATION.cff`
+(*Cite this repository* on GitHub).

@@ -8,6 +8,11 @@ All notable changes to this project. Format:
 
 ### Added
 
+- User guide for laboratory users (AUD-10, `docs/USER_GUIDE.md`): open a
+  project, run, read the results, render, export, keep and share, with
+  screenshots; the browsers checked and expected to work, the hardware;
+  what leaves the browser (nothing about a project); how to cite.
+  `SECURITY.md`: how to report a problem, and the scope.
 - Example *Parabolic troughs MICROSOL-R*: the first tutorial of the LABEX
   SOLSTICE Solstice page (PROMES-CNRS, © CNRS 2017, GPL v3+): three
   parabolic-trough modules with glass envelopes and CAD pylons and supports
