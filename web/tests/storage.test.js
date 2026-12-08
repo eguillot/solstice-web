@@ -24,6 +24,9 @@ function memoryBackend({ failWith = null, delay = 0 } = {}) {
     async get() {
       return backend.record;
     },
+    async has() {
+      return backend.record !== undefined;
+    },
     async put(record) {
       await new Promise((resolve) => setTimeout(resolve, delay));
       if (backend.failWith) throw backend.failWith;
@@ -136,10 +139,46 @@ test('the legacy project is migrated, and removed once a save succeeds', async (
 
 test('a broken stored record falls back to the legacy project, else none', async () => {
   const backend = memoryBackend();
-  backend.record = { files: { 'a.yaml': 'not bytes' } };
+  backend.record = { version: 1, files: { 'a.yaml': 'not bytes' } };
   assert.equal(await createProjectStore({ backend }).load(), null);
   const legacy = memoryLegacy(legacyJson);
   assert.equal((await createProjectStore({ backend, legacy }).load()).scene, 'a.yaml');
-  const failing = { get: async () => Promise.reject(new Error('closed')), put: async () => {} };
-  assert.equal(await createProjectStore({ backend: failing }).load(), null);
+});
+
+test('a read error rejects, unlike an empty store', async () => {
+  const failing = {
+    get: async () => Promise.reject(new Error('closed')),
+    has: async () => Promise.reject(new Error('closed')),
+    put: async () => {},
+  };
+  const store = createProjectStore({ backend: failing, legacy: memoryLegacy(legacyJson) });
+  await assert.rejects(store.load(), /closed/);
+  await assert.rejects(store.has(), /closed/);
+});
+
+test('a record of another format version is not read', async () => {
+  const backend = memoryBackend();
+  backend.record = { ...projectRecord(project, {}), version: 2 };
+  await assert.rejects(createProjectStore({ backend }).load(), /unknown format \(version 2\)/);
+});
+
+test('a record without files is never written over the project', async () => {
+  const backend = memoryBackend();
+  const reports = [];
+  const store = createProjectStore({ backend, onSaved: (error) => reports.push(error) });
+  await store.save(projectRecord(project, { sun: '1,2' }));
+  await store.save(projectRecord({ files: {}, scene: '', receivers: '', active: '' }, {}));
+  await store.flush();
+  assert.equal(backend.puts.length, 1);
+  assert.deepEqual(reports, [null]);
+  assert.deepEqual((await store.load()).files, project.files);
+});
+
+test('has() tells a saved or legacy project without reading it', async () => {
+  const backend = memoryBackend();
+  backend.get = async () => assert.fail('has() must not read the record');
+  assert.equal(await createProjectStore({ backend }).has(), false);
+  assert.equal(await createProjectStore({ backend, legacy: memoryLegacy(legacyJson) }).has(), true);
+  backend.record = projectRecord(project, {});
+  assert.equal(await createProjectStore({ backend }).has(), true);
 });

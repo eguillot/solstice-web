@@ -16,7 +16,7 @@ const RECORD_KEY = 'current';
  */
 export function projectRecord({ files, scene, receivers, active }, options) {
   return {
-    version: 1,
+    version: RECORD_VERSION,
     files: { ...files },
     scene: scene ?? '',
     receivers: receivers ?? '',
@@ -51,11 +51,19 @@ export function decodeLegacyProject(json) {
   }
 }
 
-/** Check a stored record: a broken one is treated as no project. */
+/** Version of the record format; a record of another version is not read. */
+export const RECORD_VERSION = 1;
+
+/** Whether a record holds at least one file. */
+const hasFiles = (record) =>
+  Boolean(record?.files && typeof record.files === 'object' && Object.keys(record.files).length);
+
+/** Check a stored record: a broken one, or of another version, is no project. */
 function validRecord(record) {
   return (
     record &&
     typeof record === 'object' &&
+    record.version === RECORD_VERSION &&
     record.files &&
     typeof record.files === 'object' &&
     Object.keys(record.files).length > 0 &&
@@ -66,14 +74,19 @@ function validRecord(record) {
 /**
  * The project store.
  *
- * backend: `{ get(): Promise<record|undefined>, put(record): Promise }`
- * (indexedDbBackend() in the browser). legacy: `{ read(): string|null,
+ * backend: `{ get(): Promise<record|undefined>, has(): Promise<boolean>,
+ * put(record): Promise }` (indexedDbBackend() in the browser). legacy: `{ read(): string|null,
  * remove() }`, the localStorage entry of older versions, migrated on the
  * first load and removed once a save succeeds.
  *
  * save() returns at once; the record is written after the save in progress,
- * if any, and a burst of saves writes only the last one. onSaved(error)
- * runs after each write: error is null on success.
+ * if any, and a burst of saves writes only the last one. A record without
+ * files is never written: it would replace a project by nothing (the caller
+ * may still be restoring it). onSaved(error) runs after each write: error is
+ * null on success.
+ *
+ * load() and has() reject when the backend cannot be read, as opposed to
+ * holding no project: the caller must not then save over the record.
  */
 export function createProjectStore({ backend, legacy = null, onSaved = () => {} }) {
   let pending = null; // record waiting for the write in progress
@@ -110,20 +123,21 @@ export function createProjectStore({ backend, legacy = null, onSaved = () => {} 
   return {
     /** The saved project (record), the legacy one, or null. */
     async load() {
-      let record;
-      try {
-        record = await backend.get();
-      } catch {
-        record = undefined;
+      const record = await backend.get();
+      if (record && typeof record === 'object' && record.version !== RECORD_VERSION) {
+        // Written by another version of the app: not read, and not replaced.
+        throw new Error(`project saved in an unknown format (version ${record.version})`);
       }
       if (validRecord(record)) return record;
       return legacy ? decodeLegacyProject(legacy.read()) : null;
     },
-    /** Whether a project is saved. */
+    /** Whether a project is saved, without reading its files. */
     async has() {
-      return (await this.load()) !== null;
+      if (await backend.has()) return true;
+      return legacy ? legacy.read() !== null : false;
     },
     save(record) {
+      if (!hasFiles(record)) return writing ?? Promise.resolve();
       pending = record;
       if (!writing) writing = drain();
       return writing;
@@ -154,7 +168,15 @@ export function indexedDbBackend(idb = globalThis.indexedDB) {
         }
         const req = idb.open(DB_NAME, 1);
         req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => {
+          // Let a newer version of the app upgrade the database while this
+          // tab is open, instead of blocking it.
+          req.result.onversionchange = () => {
+            req.result.close();
+            db = null;
+          };
+          resolve(req.result);
+        };
         req.onerror = () => reject(req.error);
         req.onblocked = () => reject(new Error('IndexedDB is blocked by another tab'));
       });
@@ -170,6 +192,8 @@ export function indexedDbBackend(idb = globalThis.indexedDB) {
   };
   return {
     get: () => transaction('readonly', (store) => request(store.get(RECORD_KEY))),
+    has: async () =>
+      (await transaction('readonly', (store) => request(store.count(RECORD_KEY)))) > 0,
     put: (record) =>
       transaction('readwrite', (store) => {
         const tx = store.transaction;

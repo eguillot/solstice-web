@@ -29,9 +29,10 @@ All notable changes to this project. Format:
   It is kept in IndexedDB, files as bytes and with no size cap of the app's
   own, instead of one base64 `localStorage` entry whose saves failed without
   a word above 5–10 MB (and which skipped files above 4 MB). A save that
-  fails shows a warning and a *Not saved* mark until one succeeds again. The
-  project saved by earlier versions is moved over at the first start
-  (ADR 0011).
+  fails shows a warning and a *Not saved* mark until one succeeds again.
+  Nothing is saved before the project is restored, and a saved project that
+  cannot be read is kept rather than replaced. The project saved by earlier
+  versions is moved over at the first start (ADR 0011).
 - 3D view of scenes with many objects: each object now holds only its own
   vertices. All of them shared the whole vertex array, so normals were
   computed over, and uploaded for, every vertex of the scene once per object;

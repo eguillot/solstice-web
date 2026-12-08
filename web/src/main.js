@@ -284,6 +284,13 @@ updateSunMode();
  */
 let saveFailed = false;
 let saveTimer = 0; // debounced save of editor changes
+// Off until start() has set the project (restoring it is asynchronous: a
+// save before would replace it), and while the saved project could not be
+// read, until the user opens one.
+let autosave = false;
+const enableAutosave = () => {
+  autosave = true;
+};
 const store = createProjectStore({
   backend: indexedDbBackend(),
   legacy: legacyLocalStorage(),
@@ -311,10 +318,14 @@ const store = createProjectStore({
 function saveProject() {
   clearTimeout(saveTimer);
   saveTimer = 0;
+  if (!autosave) return;
   store.save(projectRecord(project, runOptions()));
 }
 
-/** Open the project saved in this browser. Returns true when there is one. */
+/**
+ * Open the project saved in this browser. Returns true when there is one;
+ * rejects when it cannot be read.
+ */
 async function restoreProject() {
   const saved = await store.load();
   if (!saved) return false;
@@ -428,10 +439,15 @@ $('receivers-select').onchange = (e) => {
   saveProject();
 };
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
-// Leaving with an editor change still waiting for its debounced save.
-addEventListener('pagehide', () => {
+// Leaving with an editor change still waiting for its debounced save:
+// "hidden" comes first and is the reliable one on mobile.
+const flushEditorSave = () => {
   if (saveTimer) saveProject();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushEditorSave();
 });
+addEventListener('pagehide', flushEditorSave);
 
 const exampleSelect = $('example-select');
 exampleSelect.add(new Option('— choose —', ''));
@@ -440,6 +456,7 @@ exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
   if (!ex) return;
+  enableAutosave();
   await openExample(ex);
 };
 
@@ -455,6 +472,7 @@ async function openExample(ex) {
 
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
+  enableAutosave();
   setFiles(
     {
       'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
@@ -519,12 +537,11 @@ async function openSharedProject() {
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   try {
     const shared = deserializeProject(await decodeShare(data));
-    if (
-      (await store.has()) &&
-      !confirm('Open the shared project? It replaces the current project.')
-    ) {
+    const hasProject = await store.has().catch(() => true); // unreadable: ask
+    if (hasProject && !confirm('Open the shared project? It replaces the current project.')) {
       return false;
     }
+    enableAutosave();
     applyRunOptions(shared.options);
     setFiles(shared.files, shared.scene, shared.receivers);
     project.active = shared.active;
@@ -558,6 +575,7 @@ $('file-input').onchange = async (event) => {
     await openProjectZip(zip);
     return;
   }
+  enableAutosave();
   for (const file of files) {
     project.files[file.name] = new Uint8Array(await file.arrayBuffer());
     if (!project.scene && /\.ya?ml$/i.test(file.name)) project.scene = file.name;
@@ -578,6 +596,7 @@ async function openProjectZip(file) {
     ) {
       return;
     }
+    enableAutosave();
     if (opened.manifest) applyRunOptions(opened.options);
     setFiles(opened.files, opened.scene, opened.receivers);
     project.active = opened.active;
@@ -1214,11 +1233,31 @@ async function start() {
   }
   if (await openSharedProject()) {
     runGeometryPreview();
-  } else if (await restoreProject()) {
+    return;
+  }
+  let restored = false;
+  let readError = null;
+  try {
+    restored = await restoreProject();
+  } catch (error) {
+    readError = error;
+  }
+  if (restored) {
+    enableAutosave();
     refreshFileUi();
     runGeometryPreview();
+  } else if (readError) {
+    // Not saved over: the next start may read it. Saving resumes once the
+    // user opens a project (example, New, Import, share link).
+    const reason = readError?.message || String(readError);
+    pendingNotice = ` Warning: the project saved in this browser could not be read (${reason}). It is kept, and this example is not saved; open a project to replace it, or reload to try again.`;
+    const mark = $('save-state');
+    mark.hidden = false;
+    mark.title = `The project saved in this browser could not be read (${reason}): saving is paused until you open a project.`;
+    await openExample(EXAMPLES[0]);
   } else {
-    openExample(EXAMPLES[0]);
+    enableAutosave();
+    await openExample(EXAMPLES[0]);
   }
 }
 start();

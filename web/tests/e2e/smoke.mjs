@@ -635,7 +635,64 @@ try {
   await waitStatus(page, /Project saved in this browser again/);
   assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), true);
   assert.equal(await savedOption(page, 'realisations'), '8888');
-  // The localStorage project of versions up to 0.2.0 is opened, moved to
+  // Restoring is asynchronous: an option changed before it ends must not
+  // save an empty project over the saved one; a saved project that cannot
+  // be read is kept, with a warning, and the example opened instead is not
+  // saved over it. (IndexedDB reads delayed or failed by a page script.)
+  await page.addInitScript(() => {
+    const mode = sessionStorage.getItem('restore-mode');
+    if (!mode) return;
+    const realGet = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (...args) {
+      const fake = {};
+      if (mode === 'fail') {
+        fake.error = new DOMException('disk read failed', 'UnknownError');
+        setTimeout(() => fake.onerror?.(), 0);
+        return fake;
+      }
+      const req = realGet.apply(this, args);
+      req.onsuccess = () =>
+        setTimeout(() => {
+          fake.result = req.result;
+          fake.onsuccess?.();
+        }, 3000);
+      req.onerror = () => {
+        fake.error = req.error;
+        fake.onerror?.();
+      };
+      return fake;
+    };
+  });
+  const bigSaved = () =>
+    page.evaluate(() => window.solsticeWeb.project.files['big.bin']?.length ?? 0);
+  await page.evaluate(() => sessionStorage.setItem('restore-mode', 'slow'));
+  await page.reload();
+  await page.fill('#realisations', '1');
+  await page.dispatchEvent('#realisations', 'change');
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(await bigSaved(), big.length);
+  assert.equal(await page.inputValue('#realisations'), '8888');
+  // …and the next start still finds it.
+  await page.evaluate(() => sessionStorage.removeItem('restore-mode'));
+  await page.reload();
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(await bigSaved(), big.length, 'project lost by a save during the restore');
+  await page.evaluate(() => sessionStorage.setItem('restore-mode', 'fail'));
+  await page.reload();
+  assert.match(
+    await waitStatus(page, /Geometry loaded/),
+    /could not be read \(disk read failed\)\. It is kept/,
+  );
+  assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), false);
+  assert.equal(await bigSaved(), 0); // the first example instead
+  await page.fill('#realisations', '2');
+  await page.dispatchEvent('#realisations', 'change');
+  await page.evaluate(() => sessionStorage.removeItem('restore-mode'));
+  await page.reload();
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(await bigSaved(), big.length);
+  assert.equal(await page.inputValue('#realisations'), '8888');
+
   // IndexedDB, and its entry removed.
   const legacyContext = await browser.newContext();
   await legacyContext.addInitScript(() => {
@@ -664,7 +721,9 @@ try {
   assert.equal(await savedOption(legacy, 'realisations'), '4343');
   assert.equal(await legacy.evaluate(() => localStorage.getItem('solstice-web-project-v1')), null);
   await legacyContext.close();
-  console.log('ok persistence: 12 MB project kept, failed save shown, legacy project migrated');
+  console.log(
+    'ok persistence: 12 MB project kept, failed save shown, slow and failed restores, legacy project migrated',
+  );
 
   assert.deepEqual(errors, []);
 } finally {

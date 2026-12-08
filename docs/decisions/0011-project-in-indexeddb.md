@@ -24,6 +24,20 @@ are common in Solstice projects.
   (`indexedDbBackend()` in the browser, an in-memory one in the unit tests).
   Saves are asynchronous and serialized: a burst of saves writes the one in
   progress and then only the last one requested.
+- Nothing is saved before the project is set: restoring is asynchronous, and
+  a save in that window (a run option changed while a large record is read,
+  or during the wait for a share link) would replace the project by an empty
+  one. `main.js` turns saving on once start-up has set the project, and the
+  store never writes a record without files.
+- A record that cannot be read (a read error, or a format version other
+  than `RECORD_VERSION`) is not "no project": the app warns, keeps the
+  *Not saved* mark, opens the first example and does not save it, until the
+  user opens a project (example, *New*, *Import*, share link). The record is
+  then still there for a later start or another version of the app.
+- Pending editor changes are saved when the page is hidden
+  (`visibilitychange`, reliable on mobile) and on `pagehide`. The write is
+  asynchronous: the last half-second of typing may still be lost if the
+  browser closes before it commits.
 - Every failure is reported: a status warning the first time, and a *Not
   saved* mark next to the file roles, whose tooltip gives the reason, until
   a save succeeds again (then a status says so). The project zip (ADR 0010)
@@ -33,6 +47,8 @@ are common in Solstice projects.
   save to IndexedDB succeeds, which also frees its quota.
 - The layout and overlay preferences stay in `localStorage` (a few bytes,
   read synchronously before the first paint).
+- An open tab closes its database connection when a newer version of the
+  app upgrades it (`onversionchange`), instead of blocking the upgrade.
 
 ## Consequences
 
@@ -40,8 +56,13 @@ are common in Solstice projects.
   origin (a share of the disk). Browsers may still evict the data of a site
   under storage pressure; `navigator.storage.persist()` is not requested,
   which would prompt in some browsers.
-- Restoring the project at start-up is asynchronous.
+- Restoring the project at start-up is asynchronous; `has()` answers
+  whether a project is saved without reading its files.
+- Two tabs of the app share the one record: the last save wins, as with
+  `localStorage` before.
+- A project with no file left is not saved: a reload brings back the last
+  saved files.
 - A browser without IndexedDB (some private modes) shows the warning and
   the *Not saved* mark on the first save; the app works otherwise.
 - The e2e test saves a 12 MB project and reloads it, forces a quota error,
-  and migrates a legacy entry.
+  delays and fails the restore, and migrates a legacy entry.
