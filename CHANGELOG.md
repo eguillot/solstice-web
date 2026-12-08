@@ -37,6 +37,9 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- CI checks the shell scripts with `shellcheck`, and `npm run lint` covers
+  the Node.js scripts outside `web/` (AUD-06). Dependabot proposes weekly,
+  grouped updates of the GitHub Actions and the npm packages.
 - Every source of the WebAssembly build is pinned by its full commit id
   instead of a tag, and the emsdk repository by commit (AUD-05); the build
   refuses a tag or a short id. The revisions are the ones built so far

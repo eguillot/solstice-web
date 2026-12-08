@@ -25,6 +25,10 @@ jobs:
           # last one (build-info.mjs).
           fetch-depth: 0
 
+      - name: Check the shell scripts
+        # Every tracked shell script (they all end in .sh).
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
+
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake
 
