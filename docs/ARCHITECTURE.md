@@ -84,11 +84,15 @@ Each invocation costs about 0.2 s whatever its size (production build,
 tower plant, 4 threads, `-n 1`): about 70 ms to create the worker, send the
 project and tear it down, 75 ms to import and instantiate the module and
 start its thread pool, 75 ms in `main()` to read the scene. The worker
-reports the last two (`timings`). `planInvocations` therefore sizes the
-groups as the run goes (AUD-02): the first position runs alone, then each
-group gets as many positions as fit in `TARGET_INVOCATION_MS` (2 s) at the
-time per position just measured, with `MAX_INVOCATIONS` (32) at most and no
-short last group. Short positions end up in a few invocations (32 positions
+reports the start-up and the run time (`timings`; the run time includes the
+scene read). `planInvocations` therefore sizes the groups as the run goes
+(AUD-02): the first position runs alone, then each group gets as many
+positions as fit in `TARGET_INVOCATION_MS` (2 s) at the time per position
+measured so far, with `MAX_INVOCATIONS` (32) at most and no short last
+group. Once two groups of different sizes have run, the fixed part of the
+run time (the scene read) is taken out of that time per position. Without
+the worker's timings, the time measured around the invocation is used
+(start-up included: smaller groups). Short positions end up in a few invocations (32 positions
 of 10⁴ realisations: 3 invocations, about 3 s instead of 10–16 s), and long
 ones one by one, for a finer progress. Options with `-G` (random state
 carried from one position to the next) keep a single invocation, with the

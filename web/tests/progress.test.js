@@ -58,11 +58,24 @@ test('progress: slow positions run one by one, fast ones all at once', () => {
     runPlan(planInvocations(dirs), () => 1).map((r) => r.count),
     [1, 4],
   );
-  // No run time known (an old worker): the rest at once.
+  // No run time recorded: the rest at once.
   const plan = planInvocations(dirs);
   plan.next();
   plan.record(1, undefined);
   assert.equal(plan.next().count, 4);
+});
+
+test('progress: the fixed part of the run time is removed after two groups', () => {
+  // 75 ms of scene read + 5 ms per position: the probe gives 80 ms per
+  // position (a group of 25), then the slope gives 5 ms (groups of 400).
+  const dirs = Array.from({ length: 2000 }, (_, i) => ['-D', `${i},45`]).flat();
+  const plan = planInvocations(dirs, { max: 100 });
+  const counts = [];
+  for (let run = plan.next(); run; run = plan.next()) {
+    counts.push(run.count);
+    plan.record(run.count, 75 + 5 * run.count);
+  }
+  assert.deepEqual(counts, [1, 25, 400, 400, 400, 400, 374]);
 });
 
 test('progress: the group size follows the latest time per position', () => {

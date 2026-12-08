@@ -571,17 +571,19 @@ try {
       () => (document.querySelector('#log').textContent.match(/\$ solstice /g) ?? []).length,
     );
   // Geometry, the first position alone, then the other two in one or two
-  // invocations, depending on the time per position of this machine.
+  // invocations, depending on the time per position of this machine (3 or 4
+  // whatever its speed; the sizing rules are unit-tested in progress.test.js).
   assert.ok([3, 4].includes(await invocations()), `${await invocations()} invocations`);
   // Short positions are grouped (AUD-02): 32 positions of 10^4 realisations
-  // in a few invocations, not 32; results in order, one per position.
+  // in fewer than 32 invocations (a few on a usual machine; the bound does
+  // not depend on its speed); results in order, one per position.
   const dirs32 = Array.from({ length: 32 }, (_, i) => `${(i * 11) % 360},${20 + (i % 6) * 10}`);
   await page.fill('#sun', dirs32.join(';'));
   await page.fill('#realisations', '10000');
   await page.click('#btn-run');
   await waitStatus(page, /Simulation done/);
   const grouped = (await invocations()) - 1;
-  assert.ok(grouped <= 6, `${grouped} simulation invocations for 32 short positions`);
+  assert.ok(grouped < 32, `${grouped} simulation invocations for 32 short positions`);
   assert.deepEqual(
     await page.evaluate(() =>
       window.solsticeWeb.lastSimulation.results.map((r) => [r.sun.azimuth, r.sun.elevation]),

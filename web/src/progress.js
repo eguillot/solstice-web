@@ -35,8 +35,9 @@ export function splitSunArgs(args) {
  * Plan of the invocations of a run, sized as it goes. next() gives the next
  * invocation, `{ args, count, first }` (first: index of its first position),
  * or null when every position is given; record(count, ms) gives the run time
- * of an invocation of `count` positions (main() to exit, start-up excluded)
- * before the next one is asked for. Positions keep their order and each is
+ * of an invocation of `count` positions (main() to exit, start-up excluded,
+ * scene read included) before the next one is asked for. Without it, the
+ * rest of the positions go in one invocation. Positions keep their order and each is
  * given once. No position: one invocation, as given. `joint`: one invocation
  * of every position (-G: the random state goes from one to the next).
  */
@@ -48,7 +49,9 @@ export function planInvocations(
   const total = Math.max(1, positions.length);
   let given = 0;
   let invocations = 0;
-  let perPosition = null; // ms, from the last invocation recorded
+  let perPosition = null; // ms per position, from the invocations recorded
+  let previous = null; // { count, ms } of the last invocation recorded
+  let fixed = null; // ms of each run that do not depend on its size
   const one = (count) => {
     const chunk = positions.slice(given, given + count);
     const out = { args: [...prefix, ...chunk.flat()], count, first: given };
@@ -82,7 +85,21 @@ export function planInvocations(
       return one(Math.min(size, remaining));
     },
     record(count, ms) {
-      if (count > 0 && Number.isFinite(ms) && ms >= 0) perPosition = ms / count;
+      if (!(count > 0 && Number.isFinite(ms) && ms >= 0)) return;
+      // The run time holds a fixed part (scene read, about 75 ms), so ms/count
+      // overestimates short positions. Two invocations of different sizes
+      // give it (the slope is the time per position); it is then removed
+      // from the next ones. The estimate is kept within [ms/count / 8,
+      // ms/count]: a fixed part is never negative, and noise must not blow a
+      // group up.
+      const average = ms / count;
+      if (previous && previous.count !== count) {
+        const slope = (ms - previous.ms) / (count - previous.count);
+        if (Number.isFinite(slope) && slope > 0) fixed = Math.max(0, ms - slope * count);
+      }
+      const estimate = fixed === null ? average : (ms - fixed) / count;
+      perPosition = Math.min(average, Math.max(average / 8, estimate));
+      previous = { count, ms };
     },
   };
 }

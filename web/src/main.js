@@ -875,9 +875,12 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
           : run.count === 1
             ? ` (sun position ${last} of ${total})`
             : ` (sun positions ${run.first + 1}–${last} of ${total})`;
+      const started = performance.now();
       const result = await solstice(`${label}${step}`, makeArgs(run.args), [output]);
       text += result.files[output] ?? '';
-      plan.record(run.count, result.timings?.run);
+      // The worker's run time, or the whole invocation without it (start-up
+      // included: smaller groups, the progress kept).
+      plan.record(run.count, result.timings?.run ?? performance.now() - started);
       progress.done(performance.now(), run.count);
       showProgress();
     }
