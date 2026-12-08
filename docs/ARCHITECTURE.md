@@ -149,6 +149,17 @@ unit tested on real outputs (`web/tests/fixtures/`).
   by Solstice;
 - the sun direction as an arrow.
 
+The *Results* tab lists the flux maps before the primaries table
+(`renderMapCards()` in `results.js`), one card per map holding the selected
+field: a thumbnail of the plant framed on the receiver (`viewer.thumbnail()`:
+the view's own renderer, resized for one frame, a camera centred on the
+receiver from the side the field describes, from above, showing most of the
+plant, the receiver outlined; a click moves the 3D view there), the map in 2D
+(`rasterizeMap()`, on the 3D view's colour scale) and its totals
+(`mapStats()`: area, power = Σ estimate × area, mean and maximum density). The
+power has no standard error: the triangle estimates are correlated
+(OPEN_QUESTIONS Q10).
+
 Flux map export (`fluxmap.js`, pure, unit tested): the CSV holds one row per
 triangle (receiver, index, centroid, area, estimate, standard error). The PNG
 is one image of every receiver map holding the selected field, on the colour

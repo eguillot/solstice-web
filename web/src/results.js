@@ -1,4 +1,6 @@
 // HTML rendering of parsed simulation results.
+import { colormapCss } from './colormap.js';
+import { fieldSide, mapStats, rasterizeMap } from './fluxmap.js';
 import { sunLabel, sunSlug } from './parsers.js';
 
 const GLOBAL_LABELS = {
@@ -124,6 +126,9 @@ export function renderResults(
     html += '</tbody></table>';
   }
 
+  // Flux maps before the (long) primaries table, filled by renderMapCards().
+  if (r.maps.length) html += '<div id="res-maps"></div>';
+
   if (r.primaries.length) {
     html += `<h3>Primaries (${r.primaries.length})</h3><table class="data"><thead><tr>
       <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
@@ -145,16 +150,6 @@ export function renderResults(
       html += '</tr>';
     }
     html += '</tbody></table>';
-  }
-
-  if (r.maps.length) {
-    html += `<h3>Flux maps</h3><p class="muted small">${r.maps
-      .map(
-        (m) =>
-          `${esc(m.title)}: ${m.polygons.length} triangles, ` +
-          `${m.cellData.map((c) => esc(c.name)).join(', ')}`,
-      )
-      .join('<br>')}. Displayed in the 3D view.</p>`;
   }
 
   container.innerHTML = html;
@@ -182,4 +177,69 @@ export function renderResults(
     }
     download(csvHeader(csv(rows)), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
   };
+}
+
+/**
+ * The flux maps of a result in `container`, one card each: the plant framed
+ * on the receiver (`thumbnail(map, side)`, a data URL, null without a 3D
+ * view), the map itself in 2D on the common colour scale `range` (the 3D
+ * view's), and its totals for `field`. `fields` lists the cell arrays to
+ * choose from; `onField(field)` and `onFocus(map)` (show it in the 3D view)
+ * are called back.
+ */
+export function renderMapCards(
+  container,
+  result,
+  { field, fields, range, thumbnail = () => null, onField, onFocus },
+) {
+  if (!container) return;
+  const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
+  const options = fields
+    .map(
+      (f) =>
+        `<option value="${esc(f)}" ${f === field ? 'selected' : ''}>${esc(f.replaceAll('_', ' '))}</option>`,
+    )
+    .join('');
+  let html = `<h3>Flux maps (${result.maps.length})</h3>
+    <div class="maps-head">
+      <label>Quantity <select class="maps-field">${options}</select></label>
+      ${
+        range
+          ? `<span class="maps-scale"><span>${fmt(range[0])}</span><span class="bar" style="background: ${colormapCss()}"></span><span>${fmt(range[1])} W/m²</span></span>`
+          : ''
+      }
+    </div>
+    <div class="map-cards">`;
+  maps.forEach((map, i) => {
+    const s = mapStats(map, field);
+    html += `<figure class="map-card" data-map="${i}">
+      <div class="map-images">
+        <button class="map-scene" title="Show ${esc(map.title)} in the 3D view"><img alt="${esc(map.title)} in the plant"></button>
+        <canvas class="map-2d" title="${esc(map.title)}, seen from its ${fieldSide(field)} side"></canvas>
+      </div>
+      <figcaption><strong>${esc(map.title)}</strong>
+        <span class="muted">${s.triangles.toLocaleString('en-US')} triangles · ${fmt(s.area)} m²</span>
+        <span>Power ${fmt(s.power)} W · mean ${fmt(s.mean)} W/m² · max ${fmt(s.max)} W/m²</span>
+      </figcaption>
+    </figure>`;
+  });
+  html += '</div>';
+  if (!maps.length) html += '<p class="muted small">No map has this quantity.</p>';
+  container.innerHTML = html;
+  container.querySelector('.maps-field').onchange = (e) => onField(e.target.value);
+  maps.forEach((map, i) => {
+    const card = container.querySelector(`.map-card[data-map="${i}"]`);
+    const src = thumbnail(map, fieldSide(field));
+    const scene = card.querySelector('.map-scene');
+    if (src) scene.querySelector('img').src = src;
+    else scene.hidden = true;
+    scene.onclick = () => onFocus(map);
+    const image = rasterizeMap(map, field, { size: 200, range });
+    const canvas = card.querySelector('.map-2d');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    canvas
+      .getContext('2d')
+      .putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
+  });
 }

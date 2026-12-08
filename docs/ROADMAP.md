@@ -70,7 +70,7 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       corn field)
 - [x] Save receiver flux maps as PNG (colormap + legend, scale in W/m²) and
       CSV (one row per triangle: centroid x, y, z, area, estimate, std. error)
-- [ ] Flux maps first in the *Results* tab, before the primaries table: for
+- [x] Flux maps first in the *Results* tab, before the primaries table: for
       each receiver map, its name and a thumbnail of the 3D scene framed on
       the receiver, to see where it is in the plant
 - [ ] Flux map reader (2D view of one map): colour palette, display range

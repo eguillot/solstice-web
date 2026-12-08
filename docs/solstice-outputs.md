@@ -68,6 +68,10 @@ random state goes from one position to the next.
   `SCALARS <Side>_faces_<Incoming|Absorbed>_flux double 2`: **two components
   per cell, the estimate and its standard error**. Values are flux densities
   (W/m²).
+- The sum over the triangles of estimate × area is the receiver's total for
+  that quantity and side (checked on the fixture: 14 790 W, the receiver's
+  back incoming flux). Its standard error is not the quadratic sum of the
+  triangles' ones: they are correlated (OPEN_QUESTIONS Q10).
 - A virtual receiver absorbs nothing: use `per_primitive: INCOMING` for it.
 
 ## Geometry (`-g format=obj[:split=…]`)

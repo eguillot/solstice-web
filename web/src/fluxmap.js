@@ -70,6 +70,33 @@ export function mapRange(map, field) {
   return [min, max];
 }
 
+/**
+ * Totals of a cell array over a map: triangles, area (m²), power (W, the sum
+ * of estimate × area, which is the receiver's total for that quantity), mean
+ * flux density (power / area) and the extreme estimates. No standard error
+ * for the sum: the triangle estimates are correlated (OPEN_QUESTIONS Q10).
+ */
+export function mapStats(map, field) {
+  let area = 0;
+  let power = 0;
+  let min = Infinity;
+  let max = -Infinity;
+  for (const cell of mapCells(map, field)) {
+    area += cell.area;
+    power += cell.estimate * cell.area;
+    min = Math.min(min, cell.estimate);
+    max = Math.max(max, cell.estimate);
+  }
+  return {
+    triangles: map.polygons.length,
+    area,
+    power,
+    mean: area > 0 ? power / area : 0,
+    min,
+    max,
+  };
+}
+
 /** Side a cell array describes: "back" for Back_faces_* arrays, else "front". */
 export function fieldSide(field) {
   return /^Back_/i.test(field) ? 'back' : 'front';

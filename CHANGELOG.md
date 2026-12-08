@@ -8,6 +8,11 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Results* tab: the flux maps come first, before the primaries table. Each
+  map has a card with a thumbnail of the plant framed on the receiver
+  (a click shows it in the 3D view), the map in 2D on the 3D view's colour
+  scale, its area, power, mean and maximum flux density, and a selector of
+  the quantity shown.
 - Example *Parabolic troughs MICROSOL-R*: the first tutorial of the LABEX
   SOLSTICE Solstice page (PROMES-CNRS, © CNRS 2017, GPL v3+): three
   parabolic-trough modules with glass envelopes and CAD pylons and supports

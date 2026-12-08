@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { colormap } from './colormap.js';
+import { mapPlane } from './fluxmap.js';
 
 const MATERIAL_COLORS = {
   mirror: 0x9fc7e8,
@@ -273,6 +274,95 @@ export class PlantViewer {
       fov: Number(fov.toFixed(1)),
       aspect: this.camera.aspect,
     };
+  }
+
+  /**
+   * A view of a receiver map in its plant: centred on the receiver, looking
+   * at its side `side` ('front' or 'back') from above, far enough to show
+   * most of the plant around it (the mirrors aiming at a tower receiver come
+   * in the foreground). Returns { position, target } (THREE.Vector3).
+   */
+  mapView(map, side = 'front', fov = 40, aspect = 1.6) {
+    const box = new THREE.Box3().setFromArray(map.points);
+    const target = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3()).length() || 1;
+    const plane = mapPlane(map, side);
+    const sceneSize = this.sceneSize ?? size * 10;
+    const sceneCenter = this.sceneCenter ?? target;
+    // Direction from the receiver to the camera: its normal on the chosen
+    // side; for a curved receiver (no meaningful mean normal), towards the
+    // centre of the plant.
+    let dir = new THREE.Vector3(...plane.normal);
+    if (plane.planarity < 0.5) {
+      dir = sceneCenter.clone().sub(target).setZ(0);
+      if (dir.lengthSq() < 1e-12) dir.set(-0.55, -0.85, 0);
+      dir.normalize();
+    }
+    const horizontal = Math.hypot(dir.x, dir.y);
+    if (horizontal < 0.3) {
+      // Horizontal receiver: seen from the slanting default direction.
+      dir.x += -0.55 * 0.6;
+      dir.y += -0.85 * 0.6;
+    } else {
+      dir.z += 0.8; // from above, over the mirrors
+    }
+    dir.normalize();
+    // Width shown: most of the plant, at least a few times the receiver.
+    const shown = Math.max(3 * size, 0.8 * sceneSize);
+    const hfov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect);
+    const distance = shown / 2 / Math.tan(hfov / 2);
+    return { position: target.clone().addScaledVector(dir, distance), target, distance };
+  }
+
+  /**
+   * JPEG data URL of the plant framed on a receiver map (mapView), the map
+   * outlined; the paths, the sun arrow and the axes are left out. Rendered
+   * with the view's own renderer, whose size is restored.
+   */
+  thumbnail(map, { side = 'front', width = 320, height = 200 } = {}) {
+    const fov = 40;
+    const view = this.mapView(map, side, fov, width / height);
+    const camera = new THREE.PerspectiveCamera(
+      fov,
+      width / height,
+      view.distance / 200,
+      view.distance * 50,
+    );
+    camera.up.set(0, 0, 1);
+    camera.position.copy(view.position);
+    camera.lookAt(view.target);
+    const outline = new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d);
+    const hidden = [this.pathsGroup, this.sunGroup, this.axes].filter((o) => o.visible);
+    hidden.forEach((o) => {
+      o.visible = false;
+    });
+    this.scene.add(outline);
+    const previous = this.renderer.getSize(new THREE.Vector2());
+    try {
+      this.renderer.setSize(width, height, false);
+      this.renderer.render(this.scene, camera);
+      return this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+    } finally {
+      this.scene.remove(outline);
+      outline.geometry.dispose();
+      outline.material.dispose();
+      hidden.forEach((o) => {
+        o.visible = true;
+      });
+      this.renderer.setSize(previous.x, previous.y, false);
+      if (this.visible) this.renderer.render(this.scene, this.camera);
+    }
+  }
+
+  /** Move the camera to the view of a receiver map (mapView). */
+  focusMap(map, side = 'front') {
+    const view = this.mapView(map, side, this.camera.fov, this.camera.aspect);
+    const damping = this.controls.enableDamping;
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = damping;
+    this.controls.target.copy(view.target);
+    this.camera.position.copy(view.position);
   }
 
   screenshot() {

@@ -468,6 +468,76 @@ table.data th:first-child {
 table.data tr:hover td {
   background: var(--panel);
 }
+.maps-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.maps-head label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.maps-scale {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.maps-scale .bar {
+  width: 120px;
+  height: 10px;
+  border-radius: 2px;
+}
+.map-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+.map-card {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  max-width: 100%;
+}
+.map-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.map-scene {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+}
+.map-scene img {
+  width: 320px;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+}
+.map-2d {
+  max-width: 200px;
+  max-height: 200px;
+}
+.map-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
 .se,
 .unit {
   color: var(--muted);
