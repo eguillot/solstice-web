@@ -22,7 +22,7 @@ export default [
     languageOptions: { globals: { ...globals.worker, ...globals.serviceworker } },
   },
   {
-    files: ['*.config.js', 'tests/**/*.{js,mjs}'],
+    files: ['*.config.js', '*.mjs', 'tests/**/*.{js,mjs}'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   prettier,

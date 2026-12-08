@@ -122,13 +122,46 @@ try {
     const path = await download.path();
     return { name: download.suggestedFilename(), bytes: await readFile(path) };
   };
+  // Provenance (AUD-03): "# " header lines (build, date, threads, every
+  // command line of the run), then the CSV.
   const csv = await saved('#btn-map-csv');
-  const rows = csv.bytes.toString().trimEnd().split('\n');
+  const lines = csv.bytes.toString().trimEnd().split('\n');
+  const header = lines.filter((l) => l.startsWith('# '));
+  const rows = lines.slice(header.length);
+  assert.match(header[0], /^# solstice-web: \d+\.\d+\.\d+/);
+  assert.ok(
+    header.some((l) => /^# solstice-web commit: [0-9a-f]{40}/.test(l)),
+    header.join('\n'),
+  );
+  assert.ok(header.some((l) => /^# Solstice: \d+\.\d+\.\d+ \(commit [0-9a-f]{40}\)$/.test(l)));
+  assert.ok(header.some((l) => /^# threads: \d+$/.test(l)));
+  assert.ok(
+    header.some((l) => /^# command: solstice -t \d+ -n 20000 .*-o simulation\.txt/.test(l)),
+  );
   assert.match(rows[0], /^receiver,triangle,x,y,z,area_m2,estimate_W_m2,std_error_W_m2$/);
   assert.equal(rows.length, 5001);
   const png = await saved('#btn-map-png');
   assert.match(png.name, /^fluxmap-Front_faces_Absorbed_flux-.*\.png$/);
   assert.equal(png.bytes.subarray(1, 4).toString(), 'PNG');
+  const pngText = png.bytes.toString('latin1');
+  assert.match(pngText, /tEXtSoftware\0solstice-web \d+\.\d+\.\d+/);
+  assert.match(pngText, /tEXtComment\0solstice-web: [^]*command: solstice -t \d+ -n 20000 /);
+  // The raw output stays byte for byte Solstice's; its provenance is a sidecar.
+  await page.click('[data-tab=results]');
+  const provenance = await saved('#res-prov');
+  assert.equal(provenance.name, 'simulation-provenance.txt');
+  assert.match(
+    provenance.bytes.toString(),
+    /^solstice-web: [^]*\ncommand: solstice -t \d+ -n 20000 /,
+  );
+  const raw = await saved('#res-dl');
+  assert.doesNotMatch(raw.bytes.toString().split('\n')[0], /solstice-web/);
+  await page.click('[data-tab=view]');
+  // The top bar shows the version and commit of this build.
+  assert.match(
+    await page.textContent('#version'),
+    /^solstice-web \d+\.\d+\.\d+\S* \([0-9a-f]{7}\) · Solstice \d+\.\d+\.\d+$/,
+  );
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 

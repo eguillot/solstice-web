@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Tags: the version shown in the app counts the commits since the
+          # last one (build-info.mjs).
+          fetch-depth: 0
 
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake

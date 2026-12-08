@@ -43,6 +43,17 @@ import {
   serializeProject,
   shareData,
 } from './share.js';
+import {
+  BUILD_INFO,
+  buildEntries,
+  manifestProvenance,
+  pngProvenance,
+  pngWithText,
+  provenanceEntries,
+  provenanceLines,
+  versionLabel,
+  withCsvHeader,
+} from './provenance.js';
 import { renderResults } from './results.js';
 import {
   createProjectStore,
@@ -617,7 +628,7 @@ async function openProjectZip(file) {
 
 $('btn-save-zip').onclick = async () => {
   try {
-    const zip = await projectToZip(project, runOptions());
+    const zip = await projectToZip(project, runOptions(), { savedWith: manifestProvenance() });
     const base = (project.scene.split('/').pop() || 'solstice-project').replace(/\.ya?ml$/i, '');
     download(zip, `${base}.zip`, 'application/zip');
     status(`Project saved as ${base}.zip (${Object.keys(project.files).length} files).`);
@@ -787,16 +798,20 @@ function extraArgs() {
   return out;
 }
 
-// Located errors of the current action (startAction() at each user action).
+// Located errors and command lines of the current action (startAction() at
+// each user action); the command lines go into the provenance of its results.
 let actionErrors = [];
+let actionCommands = [];
 function startAction() {
   actionErrors = [];
+  actionCommands = [];
 }
 
 /** Run solstice once; its output files are in the result's `files`. */
 async function solstice(label, args, outputs) {
   if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
   logLine(`$ solstice ${args.join(' ')}`, 'cmd');
+  actionCommands.push([...args]);
   status(`${label}…`);
   const stderr = [];
   current = runSolstice({
@@ -996,7 +1011,9 @@ $('btn-run').onclick = async () => {
     );
     const results = parseSimulation(text);
     const sunNote = annotate(results, sun);
-    lastSimulation = { text, results, elapsed: performance.now() - t0 };
+    // The paths invocation, after this, joins the same command list.
+    const run = { commands: actionCommands, date: new Date() };
+    lastSimulation = { text, results, elapsed: performance.now() - t0, run };
     showResults(0);
 
     const nPaths = Number($('paths').value) || 0;
@@ -1043,7 +1060,14 @@ function showResults(index) {
   renderResults($('results'), lastSimulation, index, {
     onSelectSun: (i) => showResults(i),
     onDownload: () => download(lastSimulation.text, 'simulation.txt', 'text/plain'),
+    onProvenance: () =>
+      download(
+        `${provenanceLines(provenanceEntries(lastSimulation.run)).join('\n')}\n`,
+        'simulation-provenance.txt',
+        'text/plain',
+      ),
     download,
+    csvHeader: (text) => withCsvHeader(text, provenanceEntries(lastSimulation.run)),
   });
   updateMapFields(lastSimulation.results[index]);
 }
@@ -1084,14 +1108,28 @@ function mapFileName(result, field, ext) {
 }
 
 function saveMapsCsv(result, field) {
-  download(mapsToCsv(result.maps, field), mapFileName(result, field, 'csv'), 'text/csv');
+  const csv = withCsvHeader(mapsToCsv(result.maps, field), provenanceEntries(lastSimulation?.run));
+  download(csv, mapFileName(result, field, 'csv'), 'text/csv');
+}
+
+/** A canvas as PNG bytes, with the provenance of `run` in text chunks. */
+async function pngWithProvenance(canvas, run) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  return pngWithText(bytes, pngProvenance(provenanceEntries(run)));
 }
 
 /** One PNG of every receiver map of the field, on the 3D view's colour scale. */
-function saveMapsPng(result, field, range) {
+async function saveMapsPng(result, field, range) {
   const canvas = drawFluxMaps(result, field, range);
-  canvas?.toBlob((blob) => download(blob, mapFileName(result, field, 'png')));
+  if (!canvas) return;
+  const png = await pngWithProvenance(canvas, lastSimulation?.run);
+  download(png, mapFileName(result, field, 'png'), 'image/png');
 }
+
+// The build (AUD-03): version and commit in the top bar, the rest on hover.
+$('version').textContent = versionLabel();
+$('version').title = provenanceLines(buildEntries()).join('\n');
 
 $('btn-fit').onclick = () => viewer.fit();
 $('viewer').addEventListener('dblclick', () => viewer.fit());
@@ -1197,6 +1235,7 @@ $('btn-render').onclick = async () => {
       { joint: extra.some((a) => /^-G/.test(a)) },
     );
     const images = parseRendering(ppm);
+    const run = { commands: actionCommands, date: new Date() };
     const sunNote = annotate(images, sun);
     const out = $('render-output');
     out.innerHTML = '';
@@ -1212,7 +1251,8 @@ $('btn-render').onclick = async () => {
       cap.textContent = `Sun ${sunLabel(sun)} — ${image.width}×${image.height} `;
       const dl = document.createElement('button');
       dl.textContent = 'PNG';
-      dl.onclick = () => canvas.toBlob((b) => download(b, `solstice-${sunSlug(sun)}.png`));
+      dl.onclick = async () =>
+        download(await pngWithProvenance(canvas, run), `solstice-${sunSlug(sun)}.png`, 'image/png');
       cap.appendChild(dl);
       fig.append(canvas, cap);
       out.appendChild(fig);
@@ -1282,6 +1322,7 @@ window.solsticeWeb = {
   runSolstice,
   status,
   store,
+  buildInfo: BUILD_INFO,
   get lastSimulation() {
     return lastSimulation;
   },

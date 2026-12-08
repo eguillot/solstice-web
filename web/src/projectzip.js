@@ -11,7 +11,7 @@ export const MANIFEST = 'solstice-web-project.json';
 export const MANIFEST_VERSION = 1;
 
 /** Zip bytes of a project ({ files, scene, receivers, active }) and its run options. */
-export async function projectToZip(project, options = {}, { date } = {}) {
+export async function projectToZip(project, options = {}, { date, savedWith } = {}) {
   if (Object.hasOwn(project.files, MANIFEST)) {
     throw new Error(`a project file is named ${MANIFEST}, which the zip needs for itself`);
   }
@@ -22,6 +22,8 @@ export async function projectToZip(project, options = {}, { date } = {}) {
     active: project.active,
     options,
   };
+  // The build that saved it (provenance.js); ignored when opening.
+  if (savedWith) manifest.savedWith = savedWith;
   const entries = Object.keys(project.files)
     .sort()
     .map((name) => ({ name, bytes: project.files[name] }));

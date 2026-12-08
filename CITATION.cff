@@ -1,0 +1,62 @@
+# Citation metadata (https://citation-file-format.github.io/). GitHub shows
+# it as "Cite this repository". Update version and date-released with each
+# release (CONTRIBUTING.md, "Releasing"). Cite Solstice itself too: see the
+# references below and the README, "Credits and references".
+cff-version: 1.2.0
+message: >-
+  If you use solstice-web, please cite it with the version and commit shown in
+  the app (top bar, export headers), and cite Solstice, the simulator it runs.
+title: solstice-web
+abstract: >-
+  Solstice, the Monte Carlo simulator of concentrated solar plants developed by
+  |Méso|Star> with PROMES-CNRS (UPR 8521), compiled to WebAssembly and run in
+  the browser, with a project editor, results tables, flux maps, radiative
+  paths and rendered images.
+type: software
+authors:
+  - given-names: Emmanuel
+    family-names: Guillot
+repository-code: https://github.com/eguillot/solstice-web
+license: GPL-3.0-or-later
+version: 0.2.0
+date-released: 2026-12-07
+keywords:
+  - concentrated solar power
+  - Monte Carlo
+  - ray tracing
+  - WebAssembly
+references:
+  - type: software
+    title: Solstice
+    authors:
+      - name: "|Méso|Star>"
+      - name: PROMES-CNRS (UPR 8521)
+    url: https://www.meso-star.com/solstice/solstice.html
+    version: 0.11.0
+  - type: article
+    title: >-
+      Validation of a Monte Carlo Integral Formulation Applied to Solar
+      Facility Simulations and Use of Sensitivities
+    authors:
+      - family-names: Caliot
+        given-names: C.
+      - family-names: Benoit
+        given-names: H.
+      - family-names: Guillot
+        given-names: E.
+      - family-names: Sans
+        given-names: J.-L.
+      - family-names: Ferrière
+        given-names: A.
+      - family-names: Flamant
+        given-names: G.
+      - family-names: Coustet
+        given-names: C.
+      - family-names: Piaud
+        given-names: B.
+    journal: Journal of Solar Energy Engineering
+    volume: 137
+    issue: 2
+    start: "021019"
+    year: 2015
+    doi: 10.1115/1.4029692
