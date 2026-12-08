@@ -135,7 +135,8 @@ SOLSTICE](https://www.labex-solstice.fr/solstice-software/) (Laboratory of
 Excellence, French *Investissements d'Avenir* programme managed by the
 Agence Nationale de la Recherche, ANR-10-LABX-22-01-SOLSTICE); since 2026 a
 new development effort is funded by ADEME. Copyright © 2016–2018 CNRS,
-© 2018–2021 |Méso|Star>; GPL v3 or later. solstice-web compiles that code
+© 2018–2026 |Méso|Star> (headers of the Solstice sources built here); GPL v3
+or later. solstice-web compiles that code
 unchanged and is not affiliated with either.
 
 Documentation of the engine, by |Méso|Star>:
