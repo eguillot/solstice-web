@@ -62,6 +62,9 @@ const receiverArgs = (receivers) => (receivers ? ['-R', receivers] : []);
 /**
  * The geometry of the first sun position as OBJ, one group per object: the
  * 3D view. `sun`: the sun arguments of every position (the first is used).
+ * `extra`: the Options, given by *Simulate*, whose geometry must match the
+ * simulated one; the geometry preview (example load, project restore) runs
+ * without them, so that invalid Options do not prevent showing the plant.
  */
 export function geometryArgs({ sun, extra = [], scene }) {
   return [
