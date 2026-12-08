@@ -59,8 +59,13 @@ Without GitHub: `git tag -a vX.Y.Z && git push origin vX.Y.Z`, and
 
 - English everywhere: code, comments, UI strings, docs, commits.
 - Prettier + ESLint (`npm run format`); `.editorconfig` for other files.
-- Shell scripts are POSIX `sh` (`set -eu`), checked with `shellcheck` when
-  available.
+  `npm run lint` also covers the Node.js scripts outside `web/`
+  (`tests/*.mjs`, `wasm/solstice-node.mjs`, root `eslint.config.js`).
+- Shell scripts are POSIX `sh` (`set -eu`), checked with `shellcheck`, in
+  CI too.
+- Dependabot proposes updates of the GitHub Actions (pinned by commit) and
+  of the npm packages, grouped, weekly. The WebAssembly sources are
+  upgraded by hand (`docs/WASM_BUILD.md`).
 - `web/tests/fixtures/` and `wasm/patches/` are byte-exact: never reformat.
 
 ## Tests
