@@ -525,9 +525,97 @@ table.data tr:hover td {
   aspect-ratio: 16 / 10;
   border-radius: 4px;
 }
+.map-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  line-height: 0;
+}
 .map-2d {
   max-width: 200px;
   max-height: 200px;
+}
+
+/* Flux map reader (mapreader.js). */
+.map-reader {
+  width: min(1100px, 96vw);
+  max-height: 94vh;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+.map-reader::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+.reader-head,
+.reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.reader-head .spacer {
+  flex: 1;
+}
+.reader-controls {
+  margin: 10px 0;
+  color: var(--muted);
+}
+.reader-controls label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.reader-controls input {
+  width: 8em;
+}
+.reader-body {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.reader-image {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 8px;
+}
+.reader-canvas {
+  max-width: 100%;
+  max-height: 62vh;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+.reader-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.reader-bar {
+  flex: 1;
+  width: 18px;
+  min-height: 120px;
+  border-radius: 2px;
+}
+.reader-readout {
+  margin: 8px 0 2px;
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+.reader-note,
+.reader-stats {
+  margin: 2px 0;
 }
 .map-card figcaption {
   display: flex;

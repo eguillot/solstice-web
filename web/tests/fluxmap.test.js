@@ -6,6 +6,9 @@ import { parseSimulation } from '../src/parsers.js';
 import {
   fieldSide,
   mapCells,
+  mapCylinder,
+  mapLayout,
+  mapPointAt,
   mapPlane,
   mapRange,
   mapStats,
@@ -15,7 +18,7 @@ import {
 
 const FIELD = 'Front_faces_Absorbed_flux';
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
-const closeVec = (a, b) => a.forEach((v, k) => close(v, b[k]));
+const closeVec = (a, b, eps) => a.forEach((v, k) => close(v, b[k], eps));
 
 /** A 2 m × 1 m rectangle split into two triangles, with given corners. */
 function rectangle(corners, values = [10, 1, 30, 2]) {
@@ -180,4 +183,196 @@ test('flux map totals: power of a map is its receiver total', () => {
   close(s.power, 40);
   close(s.mean, 20);
   assert.deepEqual([s.min, s.max], [10, 30]);
+});
+
+/**
+ * A cylinder (or an arc of one) as a map: `slices` around, `stacks` along
+ * the axis, from angle a0 to a1; normals outward (counter-clockwise seen
+ * from outside) unless `inward`. `frame(x, y, z)` places it.
+ */
+function cylinderMap({
+  radius = 2,
+  height = 4,
+  slices = 32,
+  stacks = 4,
+  a0 = 0,
+  a1 = 2 * Math.PI,
+  inward = false,
+  frame = (x, y, z) => [x + 1, y + 2, z + 10],
+} = {}) {
+  const closed = Math.abs(a1 - a0 - 2 * Math.PI) < 1e-9;
+  const columns = closed ? slices : slices + 1;
+  const points = [];
+  for (let j = 0; j <= stacks; j += 1) {
+    for (let i = 0; i < columns; i += 1) {
+      const a = a0 + ((a1 - a0) * i) / slices;
+      points.push(frame(radius * Math.cos(a), radius * Math.sin(a), (height * j) / stacks));
+    }
+  }
+  const polygons = [];
+  const id = (i, j) => j * columns + (i % columns);
+  for (let j = 0; j < stacks; j += 1) {
+    for (let i = 0; i < slices; i += 1) {
+      const quad = [id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)];
+      const tris = [
+        [quad[0], quad[1], quad[2]],
+        [quad[0], quad[2], quad[3]],
+      ];
+      for (const t of tris) polygons.push(inward ? [t[0], t[2], t[1]] : t);
+    }
+  }
+  const values = new Float64Array(polygons.length * 2);
+  polygons.forEach((_, c) => {
+    values[2 * c] = c;
+    values[2 * c + 1] = 1;
+  });
+  return {
+    title: 'tube',
+    points: new Float32Array(points.flat()),
+    polygons,
+    lines: [],
+    cellData: [{ name: FIELD, components: 2, table: 'default', values }],
+    lookupTables: {},
+  };
+}
+
+test('flux map layout: cylinders found and unwrapped', () => {
+  const tube = cylinderMap();
+  const cyl = mapCylinder(tube);
+  closeVec(cyl.axis, [0, 0, 1], 1e-6);
+  closeVec(cyl.center.slice(0, 2), [1, 2], 1e-5);
+  close(cyl.radius, 2, 1e-5);
+  const layout = mapLayout(tube);
+  assert.equal(layout.kind, 'cylinder');
+  assert.equal(layout.cylinder.outward, true);
+  const us = layout.corners.filter((_, i) => i % 2 === 0);
+  const vs = layout.corners.filter((_, i) => i % 2 === 1);
+  // Unwrapped: the arc length 2πR around the axis, the height along it.
+  close(Math.max(...us) - Math.min(...us), 2 * Math.PI * 2, 1e-4);
+  close(Math.max(...vs) - Math.min(...vs), 4, 1e-5);
+  // Every triangle keeps its area (no triangle stretched across the cut).
+  for (let t = 0; t < tube.polygons.length; t += 1) {
+    const k = layout.corners.subarray(t * 6, t * 6 + 6);
+    const area = Math.abs((k[2] - k[0]) * (k[5] - k[1]) - (k[3] - k[1]) * (k[4] - k[0])) / 2;
+    assert.ok(area < 0.2, `triangle ${t}: area ${area}`);
+  }
+
+  // A closed cylinder is cut opposite its flux: lit around angle 0 (+X),
+  // the lit triangles end up in the middle of the band, not at its edges.
+  const lit = Float64Array.from(tube.polygons, (ids) => {
+    const x = ids.slice(0, 3).reduce((acc, id) => acc + tube.points[3 * id] - 1, 0) / 3;
+    return x > 1.5 ? 1 : 0;
+  });
+  const cutLayout = mapLayout(tube, 'front', { weights: lit });
+  const cu = cutLayout.corners.filter((_, i) => i % 2 === 0);
+  const [lo, hi] = [Math.min(...cu), Math.max(...cu)];
+  tube.polygons.forEach((_, t) => {
+    if (!lit[t]) return;
+    for (let k = 0; k < 3; k += 1) {
+      const u = (cutLayout.corners[t * 6 + 2 * k] - lo) / (hi - lo);
+      assert.ok(u > 0.3 && u < 0.7, `lit triangle ${t} at ${u}`);
+    }
+  });
+
+  // The back side is seen from inside (mirrored); the winding does not matter.
+  const back = mapLayout(tube, 'back');
+  assert.equal(back.cylinder.outward, false);
+  assert.equal(mapLayout(cylinderMap({ inward: true })).cylinder.outward, true);
+  close(back.corners[0], -layout.corners[0], 1e-9);
+
+  // Half a cylinder, axis along X: an arc of length π R, not cut in the middle.
+  const arc = cylinderMap({
+    a0: 0,
+    a1: Math.PI,
+    slices: 16,
+    frame: (x, y, z) => [z, x, y],
+  });
+  const arcLayout = mapLayout(arc);
+  assert.equal(arcLayout.kind, 'cylinder');
+  closeVec(arcLayout.cylinder.axis, [1, 0, 0], 1e-6);
+  const au = arcLayout.corners.filter((_, i) => i % 2 === 0);
+  close(Math.max(...au) - Math.min(...au), 2 * Math.PI, 0.02);
+
+  // Not a cylinder: a planar map, and a folded one, keep their plane.
+  assert.equal(mapCylinder(flat), null);
+  assert.equal(mapLayout(flat).kind, 'plane');
+});
+
+test('flux map reader: what is under a pixel', () => {
+  // 2 m × 1 m at z = 5: 10 W/m² on [0,0]-[2,0]-[2,1], 30 W/m² on [0,0]-[2,1]-[0,1].
+  const image = rasterizeMap(flat, FIELD, { size: 200 });
+  assert.equal(image.layout.kind, 'plane');
+  assert.deepEqual(image.pixel, [0.01, 0.01]);
+  assert.equal(image.stretch, 1);
+  // Near the corner (2, 0): first triangle; near (0, 1): the second.
+  const a = mapPointAt(flat, FIELD, image, 190, 90);
+  assert.equal(a.cell, 0);
+  assert.equal(a.estimate, 10);
+  assert.equal(a.error, 1);
+  closeVec(a.position, [1.9, 0.1, 5], 1e-6);
+  const b = mapPointAt(flat, FIELD, image, 10, 10);
+  assert.equal(b.cell, 1);
+  closeVec(b.position, [0.1, 0.9, 5], 1e-6);
+  assert.equal(mapPointAt(flat, FIELD, image, -1, 10), null);
+  assert.equal(mapPointAt(flat, FIELD, image, 250, 10), null);
+
+  // On an unwrapped cylinder, the 3D point is on the surface.
+  const tube = cylinderMap();
+  const t = rasterizeMap(tube, FIELD, { size: 400 });
+  const p = mapPointAt(tube, FIELD, t, t.width / 3, t.height / 2);
+  assert.ok(p);
+  close(Math.hypot(p.position[0] - 1, p.position[1] - 2), 2, 0.01);
+  close(p.position[2], 10 + 4 * (1 - t.height / 2 / t.height), 0.02);
+
+  // A long map stretched across: at most 4 times longer than wide, and the
+  // pointer still finds the right 3D point.
+  const long = cylinderMap({ radius: 0.07, height: 12, slices: 16 });
+  const s = rasterizeMap(long, FIELD, { size: 400, maxAspect: 4 });
+  assert.equal(s.height, 400);
+  assert.equal(s.width, 100);
+  close(s.stretch, 12 / (2 * Math.PI * 0.07) / 4, 1e-3);
+  const q = mapPointAt(long, FIELD, s, 50, 100);
+  close(Math.hypot(q.position[0] - 1, q.position[1] - 2), 0.07, 1e-3);
+  close(q.position[2], 10 + 12 * 0.75, 0.05);
+});
+
+test('flux map sides: Solstice front side of a plane and of a cylinder', () => {
+  // A mirror sends the sun up onto the underside of a plane and of a
+  // horizontal cylinder (fixtures/front-sides/scene.yaml).
+  const text = readFileSync(new URL('fixtures/front-sides.txt', import.meta.url), 'utf8');
+  const [result] = parseSimulation(text);
+  const [flat, tube] = ['flat', 'tube'].map((n) => result.receivers.find((r) => r.name === n));
+  const mapOf = (n) => result.maps.find((m) => m.title === n);
+  // Plane: lit from below, on its back side; its triangles' normal points up,
+  // to its front side.
+  assert.equal(flat.front.incomingFlux.E, 0);
+  assert.ok(flat.back.incomingFlux.E > 0);
+  closeVec(mapPlane(mapOf('flat')).normal, [0, 0, 1], 1e-9);
+  // Cylinder: lit from outside, on its front side, although its triangles'
+  // normals point inside.
+  assert.ok(tube.front.incomingFlux.E > 0);
+  assert.equal(tube.back.incomingFlux.E, 0);
+  const map = mapOf('tube');
+  const cyl = mapCylinder(map);
+  let inward = 0;
+  let wall = 0;
+  for (const [t, ids] of map.polygons.entries()) {
+    if (!cyl.wall[t]) continue; // caps
+    wall += 1;
+    const [a, b, d] = ids.slice(0, 3).map((i) => [0, 1, 2].map((k) => map.points[3 * i + k]));
+    const n = [
+      (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
+      (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
+      (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]),
+    ];
+    const r = [0, 1, 2].map((k) => (a[k] + b[k] + d[k]) / 3 - cyl.center[k]);
+    if (n[0] * r[0] + n[1] * r[1] + n[2] * r[2] < 0) inward += 1;
+  }
+  assert.ok(wall > 0);
+  assert.equal(inward, wall);
+  assert.equal(mapLayout(map, 'front').cylinder.outward, true);
+  // The flux is under the tube: in the unwrapped front view (seen from
+  // outside), all of it on one side of the cut, as one band.
+  const image = rasterizeMap(map, 'Front_faces_Incoming_flux', { size: 64 });
+  assert.equal(image.layout.kind, 'cylinder');
 });

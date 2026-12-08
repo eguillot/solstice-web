@@ -36,7 +36,8 @@ import {
   sunSlug,
 } from './parsers.js';
 import { PlantViewer } from './viewer.js';
-import { colormapCss } from './colormap.js';
+import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
+import { openMapReader } from './mapreader.js';
 import { fieldSide, mapsToCsv } from './fluxmap.js';
 import {
   annotateLocalTimes,
@@ -1034,16 +1035,45 @@ function updateMapFields(result) {
   applyMap(result);
 }
 
+// Colour palette of the flux maps (3D view, legend, Results cards, reader,
+// PNG export), chosen in the reader; remembered in this browser.
+const PALETTE_KEY = 'solstice-web-palette';
+let palette = DEFAULT_PALETTE;
+try {
+  const stored = localStorage.getItem(PALETTE_KEY);
+  if (stored && Object.hasOwn(PALETTES, stored)) palette = stored;
+} catch {
+  /* private mode: default palette */
+}
+
 function applyMap(result) {
   const field = $('map-field').value;
-  const range = viewer.setReceiverMaps(result?.maps ?? [], field);
+  const range = viewer.setReceiverMaps(result?.maps ?? [], field, { palette });
   $('btn-map-png').onclick = () => saveMapsPng(result, field, range);
   $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
   renderMapCards($('res-maps'), result ?? { maps: [] }, {
     field,
     fields: [...$('map-field').options].map((o) => o.value).filter(Boolean),
     range,
+    palette,
     thumbnails: (maps, side) => viewer.thumbnails(maps, { side }),
+    onOpen: (map) =>
+      openMapReader({
+        map,
+        field,
+        commonRange: range,
+        palette,
+        realisations: result?.counts?.realisations,
+        onPalette: (name) => {
+          palette = name;
+          try {
+            localStorage.setItem(PALETTE_KEY, name);
+          } catch {
+            /* private mode: not remembered */
+          }
+          applyMap(result);
+        },
+      }),
     onField: (f) => {
       $('map-field').value = f;
       applyMap(result);
@@ -1056,7 +1086,7 @@ function applyMap(result) {
   const legend = $('legend');
   legend.hidden = !range;
   if (range) {
-    $('legend-bar').style.background = colormapCss();
+    $('legend-bar').style.background = colormapCss(16, palette);
     $('legend-min').textContent = `${range[0].toPrecision(3)} W/m²`;
     $('legend-max').textContent = `${range[1].toPrecision(3)} W/m²`;
   }
@@ -1080,7 +1110,7 @@ async function pngWithProvenance(canvas, run) {
 
 /** One PNG of every receiver map of the field, on the 3D view's colour scale. */
 async function saveMapsPng(result, field, range) {
-  const canvas = drawFluxMaps(result, field, range);
+  const canvas = drawFluxMaps(result, field, range, { palette });
   if (!canvas) return;
   const png = await pngWithProvenance(canvas, lastSimulation?.run);
   download(png, mapFileName(result, field, 'png'), 'image/png');

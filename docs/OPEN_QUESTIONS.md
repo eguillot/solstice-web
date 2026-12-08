@@ -114,6 +114,16 @@ the exact one comes from Solstice with the region declared as a receiver of
 its own. Triangles cut by a region's edge, counted by their fraction, are
 only approximately covered.
 
+### Q11 — Which side of a curved receiver is `Front`?
+
+For a plane it is the side of the triangles' counter-clockwise normal; for a
+cylinder it is the outside although the dumped wall triangles point inside
+(`docs/solstice-outputs.md`, fixture `front-sides.txt`). The flux map reader
+relies on both. Not checked: paraboloids, hyperboloids, hemispheres and STL
+meshes, which the reader shows projected on their mean plane from the side of
+the mean normal, so a map of such a receiver may be drawn from the wrong
+side (mirrored). A fixture per primitive, like `front-sides`, would settle it.
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?
