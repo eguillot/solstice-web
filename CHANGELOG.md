@@ -23,6 +23,16 @@ All notable changes to this project. Format:
   articles to cite. The *Solstice* and *Documentation* links of the top bar
   go to |Méso|Star>'s Solstice page and manual pages.
 
+### Changed
+
+- Runs over several sun positions group them adaptively (AUD-02): the first
+  position runs alone, then each invocation gets the positions that fit in
+  about 2 s at the measured time per position (32 invocations at most, as
+  before). Every invocation costs about 0.2 s, so short positions no longer
+  pay it 32 times: 32 positions of 10⁴ realisations take about 3 s instead of
+  10–16 s. Results are unchanged, byte for byte. The status shows which sun
+  positions an invocation computes.
+
 ### Fixed
 
 - The project is no longer lost silently above the storage quota (AUD-01).

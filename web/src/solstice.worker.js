@@ -24,6 +24,7 @@ function mkdirs(FS, filePath) {
 }
 
 self.onmessage = async ({ data }) => {
+  const received = performance.now();
   const { moduleUrl, files, args, outputs } = data;
   const post = (msg) => self.postMessage(msg);
   // 'start' until the module is instantiated (its memory allocated), then
@@ -33,6 +34,7 @@ self.onmessage = async ({ data }) => {
     const { default: createSolstice } = await import(/* @vite-ignore */ moduleUrl);
     let module = null;
     const started = performance.now();
+    let running = 0; // main() about to start: module, memory and threads ready
     await createSolstice({
       arguments: args,
       print: (line) => post({ type: 'stdout', line }),
@@ -40,6 +42,7 @@ self.onmessage = async ({ data }) => {
       preRun: [
         (Module) => {
           phase = 'run';
+          running = performance.now();
           module = Module;
           const { FS } = Module;
           FS.mkdir(WORKDIR);
@@ -60,7 +63,16 @@ self.onmessage = async ({ data }) => {
             /* not produced */
           }
         }
-        post({ type: 'exit', code, files: result, elapsed: performance.now() - started });
+        const now = performance.now();
+        post({
+          type: 'exit',
+          code,
+          files: result,
+          elapsed: now - started,
+          // Start-up (worker message to main(): import, compile, instantiate,
+          // thread pool) and run (main() to exit: scene, computation).
+          timings: { startup: running - received, run: now - running },
+        });
       },
       onAbort: (what) => post({ type: 'error', message: `Abort: ${what}`, phase }),
     });

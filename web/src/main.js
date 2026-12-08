@@ -1,6 +1,6 @@
 import './style.css';
 import { createEditor } from './editor.js';
-import { createProgress, progressLabel, sunInvocations } from './progress.js';
+import { createProgress, planInvocations, progressLabel } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import { runSolstice } from './runner.js';
@@ -841,16 +841,18 @@ async function solstice(label, args, outputs) {
  * Run solstice for every sun position of `sunArgs` (simulation, rendering),
  * the status bar showing the positions done, the elapsed time and the time
  * left. Solstice prints nothing within one computation, so the positions are
- * split into at most MAX_INVOCATIONS invocations of consecutive positions,
- * `makeArgs(groupArgs)` writing `output` with -o; their outputs, concatenated,
+ * split into invocations of consecutive positions sized from the measured
+ * time per position (planInvocations: the first alone, then about 2 s each,
+ * MAX_INVOCATIONS at most), `makeArgs(groupArgs)` writing `output` with -o;
+ * their outputs, concatenated,
  * are byte for byte those of a single invocation with every position (one
  * random generator per position in Solstice). With `joint`, a single
  * invocation (-G: the random state goes from one position to the next).
  * Returns the concatenated output text.
  */
 async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false } = {}) {
-  const runs = sunInvocations(sunArgs, joint ? 1 : undefined);
-  const total = runs.reduce((n, r) => n + r.count, 0);
+  const plan = planInvocations(sunArgs, { joint });
+  const { total } = plan;
   const progress = createProgress(total, performance.now());
   const showProgress = () => {
     const state = progress.state(performance.now());
@@ -865,10 +867,20 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
   const timer = setInterval(showProgress, 500);
   try {
     let text = '';
-    for (const [i, run] of runs.entries()) {
-      const step = runs.length > 1 ? ` (part ${i + 1}/${runs.length})` : '';
+    for (let run = plan.next(); run; run = plan.next()) {
+      const last = run.first + run.count;
+      const step =
+        total === 1
+          ? ''
+          : run.count === 1
+            ? ` (sun position ${last} of ${total})`
+            : ` (sun positions ${run.first + 1}–${last} of ${total})`;
+      const started = performance.now();
       const result = await solstice(`${label}${step}`, makeArgs(run.args), [output]);
       text += result.files[output] ?? '';
+      // The worker's run time, or the whole invocation without it (start-up
+      // included: smaller groups, the progress kept).
+      plan.record(run.count, result.timings?.run ?? performance.now() - started);
       progress.done(performance.now(), run.count);
       showProgress();
     }

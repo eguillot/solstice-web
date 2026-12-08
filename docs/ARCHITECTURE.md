@@ -72,17 +72,31 @@ invocation (ADR 0004). Cancelling a run is `worker.terminate()`.
 
 **Progress** (`progress.js`): Solstice prints nothing during a computation,
 one per sun direction (`-D`) or time (`-T`). The simulation and the rendering
-therefore split the sun positions into at most `MAX_INVOCATIONS` (32)
-invocations of consecutive positions, each writing its result with `-o`, and
-concatenate the outputs: byte for byte those of a single invocation (a fresh
-random generator per position, see [solstice-outputs.md](solstice-outputs.md);
-checked with `cmp` on 100 positions in 32 invocations). The status bar shows
-the positions done out of the total, the elapsed time and, after the first
-invocation, the time left. Each invocation costs a module start and a scene
-load (about half a second on the examples), so the overhead stays bounded
-whatever the number of positions (a year at hourly steps: 32 invocations of
-about 140 positions). Options with `-G` (random state carried from one
-position to the next) keep a single invocation, with the elapsed time only. The realisations are never split into chunks, which would change
+therefore split the sun positions into invocations of consecutive positions,
+each writing its result with `-o`, and concatenate the outputs: byte for byte
+those of a single invocation (a fresh random generator per position, see
+[solstice-outputs.md](solstice-outputs.md); checked with `cmp` on 100
+positions in 32 invocations, and on 10 positions in groups of 1, 4 and 5).
+The status bar shows the positions done out of the total, the elapsed time
+and, after the first invocation, the time left.
+
+Each invocation costs about 0.2 s whatever its size (production build,
+tower plant, 4 threads, `-n 1`): about 70 ms to create the worker, send the
+project and tear it down, 75 ms to import and instantiate the module and
+start its thread pool, 75 ms in `main()` to read the scene. The worker
+reports the start-up and the run time (`timings`; the run time includes the
+scene read). `planInvocations` therefore sizes the groups as the run goes
+(AUD-02): the first position runs alone, then each group gets as many
+positions as fit in `TARGET_INVOCATION_MS` (2 s) at the time per position
+measured so far, with `MAX_INVOCATIONS` (32) at most and no short last
+group. Once two groups of different sizes have run, the fixed part of the
+run time (the scene read) is taken out of that time per position. Without
+the worker's timings, the time measured around the invocation is used
+(start-up included: smaller groups). Short positions end up in a few invocations (32 positions
+of 10⁴ realisations: 3 invocations, about 3 s instead of 10–16 s), and long
+ones one by one, for a finer progress. Options with `-G` (random state
+carried from one position to the next) keep a single invocation, with the
+elapsed time only. The realisations are never split into chunks, which would change
 the random streams. The results are not read from stdout: Emscripten proxies
 each stdout line from the Solstice pthread to the worker's main thread,
 which made an 8 MB output 24 times slower than `-o` (36 s against 1.5 s).
@@ -95,8 +109,8 @@ invocation; the *Sun* selector owns the positions).
 | Button | Invocations |
 | --- | --- |
 | example load / project restore | `-D <first> -g format=obj:split=object -o geometry.obj` |
-| **Simulate** | geometry dump (as above), then `-t T -n N -D d -R rcv -o simulation.txt`, sun positions in at most 32 invocations (progress), then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
-| **Render** | `-t T -D d -r img=WxH:spp=S:rmode=M[:camera] -o render.ppm`, sun positions in at most 32 invocations (progress) |
+| **Simulate** | geometry dump (as above), then `-t T -n N -D d -R rcv -o simulation.txt`, sun positions grouped into invocations of about 2 s, 32 at most (progress), then, if *Paths* > 0, `-n P -p default -o paths.vtk` |
+| **Render** | `-t T -D d -r img=WxH:spp=S:rmode=M[:camera] -o render.ppm`, sun positions grouped as for *Simulate* (progress) |
 
 In the *Location & time* sun mode with a Solstice algorithm (`psa`, `meeus`),
 `-D …` is replaced by `-A algo -L lat,lon -T t1 -T t2 …` (only the first time
