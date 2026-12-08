@@ -599,7 +599,14 @@ try {
     await page.click('.file-tab.add');
   };
   const beforeNew = await projectFiles(page);
-  for (const bad of ['../x.yaml', 'a//b.yaml', 'tower-plant.yaml']) {
+  for (const bad of [
+    '../x.yaml',
+    'a//b.yaml',
+    'tower-plant.yaml',
+    'solstice-web-project.json',
+    'assets',
+    'tower-plant.yaml/x.yaml',
+  ]) {
     await newFile(bad);
     assert.match(await waitStatus(page, /New file refused/), /New file refused/, bad);
     assert.deepEqual(await projectFiles(page), beforeNew, bad);
@@ -613,7 +620,10 @@ try {
     [...Object.keys(beforeNew), 'notes/readme.txt'].sort(),
   );
   assert.deepEqual(afterNew['notes/readme.txt'], []);
-  console.log('ok new file: unsafe and existing names refused, path trimmed');
+  await newFile('Tower-Plant.yaml');
+  assert.match(await waitStatus(page, /only by case/), /New file Tower-Plant\.yaml: /);
+  assert.ok('Tower-Plant.yaml' in (await projectFiles(page)));
+  console.log('ok new file: unsafe, existing, manifest and clashing names refused, path trimmed');
 
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,

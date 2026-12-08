@@ -420,12 +420,14 @@ function refreshFileUi() {
   add.onclick = () => {
     const name = prompt('Name of the new file (relative path, e.g. receivers.yaml):');
     if (name === null) return;
-    // Same paths as share links and zips; an existing file is not emptied.
-    const { path, error } = newFilePath(name, project.files);
+    // Same paths as share links and zips; an existing file is not emptied,
+    // and a name that would break the zip or the worker's file system is refused.
+    const { path, error, warning } = newFilePath(name, project.files);
     if (error) {
       status(`New file refused: ${error}.`, 'error');
       return;
     }
+    if (warning) status(`New file ${path}: ${warning}.`, 'warning');
     project.files[path] = new Uint8Array(0);
     delete project.modified[path];
     project.active = path;

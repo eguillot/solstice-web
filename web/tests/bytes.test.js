@@ -36,6 +36,20 @@ test('paths: a new file name is checked like share links and zips', () => {
   }
   // An existing name would empty that file.
   assert.match(newFilePath('a.yaml', files).error, /already exists/);
+  // The zip manifest's name, and a file and a folder of the same name.
+  assert.match(newFilePath('solstice-web-project.json', files).error, /zip needs/);
+  assert.deepEqual(newFilePath('dir/solstice-web-project.json', files), {
+    path: 'dir/solstice-web-project.json',
+  });
+  const tree = { a: new Uint8Array(0), 'dir/b.yaml': new Uint8Array(0) };
+  assert.match(newFilePath('a/c.yaml', tree).error, /a\/c\.yaml and a cannot be both/);
+  assert.match(newFilePath('dir', tree).error, /dir and dir\/b\.yaml cannot be both/);
+  assert.deepEqual(newFilePath('dir/c.yaml', tree), { path: 'dir/c.yaml' });
+  assert.deepEqual(newFilePath('ab', tree), { path: 'ab' });
+  // Same name but for case: accepted, with a warning.
+  const scene = newFilePath('A.YAML', files);
+  assert.equal(scene.path, 'A.YAML');
+  assert.match(scene.warning, /differs from a\.yaml only by case/);
   // Prototype names are files like others.
   assert.deepEqual(newFilePath('__proto__', Object.create(null)), { path: '__proto__' });
   assert.equal(isSafePath('assets/mesh.stl'), true);
