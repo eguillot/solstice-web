@@ -29,33 +29,60 @@ export function folderClash(path, paths) {
 }
 
 /**
+ * A file and a folder of the same name in a whole set of paths (a zip, a
+ * share link): `[file, pathUnderIt]`, or null. Linear in the number of paths.
+ */
+export function firstFolderClash(paths) {
+  const under = new Map(); // folder -> a path under it
+  for (const path of paths) {
+    const parts = path.split('/');
+    for (let i = 1; i < parts.length; i += 1) {
+      const folder = parts.slice(0, i).join('/');
+      if (!under.has(folder)) under.set(folder, path);
+    }
+  }
+  for (const path of paths) if (under.has(path)) return [path, under.get(path)];
+  return null;
+}
+
+/**
+ * The rules for a path entering the project next to `files` (a new file, an
+ * imported one; a file of the same name is replaced): `{}` when accepted,
+ * `{ warning }` when accepted with one, `{ error }` when refused. Refused: an
+ * unsafe path, the zip manifest's name, and a file/folder clash. A name that
+ * differs from another one only by case gets a warning: it clashes only when
+ * a zip is extracted on a case-insensitive file system (Windows, macOS).
+ */
+export function checkPath(path, files) {
+  if (!isSafePath(path)) {
+    return { error: `invalid file path "${path}": use a relative path with "/" separators` };
+  }
+  if (path === MANIFEST) {
+    return { error: `${MANIFEST} is the name a project zip needs for itself` };
+  }
+  const others = Object.keys(files).filter((p) => p !== path);
+  const clash = folderClash(path, others);
+  if (clash) return { error: `${path} and ${clash} cannot be both a file and a folder` };
+  const lower = path.toLowerCase();
+  const sameCase = others.find((p) => p.toLowerCase() === lower);
+  if (sameCase) {
+    return {
+      warning: `${path} differs from ${sameCase} only by case: they clash when the project zip is extracted on Windows or macOS`,
+    };
+  }
+  return {};
+}
+
+/**
  * Check the name typed for a new file: `{ path, warning? }` (trimmed) when it
- * can be added to `files`, else `{ error }`. Refused: an unsafe path, an
- * existing name (creating it would empty that file), the zip manifest's name,
- * and a file/folder clash. A name that differs from an existing one only by
- * case is accepted with a warning: it clashes only when a zip is extracted
- * on a case-insensitive file system (Windows, macOS).
+ * can be added to `files`, else `{ error }`. Refused: an empty or existing
+ * name (creating it would empty that file), and what checkPath refuses.
  */
 export function newFilePath(name, files) {
   const path = String(name ?? '').trim();
   if (!path) return { error: 'empty file name' };
-  if (!isSafePath(path)) {
-    return { error: `invalid file path "${path}": use a relative path with "/" separators` };
-  }
-  if (Object.hasOwn(files, path)) return { error: `${path} already exists` };
-  if (path === MANIFEST) {
-    return { error: `${MANIFEST} is the name a project zip needs for itself` };
-  }
-  const paths = Object.keys(files);
-  const clash = folderClash(path, paths);
-  if (clash) return { error: `${path} and ${clash} cannot be both a file and a folder` };
-  const lower = path.toLowerCase();
-  const sameCase = paths.find((p) => p.toLowerCase() === lower);
-  if (sameCase) {
-    return {
-      path,
-      warning: `${path} differs from ${sameCase} only by case: they clash when the project zip is extracted on Windows or macOS`,
-    };
-  }
-  return { path };
+  if (isSafePath(path) && Object.hasOwn(files, path)) return { error: `${path} already exists` };
+  const { error, warning } = checkPath(path, files);
+  if (error) return { error };
+  return warning ? { path, warning } : { path };
 }

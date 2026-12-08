@@ -39,7 +39,8 @@ npm run format             # Prettier write + ESLint fix
 | `CITATION.cff` | citation metadata; version and date updated with each release |
 | `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
-| `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
+| `web/src/main.js` | composition root: UI wiring, run orchestration |
+| `web/src/project.js` | project state: files, scene and receivers roles, open file, import dates; every change to them (no DOM) |
 | `web/src/runplan.js` | command line of every invocation (geometry, simulation, paths, rendering), Options checks (no DOM) |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |

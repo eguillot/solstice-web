@@ -3,7 +3,17 @@ import { createEditor } from './editor.js';
 import { createProgress, planInvocations, progressLabel } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
-import { newFilePath } from './paths.js';
+import {
+  createFile,
+  editActiveFile,
+  emptyProject,
+  importFiles,
+  isText,
+  isTextName,
+  removeFile,
+  replaceProject,
+  yamlFiles,
+} from './project.js';
 import { runSolstice } from './runner.js';
 import {
   OUTPUTS,
@@ -91,25 +101,8 @@ $('env').innerHTML = isolated
 /* ------------------------------------------------------------------------ */
 /* Project: a set of files, one scene and one receivers file                */
 /* ------------------------------------------------------------------------ */
-const project = {
-  files: Object.create(null), // name -> Uint8Array (no prototype: any file name is safe)
-  scene: '',
-  receivers: '',
-  active: '',
-  // name -> last-modified time (ms) of a file imported from disk; none for a
-  // file created or edited in the app (input checksums, provenance.js).
-  modified: Object.create(null),
-};
-
-const isText = (bytes) => {
-  const n = Math.min(bytes.length, 4096);
-  for (let i = 0; i < n; i += 1) {
-    const c = bytes[i];
-    if (c === 0 || c < 9 || (c > 13 && c < 32)) return false;
-  }
-  return true;
-};
-const isTextName = (name) => /\.(ya?ml|txt|csv|dat|obj)$/i.test(name);
+// State and its changes: project.js; shown here, saved by storage.js.
+const project = emptyProject();
 
 const RUN_OPTIONS = [
   'sun-mode',
@@ -355,31 +348,22 @@ function saveProject() {
 async function restoreProject() {
   const saved = await store.load();
   if (!saved) return false;
-  project.files = Object.assign(Object.create(null), saved.files);
-  project.modified = Object.assign(Object.create(null), saved.modified);
-  Object.assign(project, {
-    scene: saved.scene,
-    receivers: saved.receivers,
-    active: saved.active,
-  });
+  replaceProject(project, saved);
   applyRunOptions(saved.options);
   return true;
 }
 
-function setFiles(files, scene, receivers) {
+/** Replace the project: { files, scene, receivers, active? } (replaceProject). */
+function setFiles(opened) {
   editor.forget();
-  project.files = Object.assign(Object.create(null), files);
-  project.modified = Object.create(null);
-  project.scene = scene;
-  project.receivers = receivers;
-  project.active = scene;
+  replaceProject(project, opened);
   refreshFileUi();
   saveProject();
 }
 
 function refreshFileUi() {
   const names = Object.keys(project.files).sort();
-  const yamls = names.filter((n) => /\.ya?ml$/i.test(n));
+  const yamls = yamlFiles(project);
 
   for (const [id, key, allowNone] of [
     ['scene-select', 'scene', false],
@@ -410,12 +394,8 @@ function refreshFileUi() {
     close.onclick = (event) => {
       event.stopPropagation();
       if (!confirm(`Remove ${name} from the project?`)) return;
-      delete project.files[name];
-      delete project.modified[name];
+      removeFile(project, name);
       editor.forget(name);
-      if (project.active === name) project.active = project.scene !== name ? project.scene : '';
-      if (project.scene === name) project.scene = '';
-      if (project.receivers === name) project.receivers = '';
       refreshFileUi();
       saveProject();
     };
@@ -431,15 +411,12 @@ function refreshFileUi() {
     if (name === null) return;
     // Same paths as share links and zips; an existing file is not emptied,
     // and a name that would break the zip or the worker's file system is refused.
-    const { path, error, warning } = newFilePath(name, project.files);
+    const { path, error, warning } = createFile(project, name);
     if (error) {
       status(`New file refused: ${error}.`, 'error');
       return;
     }
     if (warning) status(`New file ${path}: ${warning}.`, 'warning');
-    project.files[path] = new Uint8Array(0);
-    delete project.modified[path];
-    project.active = path;
     refreshFileUi();
     saveProject();
   };
@@ -463,9 +440,7 @@ function refreshFileUi() {
 }
 
 function editorChanged(text) {
-  if (!project.active) return;
-  project.files[project.active] = textEncoder.encode(text);
-  delete project.modified[project.active]; // edited here: date unknown
+  if (!editActiveFile(project, textEncoder.encode(text))) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
 }
@@ -505,21 +480,21 @@ async function openExample(ex) {
   $('sun').value = ex.sun;
   updateSunMode();
   $('realisations').value = String(ex.realisations);
-  setFiles(files, ex.scene, ex.receivers);
+  setFiles({ files, scene: ex.scene, receivers: ex.receivers });
   await runGeometryPreview();
 }
 
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
   enableAutosave();
-  setFiles(
-    {
+  setFiles({
+    files: {
       'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
       'receivers.yaml': textEncoder.encode(''),
     },
-    'scene.yaml',
-    'receivers.yaml',
-  );
+    scene: 'scene.yaml',
+    receivers: 'receivers.yaml',
+  });
 };
 
 /* Share links: the project compressed into the URL fragment (share.js). */
@@ -582,10 +557,7 @@ async function openSharedProject() {
     }
     enableAutosave();
     applyRunOptions(shared.options);
-    setFiles(shared.files, shared.scene, shared.receivers);
-    project.active = shared.active;
-    refreshFileUi();
-    saveProject();
+    setFiles(shared);
     status('Shared project opened.');
     return true;
   } catch (error) {
@@ -615,15 +587,20 @@ $('file-input').onchange = async (event) => {
     return;
   }
   enableAutosave();
-  for (const file of files) {
-    project.files[file.name] = new Uint8Array(await file.arrayBuffer());
-    project.modified[file.name] = file.lastModified;
-    if (!project.scene && /\.ya?ml$/i.test(file.name)) project.scene = file.name;
-    project.active = file.name;
-  }
+  const imported = await Promise.all(
+    files.map(async (file) => ({
+      name: file.name,
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      lastModified: file.lastModified,
+    })),
+  );
   event.target.value = '';
+  const { refused, warnings } = importFiles(project, imported);
   refreshFileUi();
   saveProject();
+  const list = (items) => items.map((r) => r.reason).join('; ');
+  if (refused.length) status(`Not imported: ${list(refused)}.`, 'error');
+  else if (warnings.length) status(`Imported. Warning: ${list(warnings)}.`, 'warning');
 };
 
 /** Open a project saved as a zip (or any zip of Solstice files), replacing the current one. */
@@ -638,10 +615,7 @@ async function openProjectZip(file) {
     }
     enableAutosave();
     if (opened.manifest) applyRunOptions(opened.options);
-    setFiles(opened.files, opened.scene, opened.receivers);
-    project.active = opened.active;
-    refreshFileUi();
-    saveProject();
+    setFiles(opened);
     const guessed = opened.manifest
       ? ''
       : ` No ${MANIFEST}: scene ${opened.scene || '(none)'} and receivers ${opened.receivers || '(none)'} guessed, run options unchanged.`;

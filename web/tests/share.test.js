@@ -60,6 +60,11 @@ test('share: malformed or hostile links are rejected', async () => {
   assert.throws(() => deserializeProject({ v: 99, files: {} }), /version/);
   assert.throws(() => deserializeProject({ v: 1, files: { '../x.yaml': { text: '' } } }), /path/);
   assert.throws(() => deserializeProject({ v: 1, files: { '/etc/x': { text: '' } } }), /path/);
+  // A file and a folder of the same name (#37).
+  assert.throws(
+    () => deserializeProject({ v: 1, files: { 'a/b.yaml': { text: '' }, a: { text: '' } } }),
+    /a and a\/b\.yaml cannot be both a file and a folder/,
+  );
   assert.throws(() => deserializeProject({ v: 1, files: { 'a.yaml': {} } }), /invalid file/);
   // Roles that name a missing file are dropped.
   const p = deserializeProject({ v: 1, scene: 'x.yaml', files: { 'a.yaml': { text: '' } } });
