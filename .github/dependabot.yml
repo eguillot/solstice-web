@@ -11,14 +11,18 @@ updates:
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
     commit-message:
       prefix: ci
   - package-ecosystem: npm
     directory: /web
     schedule:
       interval: weekly
+    # Minor and patch updates in one weekly PR; a major update (ESLint,
+    # Vite, Playwright…) gets its own PR, so it cannot hold the others back.
     groups:
       web:
         patterns: ['*']
+        update-types: [minor, patch]
     commit-message:
       prefix: build

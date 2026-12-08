@@ -26,7 +26,8 @@ jobs:
           fetch-depth: 0
 
       - name: Check the shell scripts
-        run: shellcheck wasm/build.sh tests/reference.sh scripts/release-notes.sh web/tests/make-fixtures.sh
+        # Every tracked shell script (they all end in .sh).
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
 
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake

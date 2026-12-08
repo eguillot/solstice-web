@@ -3,4 +3,4 @@
 // in web/, with web's ESLint and settings (web/eslint.config.js).
 import { nodeScripts } from './web/eslint.config.js';
 
-export default nodeScripts(['tests/*.mjs', 'wasm/*.mjs']);
+export default nodeScripts(['eslint.config.js', 'tests/*.mjs', 'wasm/*.mjs']);
