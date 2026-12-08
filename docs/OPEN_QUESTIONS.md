@@ -91,6 +91,29 @@ To find out on a real device: open the site, run the tower plant example. If
 it fails, a lower `MAXIMUM_MEMORY` (2 GB, 1 GB) for a mobile variant of the
 build is the next thing to try (an explicit build change, `docs/WASM_BUILD.md`).
 
+### Q10 — Uncertainty of a flux map sum when a path can cross the map twice
+
+Solstice gives each triangle of a receiver map an estimate E_i and its
+standard error SE_i. The estimates are correlated (the same realisations
+feed every triangle), so the quadratic sum of the errors is wrong for a sum
+of triangles. When a realisation crosses the receiver at most once, it
+deposits its weight on one triangle only, the contributions are mutually
+exclusive, and with P_i = E_i A_i, s_i = SE_i A_i and N realisations:
+
+    SE(Σ P_i)² = Σ s_i² + (Σ P_i² − (Σ P_i)²) / N
+
+Checked on `fixtures/simulation.txt` (N = 500): 345.300 W from the 5 000
+triangles, Solstice's receiver total 345.301 W (the quadratic sum gives
+636.6 W). `mapStats()` uses it for the map power, and the region of interest
+can for whole triangles.
+
+Open: a cavity, or a receiver that light comes back to, lets a path cross
+the map twice, which adds positive covariances the per-triangle outputs do
+not show. The app marks the error as approximate (≈) for curved receivers;
+the exact one comes from Solstice with the region declared as a receiver of
+its own. Triangles cut by a region's edge, counted by their fraction, are
+only approximately covered.
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?

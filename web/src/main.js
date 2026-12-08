@@ -37,7 +37,7 @@ import {
 } from './parsers.js';
 import { PlantViewer } from './viewer.js';
 import { colormapCss } from './colormap.js';
-import { mapsToCsv } from './fluxmap.js';
+import { fieldSide, mapsToCsv } from './fluxmap.js';
 import {
   annotateLocalTimes,
   annotateSpaBlocks,
@@ -75,7 +75,7 @@ import {
   versionLabel,
   withCsvHeader,
 } from './provenance.js';
-import { renderResults } from './results.js';
+import { renderMapCards, renderResults } from './results.js';
 import {
   createProjectStore,
   indexedDbBackend,
@@ -1039,6 +1039,20 @@ function applyMap(result) {
   const range = viewer.setReceiverMaps(result?.maps ?? [], field);
   $('btn-map-png').onclick = () => saveMapsPng(result, field, range);
   $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
+  renderMapCards($('res-maps'), result ?? { maps: [] }, {
+    field,
+    fields: [...$('map-field').options].map((o) => o.value).filter(Boolean),
+    range,
+    thumbnails: (maps, side) => viewer.thumbnails(maps, { side }),
+    onField: (f) => {
+      $('map-field').value = f;
+      applyMap(result);
+    },
+    onFocus: (map) => {
+      showTab('view');
+      viewer.focusMap(map, fieldSide(field));
+    },
+  });
   const legend = $('legend');
   legend.hidden = !range;
   if (range) {
