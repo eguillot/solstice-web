@@ -37,6 +37,12 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- Every source of the WebAssembly build is pinned by its full commit id
+  instead of a tag, and the emsdk repository by commit (AUD-05); the build
+  refuses a tag or a short id. The revisions are the ones built so far
+  (each tag checked against its commit), so the module is unchanged. The
+  build writes them to `SOURCES` next to `solstice.wasm`. The README and
+  `WASM_BUILD.md` say that the engine is the jdpipe line of Solstice 0.11.
 - Runs over several sun positions group them adaptively (AUD-02): the first
   position runs alone, then each invocation gets the positions that fit in
   about 2 s at the measured time per position (32 invocations at most, as

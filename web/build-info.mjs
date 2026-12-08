@@ -35,7 +35,8 @@ export function buildInfo({ date = new Date() } = {}) {
   const describe = git('describe', '--tags', '--long', '--match', `v${app}`);
   const since = describe?.match(/-(\d+)-g[0-9a-f]+$/)?.[1];
   const buildSh = read('wasm/build.sh') ?? '';
-  const solsticeCommit = buildSh.match(/^fetch solstice\s+\S+\s+([0-9a-f]{40})\s*$/m)?.[1] ?? null;
+  const solsticeCommit =
+    buildSh.match(/^fetch solstice\s+\S+\s+([0-9a-f]{40})(?:\s+\S+)?\s*$/m)?.[1] ?? null;
   const emsdk =
     read('web/public/solstice/EMSDK_VERSION')?.trim() ||
     buildSh.match(/^EMSDK_VERSION=(\S+)$/m)?.[1] ||

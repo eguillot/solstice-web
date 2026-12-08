@@ -25,20 +25,38 @@ The revisions mirror the native release build of
 `solstice-build/Dockerfile-resolute`: Star-Build `583cb3f` with the *jdpipe*
 forks of solstice, solstice-anim, solstice-solver and libyaml.
 
+Every source is pinned by its full commit id in `build.sh` (AUD-05): a tag
+can be moved upstream, a commit id is the hash of the tree it names, so it
+also serves as a checksum. The table gives the short commit and, in
+parentheses, the tag it was taken from. The emsdk repository is pinned too
+(`EMSDK_COMMIT`), as its HEAD decides what `emsdk install 7.0.3` fetches.
+`build.sh` writes the revisions it built from to `SOURCES`, next to
+`solstice.wasm` (`<dir> <url> <commit> [<tag>]`, then emsdk).
+
+**The jdpipe line of Solstice.** The engine is built from
+`gitlab.com/jdpipe/solstice` `f5ee7a7`, which is Solstice 0.11 (the
+`meso-star/solstice` tag `0.11`) plus six commits: target-aligned tracking,
+the elliptic paraboloid and the generic quadric `z = f(x, y)` (`quadricxy`)
+shapes, and their documentation. A scene written for Solstice 0.11 runs
+unchanged; scenes that use those three additions do not run with
+`meso-star` 0.11. It is the line of the native release build above; moving
+to `meso-star/solstice` would drop those features; that review is left
+to the maintenance items of the audit roadmap (AUD-08).
+
 | Directory | Source | Revision | Build | Notes |
 | --- | --- | --- | --- | --- |
-| `rsys` | gitlab.com/vaplv/rsys | `0.15` | POSIX make | |
-| `random123` | gitlab.com/meso-star/random123 | `v1.14.0` | headers | patch: accept `__wasm__` |
-| `star-sp` | gitlab.com/meso-star/star-sp | `0.15` | POSIX make, C++ | `AES_CFLAGS=` (no AES-NI); patch: URNG types |
-| `embree` | github.com/embree/embree | `v4.4.0` | CMake | see below; patch: libc++ includes |
-| `star-3d` | gitlab.com/meso-star/star-3d | `0.10.1` | POSIX make | symbol renames |
-| `star-3dut` | gitlab.com/meso-star/star-3dut | `0.4` | POSIX make | symbol rename |
-| `star-stl` | gitlab.com/meso-star/star-stl | `0.7` | POSIX make | |
-| `clipper2` | github.com/AngusJohnson/Clipper2 | `Clipper2_1.1.1` | CMake, static | Star-Build fixes + `<iterator>` |
-| `polygon` | gitlab.com/vaplv/polygon | `0.2` | POSIX make | |
-| `star-cpr` | gitlab.com/meso-star/star-cpr | `0.5` | POSIX make, C++ | |
-| `star-sf` | gitlab.com/meso-star/star-sf | `0.10` | POSIX make | scalar code path (no rsimd) |
-| `star-cem` | gitlab.com/meso-star/star-cem | `0.1` | POSIX make | |
+| `rsys` | gitlab.com/vaplv/rsys | `fd5bc05` (`0.15`) | POSIX make | |
+| `random123` | gitlab.com/meso-star/random123 | `726a093` (`v1.14.0`) | headers | patch: accept `__wasm__` |
+| `star-sp` | gitlab.com/meso-star/star-sp | `1137cd5` (`0.15`) | POSIX make, C++ | `AES_CFLAGS=` (no AES-NI); patch: URNG types |
+| `embree` | github.com/embree/embree | `ff93817` (`v4.4.0`) | CMake | see below; patch: libc++ includes |
+| `star-3d` | gitlab.com/meso-star/star-3d | `4ded594` (`0.10.1`) | POSIX make | symbol renames |
+| `star-3dut` | gitlab.com/meso-star/star-3dut | `3e2a892` (`0.4`) | POSIX make | symbol rename |
+| `star-stl` | gitlab.com/meso-star/star-stl | `f975c37` (`0.7`) | POSIX make | |
+| `clipper2` | github.com/AngusJohnson/Clipper2 | `49b97f7` (`Clipper2_1.1.1`) | CMake, static | Star-Build fixes + `<iterator>` |
+| `polygon` | gitlab.com/vaplv/polygon | `43c254b` (`0.2`) | POSIX make | |
+| `star-cpr` | gitlab.com/meso-star/star-cpr | `08bc3ab` (`0.5`) | POSIX make, C++ | |
+| `star-sf` | gitlab.com/meso-star/star-sf | `26b7724` (`0.10`) | POSIX make | scalar code path (no rsimd) |
+| `star-cem` | gitlab.com/meso-star/star-cem | `4063e99` (`0.1`) | POSIX make | |
 | `ssol` | gitlab.com/jdpipe/solstice-solver | `24639a4` | POSIX make, OpenMP | `-Dinline=__inline`, symbol renames |
 | `sanim` | gitlab.com/jdpipe/solstice-anim | `78ac19f` | POSIX make | |
 | `solstice` | gitlab.com/jdpipe/solstice | `f5ee7a7` | POSIX make, OpenMP | objects only, linked by `build.sh` |
@@ -132,7 +150,9 @@ rebuild with a new patch.
 
 ## Upgrading Solstice or a dependency
 
-1. Change the revision in the `fetch` line of `build.sh` (tag or full commit).
+1. Change the commit in the `fetch` line of `build.sh` (full 40-character id;
+   the tag it comes from, if any, as the last field). `build.sh` refuses a
+   tag or a short id.
 2. Run `./wasm/build.sh`; the tree is re-fetched because `.fetched` differs.
    If a patch no longer applies, update or drop it.
 3. Run `./tests/reference.sh` and `cd web && npm run test:e2e`.

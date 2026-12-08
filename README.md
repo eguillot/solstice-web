@@ -6,6 +6,9 @@ laboratory of the CNRS (UPR 8521), **compiled to WebAssembly and running
 entirely in the browser**: no compute server, nothing to install. The engine is
 the actual C code of Solstice and of its Star-Engine stack (Embree, Star-3D,
 Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
+The engine is the *jdpipe* line of Solstice 0.11: version 0.11 plus
+target-aligned tracking and two shapes (elliptic paraboloid, `quadricxy`),
+every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
 
 ![3D view: tower plant, radiative paths and receiver flux map](docs/images/screenshot-view.png)
 
