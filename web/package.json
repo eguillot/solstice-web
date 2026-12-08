@@ -11,8 +11,8 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "lint": "eslint . && prettier --check .",
-    "format": "prettier --write . && eslint --fix ."
+    "lint": "eslint . && eslint -c ../eslint.config.js ../tests/*.mjs ../wasm/solstice-node.mjs && prettier --check . ../eslint.config.js ../tests/*.mjs ../wasm/solstice-node.mjs",
+    "format": "prettier --write . ../eslint.config.js ../tests/*.mjs ../wasm/solstice-node.mjs && eslint --fix . && eslint -c ../eslint.config.js --fix ../tests/*.mjs ../wasm/solstice-node.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

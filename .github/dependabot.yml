@@ -1,0 +1,24 @@
+# Update proposals (AUD-06), one grouped PR per ecosystem and week. Actions
+# are pinned by commit with the version as a comment; Dependabot updates both.
+# The WebAssembly sources and emsdk (wasm/build.sh) are pinned by hand: an
+# upgrade goes through the reference tests (docs/WASM_BUILD.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      web:
+        patterns: ['*']
+    commit-message:
+      prefix: build
