@@ -104,7 +104,13 @@ In *Options*, `-o` is refused (the app names the output files itself), and
 so are sun options (`-D`, `-L`, `-T`, `-A`: they would be repeated in every
 invocation; the *Sun* selector owns the positions).
 
-## Run sequences (main.js)
+## Run sequences (main.js, runplan.js)
+
+`runplan.js` (pure, unit tested) builds every command line from the values
+of the inputs: `geometryArgs`, `simulationArgs`, `pathsArgs`, `renderArgs`,
+the Options checks (`checkedOptions`: no `-o`, no sun option) and `-G`
+(`isJoint`). `main.js` reads the inputs, runs the invocations and shows
+their outputs (AUD-04).
 
 | Button | Invocations |
 | --- | --- |
