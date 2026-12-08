@@ -84,6 +84,9 @@ npm run format             # Prettier write + ESLint fix
 8. Coordinates are Solstice's: right-handed, **Z up**, azimuth 0° = +X,
    counter-clockwise.
 9. Everything is written in **English**: code, comments, UI, docs, commits.
+   Text the app writes is **UTF-8** (exports, sidecars, manifests, zip
+   names with the UTF-8 flag, PNG `iTXt` chunks); Latin-1 or ASCII only
+   where a format requires it (PNG chunk keywords).
 10. Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`,
     `chore:`, `refactor:`). Tick the matching box in `docs/ROADMAP.md` when a
     feature lands.

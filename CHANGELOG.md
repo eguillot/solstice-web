@@ -27,7 +27,9 @@ All notable changes to this project. Format:
   (`solstice-web 0.2.0+11 (b103f23) · Solstice 0.11.0`, details on hover).
   CSV exports start with `# ` lines giving the build (version, commit,
   Solstice commit, emsdk), the date, the thread count and every command
-  line of the run; PNG exports carry the same in text chunks; the raw output
+  line of the run, and, with the *Input checksums* option (off by default),
+  the SHA-256 and import date of every project file; PNG exports carry the
+  same in UTF-8 `iTXt` chunks; the raw output
   stays Solstice's, with a *Provenance* sidecar; the project zip manifest
   records the build that saved it (`savedWith`).
 - `CITATION.cff`: *Cite this repository* on GitHub, with Solstice and its

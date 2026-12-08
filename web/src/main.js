@@ -46,6 +46,7 @@ import {
 import {
   BUILD_INFO,
   buildEntries,
+  inputChecksums,
   manifestProvenance,
   pngProvenance,
   pngWithText,
@@ -85,6 +86,9 @@ const project = {
   scene: '',
   receivers: '',
   active: '',
+  // name -> last-modified time (ms) of a file imported from disk; none for a
+  // file created or edited in the app (input checksums, provenance.js).
+  modified: Object.create(null),
 };
 
 const isText = (bytes) => {
@@ -109,6 +113,7 @@ const RUN_OPTIONS = [
   'realisations',
   'paths',
   'extra',
+  'input-hashes',
 ];
 const runOptions = () => ({
   ...Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value])),
@@ -341,6 +346,7 @@ async function restoreProject() {
   const saved = await store.load();
   if (!saved) return false;
   project.files = Object.assign(Object.create(null), saved.files);
+  project.modified = Object.assign(Object.create(null), saved.modified);
   Object.assign(project, {
     scene: saved.scene,
     receivers: saved.receivers,
@@ -353,6 +359,7 @@ async function restoreProject() {
 function setFiles(files, scene, receivers) {
   editor.forget();
   project.files = Object.assign(Object.create(null), files);
+  project.modified = Object.create(null);
   project.scene = scene;
   project.receivers = receivers;
   project.active = scene;
@@ -394,6 +401,7 @@ function refreshFileUi() {
       event.stopPropagation();
       if (!confirm(`Remove ${name} from the project?`)) return;
       delete project.files[name];
+      delete project.modified[name];
       editor.forget(name);
       if (project.active === name) project.active = project.scene !== name ? project.scene : '';
       if (project.scene === name) project.scene = '';
@@ -412,6 +420,7 @@ function refreshFileUi() {
     const name = prompt('Name of the new file (relative path, e.g. receivers.yaml):');
     if (!name) return;
     project.files[name] = new Uint8Array(0);
+    delete project.modified[name];
     project.active = name;
     refreshFileUi();
     saveProject();
@@ -438,6 +447,7 @@ function refreshFileUi() {
 function editorChanged(text) {
   if (!project.active) return;
   project.files[project.active] = textEncoder.encode(text);
+  delete project.modified[project.active]; // edited here: date unknown
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
 }
@@ -589,6 +599,7 @@ $('file-input').onchange = async (event) => {
   enableAutosave();
   for (const file of files) {
     project.files[file.name] = new Uint8Array(await file.arrayBuffer());
+    project.modified[file.name] = file.lastModified;
     if (!project.scene && /\.ya?ml$/i.test(file.name)) project.scene = file.name;
     project.active = file.name;
   }
@@ -798,6 +809,12 @@ function extraArgs() {
   return out;
 }
 
+/** SHA-256 of the project files as the run starts, when the option asks for it. */
+async function runInputs() {
+  if (!$('input-hashes').value) return undefined;
+  return inputChecksums(project.files, project.modified);
+}
+
 // Located errors and command lines of the current action (startAction() at
 // each user action); the command lines go into the provenance of its results.
 let actionErrors = [];
@@ -971,6 +988,7 @@ $('btn-run').onclick = async () => {
     const threads = ['-t', String(Math.max(1, Number($('threads').value) || 1))];
     const receivers = project.receivers ? ['-R', project.receivers] : [];
     const extra = runExtraArgs();
+    const inputs = await runInputs();
 
     const geo = await solstice(
       'Geometry',
@@ -1012,7 +1030,7 @@ $('btn-run').onclick = async () => {
     const results = parseSimulation(text);
     const sunNote = annotate(results, sun);
     // The paths invocation, after this, joins the same command list.
-    const run = { commands: actionCommands, date: new Date() };
+    const run = { commands: actionCommands, date: new Date(), inputs };
     lastSimulation = { text, results, elapsed: performance.now() - t0, run };
     showResults(0);
 
@@ -1204,6 +1222,7 @@ $('btn-render').onclick = async () => {
   setBusy(true);
   try {
     const sun = readSun();
+    const inputs = await runInputs();
     const dirs = sun.args;
     const size = $('img-size').value.trim();
     if (!/^\d+x\d+$/.test(size)) throw new Error('Invalid image size (e.g. 800x600).');
@@ -1235,7 +1254,7 @@ $('btn-render').onclick = async () => {
       { joint: extra.some((a) => /^-G/.test(a)) },
     );
     const images = parseRendering(ppm);
-    const run = { commands: actionCommands, date: new Date() };
+    const run = { commands: actionCommands, date: new Date(), inputs };
     const sunNote = annotate(images, sun);
     const out = $('render-output');
     out.innerHTML = '';

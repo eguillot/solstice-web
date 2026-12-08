@@ -220,6 +220,15 @@
             Paths
             <input id="paths" type="number" min="0" step="1" value="100" />
           </label>
+          <label
+            title="Add a SHA-256 of every project file, with its date when imported, to the provenance of results (export headers)"
+          >
+            Input checksums
+            <select id="input-hashes">
+              <option value="">Off</option>
+              <option value="sha256">SHA-256</option>
+            </select>
+          </label>
           <label class="grow" title='Extra solstice options, e.g. "-I 950"'>
             Options
             <input id="extra" placeholder="-I 950" />

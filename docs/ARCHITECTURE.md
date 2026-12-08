@@ -164,18 +164,26 @@ the Solstice commit and emsdk version pinned in `wasm/build.sh` (plus the
 Solstice version of the fetched sources, `config.mk`); `vite.config.js`
 injects them as `__BUILD_INFO__`. `provenance.js` (pure, unit tested) turns
 them, with the command lines of a run (every invocation of the action, each
-with its `-t`) and its date, into:
+with its `-t`) and its date, and optionally the SHA-256 of every project
+file, into:
 
 - the top bar label, `solstice-web 0.2.0+11 (b103f23) · Solstice 0.11.0`
-  (`+11`: commits after the tag `v0.2.0`; `-dirty`: uncommitted changes),
+  (`+11`: commits after the tag `v0.2.0`; `+?`: tag not found, e.g. a
+  shallow clone, so maybe not the release; `-dirty`: uncommitted changes),
   the rest in its tooltip;
 - `# key: value` header lines of the CSV exports (flux maps, results);
-- PNG `tEXt` chunks (`Software`, `Comment`) of the flux map and rendering
-  images, pixels unchanged;
+- PNG `iTXt` chunks (`Software`, `Comment`; UTF-8, uncompressed) of the
+  flux map and rendering images, pixels unchanged;
 - `simulation-provenance.txt`, the sidecar of the raw output, which stays
   byte for byte Solstice's (`solpp` and other tools read it);
 - `savedWith` in the project zip manifest (app, commit, Solstice, emsdk;
   ignored when opening).
+
+*Input checksums* (run option, off by default) adds one
+`input: <sha256>  <path>  modified <date>` entry per project file, hashed
+with Web Crypto when the run starts. The date is the file's `lastModified`
+at import, kept with the project; it is `unknown` for files bundled,
+created or edited in the app.
 
 The thread count is part of it because Solstice results depend on it
 ([OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) Q6).
