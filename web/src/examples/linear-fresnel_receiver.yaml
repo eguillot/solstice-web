@@ -1,0 +1,9 @@
+# Receivers of linear-fresnel.yaml, written by LFR_hera.c (LABEX SOLSTICE
+# tutorial, (C) CNRS 2018, GPL v3+): the absorber tube of each module, flux maps.
+########################################
+# Receivers
+########################################
+- {name: LFR_0_0.lfr_hera, side: FRONT_AND_BACK, per_primitive: INCOMING_AND_ABSORBED}
+- {name: LFR_0_1.lfr_hera, side: FRONT_AND_BACK, per_primitive: INCOMING_AND_ABSORBED}
+- {name: LFR_0_2.lfr_hera, side: FRONT_AND_BACK, per_primitive: INCOMING_AND_ABSORBED}
+- {name: LFR_0_3.lfr_hera, side: FRONT_AND_BACK, per_primitive: INCOMING_AND_ABSORBED}

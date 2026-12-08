@@ -1,0 +1,3 @@
+# Keep the bytes of third-party files as published (no line-ending
+# conversion): STL meshes (the LABEX MICROSOL-R ones use CRLF).
+*.stl -text

@@ -13,6 +13,29 @@ const MATERIAL_COLORS = {
   default: 0xb0b0b0,
 };
 
+/**
+ * The vertices a group of triangles uses, and its faces re-indexed on them.
+ * `remap` (one entry per vertex of `vertices`, all -1) is restored on return.
+ */
+function compactGroup(vertices, faces, remap) {
+  const used = [];
+  const index = new Uint32Array(faces.length);
+  for (let k = 0; k < faces.length; k += 1) {
+    const v = faces[k];
+    if (remap[v] < 0) {
+      remap[v] = used.length;
+      used.push(v);
+    }
+    index[k] = remap[v];
+  }
+  const positions = new Float32Array(used.length * 3);
+  used.forEach((v, i) => {
+    positions.set(vertices.subarray(v * 3, v * 3 + 3), i * 3);
+    remap[v] = -1;
+  });
+  return { positions, index: used.length <= 65536 ? Uint16Array.from(index) : index };
+}
+
 export class PlantViewer {
   constructor(container) {
     this.container = container;
@@ -82,11 +105,16 @@ export class PlantViewer {
   /** Display the meshes of parseObj(). */
   setGeometry(mesh, { fit = true } = {}) {
     PlantViewer.clear(this.geometryGroup);
-    const positions = mesh.vertices;
+    // The OBJ holds one vertex array for all groups: give each group only the
+    // vertices it uses. Sharing the whole array made every group compute
+    // normals over, and upload, all the vertices (gigabytes for a field of a
+    // few hundred heliostats).
+    const remap = new Int32Array(mesh.vertices.length / 3).fill(-1);
     for (const g of mesh.groups) {
+      const { positions, index } = compactGroup(mesh.vertices, g.faces, remap);
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      geometry.setIndex(g.faces);
+      geometry.setIndex(new THREE.BufferAttribute(index, 1));
       geometry.computeVertexNormals();
       const isVirtual = g.material === 'virtual';
       const material = new THREE.MeshStandardMaterial({

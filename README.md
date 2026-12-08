@@ -1,7 +1,8 @@
 # Solstice Web
 
-[Solstice](https://gitlab.com/meso-star/solstice), the Monte Carlo simulator of
-concentrated solar plants by |Méso|Star>, **compiled to WebAssembly and running
+[Solstice](https://www.meso-star.com/solstice/solstice.html), the Monte Carlo
+simulator of concentrated solar plants developed by |Méso|Star> with the PROMES
+laboratory of the CNRS (UPR 8521), **compiled to WebAssembly and running
 entirely in the browser**: no compute server, nothing to install. The engine is
 the actual C code of Solstice and of its Star-Engine stack (Embree, Star-3D,
 Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
@@ -37,9 +38,12 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
 
-Three examples are bundled: a small tower plant with a flux map, the heliostat
-field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui)
-and the Solstice *beam down* reference case.
+Six examples are bundled: a small tower plant with a flux map, the heliostat
+field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui),
+the Solstice *beam down* reference case, and three tutorials of the
+[LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/)
+(PROMES-CNRS): the MICROSOL-R parabolic troughs, a linear Fresnel system with
+secondary concentrators, and 393 heliostats around a solar tower.
 
 ## Performance
 
@@ -122,10 +126,65 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) and
 relative path; the editor checks YAML syntax only, Solstice checks the rest
 at each run (its errors are then marked on their lines).
 
+## Credits and references
+
+**Solstice** is developed by [|Méso|Star>](https://www.meso-star.com) in
+collaboration with the PROMES laboratory of the CNRS (*Procédés, Matériaux et
+Énergie Solaire*, UPR 8521), whose research needs defined its capabilities.
+Its initial development was funded by the [LABEX
+SOLSTICE](https://www.labex-solstice.fr/solstice-software/) (Laboratory of
+Excellence, French *Investissements d'Avenir* programme managed by the
+Agence Nationale de la Recherche, ANR-10-LABX-22-01-SOLSTICE); since 2026 a
+new development effort is funded by ADEME. Copyright © 2016–2018 CNRS,
+© 2018–2026 |Méso|Star> (headers of the Solstice sources built here); GPL v3
+or later. solstice-web compiles that code
+unchanged and is not affiliated with either.
+
+Documentation of the engine, by |Méso|Star>:
+
+- [Solstice home page](https://www.meso-star.com/solstice/solstice.html) and
+  its [source repository](https://www.meso-star.com/git/solstice);
+- manual pages: [solstice(1)](https://www.meso-star.com/solstice/man/man1/solstice.1.html),
+  [solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstice-input.5.html),
+  [solstice-output(5)](https://www.meso-star.com/solstice/man/man5/solstice-output.5.html),
+  [solstice-receiver(5)](https://www.meso-star.com/solstice/man/man5/solstice-receiver.5.html);
+- the [Absolute Beginner's Guide](https://www.meso-star.com/solstice/downloads/Solstice-ABG.pdf)
+  (Solstice 0.11) and the post-processing tools `solpp`, `solmaps`,
+  `solpaths`, `solppraw` ([resources](https://www.meso-star.com/solstice/solstice-resources.html)).
+
+Tutorials of the [LABEX SOLSTICE](https://www.labex-solstice.fr/solstice-software/)
+(PROMES-CNRS), in French: a first run on the MICROSOL-R parabolic troughs,
+a linear Fresnel system with a secondary concentrator, and heliostat fields
+around a solar tower (MUEEN, radial staggered, phyllotaxis and corn field
+layouts). All three are bundled here, the tower with its phyllotaxis layout.
+
+To cite the method and its validation:
+
+- C. Caliot, H. Benoit, E. Guillot, J.-L. Sans, A. Ferrière, G. Flamant,
+  C. Coustet, B. Piaud, *Validation of a Monte Carlo Integral Formulation
+  Applied to Solar Facility Simulations and Use of Sensitivities*, Journal of
+  Solar Energy Engineering 137(2), 021019, 2015,
+  [doi:10.1115/1.4029692](https://doi.org/10.1115/1.4029692).
+- J. Delatorre, G. Baud, J.-J. Bézian, S. Blanco, C. Caliot, J.-F. Cornet,
+  C. Coustet, J. Dauchet, M. El Hafi, V. Eymet, R. Fournier, J. Gautrais,
+  O. Gourmel, D. Joseph, N. Meilhac, A. Pajot, M. Paulin, P. Perez, B. Piaud,
+  M. Roger, J. Rolland, F. Veynandt, S. Weitz, *Monte Carlo advances and
+  concentrated solar applications*, Solar Energy 103, 653–681, 2014,
+  [doi:10.1016/j.solener.2013.02.035](https://doi.org/10.1016/j.solener.2013.02.035).
+- J.-P. Roccia, B. Piaud, C. Coustet, C. Caliot, E. Guillot, G. Flamant,
+  J. Delatorre, *SOLFAST, a Ray-Tracing Monte-Carlo software for solar
+  concentrating facilities*, Journal of Physics: Conference Series 369,
+  012029, 2012, [doi:10.1088/1742-6596/369/1/012029](https://doi.org/10.1088/1742-6596/369/1/012029).
+
+The [Solstice home page](https://www.meso-star.com/solstice/solstice.html)
+lists more articles that use Solstice.
+
 ## License
 
-Solstice and its libraries are free software by |Méso|Star> and CNRS (GPL v3+
-for Solstice). This repository distributes a compiled build of Solstice and is
+Solstice and its libraries are free software by |Méso|Star> and the CNRS (GPL
+v3+ for Solstice). This repository distributes a compiled build of Solstice and is
 therefore licensed under the **GNU GPL v3 or later** (see [LICENSE](LICENSE)).
 Embree (Apache 2.0), Clipper2 (BSL 1.0), Random123 (BSD-3), libyaml (MIT) and
-three.js (MIT) keep their own licenses.
+three.js (MIT) keep their own licenses. The MICROSOL-R example is © CNRS 2017,
+the linear Fresnel and solar tower examples © CNRS 2018, GPL v3 or later
+(LABEX SOLSTICE tutorials).

@@ -14,7 +14,9 @@ trim_trailing_whitespace = false
 [{Makefile,*.mk}]
 indent_style = tab
 
-# Solstice outputs and patches are byte-exact test inputs: never reformat.
-[{web/tests/fixtures/**,wasm/patches/**}]
+# Solstice outputs, patches and third-party example assets (e.g. the CRLF STL
+# files of the LABEX tutorials) are byte-exact: never reformat.
+[{web/tests/fixtures/**,wasm/patches/**,web/src/examples/assets/**}]
+end_of_line = unset
 insert_final_newline = unset
 trim_trailing_whitespace = unset

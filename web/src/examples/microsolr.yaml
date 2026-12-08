@@ -1,0 +1,233 @@
+# =============================================================================
+# microsolr.yaml — MICROSOL-R parabolic troughs, the first tutorial of the
+# Solstice software on the LABEX SOLSTICE site (PROMES-CNRS):
+#   https://www.labex-solstice.fr/solstice-software/  ("First run")
+#   files: https://www.labex-solstice.fr/wp-content/uploads/2018/09/MICROSOLR.zip
+#
+# Three parabolic-trough modules of the MICROSOL-R facility of PROMES-CNRS
+# (Equipex SOCRATE): parabolic-cylinder mirrors tracking the sun on their
+# X pivot, steel absorber tubes inside a glass envelope (two dielectric
+# interfaces), CAD pylons and support structure imported as STL. The
+# receivers file asks for the incoming and absorbed flux maps of the three
+# absorber tubes.
+#
+# Run from this folder (relative STL paths), as in the tutorial:
+#   solstice -D 270,40 -n 100000 -R microsolr_receiver.yaml microsolr.yaml
+# Units: metres, degrees. Frame: right-handed, Z up.
+#
+# Modified for solstice-web: this header, the STL files moved and renamed
+# under assets/microsolr/, trailing white space removed. The scene itself is
+# unchanged. Original copyright and license notice below.
+# =============================================================================
+###############################################################
+# Copyright (C) CNRS 2017
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+# TUTORIAL MICROSOL-R
+# This YAML file describes the parabolic-trough collector and receiver systems
+# where concentrated solar fluxes are computed with the SOLSTICE SOFTWARE.
+# http://www.equipex-socrate.fr/equipements/microsol-r.html
+###############################################################
+#
+#
+########################################
+# BEGINNING OF YAML
+########################################
+
+# /* Important. Documentation solstice-input: "If an atmosphere is defined,
+    # the refractive index of the surrounding medium is still the scalar 1
+    # but its extinction is the one of the atmosphere. In other words,
+    # to reference the surrounding medium in the medium_i or the medium_t
+    # attribute of a dielectric interface, one has to define a medium
+    # whose refractive index is the scalar 1 and extinction is either 0 or
+    # the extinction of the atmosphere if the latter is defined or not, respectively."*/
+
+
+
+
+ ########################################
+#Definition of Media
+########################################
+
+- medium: &air_atm_medium {refractive_index: 1, extinction: 0}
+
+- medium: &glass_medium {refractive_index: 1.35, extinction: 0.02}
+
+- medium: &vacuum_medium {refractive_index: 1, extinction: 0}
+
+########################################
+# Sun & Atmosphere
+########################################
+# Only the Direct Normal Irradiation (DNI) from the sun is set.
+# As an example here, no solar spectrum is considered,
+# but we also could define a solar intensity spectrum.
+- sun: &sun
+    dni: 1000
+
+- atmosphere: {extinction: 0}
+
+########################################
+# Materials
+########################################
+
+# Define a material purely absorbant (e.g. for pylons)
+- material: &occultant
+    front: {matte: {reflectivity: 0}}
+    back:  {matte: {reflectivity: 0}}
+
+# Define a specular material for the reflectors
+- material: &specular
+    front: {mirror: {reflectivity: 0.9, slope_error: 0}}
+    back:  {matte:  {reflectivity: 0.0}}
+
+# Define a diffusely reflecting material for the receiver
+- material: &lambertian
+    front: {matte: {reflectivity: 0.06}}
+    back:  {matte: {reflectivity: 0.0}}
+
+# Define a refractive interface between air and glass
+
+- material: &refractive_out
+    front:
+      dielectric:                           # --> Front|Back
+        medium_i: *air_atm_medium        # medium travelling in before hitting Front
+        medium_t: *glass_medium    # medium of refraction
+    back:
+      dielectric:                           # Front|Back <---
+        medium_i: *glass_medium    # medium travelling in before hitting Back
+        medium_t: *air_atm_medium       # medium of refraction
+- material: &refractive_in
+    front:
+      dielectric:                                                                        # --> Front|Back
+        medium_i: *glass_medium                                                 # medium travelling in before hitting Front
+        medium_t: *vacuum_medium      # medium of refraction
+    back:
+      dielectric:                            # Front|Back <---
+        medium_i: *vacuum_medium            # medium travelling in before hitting Back
+        medium_t: *glass_medium     # medium of refraction
+
+
+########################################
+# Geometries
+########################################
+
+# Define the geometry of the parabolic-cylinder mirror surface
+- geometry: &reflector
+  - material: *specular
+    transform: {translation: [0, 0, 0], rotation: [0, 0, 0]}
+    parabolic-cylinder:
+      focal: 1.73
+      clip:
+        - operation: AND
+          vertices: [[-6, -2.88], [-6, 2.88], [ 6, 2.88], [ 6, -2.88]]
+      slices: 32
+
+# Define the tube surface  of the receiver
+- geometry: &tube_steel_g
+  - material: *lambertian
+    transform: {translation: [0, 0, 0], rotation: [0, 90, 0]}
+    cylinder:
+      height: 12
+      radius: 0.07
+      slices: 128
+      stacks: 32
+
+# Define the tube surface of the internal glass interface
+- geometry: &tube_glass_in_g
+  - material: *refractive_in
+    transform: {translation: [0, 0, 0], rotation: [0, 90, 0]}
+    cylinder: {height: 11.88, radius: 0.119, slices: 256, stacks: 32 }  # Height is different for internal and external glass interface to avoid errors [explanation in the doc]
+
+# Define the tube surface of the external glass interface
+- geometry: &tube_glass_out_g
+  - material: *refractive_out
+    transform: {translation: [0, 0, 0], rotation: [0, 90, 0]}
+    cylinder: {height: 12, radius: 0.125, slices: 256, stacks: 32 }
+
+# Import the support structure from CAD in STL format
+- geometry: &structure_g
+  - material: *lambertian
+    transform: {translation: [5, 0, 1.73], rotation: [0, -90, -90]}
+    stl: {path: assets/microsolr/support-tube.stl }
+
+# Import the pylon STL file from CAD software
+- geometry: &pylon_g
+  - material: *lambertian
+    transform: {translation: [0, 0, 0], rotation: [0, 0, 0]}
+    stl: {path: assets/microsolr/pylon.stl }
+########################################
+# Template of the parabolic trough (includes tubes and mirror)
+########################################
+# Create a template to link the tracking (pivot) with the surfaces of the parabolic-trough geometry
+- template: &parab_trough_t
+    name: pt_pivot
+    transform: {translation: [0, 0, 0],rotation: [0, 0, 0]}
+    x_pivot:
+      target: { sun: *sun }
+      ref_point: [0, 0, 0]
+    children:
+# Include the reflector
+    - name: pt_reflector
+      primary: 1
+      transform: { rotation: [0, 0, 0]}
+      geometry: *reflector
+# Include the glass tube internal interface
+    - name: tube_glass_in
+      primary: 0
+      transform: { translation: [0, 0, 1.73], rotation: [0, 0, 0]}
+      geometry: *tube_glass_in_g
+# Include the glass tube external interface
+    - name: tube_glass_out
+      primary: 0
+      transform: { translation: [0, 0, 1.73], rotation: [0, 0, 0]}
+      geometry: *tube_glass_out_g
+# Include the receiver tube
+    - name: tube_steel
+      primary: 0
+      transform: { translation: [0, 0, 1.73], rotation: [0, 0, 0]}
+      geometry: *tube_steel_g
+# Import STL geometry
+    - name: structure
+      primary: 0
+      transform: {translation: [0.15, 0., 0.0], rotation: [0, 0, 0]}
+      geometry: *structure_g
+
+# Create a template for pylon right
+- template: &pylon_right_t
+     name: pt_pylon_right
+     primary: 0
+     transform:  {translation: [6.5, 0, -4], rotation: [0, 0, 0]}
+     geometry: *pylon_g
+
+# Create a template for pylon left
+- template: &pylon_left_t
+     name: pt_pylon_left
+     primary: 0
+     transform:  {translation: [-6.5, 0, -4], rotation: [0, 0, 0]}
+     geometry: *pylon_g
+########################################
+# Entities defined to appear in the scene to simulate
+########################################
+# Define the parabolic-trough module and locate it inside the scene
+- entity:
+    name: parab_trough_e
+    transform: {translation: [0, 9, 0], rotation: [0, 0, -90]}
+    children: [*parab_trough_t,*pylon_right_t,*pylon_left_t]
+# Define another one in another location
+- entity: {name: pt_2_e,  transform: {translation: [-9, 0, 0]}, children: [*parab_trough_t,*pylon_right_t,*pylon_left_t]}
+- entity: {name: pt_3_e, transform: {translation: [-24, 0, 0]}, children: [*parab_trough_t,*pylon_right_t,*pylon_left_t] }
+########################################
+# END OF YAML
+########################################
