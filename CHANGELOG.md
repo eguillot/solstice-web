@@ -47,9 +47,14 @@ All notable changes to this project. Format:
 
 ### Fixed
 
-- Importing a file named like a folder of the project (`assets` next to
-  `assets/mesh.stl`), or the other way round, is refused with a status
-  message; it broke the run and the zip. The other files are imported.
+- Imported files follow the rules of new files: a file named like a folder
+  of the project (`assets` next to `assets/mesh.stl`), or the other way
+  round, and a file named `solstice-web-project.json` are refused with a
+  status message (they broke the run or *Save .zip*); a name that differs
+  from another only by case is imported with a warning. The other files
+  are imported.
+- Opening a zip or a share link that holds a file and a folder of the same
+  name is refused with a clear error instead of breaking the run (#37).
 - The *+* (new file) button checks the name like share links and zips do
   (AUD-13): `../x`, `a//b` or an absolute path are refused, as they gave a
   project that could no longer be shared or saved as a zip, and an existing

@@ -595,13 +595,12 @@ $('file-input').onchange = async (event) => {
     })),
   );
   event.target.value = '';
-  const { refused } = importFiles(project, imported);
+  const { refused, warnings } = importFiles(project, imported);
   refreshFileUi();
   saveProject();
-  if (refused.length) {
-    const list = refused.map((r) => `${r.name} (${r.reason})`).join(', ');
-    status(`Not imported: ${list}.`, 'error');
-  }
+  const list = (items) => items.map((r) => r.reason).join('; ');
+  if (refused.length) status(`Not imported: ${list(refused)}.`, 'error');
+  else if (warnings.length) status(`Imported. Warning: ${list(warnings)}.`, 'warning');
 };
 
 /** Open a project saved as a zip (or any zip of Solstice files), replacing the current one. */

@@ -72,6 +72,21 @@ test('project: an import that would be a file and a folder is refused', () => {
   assert.match(refused[0].reason, /assets and assets\/m\.stl cannot be both/);
   assert.equal(Object.hasOwn(project.files, 'assets'), false);
   assert.equal(project.active, 'ok.txt');
+  // The rules of new files: the zip manifest's name refused, a case-only
+  // variant imported with a warning.
+  const more = importFiles(project, [
+    { name: 'solstice-web-project.json', bytes: bytes('{}'), lastModified: 1 },
+    { name: 'Plant.yaml', bytes: bytes(''), lastModified: 1 },
+  ]);
+  assert.deepEqual(
+    more.refused.map((r) => r.name),
+    ['solstice-web-project.json'],
+  );
+  assert.deepEqual(
+    more.warnings.map((r) => r.name),
+    ['Plant.yaml'],
+  );
+  assert.ok(Object.hasOwn(project.files, 'Plant.yaml'));
 });
 
 test('project: a new file is checked, created empty and opened', () => {

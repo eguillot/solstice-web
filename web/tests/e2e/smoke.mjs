@@ -634,7 +634,7 @@ try {
   ]);
   assert.match(
     await waitStatus(page, /Not imported/),
-    /Not imported: assets \(assets and assets\/empty\.txt cannot be both a file and a folder\)/,
+    /Not imported: assets and assets\/empty\.txt cannot be both a file and a folder\./,
   );
   const imported = await page.evaluate(() => {
     const { files, modified } = window.solsticeWeb.project;

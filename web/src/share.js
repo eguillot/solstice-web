@@ -9,7 +9,7 @@
 //     files: { <path>: { text } | { base64 } } }
 
 import { fromBase64, pipe, toBase64 } from './bytes.js';
-import { isSafePath } from './paths.js';
+import { firstFolderClash, isSafePath } from './paths.js';
 
 export const SHARE_VERSION = 1;
 export const SHARE_PREFIX = '#project=';
@@ -64,6 +64,8 @@ export function deserializeProject(data) {
     else if (typeof file?.base64 === 'string') files[path] = fromBase64(file.base64);
     else throw new Error(`invalid file ${path}`);
   }
+  const clash = firstFolderClash(Object.keys(files));
+  if (clash) throw new Error(`${clash[0]} and ${clash[1]} cannot be both a file and a folder`);
   const known = (name) => (typeof name === 'string' && Object.hasOwn(files, name) ? name : '');
   return {
     files,

@@ -3,7 +3,7 @@
 // Every change goes through these functions, which keep the roles and the
 // dates consistent with the files; main.js shows the project and saves it
 // (storage.js). Pure, no DOM.
-import { folderClash, isSafePath, newFilePath } from './paths.js';
+import { checkPath, newFilePath } from './paths.js';
 
 /**
  * An empty project. `files`: path -> Uint8Array, and `modified`: path ->
@@ -45,29 +45,29 @@ export function replaceProject(project, { files, scene = '', receivers = '', act
 /**
  * Add files imported from disk: [{ name, bytes, lastModified }]. A file of
  * the same name is replaced. The first YAML file becomes the scene when there
- * is none, and the last file imported is opened. Refused, and returned in
- * `refused` ([{ name, reason }]): a name that is not a safe path, or that
- * would be both a file and a folder (`a` next to `a/b.yaml`).
+ * is none, and the last file imported is opened. The rules of new files
+ * apply (checkPath): `refused` and `warnings` list the names concerned
+ * ([{ name, reason }]): an unsafe path, the zip manifest's name or a
+ * file/folder clash is refused; a name that differs from another only by
+ * case is imported with a warning.
  */
 export function importFiles(project, files) {
   const refused = [];
+  const warnings = [];
   for (const { name, bytes, lastModified } of files) {
-    if (!isSafePath(name)) {
-      refused.push({ name, reason: 'invalid file path' });
+    const { error, warning } = checkPath(name, project.files);
+    if (error) {
+      refused.push({ name, reason: error });
       continue;
     }
-    const clash = folderClash(name, Object.keys(project.files));
-    if (clash) {
-      refused.push({ name, reason: `${name} and ${clash} cannot be both a file and a folder` });
-      continue;
-    }
+    if (warning) warnings.push({ name, reason: warning });
     project.files[name] = bytes;
     if (Number.isFinite(lastModified)) project.modified[name] = lastModified;
     else delete project.modified[name];
     if (!project.scene && isYaml(name)) project.scene = name;
     project.active = name;
   }
-  return { refused };
+  return { refused, warnings };
 }
 
 /**

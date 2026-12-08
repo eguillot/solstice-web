@@ -3,7 +3,7 @@
 // roles, the active file and the run options (as in share links, ADR 0007).
 // Any zip of Solstice files opens too: without a manifest, the roles are
 // guessed. Pure, no DOM.
-import { MANIFEST, isSafePath } from './paths.js';
+import { MANIFEST, firstFolderClash, isSafePath } from './paths.js';
 import { createZip, readZip } from './zip.js';
 
 export { MANIFEST };
@@ -67,6 +67,11 @@ export async function projectFromZip(bytes) {
     files[name.slice(root.length)] = content;
   }
   if (!Object.keys(files).length) throw new Error('no project files in the zip');
+  // A file and a folder of the same name: the worker's file system (and any
+  // unzip tool) cannot hold both.
+  const clash = firstFolderClash(Object.keys(files));
+  if (clash)
+    throw new Error(`invalid zip: ${clash[0]} and ${clash[1]} cannot be both a file and a folder`);
 
   const known = (name) => (typeof name === 'string' && Object.hasOwn(files, name) ? name : '');
   if (manifestEntry) {

@@ -158,6 +158,23 @@ test('project zip: unsafe paths and empty or invalid manifests are refused', asy
   assert.equal(missing.scene, '');
 });
 
+test('project zip: a file and a folder of the same name are refused (#37)', async () => {
+  const zip = (names) => createZip(names.map((name) => ({ name, bytes: bytes('x') })));
+  for (const names of [
+    ['a', 'a/b.yaml'],
+    ['a/b.yaml', 'a'],
+    ['top/a', 'top/a/c/d.yaml'],
+  ]) {
+    await assert.rejects(
+      projectFromZip(await zip(names)),
+      /invalid zip: a and a\/(b\.yaml|c\/d\.yaml) cannot be both a file and a folder/,
+      names.join(' '),
+    );
+  }
+  const opened = await projectFromZip(await zip(['ab', 'a/b.yaml']));
+  assert.deepEqual(Object.keys(opened.files).sort(), ['a/b.yaml', 'ab']);
+});
+
 test('project zip: the manifest records the build that saved it', async () => {
   const savedWith = { app: '0.2.0+11', commit: 'b103f23', solstice: '0.11.0' };
   const zip = await projectToZip(

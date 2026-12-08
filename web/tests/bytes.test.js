@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromBase64, pipe, toBase64 } from '../src/bytes.js';
-import { isSafePath, newFilePath } from '../src/paths.js';
+import { checkPath, firstFolderClash, isSafePath, newFilePath } from '../src/paths.js';
 
 test('bytes: base64 round trip, above one 32 KiB block', () => {
   assert.equal(toBase64(new TextEncoder().encode('Solstice')), 'U29sc3RpY2U=');
@@ -53,4 +53,21 @@ test('paths: a new file name is checked like share links and zips', () => {
   // Prototype names are files like others.
   assert.deepEqual(newFilePath('__proto__', Object.create(null)), { path: '__proto__' });
   assert.equal(isSafePath('assets/mesh.stl'), true);
+});
+
+test('paths: file/folder clashes in a whole set of paths', () => {
+  assert.deepEqual(firstFolderClash(['a/b/c.yaml', 'x', 'a/b']), ['a/b', 'a/b/c.yaml']);
+  assert.deepEqual(firstFolderClash(['a', 'a/b.yaml']), ['a', 'a/b.yaml']);
+  assert.equal(firstFolderClash(['ab', 'a/b.yaml', 'a/c.yaml']), null);
+  assert.equal(firstFolderClash([]), null);
+});
+
+test('paths: imports follow the rules of new files, a same name replaced', () => {
+  const files = { 'a.yaml': new Uint8Array(1), 'dir/m.stl': new Uint8Array(1) };
+  assert.deepEqual(checkPath('a.yaml', files), {}); // replaced, no clash with itself
+  assert.deepEqual(checkPath('b.yaml', files), {});
+  assert.match(checkPath('solstice-web-project.json', files).error, /zip needs/);
+  assert.match(checkPath('dir', files).error, /dir and dir\/m\.stl cannot be both/);
+  assert.match(checkPath('..', files).error, /invalid file path/);
+  assert.match(checkPath('A.yaml', files).warning, /differs from a\.yaml only by case/);
 });
