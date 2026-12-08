@@ -70,8 +70,26 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       corn field)
 - [x] Save receiver flux maps as PNG (colormap + legend, scale in W/m²) and
       CSV (one row per triangle: centroid x, y, z, area, estimate, std. error)
-- [ ] Interactive 2D flux map view with profile cuts; unwrapped view of curved
-      receivers (cylinders)
+- [x] Flux maps first in the *Results* tab, before the primaries table: for
+      each receiver map, its name and a thumbnail of the 3D scene framed on
+      the receiver, to see where it is in the plant
+- [ ] Flux map reader (2D view of one map): colour palette, display range
+      (auto, or min and max typed), value under the pointer (estimate ±
+      standard error, position); profile cuts; planar receivers as they are,
+      cylinders unwrapped (angle × height), other shapes projected on their
+      mean plane
+- [ ] Region of interest on a flux map, rectangle or ellipse: power (sum),
+      mean flux density and area inside it, triangles cut by the edge
+      counted by the part inside; standard error of the sum from the
+      triangles' outputs (exact when a path crosses the map once, Q10), and a
+      one-click receiver of the region's shape for Solstice to compute it
+      exactly otherwise
+- [ ] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
+      as well as the flux colour scale, region of interest drawn
+- [ ] PDF report of a flux map, written by the app (no dependency, ADR):
+      title, date, project and scene description, sun position, the flux map
+      PNG, a JPEG view of the scene, the map and region of interest
+      statistics, realisations, versions of the app and of Solstice
 - [ ] Simulation over a day / a year (series of sun directions) with charts
 - [x] Share a project through a URL (compressed in the fragment, ADR 0007)
 

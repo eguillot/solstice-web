@@ -91,6 +91,10 @@ node wasm/solstice-node.mjs -D 270,55 -n 100000 -R receivers.yaml scene.yaml
 
 ## Documentation
 
+- [User guide](docs/USER_GUIDE.md): open, run, read the results, export,
+  share; supported browsers and hardware; privacy (nothing leaves the
+  browser); how to cite. Report security problems as described in
+  [SECURITY.md](SECURITY.md).
 - [Architecture](docs/ARCHITECTURE.md): components, data flow, threading model.
 - [WebAssembly build](docs/WASM_BUILD.md): dependency chain, patches, how to
   upgrade Solstice or a dependency.
