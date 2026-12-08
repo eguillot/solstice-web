@@ -164,12 +164,16 @@ rebuild with a new patch.
 The CI installs the toolchain through `build.sh`, like a local build (no
 separate emsdk action), and caches `wasm/.work`, emsdk included, keyed on the
 hash of `build.sh` and the patches, so any such change rebuilds from scratch.
-Its actions are pinned by commit, the version tag as a comment.
+The build tools (autoconf, cmake, …) are installed only then. Two jobs
+restore that cache and link the module each: `reference` (shell scripts,
+`tests/reference.sh`) and `build` (lint, unit tests, application,
+end-to-end test), side by side; the deployment needs both. Its actions are
+pinned by commit, the version tag as a comment.
 
 ## Upgrading Emscripten
 
-Change `EMSDK_VERSION` in `build.sh` **and** `version` in
-`.github/workflows/pages.yml`. Emscripten ≥ 7 is required for libomp. Check
+Change `EMSDK_COMMIT` and `EMSDK_VERSION` in `build.sh` (the CI takes the
+toolchain from there). Emscripten ≥ 7 is required for libomp. Check
 the warnings of the link step and the thread scaling
 (`node wasm/solstice-node.mjs -t 1` vs `-t 4` on a large `-n`).
 

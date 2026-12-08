@@ -289,4 +289,5 @@ available.
 | parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
 | app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
 
-CI (`.github/workflows/pages.yml`) runs all three before deploying.
+CI (`.github/workflows/pages.yml`) runs all three before deploying: the engine
+tests in the `reference` job, the others in the `build` job, side by side.

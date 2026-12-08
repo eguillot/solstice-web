@@ -16,8 +16,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The WebAssembly build against the Solstice references (upstream cases and
+  # sun positions), beside the web application job below.
+  reference:
+    runs-on: ubuntu-24.04
+    # A build from scratch (cache miss) takes about 10 minutes: room for a
+    # slow runner, not for a hung step (GitHub's default is 6 hours).
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the shell scripts
+        # Every tracked shell script (they all end in .sh).
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
+
+      # The toolchain too comes from build.sh (emsdk at EMSDK_COMMIT, SDK
+      # EMSDK_VERSION), as in a local build; the cache holds it with the
+      # dependency builds, keyed on build.sh. Both jobs restore it and link
+      # solstice.wasm themselves (about 10 s), so they run side by side.
+      - name: Cache the toolchain and the dependency builds
+        id: wasm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: wasm/.work
+          key: wasm-work-${{ hashFiles('wasm/build.sh', 'wasm/patches/**') }}
+
+      # Only a build from scratch needs them: with the cache, build.sh only
+      # links (pkg-config and make come with the runner image).
+      - name: Install build tools
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake
+
+      - name: Build Solstice to WebAssembly
+        run: ./wasm/build.sh
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Check against the Solstice reference results
+        run: ./tests/reference.sh
+
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,21 +67,22 @@ jobs:
           # last one (build-info.mjs).
           fetch-depth: 0
 
-      - name: Check the shell scripts
-        # Every tracked shell script (they all end in .sh).
-        run: git ls-files -z '*.sh' | xargs -0 shellcheck
-
-      - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake
-
       # The toolchain too comes from build.sh (emsdk at EMSDK_COMMIT, SDK
       # EMSDK_VERSION), as in a local build; the cache holds it with the
-      # dependency builds, keyed on build.sh.
+      # dependency builds, keyed on build.sh. Both jobs restore it and link
+      # solstice.wasm themselves (about 10 s), so they run side by side.
       - name: Cache the toolchain and the dependency builds
+        id: wasm-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: wasm/.work
           key: wasm-work-${{ hashFiles('wasm/build.sh', 'wasm/patches/**') }}
+
+      # Only a build from scratch needs them: with the cache, build.sh only
+      # links (pkg-config and make come with the runner image).
+      - name: Install build tools
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf automake libtool pkg-config cmake
 
       - name: Build Solstice to WebAssembly
         run: ./wasm/build.sh
@@ -49,9 +92,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-
-      - name: Check against the Solstice reference results
-        run: ./tests/reference.sh
 
       - name: Install web dependencies
         working-directory: web
@@ -69,6 +109,19 @@ jobs:
         working-directory: web
         run: npm run build
 
+      # The browser of the installed Playwright version, kept between runs;
+      # --with-deps still installs its system libraries.
+      - name: Playwright version
+        id: playwright
+        working-directory: web
+        run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ steps.playwright.outputs.version }}
+
       - name: End-to-end smoke test
         working-directory: web
         run: |
@@ -81,11 +134,12 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [reference, build]
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
