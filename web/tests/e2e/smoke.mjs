@@ -730,6 +730,9 @@ try {
     mimeType: 'application/octet-stream',
     buffer: big,
   });
+  // The import reads the file asynchronously: wait until it is in the
+  // project, so that the save checked below includes it.
+  await page.waitForFunction(() => 'big.bin' in window.solsticeWeb.project.files);
   await page.fill('#realisations', '7777');
   await page.dispatchEvent('#realisations', 'change');
   assert.equal(await savedOption(page, 'realisations'), '7777');
