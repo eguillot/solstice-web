@@ -8,6 +8,7 @@ import {
   mapCells,
   mapPlane,
   mapRange,
+  mapStats,
   mapsToCsv,
   rasterizeMap,
 } from '../src/fluxmap.js';
@@ -152,4 +153,31 @@ test('flux map: planarity flags curved receivers, common range', () => {
   close(mapPlane(folded).planarity, Math.SQRT1_2, 1e-6);
   const image = rasterizeMap(flat, FIELD, { size: 10, range: [0, 100] });
   assert.deepEqual(image.range, [0, 100]);
+});
+
+test('flux map totals: power of a map is its receiver total', () => {
+  const fixture = readFileSync(new URL('fixtures/simulation.txt', import.meta.url), 'utf8');
+  const [result] = parseSimulation(fixture);
+  const stats = mapStats(result.maps[0], 'Back_faces_Incoming_flux');
+  const rcv = result.receivers[0];
+  assert.equal(stats.triangles, result.maps[0].polygons.length);
+  close(stats.area, rcv.area, 1e-3);
+  // Solstice prints the receiver total with 6 significant digits.
+  close(stats.power, rcv.back.incomingFlux.E, 0.5);
+  assert.equal(stats.powerError, null); // no realisation count given
+  // Standard error of the power from the triangles' (correlated) estimates:
+  // Solstice's own receiver total, not the quadratic sum (636.6 W).
+  const withError = mapStats(result.maps[0], 'Back_faces_Incoming_flux', {
+    realisations: result.counts.realisations,
+  });
+  close(withError.powerError, rcv.back.incomingFlux.SE, 0.01);
+  assert.equal(withError.powerErrorExact, true); // planar receiver
+  close(stats.mean, stats.power / stats.area);
+  assert.ok(stats.min <= stats.mean && stats.mean <= stats.max);
+
+  const s = mapStats(flat, FIELD); // 1 m² at 10 W/m², 1 m² at 30 W/m²
+  close(s.area, 2);
+  close(s.power, 40);
+  close(s.mean, 20);
+  assert.deepEqual([s.min, s.max], [10, 30]);
 });
