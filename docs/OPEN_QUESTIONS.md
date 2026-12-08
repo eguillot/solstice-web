@@ -91,6 +91,17 @@ To find out on a real device: open the site, run the tower plant example. If
 it fails, a lower `MAXIMUM_MEMORY` (2 GB, 1 GB) for a mobile variant of the
 build is the next thing to try (an explicit build change, `docs/WASM_BUILD.md`).
 
+### Q10 — Uncertainty of a flux map sum over a region of interest
+
+Solstice gives each triangle of a receiver map an estimate and its standard
+error. The power over a region (a sum over triangles) has no exact standard
+error from these alone: the estimates are correlated (the same realisations
+feed every triangle), so adding the errors in quadrature is wrong. The app
+shows the sum without an uncertainty. The exact one comes from Solstice
+itself, with the region declared as a receiver of its own: the region of
+interest tool may offer to add that receiver. Is there a better estimate
+from the per-triangle outputs (e.g. bounds)?
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?

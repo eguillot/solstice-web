@@ -75,18 +75,20 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       the receiver, to see where it is in the plant
 - [ ] Flux map reader (2D view of one map): colour palette, display range
       (auto, or min and max typed), value under the pointer (estimate ±
-      standard error, position); profile cuts; unwrapped view of curved
-      receivers (cylinders)
+      standard error, position); profile cuts; planar receivers as they are,
+      cylinders unwrapped (angle × height), other shapes projected on their
+      mean plane
 - [ ] Region of interest on a flux map, rectangle or ellipse: power (sum),
       mean flux density and area inside it, triangles cut by the edge
-      counted by the part inside (open question: how to state the
-      uncertainty of a sum of correlated Monte Carlo estimates)
+      counted by the part inside; no uncertainty on the sum (correlated
+      Monte Carlo estimates, Q10), with a one-click receiver of the region's
+      shape for Solstice to compute it exactly
 - [ ] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
       as well as the flux colour scale, region of interest drawn
-- [ ] PDF report of a flux map: the PNG, a JPEG view of the scene, the map
-      and region of interest statistics, the run (sun, realisations,
-      Solstice version). ADR: PDF written by the app (JPEG embedded as is, no
-      dependency) or a library
+- [ ] PDF report of a flux map, written by the app (no dependency, ADR):
+      title, date, project and scene description, sun position, the flux map
+      PNG, a JPEG view of the scene, the map and region of interest
+      statistics, realisations, versions of the app and of Solstice
 - [ ] Simulation over a day / a year (series of sun directions) with charts
 - [x] Share a project through a URL (compressed in the fragment, ADR 0007)
 
