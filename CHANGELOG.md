@@ -52,7 +52,9 @@ All notable changes to this project. Format:
   references) and the web application (lint, unit tests, build, end-to-end
   test) run as two jobs side by side; the sun position check runs its 22
   invocations in parallel; the build tools are installed only when the
-  `wasm/.work` cache misses, and the Playwright browser is cached.
+  `wasm/.work` cache misses, and the Playwright browser is cached. Every
+  job has a `timeout-minutes` (45 for the build jobs, 10 otherwise) instead
+  of GitHub's 6 hours.
 - CI checks the shell scripts with `shellcheck`, and `npm run lint` covers
   the Node.js scripts outside `web/` (AUD-06). Dependabot proposes weekly,
   grouped updates of the GitHub Actions and the npm packages.
