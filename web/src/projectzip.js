@@ -3,7 +3,7 @@
 // roles, the active file and the run options (as in share links, ADR 0007).
 // Any zip of Solstice files opens too: without a manifest, the roles are
 // guessed. Pure, no DOM.
-import { isSafePath } from './share.js';
+import { isSafePath } from './paths.js';
 import { createZip, readZip } from './zip.js';
 
 export const MANIFEST = 'solstice-web-project.json';

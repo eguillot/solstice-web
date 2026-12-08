@@ -50,6 +50,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/build-info.mjs`, `web/src/provenance.js` | build version, commit and Solstice revision (injected by Vite); provenance of results in exports (AUD-03, no DOM) |
 | `web/src/storage.js` | project persistence in IndexedDB, legacy localStorage migration (ADR 0011, no DOM) |
 | `web/src/zip.js`, `projectzip.js` | ZIP files; project as a zip with a manifest (ADR 0010, no DOM) |
+| `web/src/bytes.js`, `paths.js` | base64 and (de)compression streams; project file paths, checked everywhere a name enters the project (no DOM) |
 | `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
 | `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |

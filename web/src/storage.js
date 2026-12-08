@@ -3,6 +3,8 @@
 // failure reported to the caller. No DOM: the backend is injected, so the
 // logic is unit-tested with an in-memory one.
 
+import { fromBase64 } from './bytes.js';
+
 /** The localStorage entry of versions up to 0.2.0 (base64 files, JSON). */
 export const LEGACY_KEY = 'solstice-web-project-v1';
 
@@ -39,10 +41,7 @@ export function decodeLegacyProject(json) {
     if (!files || typeof files !== 'object' || !Object.keys(files).length) return null;
     const bytes = {};
     for (const [name, b64] of Object.entries(files)) {
-      const bin = atob(b64);
-      const array = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i += 1) array[i] = bin.charCodeAt(i);
-      bytes[name] = array;
+      bytes[name] = fromBase64(b64);
     }
     const strings = Object.fromEntries(
       Object.entries(options).filter(([, value]) => typeof value === 'string'),

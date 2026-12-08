@@ -47,6 +47,10 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- The *+* (new file) button checks the name like share links and zips do
+  (AUD-13): `../x`, `a//b` or an absolute path are refused, as they gave a
+  project that could no longer be shared or saved as a zip, and an existing
+  name is refused instead of emptying that file. The name is trimmed.
 - The project is no longer lost silently above the storage quota (AUD-01).
   It is kept in IndexedDB, files as bytes and with no size cap of the app's
   own, instead of one base64 `localStorage` entry whose saves failed without

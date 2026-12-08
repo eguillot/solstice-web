@@ -591,6 +591,30 @@ try {
   ]);
   console.log(`ok project zip: saved and opened again, zipped folder with guessed roles`);
 
+  // New file (+): the same paths as share links and zips (AUD-13); an
+  // existing name is refused rather than emptied.
+  const newFile = async (name) => {
+    await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    page.once('dialog', (dialog) => dialog.accept(name));
+    await page.click('.file-tab.add');
+  };
+  const beforeNew = await projectFiles(page);
+  for (const bad of ['../x.yaml', 'a//b.yaml', 'tower-plant.yaml']) {
+    await newFile(bad);
+    assert.match(await waitStatus(page, /New file refused/), /New file refused/, bad);
+    assert.deepEqual(await projectFiles(page), beforeNew, bad);
+  }
+  await newFile('  notes/readme.txt ');
+  await page.waitForFunction(() => 'notes/readme.txt' in window.solsticeWeb.project.files);
+  assert.equal(await page.textContent('.file-tab.active'), 'notes/readme.txt×');
+  const afterNew = await projectFiles(page);
+  assert.deepEqual(
+    Object.keys(afterNew).sort(),
+    [...Object.keys(beforeNew), 'notes/readme.txt'].sort(),
+  );
+  assert.deepEqual(afterNew['notes/readme.txt'], []);
+  console.log('ok new file: unsafe and existing names refused, path trimmed');
+
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,
   // elapsed time and time left; hidden at the end.

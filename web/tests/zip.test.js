@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { crc32, createZip, readZip } from '../src/zip.js';
 import { MANIFEST, MANIFEST_VERSION, projectFromZip, projectToZip } from '../src/projectzip.js';
-import { SHARE_VERSION, isSafePath } from '../src/share.js';
+import { SHARE_VERSION } from '../src/share.js';
+import { isSafePath } from '../src/paths.js';
 
 const bytes = (text) => new TextEncoder().encode(text);
 const text = (b) => new TextDecoder().decode(b);
