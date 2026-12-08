@@ -41,6 +41,9 @@ mkdir -p "${SRC}" "${PREFIX}/lib/pkgconfig" "${PREFIX}/include" "${OUT}"
 ################################################################################
 # Toolchain
 ################################################################################
+# An emsdk given from outside (EMSDK) is used as it is: SOURCES then says so
+# instead of naming EMSDK_COMMIT, and EMSDK_VERSION gives its real version.
+EMSDK_EXTERNAL=${EMSDK:+yes}
 if [ -z "${EMSDK:-}" ]; then
   if [ "$(git -C "${WORK}/emsdk" rev-parse HEAD 2>/dev/null)" != "${EMSDK_COMMIT}" ]; then
     rm -rf "${WORK}/emsdk"
@@ -62,6 +65,12 @@ NODE_DIR=$(find "${EMSDK}/node" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | he
 [ -n "${NODE_DIR}" ] && PATH="${NODE_DIR}/bin:${PATH}"
 export PATH
 emcc --version | head -n 1
+# "emcc (Emscripten gcc/clang-like replacement …) 7.0.3 (<hash>)"
+EMCC_VERSION=$(emcc --version | sed -n '1s/^emcc ([^)]*) \([0-9][0-9.]*\).*/\1/p')
+if [ -z "${EMSDK_EXTERNAL}" ] && [ "${EMCC_VERSION}" != "${EMSDK_VERSION}" ]; then
+  echo "emcc ${EMCC_VERSION} is not the pinned ${EMSDK_VERSION}" >&2
+  exit 1
+fi
 
 export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
 export PKG_CONFIG_LIBDIR="${PREFIX}/lib/pkgconfig"
@@ -324,12 +333,17 @@ em++ -O3 -pthread -fopenmp -fexceptions \
   -Wno-pthreads-mem-growth \
   -o "${OUT}/solstice.mjs"
 
-echo "${EMSDK_VERSION}" > "${OUT}/EMSDK_VERSION"
+echo "${EMCC_VERSION}" > "${OUT}/EMSDK_VERSION"
 # The revisions this module was built from (AUD-05): one line per source,
-# "<dir> <url> <commit> [<tag>]", then emsdk.
+# "<dir> <url> <commit> [<tag>]", then emsdk: its pinned commit and version,
+# or "external" and the version of the emcc that was used.
 {
   printf '%s' "${SOURCES}"
-  echo "emsdk https://github.com/emscripten-core/emsdk.git ${EMSDK_COMMIT} ${EMSDK_VERSION}"
+  if [ -n "${EMSDK_EXTERNAL}" ]; then
+    echo "emsdk external ${EMCC_VERSION}"
+  else
+    echo "emsdk https://github.com/emscripten-core/emsdk.git ${EMSDK_COMMIT} ${EMSDK_VERSION}"
+  fi
 } > "${OUT}/SOURCES"
 step "done"
 ls -l "${OUT}"

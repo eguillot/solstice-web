@@ -9,7 +9,7 @@ writes `web/public/solstice/solstice.mjs` and `solstice.wasm`.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `EMSDK` | (unset) | use an installed, activated emsdk; otherwise emsdk 7.0.3 is installed in `wasm/.work/emsdk` |
+| `EMSDK` | (unset) | use an installed, activated emsdk, as it is (`SOURCES` then says `emsdk external <version>`); otherwise the emsdk repository at `EMSDK_COMMIT` installs SDK 7.0.3 in `wasm/.work/emsdk`, and the build stops if `emcc` reports another version |
 | `WORK` | `wasm/.work` | sources, build trees, install prefix |
 | `JOBS` | `nproc` | parallel make jobs |
 
@@ -161,8 +161,10 @@ rebuild with a new patch.
 5. Update this file's table, `CHANGELOG.md` and the version shown in
    `web/index.html`.
 
-The CI caches `wasm/.work` keyed on the hash of `build.sh` and the patches, so
-any such change rebuilds from scratch.
+The CI installs the toolchain through `build.sh`, like a local build (no
+separate emsdk action), and caches `wasm/.work`, emsdk included, keyed on the
+hash of `build.sh` and the patches, so any such change rebuilds from scratch.
+Its actions are pinned by commit, the version tag as a comment.
 
 ## Upgrading Emscripten
 

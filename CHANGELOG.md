@@ -41,7 +41,11 @@ All notable changes to this project. Format:
   instead of a tag, and the emsdk repository by commit (AUD-05); the build
   refuses a tag or a short id. The revisions are the ones built so far
   (each tag checked against its commit), so the module is unchanged. The
-  build writes them to `SOURCES` next to `solstice.wasm`. The README and
+  build writes them to `SOURCES` next to `solstice.wasm`, and the emcc
+  version actually used to `EMSDK_VERSION` (with an external `EMSDK`,
+  `SOURCES` says `emsdk external <version>`). The CI now gets the toolchain
+  from `build.sh` too, instead of a separate emsdk action, and its GitHub
+  Actions are pinned by commit. The README and
   `WASM_BUILD.md` say that the engine is the jdpipe line of Solstice 0.11.
 - Runs over several sun positions group them adaptively (AUD-02): the first
   position runs alone, then each invocation gets the positions that fit in
