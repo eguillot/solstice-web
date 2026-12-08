@@ -32,15 +32,25 @@ SRC="${WORK}/src"
 PREFIX="${WORK}/prefix"
 
 EMSDK_VERSION=7.0.3
+# The emsdk repository (the installer, its list of SDK releases) at a fixed
+# commit: its HEAD could change what "install 7.0.3" fetches.
+EMSDK_COMMIT=6f5f24bb9f054458008a460357f4c012f5808513
 
 mkdir -p "${SRC}" "${PREFIX}/lib/pkgconfig" "${PREFIX}/include" "${OUT}"
 
 ################################################################################
 # Toolchain
 ################################################################################
+# An emsdk given from outside (EMSDK) is used as it is: SOURCES then says so
+# instead of naming EMSDK_COMMIT, and EMSDK_VERSION gives its real version.
+EMSDK_EXTERNAL=${EMSDK:+yes}
 if [ -z "${EMSDK:-}" ]; then
-  if [ ! -d "${WORK}/emsdk" ]; then
-    git clone --depth 1 https://github.com/emscripten-core/emsdk.git "${WORK}/emsdk"
+  if [ "$(git -C "${WORK}/emsdk" rev-parse HEAD 2>/dev/null)" != "${EMSDK_COMMIT}" ]; then
+    rm -rf "${WORK}/emsdk"
+    git init -q "${WORK}/emsdk"
+    git -C "${WORK}/emsdk" fetch -q --depth 1 \
+      https://github.com/emscripten-core/emsdk.git "${EMSDK_COMMIT}"
+    git -C "${WORK}/emsdk" -c advice.detachedHead=false checkout -q FETCH_HEAD
   fi
   "${WORK}/emsdk/emsdk" install "${EMSDK_VERSION}"
   "${WORK}/emsdk/emsdk" activate "${EMSDK_VERSION}"
@@ -55,16 +65,33 @@ NODE_DIR=$(find "${EMSDK}/node" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | he
 [ -n "${NODE_DIR}" ] && PATH="${NODE_DIR}/bin:${PATH}"
 export PATH
 emcc --version | head -n 1
+# "emcc (Emscripten gcc/clang-like replacement …) 7.0.3 (<hash>)"
+EMCC_VERSION=$(emcc --version | sed -n '1s/^emcc ([^)]*) \([0-9][0-9.]*\).*/\1/p')
+EMCC_VERSION=${EMCC_VERSION:-unknown} # another format: visible in SOURCES
+if [ -z "${EMSDK_EXTERNAL}" ] && [ "${EMCC_VERSION}" != "${EMSDK_VERSION}" ]; then
+  echo "emcc ${EMCC_VERSION} is not the pinned ${EMSDK_VERSION}" >&2
+  exit 1
+fi
 
 export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
 export PKG_CONFIG_LIBDIR="${PREFIX}/lib/pkgconfig"
 WASM_LD="${EMSDK}/upstream/bin/wasm-ld"
 
 ################################################################################
-# Sources: <dir> <git url> <tag or commit>
+# Sources: <dir> <git url> <commit> [<tag it was taken from>]
 ################################################################################
+# Every source is pinned by commit (rule 2): a tag can be moved upstream, a
+# commit id is the hash of the tree it names. The tag, when there is one, is
+# kept for the reader and recorded in SOURCES next to the module.
+SOURCES=''
 fetch() {
-  dir="${SRC}/$1"; url=$2; rev=$3
+  dir="${SRC}/$1"; url=$2; rev=$3; tag=${4:-}
+  case "${rev}" in
+    *[!0-9a-f]*|'') echo "fetch $1: ${rev} is not a commit id" >&2; exit 1 ;;
+  esac
+  [ "${#rev}" -eq 40 ] || { echo "fetch $1: ${rev} is not a full commit id" >&2; exit 1; }
+  SOURCES="${SOURCES}$1 ${url} ${rev}${tag:+ ${tag}}
+"
   if [ -f "${dir}/.fetched" ] && [ "$(cat "${dir}/.fetched")" = "${rev}" ]; then
     return 0
   fi
@@ -82,22 +109,24 @@ MS=https://gitlab.com/meso-star
 VAPLV=https://gitlab.com/vaplv
 JDPIPE=https://gitlab.com/jdpipe
 
-fetch rsys      ${VAPLV}/rsys.git             0.15
-fetch random123 ${MS}/random123.git           v1.14.0
-fetch star-sp   ${MS}/star-sp.git             0.15
-fetch embree    https://github.com/embree/embree.git v4.4.0
-fetch star-3d   ${MS}/star-3d.git             0.10.1
-fetch star-3dut ${MS}/star-3dut.git           0.4
-fetch star-stl  ${MS}/star-stl.git            0.7
-fetch clipper2  https://github.com/AngusJohnson/Clipper2.git Clipper2_1.1.1
-fetch polygon   ${VAPLV}/polygon.git          0.2
-fetch star-cpr  ${MS}/star-cpr.git            0.5
-fetch star-sf   ${MS}/star-sf.git             0.10
-fetch star-cem  ${MS}/star-cem.git            0.1
+GITHUB=https://github.com
+
+fetch rsys      ${VAPLV}/rsys.git             fd5bc0562375d30b9aed1240db3daf21a88c8223 0.15
+fetch random123 ${MS}/random123.git           726a093cd9a73f3ec3c8d7a70ff10ed8efec8d13 v1.14.0
+fetch star-sp   ${MS}/star-sp.git             1137cd50d8ff5bc38cba497529182ec3fe80059f 0.15
+fetch embree    ${GITHUB}/embree/embree.git   ff9381774dc99fea81a932ad276677aad6a3d4dd v4.4.0
+fetch star-3d   ${MS}/star-3d.git             4ded5947f4ad186a35c006be02249d380d08efe2 0.10.1
+fetch star-3dut ${MS}/star-3dut.git           3e2a892220a1ddfa53406677eb9f9b0c21c7386e 0.4
+fetch star-stl  ${MS}/star-stl.git            f975c37d1a26b4c05e98d6243d20b2d48bf7e5a7 0.7
+fetch clipper2  ${GITHUB}/AngusJohnson/Clipper2.git 49b97f74d063b9f5487475689fca669b23117408 Clipper2_1.1.1
+fetch polygon   ${VAPLV}/polygon.git          43c254bc5602ee50e8d4bd36528fd94b56b9ad07 0.2
+fetch star-cpr  ${MS}/star-cpr.git            08bc3abb01459e71bb29b058df4a99de63227b2c 0.5
+fetch star-sf   ${MS}/star-sf.git             26b77240c345a800963ef7b1c6ef8bbde4fde688 0.10
+fetch star-cem  ${MS}/star-cem.git            4063e991dac98879f7af669cac8807a266cfb914 0.1
 fetch ssol      ${JDPIPE}/solstice-solver.git 24639a4358e6d770d0a87b9828b0267bb2f47af1
 fetch sanim     ${JDPIPE}/solstice-anim.git   78ac19fc612e7f5828f874423c85e6ba2ca5fcbf
 fetch solstice  ${JDPIPE}/solstice.git        f5ee7a794421527710775d0c7c16ff1baf3f157e
-fetch libyaml   https://github.com/jdpipe/libyaml.git a6cc7b5b32aebeb6730c54dfd027b27d34700443
+fetch libyaml   ${GITHUB}/jdpipe/libyaml.git  a6cc7b5b32aebeb6730c54dfd027b27d34700443
 
 ################################################################################
 # Helpers
@@ -305,6 +334,17 @@ em++ -O3 -pthread -fopenmp -fexceptions \
   -Wno-pthreads-mem-growth \
   -o "${OUT}/solstice.mjs"
 
-echo "${EMSDK_VERSION}" > "${OUT}/EMSDK_VERSION"
+echo "${EMCC_VERSION}" > "${OUT}/EMSDK_VERSION"
+# The revisions this module was built from (AUD-05): one line per source,
+# "<dir> <url> <commit> [<tag>]", then emsdk: its pinned commit and version,
+# or "external" and the version of the emcc that was used.
+{
+  printf '%s' "${SOURCES}"
+  if [ -n "${EMSDK_EXTERNAL}" ]; then
+    echo "emsdk external ${EMCC_VERSION}"
+  else
+    echo "emsdk https://github.com/emscripten-core/emsdk.git ${EMSDK_COMMIT} ${EMSDK_VERSION}"
+  fi
+} > "${OUT}/SOURCES"
 step "done"
 ls -l "${OUT}"

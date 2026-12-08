@@ -631,10 +631,11 @@ try {
   await page.setInputFiles('#file-input', [
     { name: 'assets', mimeType: 'text/plain', buffer: Buffer.from('x') },
     { name: 'extra.txt', mimeType: 'text/plain', buffer: Buffer.from('y') },
+    { name: 'Extra.TXT', mimeType: 'text/plain', buffer: Buffer.from('z') },
   ]);
   assert.match(
     await waitStatus(page, /Not imported/),
-    /Not imported: assets and assets\/empty\.txt cannot be both a file and a folder\./,
+    /Not imported: assets and assets\/empty\.txt cannot be both a file and a folder\. Warning: Extra\.TXT differs from extra\.txt only by case/,
   );
   const imported = await page.evaluate(() => {
     const { files, modified } = window.solsticeWeb.project;
@@ -648,7 +649,7 @@ try {
       date: true,
     },
   );
-  console.log('ok import: file/folder clash refused, other files imported with their date');
+  console.log('ok import: clash refused and case warning shown together, other files imported');
 
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,

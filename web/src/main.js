@@ -599,8 +599,9 @@ $('file-input').onchange = async (event) => {
   refreshFileUi();
   saveProject();
   const list = (items) => items.map((r) => r.reason).join('; ');
-  if (refused.length) status(`Not imported: ${list(refused)}.`, 'error');
-  else if (warnings.length) status(`Imported. Warning: ${list(warnings)}.`, 'warning');
+  const warned = warnings.length ? ` Warning: ${list(warnings)}.` : '';
+  if (refused.length) status(`Not imported: ${list(refused)}.${warned}`, 'error');
+  else if (warned) status(`Imported.${warned}`, 'warning');
 };
 
 /** Open a project saved as a zip (or any zip of Solstice files), replacing the current one. */
