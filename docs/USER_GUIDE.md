@@ -63,16 +63,20 @@ outputs are byte for byte those of a single invocation.
 
 ## Read the results
 
-![Results tab: global results, receivers and primaries with their standard errors](images/guide-results.png)
+![Results tab: global results and receivers with their standard errors, then a flux map card](images/guide-results.png)
 
 - **3D view**: the plant, the sun direction, the radiative paths (coloured by
   outcome) and the receiver flux maps, with their colour scale. **Save PNG**
   or **CSV** exports the map shown: the CSV has one row per triangle
   (centroid, area, estimate, standard error).
 - **Results**: for each sun position (selector), the global results, the
-  receivers and the primaries, each estimate with its standard error, as
-  defined in
+  receivers, the flux maps and the primaries, each estimate with its
+  standard error, as defined in
   [solstice-output(5)](https://www.meso-star.com/solstice/man/man5/solstice-output.5.html).
+  Each flux map has a card: the plant framed on the receiver (a click shows
+  it in the 3D view), the map in 2D on the 3D view's colour scale, its area,
+  its power with a standard error, and the mean, minimum and maximum flux
+  density. **Quantity** chooses the map shown.
   **CSV** exports the tables; **Raw output** downloads the file written by
   Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
 - **Provenance**: every export says how it was made. CSV files start with
