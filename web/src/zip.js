@@ -6,6 +6,8 @@
 // checked. Not supported (clear error): ZIP64, encryption, multi-disk
 // archives, other compression methods.
 
+import { pipe } from './bytes.js';
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n += 1) {
@@ -21,30 +23,6 @@ export function crc32(bytes) {
   let c = 0xffffffff;
   for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
-}
-
-/** Run bytes through a (de)compression stream; stop above `limit` output bytes. */
-async function pipe(bytes, stream, limit = Infinity) {
-  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) {
-      await reader.cancel();
-      throw new Error('zip entry larger than declared');
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return out;
 }
 
 // MS-DOS date and time of a Date (local fields, as zip tools do); 1980 at least.
@@ -196,7 +174,7 @@ export async function readZip(bytes, { maxBytes = 256 * 1024 * 1024 } = {}) {
     if (method === 0) content = data.slice();
     else if (method === 8) {
       try {
-        content = await pipe(data, new DecompressionStream('deflate-raw'), size);
+        content = await pipe(data, new DecompressionStream('deflate-raw'), { limit: size });
       } catch {
         throw corrupt(`${name}: invalid compressed data`);
       }

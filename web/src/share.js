@@ -8,6 +8,9 @@
 //     options: { <run option id>: value, …, 'sun-times-utc' },  (RUN_OPTIONS, main.js)
 //     files: { <path>: { text } | { base64 } } }
 
+import { fromBase64, pipe, toBase64 } from './bytes.js';
+import { isSafePath } from './paths.js';
+
 export const SHARE_VERSION = 1;
 export const SHARE_PREFIX = '#project=';
 /** Links longer than this may be cut by mail or chat applications. */
@@ -18,57 +21,6 @@ export const SHARE_MAX_LENGTH = 2 * 1024 * 1024 - 4096;
 export const SHARE_MAX_DECODED = 64 * 1024 * 1024;
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
-
-function toBase64(bytes) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-}
-
-function fromBase64(b64) {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
-/** Run bytes through a (de)compression stream, stopping above `limit` output bytes. */
-async function pipe(bytes, stream, limit = Infinity) {
-  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
-  const chunks = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) {
-      await reader.cancel();
-      throw new Error(`share link expands beyond ${Math.round(limit / 1048576)} MB`);
-    }
-    chunks.push(value);
-  }
-  const out = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return out;
-}
-
-/**
- * A project file path: relative, "/" separators, no empty, "." or ".."
- * component, so that two different paths never name the same file.
- */
-export function isSafePath(path) {
-  return (
-    typeof path === 'string' &&
-    !path.includes('\\') &&
-    path.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
-  );
-}
 
 // File maps have no prototype: a file may be named "__proto__" or
 // "constructor" without touching Object.prototype or being shadowed by it.
@@ -133,7 +85,10 @@ export async function encodeShare(data) {
 export async function decodeShare(text, { maxBytes = SHARE_MAX_DECODED } = {}) {
   const b64 = text.replaceAll('-', '+').replaceAll('_', '/');
   const packed = fromBase64(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
-  const json = await pipe(packed, new DecompressionStream('deflate-raw'), maxBytes);
+  const json = await pipe(packed, new DecompressionStream('deflate-raw'), {
+    limit: maxBytes,
+    tooLarge: () => new Error(`share link expands beyond ${Math.round(maxBytes / 1048576)} MB`),
+  });
   return JSON.parse(utf8.decode(json));
 }
 
