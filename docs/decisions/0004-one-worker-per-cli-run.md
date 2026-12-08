@@ -21,6 +21,8 @@ Cancel = `worker.terminate()`.
 - No bindings to maintain; anything the CLI can do, the app can do (extra
   options field).
 - The same module runs under Node.js for tests (`wasm/solstice-node.mjs`).
-- Each run pays the instantiation cost (~50 ms, wasm compiled once and cached
-  by the browser) and re-parses the scene; acceptable for interactive use.
+- Each run pays its start-up and re-parses the scene: about 0.2 s in all
+  (worker, module instantiation and thread pool, scene read; measured in the
+  audit of 2026-12-07, AUD-02). Acceptable for interactive use; runs over
+  many sun positions group them into few invocations (`progress.js`).
 - Results come as text and need parsers (`docs/solstice-outputs.md`).

@@ -1,20 +1,25 @@
 // Progress of a run over several sun positions. Solstice prints nothing
 // within one computation (solstice(1)), so the app splits the positions into
-// a bounded number of invocations of consecutive positions (-D, or -T with
-// their -A and -L) and counts the positions done: elapsed time and, after the
-// first invocation, the time left. Pure, no DOM.
+// invocations of consecutive positions (-D, or -T with their -A and -L) and
+// counts the positions done: elapsed time and, after the first invocation,
+// the time left. Each invocation costs about 0.2 s (worker, module and
+// thread pool start, scene read: audit 2026-12-07, AUD-02), so the groups
+// are sized from the measured time per position: the first position runs
+// alone, the next groups last about TARGET_INVOCATION_MS each, and there are
+// MAX_INVOCATIONS at most. Pure, no DOM.
 
-/** Most invocations of one run: bounds the start-up overhead (≈ 1 s each). */
+/** Most invocations of one run: bounds the start-up overhead. */
 export const MAX_INVOCATIONS = 32;
 
+/** Wanted duration of one invocation after the first (ms): ≥ 10× its start-up. */
+export const TARGET_INVOCATION_MS = 2000;
+
 /**
- * Split sun arguments into at most `max` invocations of consecutive sun
- * positions, sizes differing by one at most, in order, every position once:
- * [{ args, count }]. -D values form the positions; with -T, each invocation
- * repeats the options before the first -T (-A, -L). Values glued to their
- * flag (-D90,45) are kept as typed. No position: one invocation, as given.
+ * Sun arguments split into the options common to every position (-A, -L…)
+ * and the positions (-D, -T and their value). Values glued to their flag
+ * (-D90,45) are kept as typed.
  */
-export function sunInvocations(args, max = MAX_INVOCATIONS) {
+export function splitSunArgs(args) {
   const positions = [];
   const prefix = [];
   for (let i = 0; i < args.length; i += 1) {
@@ -23,17 +28,63 @@ export function sunInvocations(args, max = MAX_INVOCATIONS) {
     if (/^-[DT]/.test(flag)) positions.push(one);
     else prefix.push(...one);
   }
-  if (!positions.length) return [{ args, count: 1 }];
-  const groups = Math.min(positions.length, max);
-  const out = [];
-  let at = 0;
-  for (let g = 0; g < groups; g += 1) {
-    const size = Math.floor(positions.length / groups) + (g < positions.length % groups ? 1 : 0);
-    const chunk = positions.slice(at, at + size);
-    at += size;
-    out.push({ args: [...prefix, ...chunk.flat()], count: chunk.length });
-  }
-  return out;
+  return { prefix, positions };
+}
+
+/**
+ * Plan of the invocations of a run, sized as it goes. next() gives the next
+ * invocation, `{ args, count, first }` (first: index of its first position),
+ * or null when every position is given; record(count, ms) gives the run time
+ * of an invocation of `count` positions (main() to exit, start-up excluded)
+ * before the next one is asked for. Positions keep their order and each is
+ * given once. No position: one invocation, as given. `joint`: one invocation
+ * of every position (-G: the random state goes from one to the next).
+ */
+export function planInvocations(
+  args,
+  { max = MAX_INVOCATIONS, target = TARGET_INVOCATION_MS, joint = false } = {},
+) {
+  const { prefix, positions } = splitSunArgs(args);
+  const total = Math.max(1, positions.length);
+  let given = 0;
+  let invocations = 0;
+  let perPosition = null; // ms, from the last invocation recorded
+  const one = (count) => {
+    const chunk = positions.slice(given, given + count);
+    const out = { args: [...prefix, ...chunk.flat()], count, first: given };
+    given += count;
+    invocations += 1;
+    return out;
+  };
+  return {
+    total,
+    next() {
+      if (!positions.length) {
+        if (invocations) return null;
+        invocations = 1;
+        given = 1;
+        return { args, count: 1, first: 0 };
+      }
+      const remaining = positions.length - given;
+      if (remaining <= 0) return null;
+      if (joint) return one(remaining);
+      let size;
+      if (invocations === 0) size = 1;
+      else if (!perPosition) size = remaining;
+      else size = Math.max(1, Math.floor(target / perPosition));
+      // At most `max` invocations: the ones left share what remains (the
+      // first, alone, is always a probe).
+      if (invocations > 0) {
+        size = Math.max(size, Math.ceil(remaining / Math.max(1, max - invocations)));
+      }
+      // No short last group: it would cost a start-up for little.
+      if (remaining - size < Math.ceil(size / 4)) size = remaining;
+      return one(Math.min(size, remaining));
+    },
+    record(count, ms) {
+      if (count > 0 && Number.isFinite(ms) && ms >= 0) perPosition = ms / count;
+    },
+  };
 }
 
 /** "0:07", "12:05", "1:02:03". */
