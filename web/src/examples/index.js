@@ -44,6 +44,28 @@ export const EXAMPLES = [
     sun: '270,40',
     realisations: 100000,
   },
+  {
+    id: 'linear-fresnel',
+    title: 'Linear Fresnel with secondary concentrators (LABEX SOLSTICE tutorial)',
+    scene: 'linear-fresnel.yaml',
+    receivers: 'linear-fresnel_receiver.yaml',
+    files: [
+      'linear-fresnel.yaml',
+      'linear-fresnel_receiver.yaml',
+      'assets/linear-fresnel/dampers.stl',
+    ],
+    sun: '270,40',
+    realisations: 100000,
+  },
+  {
+    id: 'solar-tower',
+    title: 'Solar tower, 393 heliostats in a phyllotaxis layout (LABEX SOLSTICE tutorial)',
+    scene: 'solar-tower.yaml',
+    receivers: 'solar-tower_receiver.yaml',
+    files: ['solar-tower.yaml', 'solar-tower_receiver.yaml'],
+    sun: '270,60',
+    realisations: 100000,
+  },
 ];
 
 export async function loadExample(example) {

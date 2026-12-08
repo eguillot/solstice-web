@@ -72,7 +72,14 @@ try {
   );
   await waitStatus(page, /Geometry loaded|Error/);
 
-  for (const id of ['tower-plant', 'heliostat-field', 'microsolr', 'beam-down']) {
+  for (const id of [
+    'tower-plant',
+    'heliostat-field',
+    'microsolr',
+    'linear-fresnel',
+    'solar-tower',
+    'beam-down',
+  ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
     await page.selectOption('#example-select', id);
     await waitStatus(page, /Geometry loaded|Error/);

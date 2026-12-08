@@ -38,11 +38,12 @@ Solstice-Solver…), not a rewrite, and it passes the upstream reference tests.
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
 
-Four examples are bundled: a small tower plant with a flux map, the heliostat
+Six examples are bundled: a small tower plant with a flux map, the heliostat
 field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui),
-the Solstice *beam down* reference case, and the MICROSOL-R parabolic troughs
-of PROMES-CNRS, the first tutorial of the
-[LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/).
+the Solstice *beam down* reference case, and three tutorials of the
+[LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/)
+(PROMES-CNRS): the MICROSOL-R parabolic troughs, a linear Fresnel system with
+secondary concentrators, and 393 heliostats around a solar tower.
 
 ## Performance
 
@@ -152,10 +153,10 @@ Documentation of the engine, by |Méso|Star>:
   `solpaths`, `solppraw` ([resources](https://www.meso-star.com/solstice/solstice-resources.html)).
 
 Tutorials of the [LABEX SOLSTICE](https://www.labex-solstice.fr/solstice-software/)
-(PROMES-CNRS), in French: a first run on the MICROSOL-R parabolic troughs
-(bundled here), a linear Fresnel system with a secondary concentrator, and
-heliostat fields around a solar tower (MUEEN, radial staggered, phyllotaxis
-and corn field layouts).
+(PROMES-CNRS), in French: a first run on the MICROSOL-R parabolic troughs,
+a linear Fresnel system with a secondary concentrator, and heliostat fields
+around a solar tower (MUEEN, radial staggered, phyllotaxis and corn field
+layouts). All three are bundled here, the tower with its phyllotaxis layout.
 
 To cite the method and its validation:
 
@@ -185,4 +186,5 @@ v3+ for Solstice). This repository distributes a compiled build of Solstice and 
 therefore licensed under the **GNU GPL v3 or later** (see [LICENSE](LICENSE)).
 Embree (Apache 2.0), Clipper2 (BSL 1.0), Random123 (BSD-3), libyaml (MIT) and
 three.js (MIT) keep their own licenses. The MICROSOL-R example is © CNRS 2017,
-GPL v3 or later (LABEX SOLSTICE tutorial).
+the linear Fresnel and solar tower examples © CNRS 2018, GPL v3 or later
+(LABEX SOLSTICE tutorials).

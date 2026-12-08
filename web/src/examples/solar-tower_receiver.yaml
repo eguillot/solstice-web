@@ -1,0 +1,6 @@
+# Receivers of solar-tower.yaml, written by create_solar_tower_yaml_files.c
+# (LABEX SOLSTICE tutorial, (C) CNRS 2018, GPL v3+): the cylindrical receiver.
+########################################
+# Receivers
+########################################
+- {name: cylindric_receiver, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}
