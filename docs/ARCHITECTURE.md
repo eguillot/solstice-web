@@ -199,8 +199,12 @@ The thread count is part of it because Solstice results depend on it
 
 ## Project state
 
-`main.js` keeps the project as `{ files: {path: Uint8Array}, scene, receivers,
-active }`. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
+The project is `{ files: {path: Uint8Array}, scene, receivers, active,
+modified }` (`modified`: import dates). `project.js` (pure, unit tested,
+AUD-04) holds every change to it: replacing it (example, share link, zip,
+saved project), importing files, creating, editing and removing one, with
+the roles, the open file and the dates kept consistent; `main.js` shows it
+and saves it. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
 YAML highlighting, line numbers, search, warnings for YAML syntax while
 typing, and the errors of the last Solstice run on their lines
 (`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to

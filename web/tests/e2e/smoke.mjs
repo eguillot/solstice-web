@@ -625,6 +625,31 @@ try {
   assert.ok('Tower-Plant.yaml' in (await projectFiles(page)));
   console.log('ok new file: unsafe, existing, manifest and clashing names refused, path trimmed');
 
+  // Import: a file named like a folder of the project is refused, the others
+  // imported with their date.
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.setInputFiles('#file-input', [
+    { name: 'assets', mimeType: 'text/plain', buffer: Buffer.from('x') },
+    { name: 'extra.txt', mimeType: 'text/plain', buffer: Buffer.from('y') },
+  ]);
+  assert.match(
+    await waitStatus(page, /Not imported/),
+    /Not imported: assets \(assets and assets\/empty\.txt cannot be both a file and a folder\)/,
+  );
+  const imported = await page.evaluate(() => {
+    const { files, modified } = window.solsticeWeb.project;
+    return { assets: 'assets' in files, extra: 'extra.txt' in files, date: modified['extra.txt'] };
+  });
+  assert.deepEqual(
+    { ...imported, date: Number.isFinite(imported.date) },
+    {
+      assets: false,
+      extra: true,
+      date: true,
+    },
+  );
+  console.log('ok import: file/folder clash refused, other files imported with their date');
+
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,
   // elapsed time and time left; hidden at the end.
