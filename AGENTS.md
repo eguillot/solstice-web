@@ -2,8 +2,9 @@
 
 ## Project in five lines
 
-solstice-web runs [Solstice](https://gitlab.com/meso-star/solstice), Méso-Star's
-Monte Carlo simulator of concentrated solar plants, **in the browser**. The real
+solstice-web runs [Solstice](https://www.meso-star.com/solstice/solstice.html), the
+Monte Carlo simulator of concentrated solar plants developed by Méso-Star with
+PROMES-CNRS (UPR 8521), **in the browser** (credits and references: README). The real
 C code and its dependency chain are compiled to WebAssembly with Emscripten
 (`wasm/`), and a static web app (`web/`) edits a project, runs `solstice` in Web
 Workers and displays results, flux maps, paths and rendered images.

@@ -30,6 +30,20 @@ export const EXAMPLES = [
     sun: '90,90',
     realisations: 10000,
   },
+  {
+    id: 'microsolr',
+    title: 'Parabolic troughs MICROSOL-R (LABEX SOLSTICE tutorial)',
+    scene: 'microsolr.yaml',
+    receivers: 'microsolr_receiver.yaml',
+    files: [
+      'microsolr.yaml',
+      'microsolr_receiver.yaml',
+      'assets/microsolr/pylon.stl',
+      'assets/microsolr/support-tube.stl',
+    ],
+    sun: '270,40',
+    realisations: 100000,
+  },
 ];
 
 export async function loadExample(example) {

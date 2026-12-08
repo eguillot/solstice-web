@@ -6,6 +6,18 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+### Added
+
+- Example *Parabolic troughs MICROSOL-R*: the first tutorial of the LABEX
+  SOLSTICE Solstice page (PROMES-CNRS, © CNRS 2017, GPL v3+): three
+  parabolic-trough modules with glass envelopes and CAD pylons and supports
+  (STL), and the flux maps of their absorber tubes.
+- Credits and references: Solstice is developed by |Méso|Star> with
+  PROMES-CNRS (UPR 8521), initially funded by the LABEX SOLSTICE; README
+  section with the official documentation, the LABEX tutorials and the
+  articles to cite. The *Solstice* and *Documentation* links of the top bar
+  go to |Méso|Star>'s Solstice page and manual pages.
+
 ## [0.2.0] — 2026-12-07
 
 ### Added
