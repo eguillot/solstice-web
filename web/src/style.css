@@ -212,6 +212,19 @@ input[type='number'] {
 .toolbar select {
   max-width: 260px;
 }
+/* The project could not be saved in this browser (title: why). */
+.save-state {
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--ko);
+  border-radius: 10px;
+  color: var(--ko);
+  font-size: 0.85em;
+  cursor: help;
+}
+.save-state[hidden] {
+  display: none;
+}
 
 .tabs {
   display: flex;

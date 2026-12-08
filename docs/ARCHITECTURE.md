@@ -152,7 +152,9 @@ active }`. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
 YAML highlighting, line numbers, search, warnings for YAML syntax while
 typing, and the errors of the last Solstice run on their lines
 (`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to
-`localStorage` (files above 4 MB are not persisted).
+IndexedDB (`storage.js`, ADR 0011): one record with the files as bytes, saves
+queued and coalesced, a status warning and a *Not saved* mark while saving
+fails; the `localStorage` entry of versions up to 0.2.0 is migrated.
 
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active
