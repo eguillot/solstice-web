@@ -14,11 +14,14 @@
 // local north by up to 1° (see web/tests/spa.test.js).
 //
 // Usage: node tests/sun-position.mjs   (after wasm/build.sh; run by tests/reference.sh)
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { splitBySun, sunAngles } from '../web/src/parsers.js';
 
+const execFileAsync = promisify(execFile);
 const root = new URL('..', import.meta.url);
 const examples = fileURLToPath(new URL('web/src/examples/', root));
 const cli = fileURLToPath(new URL('wasm/solstice-node.mjs', root));
@@ -49,18 +52,42 @@ for (const c of cases) {
   sites.get(c.site).push(c);
 }
 
+// One invocation per site and algorithm (about 0.5 s per sun position), run
+// as many at a time as there are cores; the results are checked in order.
+const runs = Object.keys(EXPECTED).flatMap((algorithm) =>
+  [...sites.values()].map((list) => ({ algorithm, list })),
+);
+async function solstice({ algorithm, list }) {
+  const { latitude, longitude } = list[0];
+  const args = [cli, '-t', '1', '-n', '1', '-A', algorithm, '-L', `${latitude},${longitude}`];
+  for (const c of list) args.push('-T', c.utc);
+  args.push('-R', 'tower-plant_receiver.yaml', 'tower-plant.yaml');
+  const { stdout } = await execFileAsync('node', args, {
+    cwd: examples,
+    encoding: 'utf8',
+    maxBuffer: 1 << 26,
+  });
+  return stdout;
+}
+const outputs = new Array(runs.length);
+let next = 0;
+await Promise.all(
+  Array.from({ length: Math.min(availableParallelism(), runs.length) }, async () => {
+    while (next < runs.length) {
+      const i = next++;
+      outputs[i] = await solstice(runs[i]);
+    }
+  }),
+);
+
 let status = 0;
 for (const [algorithm, expected] of Object.entries(EXPECTED)) {
   let [low, high] = [Infinity, 0];
   let recent = 0; // since 2020, the fitting period of the PSA coefficients
   const failures = [];
-  for (const list of sites.values()) {
-    const { latitude, longitude } = list[0];
-    const args = [cli, '-t', '1', '-n', '1', '-A', algorithm, '-L', `${latitude},${longitude}`];
-    for (const c of list) args.push('-T', c.utc);
-    args.push('-R', 'tower-plant_receiver.yaml', 'tower-plant.yaml');
-    const out = execFileSync('node', args, { cwd: examples, encoding: 'utf8', maxBuffer: 1 << 26 });
-    const blocks = splitBySun(out);
+  runs.forEach(({ algorithm: a, list }, run) => {
+    if (a !== algorithm) return;
+    const blocks = splitBySun(outputs[run]);
     if (blocks.length !== list.length)
       throw new Error(`${blocks.length} blocks for ${list.length}`);
     blocks.forEach((block, i) => {
@@ -76,7 +103,7 @@ for (const [algorithm, expected] of Object.entries(EXPECTED)) {
         );
       }
     });
-  }
+  });
   if (failures.length) status = 1;
   console.log(
     `${failures.length ? 'FAIL' : 'PASS'} sun position ${algorithm}: ` +
