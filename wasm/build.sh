@@ -67,6 +67,7 @@ export PATH
 emcc --version | head -n 1
 # "emcc (Emscripten gcc/clang-like replacement …) 7.0.3 (<hash>)"
 EMCC_VERSION=$(emcc --version | sed -n '1s/^emcc ([^)]*) \([0-9][0-9.]*\).*/\1/p')
+EMCC_VERSION=${EMCC_VERSION:-unknown} # another format: visible in SOURCES
 if [ -z "${EMSDK_EXTERNAL}" ] && [ "${EMCC_VERSION}" != "${EMSDK_VERSION}" ]; then
   echo "emcc ${EMCC_VERSION} is not the pinned ${EMSDK_VERSION}" >&2
   exit 1
