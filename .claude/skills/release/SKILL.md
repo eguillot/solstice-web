@@ -16,7 +16,8 @@ while the project is 0.x, a fix alone bumps the patch.
    at `compare/vX.Y.Z...HEAD` and add
    `[X.Y.Z]: …/compare/v<previous>...vX.Y.Z`.
 2. `cd web && npm version X.Y.Z --no-git-tag-version` (package.json and the
-   lock file).
+   lock file), and `version: X.Y.Z` / `date-released: YYYY-MM-DD` in
+   `CITATION.cff` (the Release workflow checks both).
 3. Check the notes: `scripts/release-notes.sh X.Y.Z` prints the section and
    fails if it is missing or empty.
 4. Commit as `chore: release X.Y.Z`.

@@ -14,10 +14,12 @@ const RECORD_KEY = 'current';
  * A project as saved: `{ files: {path: Uint8Array}, scene, receivers, active,
  * options: {runOption: string} }`.
  */
-export function projectRecord({ files, scene, receivers, active }, options) {
+export function projectRecord({ files, scene, receivers, active, modified }, options) {
   return {
     version: RECORD_VERSION,
     files: { ...files },
+    // Last-modified times (ms) of imported files, for input checksums.
+    modified: { ...modified },
     scene: scene ?? '',
     receivers: receivers ?? '',
     active: active ?? '',

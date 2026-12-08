@@ -156,3 +156,18 @@ test('project zip: unsafe paths and empty or invalid manifests are refused', asy
   );
   assert.equal(missing.scene, '');
 });
+
+test('project zip: the manifest records the build that saved it', async () => {
+  const savedWith = { app: '0.2.0+11', commit: 'b103f23', solstice: '0.11.0' };
+  const zip = await projectToZip(
+    { files: { 'a.yaml': bytes('x') }, scene: 'a.yaml', receivers: '', active: 'a.yaml' },
+    { sun: '180,45' },
+    { savedWith },
+  );
+  const manifest = JSON.parse(text((await readZip(zip)).find((e) => e.name === MANIFEST).bytes));
+  assert.deepEqual(manifest.savedWith, savedWith);
+  assert.equal(manifest.v, MANIFEST_VERSION);
+  // Opening ignores it.
+  const opened = await projectFromZip(zip);
+  assert.deepEqual(opened.options, { sun: '180,45' });
+});

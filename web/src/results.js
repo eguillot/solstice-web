@@ -48,7 +48,12 @@ function csv(rows) {
     .join('\n');
 }
 
-export function renderResults(container, simulation, index, { onSelectSun, onDownload, download }) {
+export function renderResults(
+  container,
+  simulation,
+  index,
+  { onSelectSun, onDownload, onProvenance, download, csvHeader = (text) => text },
+) {
   const r = simulation.results[index];
   if (!r) {
     container.innerHTML = '<p class="muted">No result.</p>';
@@ -83,7 +88,8 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
         ${r.counts.realisations.toLocaleString('en-US')} realisations ·
         ${r.counts.failed} failure(s)</span>
       <span class="spacer"></span>
-      <button id="res-dl">Raw output</button>
+      <button id="res-dl" title="solstice -o output, byte for byte">Raw output</button>
+      <button id="res-prov" title="Versions, command lines, threads and date of this run">Provenance</button>
       <button id="res-csv">CSV</button>
     </div>
     ${r.sun.elevation <= 0 ? '<p class="warning">The sun is below the horizon: these results are meaningless.</p>' : ''}
@@ -154,6 +160,7 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
   container.innerHTML = html;
   container.querySelector('#res-sun').onchange = (e) => onSelectSun(Number(e.target.value));
   container.querySelector('#res-dl').onclick = onDownload;
+  container.querySelector('#res-prov').onclick = onProvenance;
   container.querySelector('#res-csv').onclick = () => {
     const rows = [['section', 'name', 'side', 'quantity', 'E', 'SE']];
     for (const [k, v] of Object.entries(g)) rows.push(['global', '', '', k, v.E, v.SE]);
@@ -173,6 +180,6 @@ export function renderResults(container, simulation, index, { onSelectSun, onDow
       rows.push(['primary', p.name, '', 'cosFactor', p.cosFactor.E, p.cosFactor.SE]);
       rows.push(['primary', p.name, '', 'shadowLoss', p.shadowLoss.E, p.shadowLoss.SE]);
     }
-    download(csv(rows), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
+    download(csvHeader(csv(rows)), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
   };
 }

@@ -52,9 +52,11 @@ test('a saved project loads back with its bytes and run options', async () => {
   const store = createProjectStore({ backend: memoryBackend() });
   assert.equal(await store.load(), null);
   assert.equal(await store.has(), false);
-  await store.save(projectRecord(project, { sun: '180,45' }));
+  const modified = { 'b.stl': 1764578400000 };
+  await store.save(projectRecord({ ...project, modified }, { sun: '180,45' }));
   const loaded = await store.load();
   assert.deepEqual(loaded.files, project.files);
+  assert.deepEqual(loaded.modified, modified); // import dates, for input checksums
   assert.equal(loaded.scene, 'a.yaml');
   assert.equal(loaded.active, 'b.stl');
   assert.deepEqual(loaded.options, { sun: '180,45' });

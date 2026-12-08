@@ -46,6 +46,11 @@ jobs:
           package=$(node -p "require('./web/package.json').version")
           [ "${package}" = "${VERSION}" ] \
             || { echo "::error::web/package.json says ${package}, not ${VERSION}"; exit 1; }
+          # Versions before 0.3.0 have no CITATION.cff.
+          if [ -f CITATION.cff ]; then
+            grep -qx "version: ${VERSION}" CITATION.cff \
+              || { echo "::error::CITATION.cff does not say version: ${VERSION}"; exit 1; }
+          fi
           scripts/release-notes.sh "${VERSION}" > "${RUNNER_TEMP}/notes.md"
           cat "${RUNNER_TEMP}/notes.md"
 

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { buildInfo } from './build-info.mjs';
 
 // Multi-threaded WebAssembly (SharedArrayBuffer) requires cross-origin
 // isolation. The dev and preview servers send the headers; on static hosts
@@ -10,6 +11,8 @@ const isolation = {
 
 export default defineConfig({
   base: './',
+  // Version, commit, Solstice revision of this build (provenance.js, AUD-03).
+  define: { __BUILD_INFO__: JSON.stringify(buildInfo()) },
   server: { headers: isolation },
   preview: { headers: isolation },
   worker: { format: 'es' },

@@ -36,6 +36,7 @@ npm run format             # Prettier write + ESLint fix
 | `wasm/solstice-node.mjs` | Node.js CLI wrapper (NODEFS mount of the host file system) |
 | `wasm/.work/` | git-ignored: sources, builds, install prefix |
 | `tests/reference.sh` | native upstream test driver + wasm build on `yaml/*.ref`, then `tests/sun-position.mjs` |
+| `CITATION.cff` | citation metadata; version and date updated with each release |
 | `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
 | `web/src/main.js` | composition root: project state, UI wiring, run orchestration |
@@ -46,6 +47,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux map export: CSV rows, raster for the PNG (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
+| `web/build-info.mjs`, `web/src/provenance.js` | build version, commit and Solstice revision (injected by Vite); provenance of results in exports (AUD-03, no DOM) |
 | `web/src/storage.js` | project persistence in IndexedDB, legacy localStorage migration (ADR 0011, no DOM) |
 | `web/src/zip.js`, `projectzip.js` | ZIP files; project as a zip with a manifest (ADR 0010, no DOM) |
 | `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
@@ -82,6 +84,9 @@ npm run format             # Prettier write + ESLint fix
 8. Coordinates are Solstice's: right-handed, **Z up**, azimuth 0° = +X,
    counter-clockwise.
 9. Everything is written in **English**: code, comments, UI, docs, commits.
+   Text the app writes is **UTF-8** (exports, sidecars, manifests, zip
+   names with the UTF-8 flag, PNG `iTXt` chunks); Latin-1 or ASCII only
+   where a format requires it (PNG chunk keywords).
 10. Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `build:`, `ci:`,
     `chore:`, `refactor:`). Tick the matching box in `docs/ROADMAP.md` when a
     feature lands.

@@ -104,6 +104,8 @@ try {
     await waitStatus(page, /Geometry loaded|Error/);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
+    // Input checksums (off by default) for the last run, whose map is saved below.
+    if (id === 'beam-down') await page.selectOption('#input-hashes', 'sha256');
     await page.click('#btn-run');
     const text = await waitStatus(page, /Simulation done|Error/);
     const sim = await page.evaluate(() => window.solsticeWeb.lastSimulation.results[0]);
@@ -122,13 +124,58 @@ try {
     const path = await download.path();
     return { name: download.suggestedFilename(), bytes: await readFile(path) };
   };
+  // Provenance (AUD-03): "# " header lines (build, date, threads, every
+  // command line of the run), then the CSV.
   const csv = await saved('#btn-map-csv');
-  const rows = csv.bytes.toString().trimEnd().split('\n');
+  const lines = csv.bytes.toString().trimEnd().split('\n');
+  const header = lines.filter((l) => l.startsWith('# '));
+  const rows = lines.slice(header.length);
+  assert.match(header[0], /^# solstice-web: \d+\.\d+\.\d+/);
+  assert.ok(
+    header.some((l) => /^# solstice-web commit: [0-9a-f]{40}/.test(l)),
+    header.join('\n'),
+  );
+  assert.ok(header.some((l) => /^# Solstice: \d+\.\d+\.\d+ \(commit [0-9a-f]{40}\)$/.test(l)));
+  assert.ok(header.some((l) => /^# threads: \d+$/.test(l)));
+  assert.ok(
+    header.some((l) => /^# command: solstice -t \d+ -n 20000 .*-o simulation\.txt/.test(l)),
+  );
+  // Bundled files are not imported: their date is unknown.
+  const inputs = header.filter((l) => l.startsWith('# input: '));
+  assert.deepEqual(
+    inputs.map((l) => l.replace(/[0-9a-f]{64}/, 'H')),
+    [
+      '# input: H  beam_down.yaml  modified unknown',
+      '# input: H  beam_down_receiver.yaml  modified unknown',
+    ],
+  );
+  assert.ok(inputs.every((l) => /^# input: [0-9a-f]{64} {2}/.test(l)));
   assert.match(rows[0], /^receiver,triangle,x,y,z,area_m2,estimate_W_m2,std_error_W_m2$/);
   assert.equal(rows.length, 5001);
   const png = await saved('#btn-map-png');
   assert.match(png.name, /^fluxmap-Front_faces_Absorbed_flux-.*\.png$/);
   assert.equal(png.bytes.subarray(1, 4).toString(), 'PNG');
+  // iTXt chunks: keyword, \0, uncompressed, no language, UTF-8 text.
+  const pngText = png.bytes.toString('utf8');
+  assert.match(pngText, /iTXtSoftware\0{5}solstice-web \d+\.\d+\.\d+\S* .* · Solstice/);
+  assert.match(pngText, /iTXtComment\0{5}solstice-web: [^]*command: solstice -t \d+ -n 20000 /);
+  assert.match(pngText, /\ninput: [0-9a-f]{64} {2}beam_down\.yaml {2}modified unknown/);
+  // The raw output stays byte for byte Solstice's; its provenance is a sidecar.
+  await page.click('[data-tab=results]');
+  const provenance = await saved('#res-prov');
+  assert.equal(provenance.name, 'simulation-provenance.txt');
+  assert.match(
+    provenance.bytes.toString(),
+    /^solstice-web: [^]*\ncommand: solstice -t \d+ -n 20000 /,
+  );
+  const raw = await saved('#res-dl');
+  assert.doesNotMatch(raw.bytes.toString().split('\n')[0], /solstice-web/);
+  await page.click('[data-tab=view]');
+  // The top bar shows the version and commit of this build.
+  assert.match(
+    await page.textContent('#version'),
+    /^solstice-web \d+\.\d+\.\d+\S* \([0-9a-f]{7}\) · Solstice \d+\.\d+\.\d+$/,
+  );
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 

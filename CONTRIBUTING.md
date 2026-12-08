@@ -41,11 +41,12 @@ Versions follow [SemVer](https://semver.org/); the CHANGELOG follows
 
 1. In a pull request, move the *Unreleased* entries of `CHANGELOG.md` under
    `## [X.Y.Z] — YYYY-MM-DD`, update the compare links at the end of the
-   file, and set the version with `cd web && npm version X.Y.Z
-   --no-git-tag-version`.
+   file, set the version with `cd web && npm version X.Y.Z
+   --no-git-tag-version`, and update `version` and `date-released` in
+   `CITATION.cff`.
 2. Once it is merged, run the **Release** workflow (*Actions → Release → Run
    workflow*) with the version and `main`. It checks that the tag does not
-   exist and that `web/package.json` holds that version, tags the commit
+   exist and that `web/package.json` (and `CITATION.cff`) hold that version, tags the commit
    (`vX.Y.Z`) and publishes a GitHub release whose notes are the CHANGELOG
    section (`scripts/release-notes.sh`). An older version can be tagged
    afterwards by giving its full commit SHA as the ref; it does not become
