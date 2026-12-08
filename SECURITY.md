@@ -7,6 +7,10 @@ handles untrusted input: **share links** and **project zips** received from
 others, imported files, and a **service worker** that adds the
 cross-origin isolation headers.
 
+## Supported versions
+
+Only the deployed site, built from `main`, receives fixes.
+
 ## Reporting a problem
 
 Report a vulnerability privately with GitHub's *Report a vulnerability*

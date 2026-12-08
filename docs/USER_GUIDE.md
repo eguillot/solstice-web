@@ -96,8 +96,9 @@ one image per sun position, each with a **PNG** button.
   if the browser refuses to store it (e.g. quota exceeded).
 - **Save .zip** downloads the whole project: files, roles and run options.
   **Import** opens it again, here or in another browser.
-- **Share** copies a link that holds the whole project. Large projects give
-  long links; above about 2 MB, use **Save .zip** instead.
+- **Share** copies a link that holds the whole project, compressed. Large
+  projects give long links; a link longer than about 2 MB (Chromium's URL
+  limit) cannot be opened: use **Save .zip** instead.
 - **Download** saves the file open in the editor.
 
 ## Browsers and hardware
@@ -134,7 +135,9 @@ storage in the browser, [ADR 0011](decisions/0011-project-in-indexeddb.md)):
   computer.
 - A share link holds the project in its `#…` fragment, which browsers do not
   send to the server. Whoever receives the link receives the project, and
-  the mail or chat service that carries it can read it.
+  the mail or chat service that carries it can read it. The link, project
+  included, also stays in the browser history of whoever opens it, and in
+  their synced history if browser sync is on.
 - The site is static files. Its host sees the requests for those files (the
   address of the computer, as for any web page), not what is done with
   them.
