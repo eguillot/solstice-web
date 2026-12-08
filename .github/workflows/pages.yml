@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Tags: the version shown in the app counts the commits since the
           # last one (build-info.mjs).
@@ -36,7 +36,7 @@ jobs:
       # EMSDK_VERSION), as in a local build; the cache holds it with the
       # dependency builds, keyed on build.sh.
       - name: Cache the toolchain and the dependency builds
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: wasm/.work
           key: wasm-work-${{ hashFiles('wasm/build.sh', 'wasm/patches/**') }}
@@ -44,7 +44,7 @@ jobs:
       - name: Build Solstice to WebAssembly
         run: ./wasm/build.sh
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -75,7 +75,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run test:e2e
 
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web/dist
 
