@@ -71,7 +71,9 @@ random state goes from one position to the next.
 - The sum over the triangles of estimate × area is the receiver's total for
   that quantity and side (checked on the fixture: 14 790 W, the receiver's
   back incoming flux). Its standard error is not the quadratic sum of the
-  triangles' ones: they are correlated (OPEN_QUESTIONS Q10).
+  triangles' ones, which are correlated; when a path crosses the map once it
+  is √(Σ s_i² + (Σ P_i² − (Σ P_i)²) / N), with P_i = E_i A_i, s_i = SE_i A_i
+  (345.300 W against Solstice's 345.301 W on the fixture, OPEN_QUESTIONS Q10).
 - A virtual receiver absorbs nothing: use `per_primitive: INCOMING` for it.
 
 ## Geometry (`-g format=obj[:split=…]`)

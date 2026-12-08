@@ -181,7 +181,7 @@ export function renderResults(
 
 /**
  * The flux maps of a result in `container`, one card each: the plant framed
- * on the receiver (`thumbnail(map, side)`, a data URL, null without a 3D
+ * on the receiver (`thumbnails(maps, side)`, data URLs, null without a 3D
  * view), the map itself in 2D on the common colour scale `range` (the 3D
  * view's), and its totals for `field`. `fields` lists the cell arrays to
  * choose from; `onField(field)` and `onFocus(map)` (show it in the 3D view)
@@ -190,7 +190,7 @@ export function renderResults(
 export function renderMapCards(
   container,
   result,
-  { field, fields, range, thumbnail = () => null, onField, onFocus },
+  { field, fields, range, thumbnails = () => null, onField, onFocus },
 ) {
   if (!container) return;
   const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
@@ -211,7 +211,7 @@ export function renderMapCards(
     </div>
     <div class="map-cards">`;
   maps.forEach((map, i) => {
-    const s = mapStats(map, field);
+    const s = mapStats(map, field, { realisations: result.counts?.realisations });
     html += `<figure class="map-card" data-map="${i}">
       <div class="map-images">
         <button class="map-scene" title="Show ${esc(map.title)} in the 3D view"><img alt="${esc(map.title)} in the plant"></button>
@@ -219,7 +219,8 @@ export function renderMapCards(
       </div>
       <figcaption><strong>${esc(map.title)}</strong>
         <span class="muted">${s.triangles.toLocaleString('en-US')} triangles · ${fmt(s.area)} m²</span>
-        <span>Power ${fmt(s.power)} W · mean ${fmt(s.mean)} W/m² · max ${fmt(s.max)} W/m²</span>
+        <span${s.powerError !== null && !s.powerErrorExact ? ' title="Approximate: a path may cross a curved receiver twice (OPEN_QUESTIONS Q10)"' : ''}>Power ${fmt(s.power)}${s.powerError !== null ? ` <span class="se">± ${s.powerErrorExact ? '' : '≈ '}${fmt(s.powerError)}</span>` : ''} W</span>
+        <span>Flux density: mean ${fmt(s.mean)} · min ${fmt(s.min)} · max ${fmt(s.max)} W/m²</span>
       </figcaption>
     </figure>`;
   });
@@ -227,9 +228,10 @@ export function renderMapCards(
   if (!maps.length) html += '<p class="muted small">No map has this quantity.</p>';
   container.innerHTML = html;
   container.querySelector('.maps-field').onchange = (e) => onField(e.target.value);
+  const images = (maps.length && thumbnails(maps, fieldSide(field))) || [];
   maps.forEach((map, i) => {
     const card = container.querySelector(`.map-card[data-map="${i}"]`);
-    const src = thumbnail(map, fieldSide(field));
+    const src = images[i];
     const scene = card.querySelector('.map-scene');
     if (src) scene.querySelector('img').src = src;
     else scene.hidden = true;

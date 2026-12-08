@@ -156,9 +156,14 @@ the view's own renderer, resized for one frame, a camera centred on the
 receiver from the side the field describes, from above, showing most of the
 plant, the receiver outlined; a click moves the 3D view there), the map in 2D
 (`rasterizeMap()`, on the 3D view's colour scale) and its totals
-(`mapStats()`: area, power = Σ estimate × area, mean and maximum density). The
-power has no standard error: the triangle estimates are correlated
-(OPEN_QUESTIONS Q10).
+(`mapStats()`: area, power = Σ estimate × area with its standard error, mean,
+minimum and maximum density). The triangle estimates are correlated: the
+power's error is not their quadratic sum but follows from the per-triangle
+outputs and the number of realisations when a path crosses the map once,
+marked approximate (≈) for curved receivers (OPEN_QUESTIONS Q10). Thumbnails
+show the receiver in solid yellow rather than its flux colours, so they
+depend on the map and the side only: rendered in one batch, kept until the
+next geometry.
 
 Flux map export (`fluxmap.js`, pure, unit tested): the CSV holds one row per
 triangle (receiver, index, centroid, area, estimate, standard error). The PNG

@@ -80,9 +80,10 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       mean plane
 - [ ] Region of interest on a flux map, rectangle or ellipse: power (sum),
       mean flux density and area inside it, triangles cut by the edge
-      counted by the part inside; no uncertainty on the sum (correlated
-      Monte Carlo estimates, Q10), with a one-click receiver of the region's
-      shape for Solstice to compute it exactly
+      counted by the part inside; standard error of the sum from the
+      triangles' outputs (exact when a path crosses the map once, Q10), and a
+      one-click receiver of the region's shape for Solstice to compute it
+      exactly otherwise
 - [ ] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
       as well as the flux colour scale, region of interest drawn
 - [ ] PDF report of a flux map, written by the app (no dependency, ADR):

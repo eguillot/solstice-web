@@ -68,6 +68,8 @@ export class PlantViewer {
     this.scene.add(this.axes);
 
     this.hiddenByMaps = new Set();
+    // Thumbnails of receiver maps (thumbnails()), until the next geometry.
+    this.thumbnailCache = new WeakMap();
 
     // Hidden (display: none: Editor layout, another result tab): no size, no
     // rendering, so that a hidden view costs nothing on battery.
@@ -106,6 +108,7 @@ export class PlantViewer {
   /** Display the meshes of parseObj(). */
   setGeometry(mesh, { fit = true } = {}) {
     PlantViewer.clear(this.geometryGroup);
+    this.thumbnailCache = new WeakMap();
     // The OBJ holds one vertex array for all groups: give each group only the
     // vertices it uses. Sharing the whole array made every group compute
     // normals over, and upload, all the vertices (gigabytes for a field of a
@@ -315,43 +318,75 @@ export class PlantViewer {
   }
 
   /**
-   * JPEG data URL of the plant framed on a receiver map (mapView), the map
-   * outlined; the paths, the sun arrow and the axes are left out. Rendered
-   * with the view's own renderer, whose size is restored.
+   * JPEG data URLs of the plant framed on receiver maps (mapView), seen from
+   * their side `side`: the receiver in solid yellow and outlined, the flux
+   * colours, paths, sun arrow and axes left out, so that an image depends on
+   * the map and the side only and is kept until the next geometry. Rendered
+   * with the view's own renderer, resized once for all of them.
    */
-  thumbnail(map, { side = 'front', width = 320, height = 200 } = {}) {
+  thumbnails(maps, { side = 'front', width = 320, height = 200 } = {}) {
+    const key = `${side}:${width}x${height}`;
+    const urls = maps.map((map) => this.thumbnailCache.get(map)?.get(key));
+    const missing = maps.filter((_, i) => !urls[i]);
+    if (!missing.length) return urls;
     const fov = 40;
-    const view = this.mapView(map, side, fov, width / height);
-    const camera = new THREE.PerspectiveCamera(
-      fov,
-      width / height,
-      view.distance / 200,
-      view.distance * 50,
+    const hidden = [this.pathsGroup, this.sunGroup, this.axes, this.mapsGroup].filter(
+      (o) => o.visible,
     );
-    camera.up.set(0, 0, 1);
-    camera.position.copy(view.position);
-    camera.lookAt(view.target);
-    const outline = new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d);
-    const hidden = [this.pathsGroup, this.sunGroup, this.axes].filter((o) => o.visible);
     hidden.forEach((o) => {
       o.visible = false;
     });
-    this.scene.add(outline);
     const previous = this.renderer.getSize(new THREE.Vector2());
+    this.renderer.setSize(width, height, false);
     try {
-      this.renderer.setSize(width, height, false);
-      this.renderer.render(this.scene, camera);
-      return this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+      for (const map of missing) {
+        const view = this.mapView(map, side, fov, width / height);
+        const camera = new THREE.PerspectiveCamera(
+          fov,
+          width / height,
+          view.distance / 200,
+          view.distance * 50,
+        );
+        camera.up.set(0, 0, 1);
+        camera.position.copy(view.position);
+        camera.lookAt(view.target);
+        const marker = new THREE.Group();
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(map.points, 3));
+        geometry.setIndex(map.polygons.flatMap((ids) => ids.slice(0, 3)));
+        marker.add(
+          new THREE.Mesh(
+            geometry,
+            new THREE.MeshBasicMaterial({ color: 0xffd34d, side: THREE.DoubleSide }),
+          ),
+          new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d),
+        );
+        this.scene.add(marker);
+        // The other receivers' own meshes, hidden while their maps are shown.
+        const others = this.geometryGroup.children.filter(
+          (o) => this.hiddenByMaps.has(o.name) && o.name !== map.title,
+        );
+        others.forEach((o) => {
+          o.visible = true;
+        });
+        this.renderer.render(this.scene, camera);
+        others.forEach((o) => {
+          o.visible = false;
+        });
+        const url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+        this.scene.remove(marker);
+        PlantViewer.clear(marker);
+        if (!this.thumbnailCache.has(map)) this.thumbnailCache.set(map, new Map());
+        this.thumbnailCache.get(map).set(key, url);
+      }
     } finally {
-      this.scene.remove(outline);
-      outline.geometry.dispose();
-      outline.material.dispose();
       hidden.forEach((o) => {
         o.visible = true;
       });
       this.renderer.setSize(previous.x, previous.y, false);
       if (this.visible) this.renderer.render(this.scene, this.camera);
     }
+    return maps.map((map) => this.thumbnailCache.get(map).get(key));
   }
 
   /** Move the camera to the view of a receiver map (mapView). */

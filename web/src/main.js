@@ -1043,7 +1043,7 @@ function applyMap(result) {
     field,
     fields: [...$('map-field').options].map((o) => o.value).filter(Boolean),
     range,
-    thumbnail: (map, side) => viewer.thumbnail(map, { side }),
+    thumbnails: (maps, side) => viewer.thumbnails(maps, { side }),
     onField: (f) => {
       $('map-field').value = f;
       applyMap(result);

@@ -164,6 +164,14 @@ test('flux map totals: power of a map is its receiver total', () => {
   close(stats.area, rcv.area, 1e-3);
   // Solstice prints the receiver total with 6 significant digits.
   close(stats.power, rcv.back.incomingFlux.E, 0.5);
+  assert.equal(stats.powerError, null); // no realisation count given
+  // Standard error of the power from the triangles' (correlated) estimates:
+  // Solstice's own receiver total, not the quadratic sum (636.6 W).
+  const withError = mapStats(result.maps[0], 'Back_faces_Incoming_flux', {
+    realisations: result.counts.realisations,
+  });
+  close(withError.powerError, rcv.back.incomingFlux.SE, 0.01);
+  assert.equal(withError.powerErrorExact, true); // planar receiver
   close(stats.mean, stats.power / stats.area);
   assert.ok(stats.min <= stats.mean && stats.mean <= stats.max);
 

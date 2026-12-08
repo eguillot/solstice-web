@@ -134,7 +134,7 @@ try {
   assert.ok(cards[0].width > 0);
   assert.match(
     cards[0].text,
-    /^tower\.receptor\n5,000 triangles · 25 m²\nPower .+ W · mean .+ W\/m²/,
+    /^tower\.receptor\n5,000 triangles · 25 m²\nPower [\d.,]+ ± [\d.,]+ W\nFlux density: mean .+ · min .+ · max .+ W\/m²$/,
   );
   assert.equal(
     await page.evaluate(() => {

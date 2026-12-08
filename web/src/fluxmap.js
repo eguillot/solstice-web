@@ -73,24 +73,44 @@ export function mapRange(map, field) {
 /**
  * Totals of a cell array over a map: triangles, area (m²), power (W, the sum
  * of estimate × area, which is the receiver's total for that quantity), mean
- * flux density (power / area) and the extreme estimates. No standard error
- * for the sum: the triangle estimates are correlated (OPEN_QUESTIONS Q10).
+ * flux density (power / area) and the extreme estimates.
+ *
+ * With the number of `realisations`, `powerError` is the standard error of
+ * the power. The triangle estimates are correlated: a realisation that
+ * crosses the receiver once deposits its weight on one triangle only, so
+ * with P_i = E_i A_i and s_i = SE_i A_i,
+ *   SE(Σ P_i)² = Σ s_i² + (Σ P_i² − (Σ P_i)²) / N,
+ * the second term being the covariances −P_i P_j / N (OPEN_QUESTIONS Q10).
+ * Exact when no path crosses the map twice (a planar receiver, unless light
+ * comes back to it); `powerErrorExact` is false for a curved receiver
+ * (planarity below PLANARITY_WARNING), where it may not hold.
  */
-export function mapStats(map, field) {
+export function mapStats(map, field, { realisations } = {}) {
   let area = 0;
   let power = 0;
+  let squares = 0; // Σ P_i²
+  let errors = 0; // Σ s_i²
   let min = Infinity;
   let max = -Infinity;
   for (const cell of mapCells(map, field)) {
+    const p = cell.estimate * cell.area;
     area += cell.area;
-    power += cell.estimate * cell.area;
+    power += p;
+    squares += p * p;
+    errors += (cell.error * cell.area) ** 2;
     min = Math.min(min, cell.estimate);
     max = Math.max(max, cell.estimate);
   }
+  const powerError =
+    realisations > 0 && !Number.isNaN(errors)
+      ? Math.sqrt(Math.max(0, errors + (squares - power * power) / realisations))
+      : null;
   return {
     triangles: map.polygons.length,
     area,
     power,
+    powerError,
+    powerErrorExact: powerError !== null && mapPlane(map).planarity >= PLANARITY_WARNING,
     mean: area > 0 ? power / area : 0,
     min,
     max,
