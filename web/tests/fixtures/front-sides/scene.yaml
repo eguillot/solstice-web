@@ -1,0 +1,31 @@
+# Which side of a dumped receiver map is Solstice's front (tests/make-fixtures.sh):
+# a horizontal mirror sends the sun up onto the underside of a plane and of a
+# horizontal cylinder: the flux lands on the plane's back and the tube's front.
+- sun: {dni: 1000}
+- material: &mirror
+    mirror: {reflectivity: 1, slope_error: 0}
+- material: &black
+    matte: {reflectivity: 0}
+- entity:
+    name: mirror
+    primary: 1
+    geometry:
+    - material: *mirror
+      plane:
+        clip: [{operation: AND, vertices: [[-20, -5], [-20, 5], [20, 5], [20, -5]]}]
+- entity:
+    name: flat
+    primary: 0
+    transform: {translation: [-10, 0, 10]}
+    geometry:
+    - material: *black
+      plane:
+        slices: 2
+        clip: [{operation: AND, vertices: [[-2, -2], [-2, 2], [2, 2], [2, -2]]}]
+- entity:
+    name: tube
+    primary: 0
+    transform: {translation: [10, 0, 10], rotation: [0, 90, 0]}
+    geometry:
+    - material: *black
+      cylinder: {radius: 1, height: 4, slices: 16}

@@ -183,14 +183,14 @@ export function renderResults(
  * The flux maps of a result in `container`, one card each: the plant framed
  * on the receiver (`thumbnails(maps, side)`, data URLs, null without a 3D
  * view), the map itself in 2D on the common colour scale `range` (the 3D
- * view's), and its totals for `field`. `fields` lists the cell arrays to
- * choose from; `onField(field)` and `onFocus(map)` (show it in the 3D view)
- * are called back.
+ * view's, in `palette`), and its totals for `field`. `fields` lists the
+ * cell arrays to choose from; `onField(field)`, `onFocus(map)` (show it in
+ * the 3D view) and `onOpen(map)` (open the reader) are called back.
  */
 export function renderMapCards(
   container,
   result,
-  { field, fields, range, thumbnails = () => null, onField, onFocus },
+  { field, fields, range, palette, thumbnails = () => null, onField, onFocus, onOpen },
 ) {
   if (!container) return;
   const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
@@ -205,7 +205,7 @@ export function renderMapCards(
       <label>Quantity <select class="maps-field">${options}</select></label>
       ${
         range
-          ? `<span class="maps-scale"><span>${fmt(range[0])}</span><span class="bar" style="background: ${colormapCss()}"></span><span>${fmt(range[1])} W/m²</span></span>`
+          ? `<span class="maps-scale"><span>${fmt(range[0])}</span><span class="bar" style="background: ${colormapCss(16, palette)}"></span><span>${fmt(range[1])} W/m²</span></span>`
           : ''
       }
     </div>
@@ -215,7 +215,7 @@ export function renderMapCards(
     html += `<figure class="map-card" data-map="${i}">
       <div class="map-images">
         <button class="map-scene" title="Show ${esc(map.title)} in the 3D view"><img alt="${esc(map.title)} in the plant"></button>
-        <canvas class="map-2d" title="${esc(map.title)}, seen from its ${fieldSide(field)} side"></canvas>
+        <button class="map-open" title="Read ${esc(map.title)}: values under the pointer, palette, range"><canvas class="map-2d"></canvas></button>
       </div>
       <figcaption><strong>${esc(map.title)}</strong>
         <span class="muted">${s.triangles.toLocaleString('en-US')} triangles · ${fmt(s.area)} m²</span>
@@ -236,7 +236,8 @@ export function renderMapCards(
     if (src) scene.querySelector('img').src = src;
     else scene.hidden = true;
     scene.onclick = () => onFocus(map);
-    const image = rasterizeMap(map, field, { size: 200, range });
+    card.querySelector('.map-open').onclick = () => onOpen(map);
+    const image = rasterizeMap(map, field, { size: 200, range, palette, maxAspect: 4 });
     const canvas = card.querySelector('.map-2d');
     canvas.width = image.width;
     canvas.height = image.height;

@@ -75,6 +75,17 @@ random state goes from one position to the next.
   is √(Σ s_i² + (Σ P_i² − (Σ P_i)²) / N), with P_i = E_i A_i, s_i = SE_i A_i
   (345.300 W against Solstice's 345.301 W on the fixture, OPEN_QUESTIONS Q10).
 - A virtual receiver absorbs nothing: use `per_primitive: INCOMING` for it.
+- Which side is `Front`: for a **plane**, the side the counter-clockwise
+  normal of the dumped triangles points to. For a **cylinder** it is the
+  **outside**, although the wall triangles are wound with their normals
+  pointing inside (fixture `front-sides.txt`, `front-sides/scene.yaml`: a
+  mirror lights a plane and a horizontal tube from below; the plane's flux is
+  on its back side, the tube's on its front side). The app therefore takes a
+  cylinder's front as its outside whatever the winding. The solver's rule
+  (front when the hit normal faces the incoming ray: analytic quadric normal
+  for punched surfaces such as the plane, the triangle's geometric normal for
+  meshes such as the cylinder, cuboid, sphere and STL) explains both; other
+  primitives are not checked by a fixture yet (OPEN_QUESTIONS Q11).
 
 ## Geometry (`-g format=obj[:split=…]`)
 

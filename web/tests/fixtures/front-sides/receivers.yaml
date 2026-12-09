@@ -1,0 +1,2 @@
+- {name: flat, side: FRONT_AND_BACK, per_primitive: INCOMING}
+- {name: tube, side: FRONT_AND_BACK, per_primitive: INCOMING}

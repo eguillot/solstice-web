@@ -24,6 +24,10 @@ $solstice -n 500 -L 43.605,1.445 -A psa -T 2026-06-21T08:00:00 -T 2026-06-21T12:
 $solstice -D 180,45 -g format=obj:split=object "$scene" > "$out/geometry.obj"
 $solstice -n 5 -D 180,45 -p default "$scene" > "$out/paths.vtk"
 $solstice -D 180,45 -D 90,60 -r img=8x6:spp=1 "$scene" > "$out/render.ppm"
+# Which side of a dumped map is the front: a plane and a cylinder lit from
+# below (tests/fixtures/front-sides/scene.yaml).
+(cd "$out/front-sides" && $solstice -n 2000 -D 0,60 -R receivers.yaml scene.yaml) \
+  > "$out/front-sides.txt"
 # Error messages ("file:line:column: message", "<tab>by file:line:column"),
 # on broken copies of the tower plant example; stderr only.
 tmp=$(mktemp -d)

@@ -148,6 +148,32 @@ try {
     }),
     true,
   );
+  // The flux map reader: opened from the card's 2D map, value under the
+  // pointer, palette shared with the 3D view, closed with Escape.
+  await page.click('#res-maps .map-open');
+  const reader = page.locator('dialog.map-reader');
+  await reader.waitFor({ state: 'visible' });
+  assert.equal(await reader.locator('.reader-title').innerText(), 'tower.receptor');
+  assert.match(
+    await reader.locator('.reader-note').innerText(),
+    /^Planar receiver seen from its front side/,
+  );
+  const pad = await reader.locator('.reader-canvas').boundingBox();
+  await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
+  const readout = await reader.locator('.reader-readout').innerText();
+  assert.match(readout, /^[\d.,e+-]+( ± [\d.,e+-]+)? W\/m² · triangle \d+ · at \(.+\) m/);
+  // Not live on every move: a screen reader hears the value on a click.
+  assert.equal(await reader.locator('.reader-announce').textContent(), '');
+  await page.mouse.click(pad.x + pad.width / 2, pad.y + pad.height / 2);
+  assert.equal(await reader.locator('.reader-announce').textContent(), readout);
+  await reader.locator('.reader-palette').selectOption('viridis');
+  assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-palette')), 'viridis');
+  await reader.locator('.reader-range').selectOption('map');
+  await page.keyboard.press('Escape');
+  await reader.waitFor({ state: 'hidden' });
+  await page.evaluate(() => localStorage.removeItem('solstice-web-palette'));
+  console.log(`ok flux map reader: ${readout}`);
+
   await page.click('#res-maps .map-scene');
   assert.equal(await page.locator('#viewer').isVisible(), true);
   console.log(`ok flux map cards: ${cards[0].text.replaceAll('\n', ' · ')}`);

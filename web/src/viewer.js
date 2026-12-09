@@ -176,9 +176,10 @@ export class PlantViewer {
 
   /**
    * Color receiver maps. `maps` are parsed VTK receiver maps, `field` the
-   * cell data array to display. Returns the [min, max] of the values.
+   * cell data array to display, `palette` a colormap.js palette name.
+   * Returns the [min, max] of the values.
    */
-  setReceiverMaps(maps, field) {
+  setReceiverMaps(maps, field, { palette } = {}) {
     PlantViewer.clear(this.mapsGroup);
     this.hiddenByMaps.clear();
     let min = Infinity;
@@ -206,7 +207,7 @@ export class PlantViewer {
       const pos = new Float32Array(nTri * 9);
       const col = new Float32Array(nTri * 9);
       for (let c = 0; c < nTri; c += 1) {
-        const [r, g, b] = colormap((data.values[c * data.components] - min) / range);
+        const [r, g, b] = colormap((data.values[c * data.components] - min) / range, palette);
         const ids = map.polygons[c];
         for (let k = 0; k < 3; k += 1) {
           const p = ids[k] * 3;
@@ -361,21 +362,26 @@ export class PlantViewer {
           ),
           new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d),
         );
-        this.scene.add(marker);
         // The other receivers' own meshes, hidden while their maps are shown.
         const others = this.geometryGroup.children.filter(
           (o) => this.hiddenByMaps.has(o.name) && o.name !== map.title,
         );
+        let url;
+        this.scene.add(marker);
         others.forEach((o) => {
           o.visible = true;
         });
-        this.renderer.render(this.scene, camera);
-        others.forEach((o) => {
-          o.visible = false;
-        });
-        const url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
-        this.scene.remove(marker);
-        PlantViewer.clear(marker);
+        try {
+          this.renderer.render(this.scene, camera);
+          url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+        } finally {
+          // Even if rendering throws (#42): no marker left in the 3D view.
+          others.forEach((o) => {
+            o.visible = false;
+          });
+          this.scene.remove(marker);
+          PlantViewer.clear(marker);
+        }
         if (!this.thumbnailCache.has(map)) this.thumbnailCache.set(map, new Map());
         this.thumbnailCache.get(map).set(key, url);
       }

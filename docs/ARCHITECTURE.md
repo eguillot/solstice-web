@@ -143,7 +143,8 @@ unit tested on real outputs (`web/tests/fixtures/`).
 - the OBJ geometry, one mesh per group, coloured by material type
   (`mirror`, `matte`, `dielectric`, `virtual`…);
 - receiver maps: each VTK triangle coloured by the selected cell array
-  (inferno colormap, min–max legend); the receiver's own mesh is hidden while
+  (colour palette of `colormap.js`, inferno by default, chosen by the user
+  and kept in `localStorage`; min–max legend); the receiver's own mesh is hidden while
   its map is shown;
 - radiative paths: line segments coloured by the path type lookup table written
   by Solstice;
@@ -165,18 +166,44 @@ show the receiver in solid yellow rather than its flux colours, so they
 depend on the map and the side only: rendered in one batch, kept until the
 next geometry.
 
-Flux map export (`fluxmap.js`, pure, unit tested): the CSV holds one row per
-triangle (receiver, index, centroid, area, estimate, standard error). The PNG
-is one image of every receiver map holding the selected field, on the colour
-scale of the 3D view (common to all receivers, so they compare). Each map is
-projected on its mean plane, seen from the side its cell array describes
-(`Front_faces_*`: the side the triangle normals point to; `Back_faces_*`: the
-other one, hence mirrored), with "up" = +Z projected on the plane (+Y for a
-horizontal receiver). `rasterizeMap()` fills an RGBA buffer and
-`fluxmap-png.js` lays out the images, colour bar and captions on a canvas. A
-curved receiver (cylinder…) is flattened on that plane, so its far side
-overlaps its near side: its caption says so when the planarity
-(|Σ area vectors| / Σ areas) is below 0.98; use the CSV for such receivers.
+A map in 2D (`fluxmap.js`, pure, unit tested) is laid out by `mapLayout()`,
+seen from the side its cell array describes:
+
+- **plane** (planarity |Σ area vectors| / Σ areas ≥ 0.98): projected on its
+  plane, "up" = +Z projected on it (+Y for a horizontal receiver).
+  `Front_faces_*` is seen from the side the triangle normals point to,
+  `Back_faces_*` from the other one, hence mirrored;
+- **cylinder** (`mapCylinder()`: an axis that half of the area at least is
+  parallel to, the wall's vertices on a circle within 1% of the radius):
+  unwrapped, across = arc length R·θ, up = along the axis. The front side is
+  the outside whatever the triangle winding (Solstice's convention,
+  `docs/solstice-outputs.md`), the back side mirrored. An open cylinder is
+  cut at the widest gap of its wall. A closed one is cut at −e1, from the
+  geometry only, so that maps of the same tube compare at the same u;
+  when the flux clearly comes from one side (|Σ w·dir| > 20 % of Σ w) the
+  cut goes opposite it, snapped to 45°, so that the lit band stays in one
+  piece. The reader and the PNG say where the cut is. Caps are discs above
+  and below the band;
+- **projected**: any other shape, on its mean plane, near and far parts
+  overlapping (Q11: which side is front is not checked for them).
+
+`rasterizeMap()` fills an RGBA buffer and an owner triangle per pixel; with
+`maxAspect` the short side of a long thin receiver is stretched (a 12 m ×
+0.44 m tube). `mapPointAt()` maps a pixel back to its triangle and to the 3D
+point, by barycentric coordinates in the layout.
+
+The **flux map reader** (`mapreader.js`, one `<dialog>`) opens on a click on
+a card's 2D map: palette, display range (common to all maps, the map's own,
+or typed), the map at 900 px with a colour bar, the value under the pointer
+(estimate ± standard error, triangle, position), a note on the layout and
+the map's totals (`mapStats()`).
+
+Flux map export: the CSV holds one row per triangle (receiver, index,
+centroid, area, estimate, standard error). The PNG is one image of every
+receiver map holding the selected field, laid out as above, on the colour
+scale and palette of the 3D view (common to all receivers, so they compare);
+`fluxmap-png.js` lays out the images, colour bar and captions on a canvas,
+with a warning under projected receivers (use the CSV for them).
 
 ## Provenance (AUD-03)
 

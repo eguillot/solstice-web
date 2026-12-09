@@ -14,6 +14,19 @@ All notable changes to this project. Format:
   scale, its area, power with its standard error (from the correlated
   triangle estimates, OPEN_QUESTIONS Q10), mean, minimum and maximum flux
   density, and a selector of the quantity shown.
+- Flux map reader: a click on a map card's 2D map opens it full size, with
+  the colour palette (inferno, viridis, cividis, greys; also used by the 3D
+  view, the cards and the PNG, and remembered), the display range (common
+  to all maps, this map's, or min and max typed), and the value under the
+  pointer: estimate ± standard error, triangle, position in the scene.
+  Planar receivers are shown as they are, cylinders unwrapped (arc length ×
+  height, from outside for the front side, caps as discs), other shapes
+  projected on their mean plane; a long thin receiver has its short side
+  stretched, which the reader says. A closed tube is cut at a fixed angle,
+  or opposite the flux when it clearly comes from one side (snapped to
+  45°), and the reader says where. The PNG export lays out cylinders the
+  same way. Which side Solstice calls front, for planes and cylinders, is
+  covered by a new fixture (OPEN_QUESTIONS Q11 for other shapes).
 - User guide for laboratory users (AUD-10, `docs/USER_GUIDE.md`): open a
   project, run, read the results, render, export, keep and share, with
   screenshots; the browsers checked and expected to work, the hardware;
@@ -78,6 +91,8 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Flux map thumbnails: a rendering error no longer leaves the yellow
+  receiver marker in the 3D view or the other receivers hidden (#42).
 - Imported files follow the rules of new files: a file named like a folder
   of the project (`assets` next to `assets/mesh.stl`), or the other way
   round, and a file named `solstice-web-project.json` are refused with a

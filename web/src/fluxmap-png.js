@@ -3,7 +3,7 @@
 // bar and captions. The geometry and colours come from fluxmap.js (pure);
 // this module only lays them out on a canvas.
 import { colormap } from './colormap.js';
-import { PLANARITY_WARNING, fieldSide, rasterizeMap } from './fluxmap.js';
+import { fieldSide, rasterizeMap } from './fluxmap.js';
 import { sunLabel } from './parsers.js';
 
 const MARGIN = 24;
@@ -18,14 +18,13 @@ const vec = (a) => `(${a.map((x) => +x.toFixed(3)).join(', ')})`;
  * canvas. `range` is the common [min, max] colour range (the 3D view's).
  * Returns the canvas, or null when no map holds the field.
  */
-export function drawFluxMaps(result, field, range) {
+export function drawFluxMaps(result, field, range, { palette } = {}) {
   const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
   if (!maps.length) return null;
   const size = maps.length > 1 ? 520 : 800;
   const blocks = maps.map((map) => {
-    const image = rasterizeMap(map, field, { size, range });
-    const curved = image.plane.planarity < PLANARITY_WARNING;
-    return { map, image, captions: curved ? 3 : 2 };
+    const image = rasterizeMap(map, field, { size, range, palette });
+    return { map, image, captions: image.layout.kind === 'plane' ? 2 : 3 };
   });
   const side = fieldSide(field);
   const imagesWidth = Math.max(...blocks.map((b) => b.image.width));
@@ -73,8 +72,26 @@ export function drawFluxMaps(result, field, range) {
       y,
     );
     y += LINE;
-    text(`Normal ${vec(plane.normal)}, right ${vec(plane.u)}, up ${vec(plane.v)}.`, MARGIN, y);
-    if (plane.planarity < PLANARITY_WARNING) {
+    const { kind, cylinder } = image.layout;
+    if (kind === 'cylinder') {
+      text(
+        `Cylinder unwrapped: radius ${+cylinder.radius.toPrecision(4)} m, axis ${vec(cylinder.axis)}, ` +
+          `seen from ${cylinder.outward ? 'outside' : 'inside'}; across = arc length, up = along the axis.`,
+        MARGIN,
+        y,
+      );
+      y += LINE;
+      text(
+        (cylinder.closed
+          ? `Cut at ${Math.round((cylinder.cut * 180) / Math.PI)}° from ${vec(cylinder.e1)}. `
+          : '') + 'Caps, if any, as discs above (top end) and below (bottom end).',
+        MARGIN,
+        y,
+      );
+    } else {
+      text(`Normal ${vec(plane.normal)}, right ${vec(plane.u)}, up ${vec(plane.v)}.`, MARGIN, y);
+    }
+    if (kind === 'projected') {
       y += LINE;
       text(
         'Curved receiver projected on its mean plane: near and far sides overlap (use the CSV).',
@@ -91,7 +108,7 @@ export function drawFluxMaps(result, field, range) {
   const [min, max] = blocks[0].image.range;
   const barX = MARGIN + imagesWidth + 24;
   for (let k = 0; k < barHeight; k += 1) {
-    const [r, g, b] = colormap(1 - k / (barHeight - 1)).map((v) => Math.round(v * 255));
+    const [r, g, b] = colormap(1 - k / (barHeight - 1), palette).map((v) => Math.round(v * 255));
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     ctx.fillRect(barX, top + k, 18, 1);
   }
