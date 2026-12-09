@@ -465,12 +465,22 @@ export function mapLayout(map, side = 'front', { weights } = {}) {
 export function rasterizeMap(
   map,
   field,
-  { size = 800, range, palette, maxAspect = Infinity } = {},
+  {
+    size = 800,
+    range,
+    palette,
+    maxAspect = Infinity,
+    orient = ORIENT_IDENTITY,
+    viewport = null,
+    zoom = 1,
+    center = null,
+  } = {},
 ) {
   const cells = mapCells(map, field);
-  const layout = mapLayout(map, fieldSide(field), {
+  const base = mapLayout(map, fieldSide(field), {
     weights: cells.map((c) => c.estimate * c.area),
   });
+  const layout = orientLayout(base, orient);
   const { corners } = layout;
   let [u0, v0, u1, v1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < corners.length; i += 2) {
@@ -486,12 +496,20 @@ export function rasterizeMap(
   const stretch = short > 0 && long / short > maxAspect ? long / short / maxAspect : 1;
   const step = long / size || 1;
   // Metres per pixel across (u) and up (v): the short side's pixels smaller.
-  const pixel = [
-    extent[0] < long ? step / stretch : step,
-    extent[1] < long ? step / stretch : step,
-  ];
-  const width = Math.max(1, Math.round(extent[0] / pixel[0]));
-  const height = Math.max(1, Math.round(extent[1] / pixel[1]));
+  let pixel = [extent[0] < long ? step / stretch : step, extent[1] < long ? step / stretch : step];
+  let width = Math.max(1, Math.round(extent[0] / pixel[0]));
+  let height = Math.max(1, Math.round(extent[1] / pixel[1]));
+  const bounds = [u0, v0, u1, v1];
+  // A viewport of [width, height] pixels: the map fitted in it at zoom 1,
+  // magnified `zoom` times about `center` (view metres, default the middle).
+  if (viewport) {
+    const k = Math.max(width / viewport[0], height / viewport[1]) / zoom;
+    pixel = [pixel[0] * k, pixel[1] * k];
+    [width, height] = viewport.map((n) => Math.max(1, Math.round(n)));
+    const c = center ?? [(u0 + u1) / 2, (v0 + v1) / 2];
+    u0 = c[0] - (width / 2) * pixel[0];
+    v1 = c[1] + (height / 2) * pixel[1];
+  }
   const rgba = new Uint8ClampedArray(width * height * 4);
   const owner = new Int32Array(width * height).fill(-1);
   const [min, max] = range ?? mapRange(map, field);
@@ -543,7 +561,66 @@ export function rasterizeMap(
     pixel,
     stretch,
     range: [min, max],
+    bounds,
+    orient,
   };
+}
+
+/**
+ * Orientation of a 2D view: the matrix [a, b, c, d] taking the layout's
+ * (u, v) to the shown (a u + b v, c u + d v): rotations by quarter turns
+ * and mirrors only, so its inverse is its transpose.
+ */
+export const ORIENT_IDENTITY = Object.freeze([1, 0, 0, 1]);
+const compose = ([a, b, c, d], [e, f, g, h]) =>
+  [a * e + b * g, a * f + b * h, c * e + d * g, c * f + d * h].map((x) => x || 0); // no -0
+/** `orient` then a quarter turn clockwise of the image. */
+export const rotateOrient = (orient) => compose([0, 1, -1, 0], orient);
+/** `orient` then a left-right mirror of the image. */
+export const mirrorOrientH = (orient) => compose([-1, 0, 0, 1], orient);
+/** `orient` then an up-down mirror of the image. */
+export const mirrorOrientV = (orient) => compose([1, 0, 0, -1], orient);
+
+function orientLayout(layout, [a, b, c, d]) {
+  if (a === 1 && b === 0 && c === 0 && d === 1) return layout;
+  const corners = new Float64Array(layout.corners.length);
+  for (let i = 0; i < corners.length; i += 2) {
+    const [u, v] = [layout.corners[i], layout.corners[i + 1]];
+    corners[i] = a * u + b * v;
+    corners[i + 1] = c * u + d * v;
+  }
+  return { ...layout, corners };
+}
+
+/**
+ * The 3D directions shown at pixel (x, y) of a raster from rasterizeMap:
+ * `right` and `up` on the screen, `out` towards the viewer (right × up).
+ * Constant for a plane; on an unwrapped cylinder, right is the tangent
+ * there (its wall: caps are not considered) and up the axis. For the
+ * orientation marker of the reader.
+ */
+export function mapFrameAt(image, x, y) {
+  const { layout } = image;
+  const [a, b, c, d] = image.orient ?? ORIENT_IDENTITY;
+  let r0 = layout.plane.u;
+  let u0 = layout.plane.v;
+  if (layout.kind === 'cylinder') {
+    const cyl = layout.cylinder;
+    const sense = cyl.outward ? 1 : -1;
+    // Back to the layout's u (transpose of the orientation).
+    const uView = image.origin[0] + x * image.pixel[0];
+    const vView = image.origin[1] - y * image.pixel[1];
+    const u = a * uView + c * vView;
+    const theta = cyl.cut + u / (sense * cyl.radius);
+    r0 = scale(
+      [0, 1, 2].map((k) => -Math.sin(theta) * cyl.e1[k] + Math.cos(theta) * cyl.e2[k]),
+      sense,
+    );
+    u0 = cyl.axis;
+  }
+  const right = [0, 1, 2].map((k) => a * r0[k] + b * u0[k]);
+  const up = [0, 1, 2].map((k) => c * r0[k] + d * u0[k]);
+  return { right, up, out: cross(right, up) };
 }
 
 /**

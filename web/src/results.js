@@ -2,6 +2,7 @@
 import { colormapCss } from './colormap.js';
 import { fieldSide, mapStats, rasterizeMap } from './fluxmap.js';
 import { sunLabel, sunSlug } from './parsers.js';
+import { fluxUnit } from './units.js';
 
 const GLOBAL_LABELS = {
   potentialFlux: [
@@ -183,16 +184,19 @@ export function renderResults(
  * The flux maps of a result in `container`, one card each: the plant framed
  * on the receiver (`thumbnails(maps, side)`, data URLs, null without a 3D
  * view), the map itself in 2D on the common colour scale `range` (the 3D
- * view's, in `palette`), and its totals for `field`. `fields` lists the
+ * view's, in `palette`), and its totals for `field`, flux densities in
+ * `unit` (units.js). `fields` lists the
  * cell arrays to choose from; `onField(field)`, `onFocus(map)` (show it in
  * the 3D view) and `onOpen(map)` (open the reader) are called back.
  */
 export function renderMapCards(
   container,
   result,
-  { field, fields, range, palette, thumbnails = () => null, onField, onFocus, onOpen },
+  { field, fields, range, palette, unit, thumbnails = () => null, onField, onFocus, onOpen },
 ) {
   if (!container) return;
+  const u = fluxUnit(unit);
+  const flux = (x) => fmt(x * u.scale);
   const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
   const options = fields
     .map(
@@ -205,7 +209,7 @@ export function renderMapCards(
       <label>Quantity <select class="maps-field">${options}</select></label>
       ${
         range
-          ? `<span class="maps-scale"><span>${fmt(range[0])}</span><span class="bar" style="background: ${colormapCss(16, palette)}"></span><span>${fmt(range[1])} W/m²</span></span>`
+          ? `<span class="maps-scale"><span>${flux(range[0])}</span><span class="bar" style="background: ${colormapCss(16, palette)}"></span><span>${flux(range[1])} ${u.label}</span></span>`
           : ''
       }
     </div>
@@ -220,7 +224,7 @@ export function renderMapCards(
       <figcaption><strong>${esc(map.title)}</strong>
         <span class="muted">${s.triangles.toLocaleString('en-US')} triangles · ${fmt(s.area)} m²</span>
         <span${s.powerError !== null && !s.powerErrorExact ? ' title="Approximate: a path may cross a curved receiver twice (OPEN_QUESTIONS Q10)"' : ''}>Power ${fmt(s.power)}${s.powerError !== null ? ` <span class="se">± ${s.powerErrorExact ? '' : '≈ '}${fmt(s.powerError)}</span>` : ''} W</span>
-        <span>Flux density: mean ${fmt(s.mean)} · min ${fmt(s.min)} · max ${fmt(s.max)} W/m²</span>
+        <span>Flux density: mean ${flux(s.mean)} · min ${flux(s.min)} · max ${flux(s.max)} ${u.label}</span>
       </figcaption>
     </figure>`;
   });

@@ -153,7 +153,9 @@ try {
   await page.click('#res-maps .map-open');
   const reader = page.locator('dialog.map-reader');
   await reader.waitFor({ state: 'visible' });
-  assert.equal(await reader.locator('.reader-title').innerText(), 'tower.receptor');
+  const picked = (sel) => reader.locator(sel).evaluate((s) => s.selectedOptions[0].text);
+  assert.equal(await picked('.reader-map'), 'tower.receptor');
+  assert.equal(await picked('.reader-field'), 'Front faces Absorbed flux');
   assert.match(
     await reader.locator('.reader-note').innerText(),
     /^Planar receiver seen from its front side/,
@@ -169,10 +171,44 @@ try {
   await reader.locator('.reader-palette').selectOption('viridis');
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-palette')), 'viridis');
   await reader.locator('.reader-range').selectOption('map');
+  // Turned a quarter turn: another point under the same pixel; zoomed with
+  // the wheel; reset.
+  const left = [pad.x + pad.width * 0.3, pad.y + pad.height / 2];
+  const readAt = async ([x, y]) => {
+    await page.mouse.move(x, y);
+    return reader.locator('.reader-readout').innerText();
+  };
+  const before = await readAt(left);
+  await reader.locator('.reader-rotate').click();
+  assert.notEqual(await readAt(left), before);
+  await page.mouse.wheel(0, -400);
+  await page.waitForFunction(() =>
+    /zoom ×/.test(document.querySelector('.reader-note').textContent),
+  );
+  await reader.locator('.reader-fit').click();
+  assert.equal(await readAt(left), before);
+  assert.doesNotMatch(await reader.locator('.reader-note').innerText(), /zoom/);
   await page.keyboard.press('Escape');
   await reader.waitFor({ state: 'hidden' });
   await page.evaluate(() => localStorage.removeItem('solstice-web-palette'));
   console.log(`ok flux map reader: ${readout}`);
+
+  // Flux densities in suns (1 sun = 1000 W/m²), a general option: the
+  // legend, the cards and the reader follow; remembered.
+  await page.selectOption('#flux-unit', 'suns');
+  assert.match(await page.locator('#legend-max').innerText(), / suns$/);
+  assert.match(await page.locator('#res-maps figcaption').first().innerText(), /max [\d.,]+ suns$/);
+  await page.click('#res-maps .map-open');
+  await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
+  const inSuns = await reader.locator('.reader-readout').innerText();
+  assert.match(inSuns, / suns · /);
+  const value = (text) => Number(text.split(' ')[0].replaceAll(',', ''));
+  assert.ok(Math.abs(value(inSuns) * 1000 - value(readout)) < 0.01 * value(readout) + 1e-6);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-flux-unit')), 'suns');
+  await page.selectOption('#flux-unit', 'W/m2');
+  await page.evaluate(() => localStorage.removeItem('solstice-web-flux-unit'));
+  console.log(`ok flux unit: ${inSuns}`);
 
   await page.click('#res-maps .map-scene');
   assert.equal(await page.locator('#viewer').isVisible(), true);

@@ -124,6 +124,13 @@ input[type='number'] {
   display: flex;
   gap: 14px;
 }
+.unit-pick {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
 
 .layout {
   flex: 1;
@@ -557,6 +564,17 @@ table.data tr:hover td {
   gap: 12px;
   align-items: center;
 }
+.reader-pick select {
+  max-width: 28em;
+  font-weight: 600;
+}
+.reader-group {
+  display: inline-flex;
+  gap: 4px;
+}
+.reader-view {
+  margin-top: 0;
+}
 .reader-head .spacer {
   flex: 1;
 }
@@ -580,18 +598,17 @@ table.data tr:hover td {
 .reader-image {
   flex: 1;
   min-width: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  height: min(62vh, 640px);
   background: var(--bg);
   border-radius: 4px;
-  padding: 8px;
+  overflow: hidden;
 }
 .reader-canvas {
-  max-width: 100%;
-  max-height: 62vh;
+  display: block;
+  width: 100%;
+  height: 100%;
   cursor: crosshair;
-  image-rendering: pixelated;
+  touch-action: none;
 }
 .reader-scale {
   display: flex;

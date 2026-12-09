@@ -27,6 +27,14 @@ All notable changes to this project. Format:
   45°), and the reader says where. The PNG export lays out cylinders the
   same way. Which side Solstice calls front, for planes and cylinders, is
   covered by a new fixture (OPEN_QUESTIONS Q11 for other shapes).
+- Flux map reader, view: the receiver and the map (front or back, incoming
+  or absorbed) are picked in its header; the map turns by quarter turns,
+  mirrors left-right and top-bottom, zooms and pans (mouse wheel, drag,
+  pinch, arrow keys and + −), rendered sharp at every zoom; an orientation
+  marker shows the scene axes as seen in the view.
+- *Flux unit* in the top bar: flux densities in W/m² or in suns (1 sun =
+  1000 W/m²) in the legend, the flux map cards, the reader and the PNG;
+  remembered. The CSV exports stay in W/m².
 - User guide for laboratory users (AUD-10, `docs/USER_GUIDE.md`): open a
   project, run, read the results, render, export, keep and share, with
   screenshots; the browsers checked and expected to work, the hardware;

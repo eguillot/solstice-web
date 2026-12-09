@@ -38,6 +38,7 @@ import {
 import { PlantViewer } from './viewer.js';
 import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
 import { openMapReader } from './mapreader.js';
+import { DEFAULT_FLUX_UNIT, FLUX_UNITS, fluxUnit } from './units.js';
 import { fieldSide, mapsToCsv } from './fluxmap.js';
 import {
   annotateLocalTimes,
@@ -1046,9 +1047,37 @@ try {
   /* private mode: default palette */
 }
 
+// Unit of the flux densities shown (W/m² or suns, units.js), a general
+// option of the top bar; remembered in this browser. Exports in CSV stay
+// in W/m².
+const UNIT_KEY = 'solstice-web-flux-unit';
+let unit = DEFAULT_FLUX_UNIT;
+try {
+  const stored = localStorage.getItem(UNIT_KEY);
+  if (stored && Object.hasOwn(FLUX_UNITS, stored)) unit = stored;
+} catch {
+  /* private mode: default unit */
+}
+let mapResult = null;
+{
+  const select = $('flux-unit');
+  select.value = unit;
+  select.onchange = () => {
+    unit = select.value;
+    try {
+      localStorage.setItem(UNIT_KEY, unit);
+    } catch {
+      /* private mode: not remembered */
+    }
+    applyMap(mapResult);
+  };
+}
+
 function applyMap(result) {
+  mapResult = result;
   const field = $('map-field').value;
   const range = viewer.setReceiverMaps(result?.maps ?? [], field, { palette });
+  const u = fluxUnit(unit);
   $('btn-map-png').onclick = () => saveMapsPng(result, field, range);
   $('btn-map-csv').onclick = () => saveMapsCsv(result, field);
   renderMapCards($('res-maps'), result ?? { maps: [] }, {
@@ -1056,13 +1085,15 @@ function applyMap(result) {
     fields: [...$('map-field').options].map((o) => o.value).filter(Boolean),
     range,
     palette,
+    unit,
     thumbnails: (maps, side) => viewer.thumbnails(maps, { side }),
     onOpen: (map) =>
       openMapReader({
+        maps: result?.maps ?? [],
         map,
         field,
-        commonRange: range,
         palette,
+        unit,
         realisations: result?.counts?.realisations,
         onPalette: (name) => {
           palette = name;
@@ -1087,8 +1118,8 @@ function applyMap(result) {
   legend.hidden = !range;
   if (range) {
     $('legend-bar').style.background = colormapCss(16, palette);
-    $('legend-min').textContent = `${range[0].toPrecision(3)} W/m²`;
-    $('legend-max').textContent = `${range[1].toPrecision(3)} W/m²`;
+    $('legend-min').textContent = `${(range[0] * u.scale).toPrecision(3)} ${u.label}`;
+    $('legend-max').textContent = `${(range[1] * u.scale).toPrecision(3)} ${u.label}`;
   }
 }
 
@@ -1110,7 +1141,7 @@ async function pngWithProvenance(canvas, run) {
 
 /** One PNG of every receiver map of the field, on the 3D view's colour scale. */
 async function saveMapsPng(result, field, range) {
-  const canvas = drawFluxMaps(result, field, range, { palette });
+  const canvas = drawFluxMaps(result, field, range, { palette, unit });
   if (!canvas) return;
   const png = await pngWithProvenance(canvas, lastSimulation?.run);
   download(png, mapFileName(result, field, 'png'), 'image/png');

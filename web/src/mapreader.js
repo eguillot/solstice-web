@@ -1,11 +1,26 @@
-// Flux map reader: one receiver map in 2D, in a dialog over the page. The
-// map is laid out flat (fluxmap.js mapLayout: a plane as it is, a cylinder
-// unwrapped, other shapes on their mean plane) and rasterised; the pointer
-// reads the triangle under it (estimate ± standard error, position). The
-// palette is the app's (shared with the 3D view); the colour range is the
-// reader's own: the 3D view's common range, this map's, or typed.
+// Flux map reader: the receiver maps of a result in 2D, in a dialog over the
+// page, one at a time (receiver and quantity chosen in its header). A map is
+// laid out flat (fluxmap.js mapLayout: a plane as it is, a cylinder
+// unwrapped, other shapes on their mean plane), turned or mirrored at will,
+// zoomed and panned (wheel, drag, pinch, keys), and rasterised at the size of
+// the view; the pointer reads the triangle under it (estimate ± standard
+// error, position). An orientation marker shows the scene axes as seen in
+// the view. The palette and the flux unit are the app's; the colour range is
+// the reader's own: common to all maps, this map's, or typed.
 import { PALETTES, colormapCss } from './colormap.js';
-import { fieldSide, mapPointAt, mapRange, mapStats, rasterizeMap } from './fluxmap.js';
+import {
+  ORIENT_IDENTITY,
+  fieldSide,
+  mapFrameAt,
+  mapPointAt,
+  mapRange,
+  mapStats,
+  mirrorOrientH,
+  mirrorOrientV,
+  rasterizeMap,
+  rotateOrient,
+} from './fluxmap.js';
+import { fluxUnit } from './units.js';
 
 const fmt = (x, digits = 4) => {
   if (!Number.isFinite(x)) return '—';
@@ -16,20 +31,35 @@ const fmt = (x, digits = 4) => {
 // Lengths in metres: rounding noise (1e-16) shown as 0.
 const len = (x) => fmt(Math.abs(x) < 1e-9 ? 0 : x);
 const vec = (v) => `(${v.map(len).join(', ')})`;
+const fieldLabel = (f) => f.replaceAll('_', ' ');
 
 const LAYOUT_NOTES = {
   plane: (image) =>
-    `Planar receiver seen from its ${image.side} side; right ${vec(image.plane.u)}, up ${vec(image.plane.v)}.`,
+    `Planar receiver seen from its ${image.side} side (normal ${vec(image.plane.normal)}).`,
   cylinder: (image) => {
     const c = image.layout.cylinder;
     return (
       `Cylinder unwrapped (radius ${fmt(c.radius)} m, axis ${vec(c.axis)}), seen from ` +
-      `${c.outward ? 'outside' : 'inside'}: across = arc length, up = along the axis${c.closed ? `, cut at ${fmt((c.cut * 180) / Math.PI, 3)}° from ${vec(c.e1)}` : ''}${c.wall.includes(0) ? '; caps as discs above and below' : ''}.`
+      `${c.outward ? 'outside' : 'inside'}: arc length one way, the axis the other` +
+      (c.closed ? `, cut at ${fmt((c.cut * 180) / Math.PI, 3)}° from ${vec(c.e1)}` : '') +
+      (c.wall.includes(0) ? '; caps as discs at the ends' : '') +
+      '; axes marker for the centre of the view.'
     );
   },
   projected: (image) =>
     `Curved receiver projected on its mean plane (normal ${vec(image.plane.normal)}): near and far parts may overlap.`,
 };
+
+// Scene axes in the marker: X red, Y green, Z blue.
+const AXES = [
+  ['X', '#ff6b6b'],
+  ['Y', '#5fd35f'],
+  ['Z', '#6b9bff'],
+];
+const MAX_ZOOM = 400;
+
+// Orientation chosen per receiver, kept while the page is open.
+const orients = new Map();
 
 let dialog = null;
 
@@ -39,8 +69,8 @@ function build() {
   dialog.className = 'map-reader';
   dialog.innerHTML = `
     <form method="dialog" class="reader-head">
-      <strong class="reader-title"></strong>
-      <span class="muted reader-field"></span>
+      <label class="reader-pick">Receiver <select class="reader-map"></select></label>
+      <label class="reader-pick">Map <select class="reader-field"></select></label>
       <span class="spacer"></span>
       <button value="close" aria-label="Close the flux map reader">Close</button>
     </form>
@@ -48,16 +78,34 @@ function build() {
       <label>Palette <select class="reader-palette"></select></label>
       <label>Range
         <select class="reader-range">
-          <option value="common">Common to all maps (3D view)</option>
+          <option value="common">Common to all maps</option>
           <option value="map">This map</option>
           <option value="custom">Custom</option>
         </select>
       </label>
       <label>Min <input class="reader-min" type="number" step="any" size="8" /></label>
-      <label>Max <input class="reader-max" type="number" step="any" size="8" /> W/m²</label>
+      <label>Max <input class="reader-max" type="number" step="any" size="8" /> <span class="reader-unit"></span></label>
+    </div>
+    <div class="reader-controls reader-view">
+      <span class="reader-group" role="group" aria-label="Orientation of the map">
+        <button type="button" class="reader-rotate" title="Turn the map a quarter turn clockwise">⟳ 90°</button>
+        <button type="button" class="reader-flip-h" title="Mirror the map left to right">⇋ Mirror H</button>
+        <button type="button" class="reader-flip-v" title="Mirror the map top to bottom">⇵ Mirror V</button>
+      </span>
+      <span class="reader-group" role="group" aria-label="Zoom">
+        <button type="button" class="reader-zoom-out" title="Zoom out (mouse wheel, pinch, or − on the map)">−</button>
+        <button type="button" class="reader-zoom-in" title="Zoom in (mouse wheel, pinch, or + on the map)">+</button>
+        <button type="button" class="reader-fit" title="Whole map, not turned (or double-click the map)">Reset view</button>
+      </span>
+      <label>Axes
+        <select class="reader-axes">
+          <option value="scene">Scene (X, Y, Z)</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
     </div>
     <div class="reader-body">
-      <div class="reader-image"><canvas class="reader-canvas"></canvas></div>
+      <div class="reader-image"><canvas class="reader-canvas" tabindex="0" aria-label="Flux map: drag to pan, wheel or pinch to zoom, arrows and + − with the keyboard"></canvas></div>
       <div class="reader-scale">
         <span class="reader-scale-max"></span>
         <div class="reader-bar"></div>
@@ -74,65 +122,336 @@ function build() {
   return dialog;
 }
 
+/** Cell arrays of a map (Front/Back faces, Incoming/Absorbed flux). */
+const fieldsOf = (map) => map.cellData.map((c) => c.name);
+
+/** [min, max] of `field` over every map holding it (the 3D view's range). */
+function commonRange(maps, field) {
+  let [min, max] = [Infinity, -Infinity];
+  for (const m of maps) {
+    if (!fieldsOf(m).includes(field)) continue;
+    const [a, b] = mapRange(m, field);
+    [min, max] = [Math.min(min, a), Math.max(max, b)];
+  }
+  return [min, max];
+}
+
 /**
- * Open the reader on `map` for the cell array `field`. `commonRange` is the
- * 3D view's [min, max]; `palette` the current palette name, `onPalette(name)`
- * called when the user picks another one; `realisations` for the power's
- * standard error.
+ * Draw the orientation marker on `ctx` (CSS pixels) centred on (x0, y0):
+ * each scene axis as an arrow of its direction on the screen, or ⊙ / ⊗ when
+ * it points towards or away from the viewer.
  */
-export function openMapReader({ map, field, commonRange, palette, onPalette, realisations }) {
+function drawMarker(ctx, image, x0, y0) {
+  const frame = mapFrameAt(image, image.width / 2, image.height / 2);
+  const [pu, pv] = image.pixel;
+  const unit = Math.min(pu, pv);
+  const L = 28;
+  ctx.save();
+  ctx.fillStyle = 'rgb(0 0 0 / 55%)';
+  ctx.beginPath();
+  ctx.roundRect(x0 - 46, y0 - 46, 92, 92, 8);
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  AXES.forEach(([name, color], k) => {
+    // Screen pixels per metre differ across and up when the view is stretched.
+    let dx = (frame.right[k] / pu) * unit;
+    let dy = (-frame.up[k] / pv) * unit;
+    const flat = Math.hypot(dx, dy);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    if (flat < 0.35) {
+      // Mostly along the line of sight: towards the viewer ⊙, away ⊗.
+      // At the origin, the other arrows start from it.
+      const [cx, cy] = [x0, y0];
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      if (frame.out[k] > 0) {
+        ctx.arc(cx, cy, 1.8, 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        ctx.moveTo(cx - 4, cy - 4);
+        ctx.lineTo(cx + 4, cy + 4);
+        ctx.moveTo(cx + 4, cy - 4);
+        ctx.lineTo(cx - 4, cy + 4);
+        ctx.stroke();
+      }
+      ctx.fillText(name, cx - 13, cy - 11);
+      return;
+    }
+    [dx, dy] = [dx / Math.max(flat, 1), dy / Math.max(flat, 1)];
+    const [x1, y1] = [x0 + L * dx, y0 + L * dy];
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    const a = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - 7 * Math.cos(a - 0.45), y1 - 7 * Math.sin(a - 0.45));
+    ctx.lineTo(x1 - 7 * Math.cos(a + 0.45), y1 - 7 * Math.sin(a + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillText(name, x0 + (L + 9) * dx, y0 + (L + 9) * dy);
+  });
+  ctx.restore();
+}
+
+/**
+ * Open the reader on `map` (one of `maps`, the maps of a result) for the cell
+ * array `field`. `palette` is the current palette name, `onPalette(name)`
+ * called when the user picks another one; `unit` the flux unit name
+ * (units.js); `realisations` for the power's standard error.
+ */
+export function openMapReader({ maps, map, field, palette, unit, onPalette, realisations }) {
   const d = dialog ?? build();
   const $ = (sel) => d.querySelector(sel);
   const canvas = $('.reader-canvas');
-  const side = fieldSide(field);
-  const own = mapRange(map, field);
+  const u = fluxUnit(unit);
+  const all = maps?.length ? maps : [map];
+  const state = { map, field, zoom: 1, center: null };
   let image = null;
+  let frame = 0;
 
-  $('.reader-title').textContent = map.title;
-  $('.reader-field').textContent = field.replaceAll('_', ' ');
+  $('.reader-unit').textContent = u.label;
   $('.reader-palette').value = palette;
-  $('.reader-range').value = commonRange ? 'common' : 'map';
-  const stats = mapStats(map, field, { realisations });
-  $('.reader-stats').textContent =
-    `${stats.triangles.toLocaleString('en-US')} triangles · ${fmt(stats.area)} m² · ` +
-    `power ${fmt(stats.power, 6)}${stats.powerError !== null ? ` ± ${stats.powerErrorExact ? '' : '≈ '}${fmt(stats.powerError)}` : ''} W · ` +
-    `flux density mean ${fmt(stats.mean)}, min ${fmt(stats.min)}, max ${fmt(stats.max)} W/m²`;
+  $('.reader-range').value = 'common';
 
-  const range = () => {
-    const mode = $('.reader-range').value;
-    if (mode === 'common' && commonRange) return commonRange;
-    if (mode === 'custom') {
-      const min = Number($('.reader-min').value);
-      const max = Number($('.reader-max').value);
-      if (Number.isFinite(min) && Number.isFinite(max) && max > min) return [min, max];
-    }
-    return own;
+  const select = $('.reader-map');
+  select.replaceChildren(...all.map((m, i) => new Option(m.title, String(i))));
+
+  const orient = () => orients.get(state.map.title) ?? ORIENT_IDENTITY;
+  const resetView = () => {
+    state.zoom = 1;
+    state.center = null;
   };
 
-  const draw = () => {
+  function draw() {
+    cancelAnimationFrame(frame);
+    frame = 0;
     const r = range();
     if ($('.reader-range').value !== 'custom') {
-      $('.reader-min').value = String(+r[0].toPrecision(6));
-      $('.reader-max').value = String(+r[1].toPrecision(6));
+      $('.reader-min').value = String(+(r[0] * u.scale).toPrecision(6));
+      $('.reader-max').value = String(+(r[1] * u.scale).toPrecision(6));
     }
     const name = $('.reader-palette').value;
-    image = rasterizeMap(map, field, { size: 900, range: r, palette: name, maxAspect: 4 });
-    image.side = side;
+    const box = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const viewport = [Math.max(50, box.width), Math.max(50, box.height)].map((n) =>
+      Math.round(n * dpr),
+    );
+    image = rasterizeMap(state.map, state.field, {
+      size: 900,
+      range: r,
+      palette: name,
+      maxAspect: 4,
+      orient: orient(),
+      viewport,
+      zoom: state.zoom,
+      center: state.center,
+    });
+    image.side = fieldSide(state.field);
     canvas.width = image.width;
     canvas.height = image.height;
     const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, image.width, image.height);
     ctx.putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
+    if ($('.reader-axes').value === 'scene') {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      drawMarker(ctx, image, 56, image.height / dpr - 56);
+      ctx.restore();
+    }
     $('.reader-bar').style.background = colormapCss(16, name).replace('to right', 'to top');
-    $('.reader-scale-max').textContent = `${fmt(r[1])} W/m²`;
-    $('.reader-scale-min').textContent = fmt(r[0]);
+    $('.reader-scale-max').textContent = `${fmt(r[1] * u.scale)} ${u.label}`;
+    $('.reader-scale-min').textContent = fmt(r[0] * u.scale);
+    const [b0, b1, b2, b3] = image.bounds;
     $('.reader-note').textContent =
-      `${LAYOUT_NOTES[image.layout.kind](image)} ${fmt(image.extent[0])} m × ${fmt(image.extent[1])} m` +
-      (image.stretch > 1
-        ? `, the short side stretched ×${fmt(image.stretch, 3)} to be readable.`
-        : '.');
+      `${LAYOUT_NOTES[image.layout.kind](image)} ${fmt(b2 - b0)} m × ${fmt(b3 - b1)} m` +
+      (image.stretch > 1 ? `, the short side stretched ×${fmt(image.stretch, 3)}` : '') +
+      (state.zoom > 1 ? `, zoom ×${fmt(state.zoom, 3)}` : '') +
+      '.';
+  }
+  const redraw = () => {
+    if (!frame) frame = requestAnimationFrame(draw);
   };
 
+  // Receiver or quantity changed: header, totals, a fresh view.
+  function load() {
+    const fields = fieldsOf(state.map);
+    if (!fields.includes(state.field)) {
+      // The same side if the map has it, else its first array.
+      state.field = fields.find((f) => fieldSide(f) === fieldSide(state.field)) ?? fields[0];
+    }
+    select.value = String(all.indexOf(state.map));
+    $('.reader-field').replaceChildren(...fields.map((f) => new Option(fieldLabel(f), f)));
+    $('.reader-field').value = state.field;
+    const s = mapStats(state.map, state.field, { realisations });
+    const flux = (x) => fmt(x * u.scale);
+    $('.reader-stats').textContent =
+      `${s.triangles.toLocaleString('en-US')} triangles · ${fmt(s.area)} m² · ` +
+      `power ${fmt(s.power, 6)}${s.powerError !== null ? ` ± ${s.powerErrorExact ? '' : '≈ '}${fmt(s.powerError)}` : ''} W · ` +
+      `flux density mean ${flux(s.mean)}, min ${flux(s.min)}, max ${flux(s.max)} ${u.label}`;
+    resetView();
+    draw();
+  }
+
+  function range() {
+    const mode = $('.reader-range').value;
+    if (mode === 'common') return commonRange(all, state.field);
+    if (mode === 'custom') {
+      const min = Number($('.reader-min').value) / u.scale;
+      const max = Number($('.reader-max').value) / u.scale;
+      if (Number.isFinite(min) && Number.isFinite(max) && max > min) return [min, max];
+    }
+    return mapRange(state.map, state.field);
+  }
+
+  // Pixel of the image under a pointer event, and the view metres there.
+  const at = (event) => {
+    const box = canvas.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * image.width;
+    const y = ((event.clientY - box.top) / box.height) * image.height;
+    return {
+      x,
+      y,
+      u: image.origin[0] + x * image.pixel[0],
+      v: image.origin[1] - y * image.pixel[1],
+    };
+  };
+  const centre = () => {
+    const [b0, b1, b2, b3] = image.bounds;
+    return state.center ?? [(b0 + b2) / 2, (b1 + b3) / 2];
+  };
+  // Zoom by `factor` keeping the view point (pu, pv) where it is on screen.
+  const zoomBy = (factor, pu, pv) => {
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, state.zoom * factor));
+    const f = zoom / state.zoom;
+    const [cu, cv] = centre();
+    const [qu, qv] = pu === undefined ? [cu, cv] : [pu, pv];
+    state.zoom = zoom;
+    state.center = zoom === 1 ? null : [qu + (cu - qu) / f, qv + (cv - qv) / f];
+    redraw();
+  };
+  // Pan by (dx, dy) image pixels, the centre kept on the map.
+  const panBy = (dx, dy) => {
+    if (state.zoom === 1) return;
+    const [cu, cv] = centre();
+    const [b0, b1, b2, b3] = image.bounds;
+    state.center = [
+      Math.min(b2, Math.max(b0, cu - dx * image.pixel[0])),
+      Math.min(b3, Math.max(b1, cv + dy * image.pixel[1])),
+    ];
+    redraw();
+  };
+
+  const readout = (event) => {
+    const p = at(event);
+    const hit = mapPointAt(state.map, state.field, image, p.x, p.y);
+    $('.reader-readout').textContent = hit
+      ? `${fmt(hit.estimate * u.scale)}${Number.isNaN(hit.error) ? '' : ` ± ${fmt(hit.error * u.scale)}`} ${u.label} · ` +
+        `triangle ${hit.cell} · at ${vec(hit.position)} m · ` +
+        `in the view ${len(hit.u)}, ${len(hit.v)} m`
+      : ' ';
+  };
+
+  // Pointers down on the map: one drags the view, two pinch it.
+  const pointers = new Map();
+  let moved = 0;
+  canvas.onpointerdown = (event) => {
+    canvas.setPointerCapture?.(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) moved = 0;
+  };
+  canvas.onpointermove = (event) => {
+    if (!image) return;
+    const last = pointers.get(event.pointerId);
+    if (!last) {
+      readout(event);
+      return;
+    }
+    const ratio = image.width / canvas.getBoundingClientRect().width;
+    if (pointers.size === 1) {
+      const [dx, dy] = [event.clientX - last.x, event.clientY - last.y];
+      moved += Math.abs(dx) + Math.abs(dy);
+      panBy(dx * ratio, dy * ratio);
+      if (event.pointerType !== 'mouse') readout(event);
+    } else if (pointers.size === 2) {
+      const other = [...pointers].find(([id]) => id !== event.pointerId)[1];
+      const before = Math.hypot(last.x - other.x, last.y - other.y);
+      const after = Math.hypot(event.clientX - other.x, event.clientY - other.y);
+      moved += 10;
+      const mid = at({
+        clientX: (event.clientX + other.x) / 2,
+        clientY: (event.clientY + other.y) / 2,
+      });
+      if (before > 0) zoomBy(after / before, mid.u, mid.v);
+    }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  };
+  canvas.onpointerup = canvas.onpointercancel = (event) => {
+    pointers.delete(event.pointerId);
+  };
+  canvas.onwheel = (event) => {
+    event.preventDefault();
+    const p = at(event);
+    zoomBy(Math.exp(-event.deltaY * 0.0015), p.u, p.v);
+  };
+  canvas.ondblclick = () => {
+    resetView();
+    redraw();
+  };
+  // The readout follows the pointer; screen readers hear it on a click only.
+  canvas.onclick = () => {
+    if (moved < 4) $('.reader-announce').textContent = $('.reader-readout').textContent;
+  };
+  canvas.onpointerleave = () => {
+    if (!pointers.size) $('.reader-readout').textContent = ' ';
+  };
+  canvas.onkeydown = (event) => {
+    const step = 40;
+    const keys = {
+      ArrowLeft: () => panBy(step, 0),
+      ArrowRight: () => panBy(-step, 0),
+      ArrowUp: () => panBy(0, step),
+      ArrowDown: () => panBy(0, -step),
+      '+': () => zoomBy(1.5),
+      '=': () => zoomBy(1.5),
+      '-': () => zoomBy(1 / 1.5),
+    };
+    if (keys[event.key]) {
+      event.preventDefault();
+      keys[event.key]();
+    }
+  };
+
+  const turn = (f) => () => {
+    orients.set(state.map.title, f(orient()));
+    resetView();
+    draw();
+  };
+  $('.reader-rotate').onclick = turn(rotateOrient);
+  $('.reader-flip-h').onclick = turn(mirrorOrientH);
+  $('.reader-flip-v').onclick = turn(mirrorOrientV);
+  $('.reader-zoom-in').onclick = () => zoomBy(1.5);
+  $('.reader-zoom-out').onclick = () => zoomBy(1 / 1.5);
+  $('.reader-fit').onclick = () => {
+    orients.delete(state.map.title);
+    resetView();
+    draw();
+  };
+  $('.reader-axes').onchange = draw;
+  select.onchange = () => {
+    state.map = all[Number(select.value)];
+    load();
+  };
+  $('.reader-field').onchange = (e) => {
+    state.field = e.target.value;
+    load();
+  };
   $('.reader-palette').onchange = (e) => {
     onPalette?.(e.target.value);
     draw();
@@ -143,27 +462,12 @@ export function openMapReader({ map, field, commonRange, palette, onPalette, rea
     draw();
   };
 
-  canvas.onpointermove = (event) => {
-    if (!image) return;
-    const box = canvas.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * image.width;
-    const y = ((event.clientY - box.top) / box.height) * image.height;
-    const hit = mapPointAt(map, field, image, x, y);
-    $('.reader-readout').textContent = hit
-      ? `${fmt(hit.estimate)}${Number.isNaN(hit.error) ? '' : ` ± ${fmt(hit.error)}`} W/m² · ` +
-        `triangle ${hit.cell} · at ${vec(hit.position)} m · ` +
-        `in the view ${len(hit.u)}, ${len(hit.v)} m`
-      : ' ';
-  };
-  // The readout follows the pointer; screen readers hear it on a click only.
-  canvas.onclick = () => {
-    $('.reader-announce').textContent = $('.reader-readout').textContent;
-  };
-  canvas.onpointerleave = () => {
-    $('.reader-readout').textContent = ' ';
-  };
-
-  draw();
   if (!d.open) d.showModal();
+  // The view follows the size of the dialog.
+  d.resizeObserver?.disconnect();
+  d.resizeObserver = new ResizeObserver(redraw);
+  d.resizeObserver.observe(canvas.parentElement);
+  d.onclose = () => d.resizeObserver.disconnect();
+  load();
   return d;
 }
