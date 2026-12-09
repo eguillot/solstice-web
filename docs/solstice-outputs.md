@@ -81,8 +81,11 @@ random state goes from one position to the next.
   pointing inside (fixture `front-sides.txt`, `front-sides/scene.yaml`: a
   mirror lights a plane and a horizontal tube from below; the plane's flux is
   on its back side, the tube's on its front side). The app therefore takes a
-  cylinder's front as its outside whatever the winding. Other primitives
-  (paraboloids, hyperboloids, STL meshes): not checked (OPEN_QUESTIONS Q11).
+  cylinder's front as its outside whatever the winding. The solver's rule
+  (front when the hit normal faces the incoming ray: analytic quadric normal
+  for punched surfaces such as the plane, the triangle's geometric normal for
+  meshes such as the cylinder, cuboid, sphere and STL) explains both; other
+  primitives are not checked by a fixture yet (OPEN_QUESTIONS Q11).
 
 ## Geometry (`-g format=obj[:split=…]`)
 

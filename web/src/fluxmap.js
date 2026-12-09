@@ -316,14 +316,18 @@ function solve3(a, b) {
   return [0, 1, 2].map((k) => det(a.map((row, r) => row.map((v, c) => (c === k ? b[r] : v)))) / d);
 }
 
+// An angle in (−π, π].
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a)) || 0;
+
 /**
  * 2D layout of a map, seen from `side` ('front' or 'back'): the (u, v)
  * coordinates in metres of each triangle corner (`corners`, 6 per triangle).
  * - `plane`: a planar receiver, on its plane (mapPlane: up = +Z projected).
  * - `cylinder`: a cylinder or an arc of one, unwrapped: u is the arc length
- *   around the axis (cut where no triangle is, or at one edge of a closed
- *   cylinder: opposite the flux when `weights`, one value per triangle, are
- *   given, so that the flux is not split), v the height along the axis; the
+ *   around the axis (cut where no triangle is; a closed cylinder at −e1, or
+ *   opposite the flux when `weights`, one value per triangle, show it
+ *   clearly coming from one side, so that it is not split; `cylinder.cut`,
+ *   the angle of the cut from e1), v the height along the axis; the
  *   front side seen from
  *   outside, the back side from inside (Solstice's convention for cylinders,
  *   not the winding of the triangles). Caps are discs seen along the axis, above the
@@ -365,19 +369,30 @@ export function mapLayout(map, side = 'front', { weights } = {}) {
       cut = (angles[i] + angles[i - 1]) / 2;
     }
   }
-  // A closed cylinder (no gap wider than a few slices): cut opposite the
-  // flux-weighted mean direction, so that the lit part stays in one piece.
-  if (gap < 0.5 && weights) {
-    let [wx, wy] = [0, 0];
-    map.polygons.forEach((ids, t) => {
-      if (!wall[t] || !(weights[t] > 0)) return;
-      const a = angle(
-        [0, 1, 2].map((d) => ids.slice(0, 3).reduce((acc, id) => acc + point(map, id)[d], 0) / 3),
-      );
-      wx += weights[t] * Math.cos(a);
-      wy += weights[t] * Math.sin(a);
-    });
-    if (Math.hypot(wx, wy) > 0) cut = Math.atan2(wy, wx) + Math.PI;
+  // A closed cylinder (no gap wider than a few slices): cut at −e1 (angle
+  // π), from the geometry only, so that maps of the same tube compare at
+  // the same u. When the flux clearly comes from one side (|Σ w·dir| >
+  // 20 % of Σ w) the cut goes opposite it, so that the lit part stays in
+  // one piece, snapped to a multiple of 45° so that it does not follow
+  // every small change of the sun or the noise.
+  if (gap < 0.5) {
+    cut = Math.PI;
+    let [wx, wy, sw] = [0, 0, 0];
+    if (weights) {
+      map.polygons.forEach((ids, t) => {
+        if (!wall[t] || !(weights[t] > 0)) return;
+        const a = angle(
+          [0, 1, 2].map((d) => ids.slice(0, 3).reduce((acc, id) => acc + point(map, id)[d], 0) / 3),
+        );
+        wx += weights[t] * Math.cos(a);
+        wy += weights[t] * Math.sin(a);
+        sw += weights[t];
+      });
+    }
+    if (sw > 0 && Math.hypot(wx, wy) > 0.2 * sw) {
+      const step = Math.PI / 4;
+      cut = Math.round((Math.atan2(wy, wx) + Math.PI) / step) * step;
+    }
   }
   const TAU = 2 * Math.PI;
   const wrap = (x) => ((((x - cut) % TAU) + TAU) % TAU) + cut;
@@ -426,7 +441,12 @@ export function mapLayout(map, side = 'front', { weights } = {}) {
       corners[t * 6 + 2 * k + 1] = top ? h1 + spacing + radius - y : h0 - spacing - radius + y;
     }
   });
-  return { kind: 'cylinder', corners, plane, cylinder: { ...cylinder, outward: sense > 0 } };
+  return {
+    kind: 'cylinder',
+    corners,
+    plane,
+    cylinder: { ...cylinder, outward: sense > 0, cut: wrapAngle(cut), closed: gap < 0.5 },
+  };
 }
 
 /**

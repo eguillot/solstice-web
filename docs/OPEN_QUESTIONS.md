@@ -116,13 +116,34 @@ only approximately covered.
 
 ### Q11 — Which side of a curved receiver is `Front`?
 
-For a plane it is the side of the triangles' counter-clockwise normal; for a
-cylinder it is the outside although the dumped wall triangles point inside
-(`docs/solstice-outputs.md`, fixture `front-sides.txt`). The flux map reader
-relies on both. Not checked: paraboloids, hyperboloids, hemispheres and STL
-meshes, which the reader shows projected on their mean plane from the side of
-the mean normal, so a map of such a receiver may be drawn from the wrong
-side (mirrored). A fixture per primitive, like `front-sides`, would settle it.
+Observed (fixture `front-sides.txt`, `docs/solstice-outputs.md`): for a
+plane, the side of the dumped triangles' counter-clockwise normal; for a
+cylinder, the outside, although its dumped wall triangles point inside. The
+flux map reader relies on both.
+
+Working hypothesis, from the source (Solstice-Solver `src/ssol_solver.c`, the
+pinned revision): a point is on the front side when `dot(N, dir) < 0`, with
+`N`
+
+- for a **mesh** (Solstice `src/solstice_object.c`: `cuboid`, `cylinder`,
+  `sphere`, `stl`, through `ssol_mesh_setup`): the ray tracer's geometric
+  normal of the triangle, which the cylinder shows to be the *clockwise*
+  normal of the dumped triangles;
+- for a **punched surface** (`plane`, `parabol`, `parabolic-cylinder`,
+  `hyperbol`, `hemisphere`, `quadricxy`, through
+  `ssol_punched_surface_setup`): the analytic normal of the quadric
+  (`punched_shape_project_point`), whatever the triangles look like; +Z at
+  the apex in the local frame of a paraboloid.
+
+It predicts that the front of a cuboid, a sphere or an STL mesh is the side
+opposite the dumped counter-clockwise normal (for an STL with facets wound
+outward, the usual convention, the *inside*), and that the front of a
+paraboloid is the side of its gradient. Not checked yet: a fixture with a
+cuboid (or a small STL) and a paraboloid lit from a known side would confirm
+it. The reader cannot tell a mesh from a punched surface from the map alone
+(the scene says it); until then it shows shapes other than planes and
+cylinders projected on their mean plane from the side of the mean normal,
+possibly mirrored.
 
 ## Answered
 

@@ -81,7 +81,13 @@ export function drawFluxMaps(result, field, range, { palette } = {}) {
         y,
       );
       y += LINE;
-      text('Caps, if any, as discs above (top end) and below (bottom end).', MARGIN, y);
+      text(
+        (cylinder.closed
+          ? `Cut at ${Math.round((cylinder.cut * 180) / Math.PI)}° from ${vec(cylinder.e1)}. `
+          : '') + 'Caps, if any, as discs above (top end) and below (bottom end).',
+        MARGIN,
+        y,
+      );
     } else {
       text(`Normal ${vec(plane.normal)}, right ${vec(plane.u)}, up ${vec(plane.v)}.`, MARGIN, y);
     }

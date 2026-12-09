@@ -178,9 +178,12 @@ seen from the side its cell array describes:
   unwrapped, across = arc length R·θ, up = along the axis. The front side is
   the outside whatever the triangle winding (Solstice's convention,
   `docs/solstice-outputs.md`), the back side mirrored. An open cylinder is
-  cut at the widest gap of its wall; a closed one opposite the flux-weighted
-  mean direction, so that the lit band stays in one piece. Caps are discs
-  above and below the band;
+  cut at the widest gap of its wall. A closed one is cut at −e1, from the
+  geometry only, so that maps of the same tube compare at the same u;
+  when the flux clearly comes from one side (|Σ w·dir| > 20 % of Σ w) the
+  cut goes opposite it, snapped to 45°, so that the lit band stays in one
+  piece. The reader and the PNG say where the cut is. Caps are discs above
+  and below the band;
 - **projected**: any other shape, on its mean plane, near and far parts
   overlapping (Q11: which side is front is not checked for them).
 

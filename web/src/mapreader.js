@@ -24,7 +24,7 @@ const LAYOUT_NOTES = {
     const c = image.layout.cylinder;
     return (
       `Cylinder unwrapped (radius ${fmt(c.radius)} m, axis ${vec(c.axis)}), seen from ` +
-      `${c.outward ? 'outside' : 'inside'}: across = arc length, up = along the axis${c.wall.includes(0) ? '; caps as discs above and below' : ''}.`
+      `${c.outward ? 'outside' : 'inside'}: across = arc length, up = along the axis${c.closed ? `, cut at ${fmt((c.cut * 180) / Math.PI, 3)}° from ${vec(c.e1)}` : ''}${c.wall.includes(0) ? '; caps as discs above and below' : ''}.`
     );
   },
   projected: (image) =>
@@ -64,7 +64,8 @@ function build() {
         <span class="reader-scale-min"></span>
       </div>
     </div>
-    <p class="reader-readout" aria-live="polite">&nbsp;</p>
+    <p class="reader-readout">&nbsp;</p>
+    <p class="visually-hidden reader-announce" aria-live="polite"></p>
     <p class="muted small reader-note"></p>
     <p class="small reader-stats"></p>`;
   document.body.appendChild(dialog);
@@ -153,6 +154,10 @@ export function openMapReader({ map, field, commonRange, palette, onPalette, rea
         `triangle ${hit.cell} · at ${vec(hit.position)} m · ` +
         `in the view ${len(hit.u)}, ${len(hit.v)} m`
       : ' ';
+  };
+  // The readout follows the pointer; screen readers hear it on a click only.
+  canvas.onclick = () => {
+    $('.reader-announce').textContent = $('.reader-readout').textContent;
   };
   canvas.onpointerleave = () => {
     $('.reader-readout').textContent = ' ';

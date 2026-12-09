@@ -274,6 +274,24 @@ test('flux map layout: cylinders found and unwrapped', () => {
     }
   });
 
+  // Lit around angle 0: the cut is opposite, at π, on the 45° grid.
+  close(cutLayout.cylinder.cut, Math.PI, 1e-9);
+  assert.equal(cutLayout.cylinder.closed, true);
+  // Lit around 30°: opposite is −150°, snapped to −135°.
+  const lit30 = Float64Array.from(tube.polygons, (ids) => {
+    const c = [0, 1].map(
+      (d) => ids.slice(0, 3).reduce((a, id) => a + tube.points[3 * id + d], 0) / 3,
+    );
+    const a = Math.atan2(c[1] - 2, c[0] - 1);
+    return Math.abs(a - Math.PI / 6) < 0.6 ? 1 : 0;
+  });
+  close(mapLayout(tube, 'front', { weights: lit30 }).cylinder.cut, (-3 * Math.PI) / 4, 1e-9);
+  // No flux, or flux all around (no clear side): cut at −e1 whatever the
+  // noise, so that maps of the same tube compare.
+  close(layout.cylinder.cut, Math.PI, 1e-9);
+  const around = Float64Array.from(tube.polygons, (_, t) => 1 + 0.1 * Math.sin(7 * t));
+  close(mapLayout(tube, 'front', { weights: around }).cylinder.cut, Math.PI, 1e-9);
+
   // The back side is seen from inside (mirrored); the winding does not matter.
   const back = mapLayout(tube, 'back');
   assert.equal(back.cylinder.outward, false);

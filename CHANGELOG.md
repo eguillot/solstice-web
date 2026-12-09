@@ -22,7 +22,9 @@ All notable changes to this project. Format:
   Planar receivers are shown as they are, cylinders unwrapped (arc length ×
   height, from outside for the front side, caps as discs), other shapes
   projected on their mean plane; a long thin receiver has its short side
-  stretched, which the reader says. The PNG export lays out cylinders the
+  stretched, which the reader says. A closed tube is cut at a fixed angle,
+  or opposite the flux when it clearly comes from one side (snapped to
+  45°), and the reader says where. The PNG export lays out cylinders the
   same way. Which side Solstice calls front, for planes and cylinders, is
   covered by a new fixture (OPEN_QUESTIONS Q11 for other shapes).
 - User guide for laboratory users (AUD-10, `docs/USER_GUIDE.md`): open a

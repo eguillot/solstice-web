@@ -162,6 +162,10 @@ try {
   await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
   const readout = await reader.locator('.reader-readout').innerText();
   assert.match(readout, /^[\d.,e+-]+( ± [\d.,e+-]+)? W\/m² · triangle \d+ · at \(.+\) m/);
+  // Not live on every move: a screen reader hears the value on a click.
+  assert.equal(await reader.locator('.reader-announce').textContent(), '');
+  await page.mouse.click(pad.x + pad.width / 2, pad.y + pad.height / 2);
+  assert.equal(await reader.locator('.reader-announce').textContent(), readout);
   await reader.locator('.reader-palette').selectOption('viridis');
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-palette')), 'viridis');
   await reader.locator('.reader-range').selectOption('map');
