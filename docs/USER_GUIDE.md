@@ -76,7 +76,12 @@ outputs are byte for byte those of a single invocation.
   Each flux map has a card: the plant framed on the receiver (a click shows
   it in the 3D view), the map in 2D on the 3D view's colour scale, its area,
   its power with a standard error, and the mean, minimum and maximum flux
-  density. **Quantity** chooses the map shown.
+  density. **Quantity** chooses the map shown. A click on the 2D map opens
+  the **reader**: any receiver and map of the result, palette and range,
+  quarter turns and mirrors, zoom and pan (wheel, drag, pinch, arrow keys),
+  the scene axes as seen in the view, and the value under the pointer.
+  **Flux unit**, at the top of the page, shows flux densities in W/m² or in
+  suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
   **CSV** exports the tables; **Raw output** downloads the file written by
   Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
 - **Provenance**: every export says how it was made. CSV files start with

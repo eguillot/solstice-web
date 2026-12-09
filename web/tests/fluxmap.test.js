@@ -8,7 +8,12 @@ import {
   mapCells,
   mapCylinder,
   mapLayout,
+  mapFrameAt,
   mapPointAt,
+  mirrorOrientH,
+  mirrorOrientV,
+  rotateOrient,
+  ORIENT_IDENTITY,
   mapPlane,
   mapRange,
   mapStats,
@@ -352,6 +357,65 @@ test('flux map reader: what is under a pixel', () => {
   const q = mapPointAt(long, FIELD, s, 50, 100);
   close(Math.hypot(q.position[0] - 1, q.position[1] - 2), 0.07, 1e-3);
   close(q.position[2], 10 + 12 * 0.75, 0.05);
+});
+
+test('flux map reader: turned, mirrored, zoomed views', () => {
+  // A quarter turn clockwise: the 2 m × 1 m map stands 1 m wide, 2 m high;
+  // the point (1.9, 0.1) is now at the bottom left.
+  const cw = rotateOrient(ORIENT_IDENTITY);
+  const r = rasterizeMap(flat, FIELD, { size: 200, orient: cw });
+  assert.deepEqual([r.width, r.height], [100, 200]);
+  closeVec(mapPointAt(flat, FIELD, r, 10, 190).position, [1.9, 0.1, 5], 1e-6);
+  // Seen from the same side: +Y to the right, -X up, +Z towards the viewer.
+  const f = mapFrameAt(r, 50, 100);
+  closeVec(f.right, [0, 1, 0], 1e-12);
+  closeVec(f.up, [-1, 0, 0], 1e-12);
+  closeVec(f.out, [0, 0, 1], 1e-12);
+  // Four quarter turns, or two mirrors and a half turn, give the identity.
+  assert.deepEqual(rotateOrient(rotateOrient(rotateOrient(cw))), [1, 0, 0, 1]);
+  assert.deepEqual(
+    mirrorOrientV(mirrorOrientH(rotateOrient(cw))).map((x) => x + 0),
+    [1, 0, 0, 1],
+  );
+  // A left-right mirror: the point moves to the left, +Z goes away.
+  const m = rasterizeMap(flat, FIELD, { size: 200, orient: mirrorOrientH(ORIENT_IDENTITY) });
+  closeVec(mapPointAt(flat, FIELD, m, 10, 90).position, [1.9, 0.1, 5], 1e-6);
+  closeVec(mapFrameAt(m, 10, 90).out, [0, 0, -1], 1e-12);
+
+  // Zoomed twice in a 100 × 100 viewport about (1.9, 0.1): that point at
+  // the centre, 1 cm per pixel.
+  const z = rasterizeMap(flat, FIELD, {
+    size: 200,
+    viewport: [100, 100],
+    zoom: 2,
+    center: [1.9, 0.1],
+  });
+  assert.deepEqual([z.width, z.height], [100, 100]);
+  closeVec(z.pixel, [0.01, 0.01], 1e-12);
+  closeVec(mapPointAt(flat, FIELD, z, 50, 50).position, [1.9, 0.1, 5], 1e-6);
+  assert.deepEqual(z.bounds, [0, 0, 2, 1]);
+
+  // Unwrapped cylinder: up is the axis, out the outward radius there.
+  const tube = cylinderMap();
+  for (const orient of [ORIENT_IDENTITY, cw, mirrorOrientV(ORIENT_IDENTITY)]) {
+    const t = rasterizeMap(tube, FIELD, { size: 400, orient });
+    for (const [x, y] of [
+      [t.width * 0.3, t.height * 0.4],
+      [t.width * 0.7, t.height * 0.6],
+    ]) {
+      const p = mapPointAt(tube, FIELD, t, x, y);
+      const fr = mapFrameAt(t, x, y);
+      const radial = [(p.position[0] - 1) / 2, (p.position[1] - 2) / 2, 0];
+      const det = orient[0] * orient[3] - orient[1] * orient[2];
+      closeVec(
+        fr.out,
+        radial.map((v) => v * det),
+        0.03,
+      );
+      const axisShown = [orient[1], orient[3]]; // where the layout's up goes
+      closeVec([fr.right[2], fr.up[2]], axisShown, 1e-9);
+    }
+  }
 });
 
 test('flux map sides: Solstice front side of a plane and of a cylinder', () => {

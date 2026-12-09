@@ -5,6 +5,7 @@
 import { colormap } from './colormap.js';
 import { fieldSide, rasterizeMap } from './fluxmap.js';
 import { sunLabel } from './parsers.js';
+import { fluxUnit } from './units.js';
 
 const MARGIN = 24;
 const BAR_WIDTH = 150;
@@ -15,10 +16,12 @@ const vec = (a) => `(${a.map((x) => +x.toFixed(3)).join(', ')})`;
 
 /**
  * Draw the maps of `result` (one parsed simulation block) for `field` on a
- * canvas. `range` is the common [min, max] colour range (the 3D view's).
+ * canvas. `range` is the common [min, max] colour range (the 3D view's),
+ * shown in the flux `unit` (units.js).
  * Returns the canvas, or null when no map holds the field.
  */
-export function drawFluxMaps(result, field, range, { palette } = {}) {
+export function drawFluxMaps(result, field, range, { palette, unit } = {}) {
+  const u = fluxUnit(unit);
   const maps = result.maps.filter((m) => m.cellData.some((c) => c.name === field));
   if (!maps.length) return null;
   const size = maps.length > 1 ? 520 : 800;
@@ -116,9 +119,10 @@ export function drawFluxMaps(result, field, range, { palette } = {}) {
   ctx.strokeRect(barX - 0.5, top - 0.5, 19, barHeight + 1);
   for (let k = 0; k <= 4; k += 1) {
     const value = max - ((max - min) * k) / 4;
-    text(value.toPrecision(4), barX + 24, top + (barHeight * k) / 4 + 4);
+    text((value * u.scale).toPrecision(4), barX + 24, top + (barHeight * k) / 4 + 4);
   }
-  text('W/m²', barX, top + barHeight + LINE);
+  text(u.label, barX, top + barHeight + LINE);
+  if (u.scale !== 1) text(u.title, barX, top + barHeight + 2 * LINE, '11px system-ui', '#666');
   text('Solstice — solstice-web', MARGIN, canvas.height - MARGIN / 2, '11px system-ui', '#666');
   return canvas;
 }

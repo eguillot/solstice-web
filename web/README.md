@@ -17,7 +17,8 @@ Static web application running the WebAssembly build of Solstice
 | `src/fluxmap.js`              | flux maps in 2D: layouts, raster, totals, CSV (pure)               |
 | `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, captions)             |
 | `src/colormap.js`             | flux map colour palettes (pure)                                    |
-| `src/mapreader.js`            | flux map reader dialog: palette, range, value under the pointer    |
+| `src/mapreader.js`            | flux map reader dialog: view, palette, range, value under pointer  |
+| `src/units.js`                | flux density unit: W/m² or suns (pure)                             |
 | `src/share.js`                | share links: project <-> compressed URL fragment (pure)            |
 | `src/zip.js`, `projectzip.js` | ZIP files, project <-> zip with its manifest (pure)                |
 | `src/sunargs.js`              | sun positioning arguments, validation (pure)                       |

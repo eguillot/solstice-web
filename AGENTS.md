@@ -48,7 +48,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, CSV rows (no DOM) |
-| `web/src/mapreader.js`, `colormap.js` | flux map reader dialog (palette, range, value under the pointer); colour palettes (no DOM) |
+| `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer); colour palettes and flux units, W/m² or suns (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
 | `web/build-info.mjs`, `web/src/provenance.js` | build version, commit and Solstice revision (injected by Vite); provenance of results in exports (AUD-03, no DOM) |
 | `web/src/storage.js` | project persistence in IndexedDB, legacy localStorage migration (ADR 0011, no DOM) |

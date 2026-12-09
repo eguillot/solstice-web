@@ -193,10 +193,24 @@ seen from the side its cell array describes:
 point, by barycentric coordinates in the layout.
 
 The **flux map reader** (`mapreader.js`, one `<dialog>`) opens on a click on
-a card's 2D map: palette, display range (common to all maps, the map's own,
-or typed), the map at 900 px with a colour bar, the value under the pointer
-(estimate ± standard error, triangle, position), a note on the layout and
-the map's totals (`mapStats()`).
+a card's 2D map. Its header picks the receiver and the cell array (front or
+back, incoming or absorbed) among the maps of the result. Then: palette,
+display range (common to all maps, the map's own, or typed), and the view:
+turned by quarter turns and mirrored (`orient`, a 2×2 integer matrix applied
+to the layout's (u, v), kept per receiver while the page is open), zoomed
+and panned (wheel, drag, pinch, arrow keys and + −). `rasterizeMap()`
+renders at the size of the view (`viewport`, `zoom`, `center`), so a zoom
+stays sharp. An orientation marker shows the scene axes as seen in the view
+(`mapFrameAt()`: right, up and out of the screen in 3D, at the centre of the
+view for a cylinder), an arrow each, ⊙ or ⊗ along the line of sight. Below:
+the value under the pointer (estimate ± standard error, triangle, position;
+announced to screen readers on a click), a note on the layout and the map's
+totals (`mapStats()`).
+
+Flux densities are shown in W/m² or in suns (1 sun = 1000 W/m², `units.js`),
+a general option of the top bar kept in `localStorage`: the legend, the
+cards, the reader and the PNG follow; Solstice's outputs and the CSV exports
+stay in W/m².
 
 Flux map export: the CSV holds one row per triangle (receiver, index,
 centroid, area, estimate, standard error). The PNG is one image of every
