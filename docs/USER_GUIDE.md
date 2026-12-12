@@ -79,7 +79,9 @@ outputs are byte for byte those of a single invocation.
   density. **Quantity** chooses the map shown. A click on the 2D map opens
   the **reader**: any receiver and map of the result, palette and range,
   quarter turns and mirrors, zoom and pan (wheel, drag, pinch, arrow keys),
-  the scene axes as seen in the view, and the value under the pointer.
+  the axes of the scene, or of the receiver's shape, its entity or a parent
+  entity (not under a pivot, which turns with the sun), as seen in the view,
+  and the value under the pointer.
   **Flux unit**, at the top of the page, shows flux densities in W/m² or in
   suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
   **CSV** exports the tables; **Raw output** downloads the file written by

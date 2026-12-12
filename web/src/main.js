@@ -39,6 +39,7 @@ import { PlantViewer } from './viewer.js';
 import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
 import { openMapReader } from './mapreader.js';
 import { DEFAULT_FLUX_UNIT, FLUX_UNITS, fluxUnit } from './units.js';
+import { parseYaml, sceneFrames } from './sceneframes.js';
 import { fieldSide, mapsToCsv } from './fluxmap.js';
 import {
   annotateLocalTimes,
@@ -975,7 +976,9 @@ $('btn-run').onclick = async () => {
     const sunNote = annotate(results, sun);
     // The paths invocation, after this, joins the same command list.
     const run = { commands: actionCommands, date: new Date(), inputs };
-    lastSimulation = { text, results, elapsed: performance.now() - t0, run };
+    // The scene as simulated, for the frames of its objects (axes marker).
+    const sceneText = textDecoder.decode(project.files[project.scene] ?? new Uint8Array());
+    lastSimulation = { text, results, elapsed: performance.now() - t0, run, sceneText };
     showResults(0);
 
     const paths = pathCount($('paths').value);
@@ -1073,6 +1076,23 @@ let mapResult = null;
   };
 }
 
+// Frames of the simulated scene's entities, read once per simulation; none
+// when the file does not read as YAML (Solstice said it does, though).
+const framesCache = new WeakMap();
+function simulationFrames() {
+  if (!lastSimulation) return new Map();
+  if (!framesCache.has(lastSimulation)) {
+    let frames = new Map();
+    try {
+      frames = sceneFrames(parseYaml(lastSimulation.sceneText ?? ''));
+    } catch {
+      /* the marker offers the scene axes only */
+    }
+    framesCache.set(lastSimulation, frames);
+  }
+  return framesCache.get(lastSimulation);
+}
+
 function applyMap(result) {
   mapResult = result;
   const field = $('map-field').value;
@@ -1094,6 +1114,7 @@ function applyMap(result) {
         field,
         palette,
         unit,
+        frames: simulationFrames(),
         realisations: result?.counts?.realisations,
         onPalette: (name) => {
           palette = name;

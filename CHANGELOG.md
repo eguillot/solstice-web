@@ -32,6 +32,11 @@ All notable changes to this project. Format:
   mirrors left-right and top-bottom, zooms and pans (mouse wheel, drag,
   pinch, arrow keys and + −), rendered sharp at every zoom; an orientation
   marker shows the scene axes as seen in the view.
+- Flux map reader, axes marker: besides the scene's axes, the local axes of
+  the receiver's shape, of its entity, or of any parent up to the scene,
+  read from the scene file and composed as Solstice does (checked against
+  the geometry it dumps). Entities turned by a pivot are listed but not
+  offered: their orientation depends on the sun position.
 - *Flux unit* in the top bar: flux densities in W/m² or in suns (1 sun =
   1000 W/m²) in the legend, the flux map cards, the reader and the PNG;
   remembered. The CSV exports stay in W/m².

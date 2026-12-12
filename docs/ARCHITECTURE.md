@@ -200,9 +200,19 @@ turned by quarter turns and mirrored (`orient`, a 2×2 integer matrix applied
 to the layout's (u, v), kept per receiver while the page is open), zoomed
 and panned (wheel, drag, pinch, arrow keys and + −). `rasterizeMap()`
 renders at the size of the view (`viewport`, `zoom`, `center`), so a zoom
-stays sharp. An orientation marker shows the scene axes as seen in the view
+stays sharp. An orientation marker shows three axes as seen in the view
 (`mapFrameAt()`: right, up and out of the screen in 3D, at the centre of the
-view for a cylinder), an arrow each, ⊙ or ⊗ along the line of sight. Below:
+view for a cylinder), an arrow each, ⊙ or ⊗ along the line of sight: the
+scene's, or the local axes of the receiver's shape, of its entity or of any
+parent up to the scene. Those come from `sceneframes.js` (pure): the scene
+file of the simulation read with the editor's YAML grammar
+(`@codemirror/lang-yaml`, anchors and aliases resolved), and each frame
+composed as Solstice does (sanim, rsys `d33_rotation`): rotation
+`[a, b, c]` in degrees = Rx(a)·Ry(b)·Rz(c), then the translation, in the
+parent's frame; a shape's own transform last. Checked against the geometry
+Solstice dumps (`fixtures/geometry.obj`, `front-sides`). An entity under an
+`x_pivot` or `zx_pivot` is turned by Solstice for each sun position: its
+frame is not computed (rule 1) and is offered disabled. Below:
 the value under the pointer (estimate ± standard error, triangle, position;
 announced to screen readers on a click), a note on the layout and the map's
 totals (`mapStats()`).

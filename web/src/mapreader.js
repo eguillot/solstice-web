@@ -20,6 +20,7 @@ import {
   rasterizeMap,
   rotateOrient,
 } from './fluxmap.js';
+import { receiverFrames } from './sceneframes.js';
 import { fluxUnit } from './units.js';
 
 const fmt = (x, digits = 4) => {
@@ -50,11 +51,12 @@ const LAYOUT_NOTES = {
     `Curved receiver projected on its mean plane (normal ${vec(image.plane.normal)}): near and far parts may overlap.`,
 };
 
-// Scene axes in the marker: X red, Y green, Z blue.
-const AXES = [
-  ['X', '#ff6b6b'],
-  ['Y', '#5fd35f'],
-  ['Z', '#6b9bff'],
+// Axes in the marker: x red, y green, z blue; the scene's in capitals.
+const COLORS = ['#ff6b6b', '#5fd35f', '#6b9bff'];
+const SCENE_AXES = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
 ];
 const MAX_ZOOM = 400;
 
@@ -138,13 +140,13 @@ function commonRange(maps, field) {
 
 /**
  * Draw the orientation marker on `ctx` (CSS pixels) centred on (x0, y0):
- * each scene axis as an arrow of its direction on the screen, or ⊙ / ⊗ when
- * it points towards or away from the viewer.
+ * each of `axes` (three directions in the scene, named `names`) as an arrow
+ * of its direction on the screen, or ⊙ / ⊗ when it points towards or away
+ * from the viewer.
  */
-function drawMarker(ctx, image, x0, y0) {
+function drawMarker(ctx, image, x0, y0, axes, names) {
   const frame = mapFrameAt(image, image.width / 2, image.height / 2);
   const [pu, pv] = image.pixel;
-  const unit = Math.min(pu, pv);
   const L = 28;
   ctx.save();
   ctx.fillStyle = 'rgb(0 0 0 / 55%)';
@@ -155,11 +157,15 @@ function drawMarker(ctx, image, x0, y0) {
   ctx.font = 'bold 12px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  AXES.forEach(([name, color], k) => {
-    // Screen pixels per metre differ across and up when the view is stretched.
-    let dx = (frame.right[k] / pu) * unit;
-    let dy = (-frame.up[k] / pv) * unit;
-    const flat = Math.hypot(dx, dy);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  axes.forEach((axis, k) => {
+    const [name, color] = [names[k], COLORS[k]];
+    // How much of the axis lies in the view plane, in 3D; its direction on
+    // the screen, where pixels per metre differ across and up when the view
+    // is stretched.
+    const [ar, au] = [dot(axis, frame.right), dot(axis, frame.up)];
+    const flat = Math.hypot(ar, au);
+    let [dx, dy] = [ar / pu, -au / pv];
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     if (flat < 0.35) {
@@ -170,7 +176,7 @@ function drawMarker(ctx, image, x0, y0) {
       ctx.arc(cx, cy, 6, 0, 2 * Math.PI);
       ctx.stroke();
       ctx.beginPath();
-      if (frame.out[k] > 0) {
+      if (dot(axis, frame.out) > 0) {
         ctx.arc(cx, cy, 1.8, 0, 2 * Math.PI);
         ctx.fill();
       } else {
@@ -183,7 +189,8 @@ function drawMarker(ctx, image, x0, y0) {
       ctx.fillText(name, cx - 13, cy - 11);
       return;
     }
-    [dx, dy] = [dx / Math.max(flat, 1), dy / Math.max(flat, 1)];
+    const n = Math.hypot(dx, dy);
+    [dx, dy] = [(dx / n) * flat, (dy / n) * flat];
     const [x1, y1] = [x0 + L * dx, y0 + L * dy];
     ctx.beginPath();
     ctx.moveTo(x0, y0);
@@ -205,9 +212,19 @@ function drawMarker(ctx, image, x0, y0) {
  * Open the reader on `map` (one of `maps`, the maps of a result) for the cell
  * array `field`. `palette` is the current palette name, `onPalette(name)`
  * called when the user picks another one; `unit` the flux unit name
- * (units.js); `realisations` for the power's standard error.
+ * (units.js); `realisations` for the power's standard error; `frames` the
+ * frames of the scene's entities (sceneframes.js) for the axes marker.
  */
-export function openMapReader({ maps, map, field, palette, unit, onPalette, realisations }) {
+export function openMapReader({
+  maps,
+  map,
+  field,
+  palette,
+  unit,
+  onPalette,
+  realisations,
+  frames = new Map(),
+}) {
   const d = dialog ?? build();
   const $ = (sel) => d.querySelector(sel);
   const canvas = $('.reader-canvas');
@@ -224,7 +241,10 @@ export function openMapReader({ maps, map, field, palette, unit, onPalette, real
   const select = $('.reader-map');
   select.replaceChildren(...all.map((m, i) => new Option(m.title, String(i))));
 
-  const orient = () => orients.get(state.map.title) ?? ORIENT_IDENTITY;
+  // One orientation per receiver and side (two maps could share a title).
+  const key = () => `${state.map.title}\u0000${fieldSide(state.field)}`;
+  const orient = () => orients.get(key()) ?? ORIENT_IDENTITY;
+  let offered = [];
   const resetView = () => {
     state.zoom = 1;
     state.center = null;
@@ -259,10 +279,17 @@ export function openMapReader({ maps, map, field, palette, unit, onPalette, real
     canvas.height = image.height;
     const ctx = canvas.getContext('2d');
     ctx.putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
-    if ($('.reader-axes').value === 'scene') {
+    const choice = $('.reader-axes').value;
+    const marker =
+      choice === 'scene'
+        ? [SCENE_AXES, ['X', 'Y', 'Z']]
+        : choice.startsWith('frame')
+          ? [offered[Number(choice.slice(5))].axes, ['x', 'y', 'z']]
+          : null;
+    if (marker?.[0]) {
       ctx.save();
       ctx.scale(dpr, dpr);
-      drawMarker(ctx, image, 56, image.height / dpr - 56);
+      drawMarker(ctx, image, 56, image.height / dpr - 56, ...marker);
       ctx.restore();
     }
     $('.reader-bar').style.background = colormapCss(16, name).replace('to right', 'to top');
@@ -289,6 +316,28 @@ export function openMapReader({ maps, map, field, palette, unit, onPalette, real
     select.value = String(all.indexOf(state.map));
     $('.reader-field').replaceChildren(...fields.map((f) => new Option(fieldLabel(f), f)));
     $('.reader-field').value = state.field;
+    // Axes: the scene's, or a frame from the receiver up to the scene.
+    const axesSelect = $('.reader-axes');
+    const previous = axesSelect.selectedOptions[0]?.dataset.label ?? 'scene';
+    offered = receiverFrames(frames, state.map.title);
+    axesSelect.replaceChildren(
+      new Option('Scene (X, Y, Z)', 'scene'),
+      ...offered.map((f, i) => {
+        const option = new Option(
+          f.axes ? `${f.label} (x, y, z)` : `${f.label}: moved by a pivot`,
+          `frame${i}`,
+        );
+        option.dataset.label = f.label;
+        option.disabled = !f.axes;
+        if (f.note) option.title = `Turned by Solstice for each sun position (${f.note})`;
+        return option;
+      }),
+      new Option('Off', 'off'),
+    );
+    axesSelect.options[0].dataset.label = 'scene';
+    axesSelect.options[axesSelect.options.length - 1].dataset.label = 'off';
+    const keep = [...axesSelect.options].find((o) => o.dataset.label === previous && !o.disabled);
+    axesSelect.value = keep?.value ?? 'scene';
     const s = mapStats(state.map, state.field, { realisations });
     const flux = (x) => fmt(x * u.scale);
     $('.reader-stats').textContent =
@@ -429,7 +478,7 @@ export function openMapReader({ maps, map, field, palette, unit, onPalette, real
   };
 
   const turn = (f) => () => {
-    orients.set(state.map.title, f(orient()));
+    orients.set(key(), f(orient()));
     resetView();
     draw();
   };
@@ -439,7 +488,7 @@ export function openMapReader({ maps, map, field, palette, unit, onPalette, real
   $('.reader-zoom-in').onclick = () => zoomBy(1.5);
   $('.reader-zoom-out').onclick = () => zoomBy(1 / 1.5);
   $('.reader-fit').onclick = () => {
-    orients.delete(state.map.title);
+    orients.delete(key());
     resetView();
     draw();
   };
