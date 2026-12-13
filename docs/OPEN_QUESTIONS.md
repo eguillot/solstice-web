@@ -104,8 +104,8 @@ exclusive, and with P_i = E_i A_i, s_i = SE_i A_i and N realisations:
 
 Checked on `fixtures/simulation.txt` (N = 500): 345.300 W from the 5 000
 triangles, Solstice's receiver total 345.301 W (the quadratic sum gives
-636.6 W). `mapStats()` uses it for the map power, and the region of interest
-can for whole triangles.
+636.6 W). `mapStats()` uses it for the map power, and `roiStats()` for a
+region of interest, each triangle weighted by its fraction inside.
 
 Open: a cavity, or a receiver that light comes back to, lets a path cross
 the map twice, which adds positive covariances the per-triangle outputs do

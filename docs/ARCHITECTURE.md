@@ -217,6 +217,15 @@ the value under the pointer (estimate ± standard error, triangle, position;
 announced to screen readers on a click), a note on the layout and the map's
 totals (`mapStats()`).
 
+A **region of interest**, a rectangle or an ellipse dragged in the reader,
+is stored in the metres of the un-turned layout (`image.base`), so it
+follows turns, mirrors and zoom, per receiver and side. `roiStats()` (pure,
+`fluxmap.js`) clips each triangle of the layout by the region's polygon
+(`roiPolygon()`: the ellipse as a 128-gon of the same area; Sutherland–Hodgman
+against a convex region) and weights its power, area and standard error by
+the fraction inside; the error is Q10's formula, marked approximate unless
+no triangle is cut and the receiver is planar.
+
 Flux densities are shown in W/m² or in suns (1 sun = 1000 W/m², `units.js`),
 a general option of the top bar kept in `localStorage`: the legend, the
 cards, the reader and the PNG follow; Solstice's outputs and the CSV exports

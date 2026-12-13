@@ -47,8 +47,8 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
-| `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, CSV rows (no DOM) |
-| `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer); colour palettes and flux units, W/m² or suns (no DOM) |
+| `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
+| `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer, region of interest); colour palettes and flux units, W/m² or suns (no DOM) |
 | `web/src/sceneframes.js` | scene file read as YAML (editor's grammar); frames of entities and shapes composed as Solstice does, pivots flagged (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
 | `web/build-info.mjs`, `web/src/provenance.js` | build version, commit and Solstice revision (injected by Vite); provenance of results in exports (AUD-03, no DOM) |

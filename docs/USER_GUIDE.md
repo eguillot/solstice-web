@@ -81,7 +81,11 @@ outputs are byte for byte those of a single invocation.
   quarter turns and mirrors, zoom and pan (wheel, drag, pinch, arrow keys),
   the axes of the scene, or of the receiver's shape, its entity or a parent
   entity (not under a pivot, which turns with the sun), as seen in the view,
-  and the value under the pointer.
+  and the value under the pointer. **Region** draws a rectangle or an
+  ellipse by dragging on the map: its area on the receiver, its power ±
+  standard error, and its mean, minimum and maximum flux density; a
+  triangle cut by the edge counts by its part inside. **Clear region**
+  removes it; *None* makes a drag pan again.
   **Flux unit**, at the top of the page, shows flux densities in W/m² or in
   suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
   **CSV** exports the tables; **Raw output** downloads the file written by

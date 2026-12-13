@@ -18,6 +18,8 @@ import {
   mirrorOrientH,
   mirrorOrientV,
   rasterizeMap,
+  roiPolygon,
+  roiStats,
   rotateOrient,
 } from './fluxmap.js';
 import { receiverFrames } from './sceneframes.js';
@@ -60,8 +62,10 @@ const SCENE_AXES = [
 ];
 const MAX_ZOOM = 400;
 
-// Orientation chosen per receiver, kept while the page is open.
+// Orientation and region of interest chosen per receiver and side, kept
+// while the page is open (regions in the layout's metres, not the view's).
 const orients = new Map();
+const rois = new Map();
 
 let dialog = null;
 
@@ -105,6 +109,14 @@ function build() {
           <option value="off">Off</option>
         </select>
       </label>
+      <label title="Draw a region of interest by dragging on the map: its power, area and flux density">Region
+        <select class="reader-tool">
+          <option value="pan">None (drag pans)</option>
+          <option value="rectangle">Rectangle</option>
+          <option value="ellipse">Ellipse</option>
+        </select>
+      </label>
+      <button type="button" class="reader-roi-clear" disabled>Clear region</button>
     </div>
     <div class="reader-body">
       <div class="reader-image"><canvas class="reader-canvas" tabindex="0" aria-label="Flux map: drag to pan, wheel or pinch to zoom, arrows and + − with the keyboard"></canvas></div>
@@ -117,7 +129,8 @@ function build() {
     <p class="reader-readout">&nbsp;</p>
     <p class="visually-hidden reader-announce" aria-live="polite"></p>
     <p class="muted small reader-note"></p>
-    <p class="small reader-stats"></p>`;
+    <p class="small reader-stats"></p>
+    <p class="small reader-roi" aria-live="polite"></p>`;
   document.body.appendChild(dialog);
   const palette = dialog.querySelector('.reader-palette');
   for (const [name, { label }] of Object.entries(PALETTES)) palette.add(new Option(label, name));
@@ -287,12 +300,36 @@ export function openMapReader({
         : choice.startsWith('frame')
           ? [offered[Number(choice.slice(5))].axes, ['x', 'y', 'z']]
           : null;
+    const roi = rois.get(key());
+    if (roi) {
+      // The region's outline, in the view: the layout's (u, v) oriented, then pixels.
+      const [a, b, c, dd] = orient();
+      ctx.save();
+      ctx.beginPath();
+      roiPolygon(roi).forEach(([pu, pv], i) => {
+        const [vu, vv] = [a * pu + b * pv, c * pu + dd * pv];
+        const x = (vu - image.origin[0]) / image.pixel[0];
+        const y = (image.origin[1] - vv) / image.pixel[1];
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      });
+      ctx.closePath();
+      ctx.lineWidth = 4 * dpr;
+      ctx.strokeStyle = 'rgb(0 0 0 / 70%)';
+      ctx.stroke();
+      ctx.lineWidth = 2 * dpr;
+      ctx.strokeStyle = '#fff';
+      ctx.setLineDash([6 * dpr, 4 * dpr]);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (marker?.[0]) {
       ctx.save();
       ctx.scale(dpr, dpr);
       drawMarker(ctx, image, 56, image.height / dpr - 56, ...marker);
       ctx.restore();
     }
+    showRoi(roi);
     $('.reader-bar').style.background = colormapCss(16, name).replace('to right', 'to top');
     $('.reader-scale-max').textContent = `${fmt(r[1] * u.scale)} ${u.label}`;
     $('.reader-scale-min').textContent = fmt(r[0] * u.scale);
@@ -398,6 +435,47 @@ export function openMapReader({
     redraw();
   };
 
+  // The region's totals, in the flux unit.
+  function showRoi(roi) {
+    $('.reader-roi-clear').disabled = !roi;
+    if (!roi) {
+      $('.reader-roi').textContent = '';
+      return;
+    }
+    const [w, h] = [Math.abs(roi.u1 - roi.u0), Math.abs(roi.v1 - roi.v0)];
+    const size = `${roi.kind === 'ellipse' ? 'Ellipse' : 'Rectangle'} ${fmt(w)} m × ${fmt(h)} m`;
+    if (drawing) {
+      // While dragging, the size only: the totals when the pointer is released
+      // (a fine map has 10⁵ triangles and more).
+      $('.reader-roi').textContent = `${size}: release to measure.`;
+      return;
+    }
+    // Computed once per region, not on every pan or zoom frame.
+    if (roiCache.roi !== roi || roiCache.map !== state.map || roiCache.field !== state.field)
+      Object.assign(roiCache, {
+        roi,
+        map: state.map,
+        field: state.field,
+        stats: roiStats(state.map, state.field, image.base, roi, { realisations }),
+      });
+    const r = roiCache.stats;
+    const flux = (x) => fmt(x * u.scale);
+    $('.reader-roi').textContent =
+      r.whole + r.cut === 0
+        ? `${size}: no triangle of the map inside.`
+        : `${size}: ${fmt(r.area)} m² of the receiver · power ${fmt(r.power, 6)}` +
+          (r.powerError !== null ? ` ± ${r.powerErrorExact ? '' : '≈ '}${fmt(r.powerError)}` : '') +
+          ` W · flux density mean ${flux(r.mean)}, min ${flux(r.min)}, max ${flux(r.max)} ${u.label}` +
+          ` · ${r.whole.toLocaleString('en-US')} whole triangles, ${r.cut.toLocaleString('en-US')} cut by the edge (counted by their part inside)`;
+  }
+  // View metres to the layout's (transpose of the orientation).
+  const toLayout = (vu, vv) => {
+    const [a, b, c, d] = orient();
+    return [a * vu + c * vv, b * vu + d * vv];
+  };
+  let drawing = null; // the view point where a region drag started
+  const roiCache = {};
+
   const readout = (event) => {
     const p = at(event);
     const hit = mapPointAt(state.map, state.field, image, p.x, p.y);
@@ -415,6 +493,8 @@ export function openMapReader({
     canvas.setPointerCapture?.(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) moved = 0;
+    const tool = $('.reader-tool').value;
+    drawing = pointers.size === 1 && tool !== 'pan' && image ? at(event) : null;
   };
   canvas.onpointermove = (event) => {
     if (!image) return;
@@ -424,12 +504,24 @@ export function openMapReader({
       return;
     }
     const ratio = image.width / canvas.getBoundingClientRect().width;
-    if (pointers.size === 1) {
+    if (pointers.size === 1 && drawing) {
+      // Drawing a region: the box between the start and the pointer.
+      moved += Math.abs(event.clientX - last.x) + Math.abs(event.clientY - last.y);
+      const p = at(event);
+      const [u0, v0] = toLayout(drawing.u, drawing.v);
+      const [u1, v1] = toLayout(p.u, p.v);
+      if (moved >= 4) {
+        rois.set(key(), { kind: $('.reader-tool').value, u0, v0, u1, v1 });
+        redraw();
+      }
+      readout(event);
+    } else if (pointers.size === 1) {
       const [dx, dy] = [event.clientX - last.x, event.clientY - last.y];
       moved += Math.abs(dx) + Math.abs(dy);
       panBy(dx * ratio, dy * ratio);
       if (event.pointerType !== 'mouse') readout(event);
     } else if (pointers.size === 2) {
+      drawing = null;
       const other = [...pointers].find(([id]) => id !== event.pointerId)[1];
       const before = Math.hypot(last.x - other.x, last.y - other.y);
       const after = Math.hypot(event.clientX - other.x, event.clientY - other.y);
@@ -444,6 +536,10 @@ export function openMapReader({
   };
   canvas.onpointerup = canvas.onpointercancel = (event) => {
     pointers.delete(event.pointerId);
+    if (drawing) {
+      drawing = null;
+      redraw(); // the region's totals
+    }
   };
   canvas.onwheel = (event) => {
     event.preventDefault();
@@ -494,6 +590,19 @@ export function openMapReader({
     draw();
   };
   $('.reader-axes').onchange = draw;
+  $('.reader-tool').onchange = (e) => {
+    canvas.style.cursor = e.target.value === 'pan' ? '' : 'cell';
+    // A region already drawn takes the shape chosen.
+    const roi = rois.get(key());
+    if (roi && e.target.value !== 'pan') {
+      rois.set(key(), { ...roi, kind: e.target.value });
+      draw();
+    }
+  };
+  $('.reader-roi-clear').onclick = () => {
+    rois.delete(key());
+    draw();
+  };
   select.onchange = () => {
     state.map = all[Number(select.value)];
     load();

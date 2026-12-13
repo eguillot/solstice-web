@@ -12,6 +12,8 @@ import {
   mapPointAt,
   mirrorOrientH,
   mirrorOrientV,
+  roiPolygon,
+  roiStats,
   rotateOrient,
   ORIENT_IDENTITY,
   mapPlane,
@@ -416,6 +418,89 @@ test('flux map reader: turned, mirrored, zoomed views', () => {
       closeVec([fr.right[2], fr.up[2]], axisShown, 1e-9);
     }
   }
+});
+
+test('flux map region of interest: rectangles and ellipses, cut triangles', () => {
+  // 2 m × 1 m: 10 W/m² on [0,0]-[2,0]-[2,1], 30 W/m² on [0,0]-[2,1]-[0,1].
+  const layout = mapLayout(flat);
+  const all = roiStats(
+    flat,
+    FIELD,
+    layout,
+    { kind: 'rectangle', u0: -1, v0: -1, u1: 3, v1: 2 },
+    {
+      realisations: 100,
+    },
+  );
+  const map = mapStats(flat, FIELD, { realisations: 100 });
+  assert.deepEqual([all.whole, all.cut], [2, 0]);
+  close(all.area, map.area, 1e-12);
+  close(all.power, map.power, 1e-12);
+  close(all.powerError, map.powerError, 1e-12);
+  assert.equal(all.powerErrorExact, true);
+  // The left half, u in [0, 1]: 0.25 m² of the first triangle (below
+  // v = u / 2), 0.75 m² of the second.
+  const half = roiStats(
+    flat,
+    FIELD,
+    layout,
+    { kind: 'rectangle', u0: 0, v0: 0, u1: 1, v1: 1 },
+    {
+      realisations: 100,
+    },
+  );
+  assert.deepEqual([half.whole, half.cut], [0, 2]);
+  close(half.area, 1, 1e-12);
+  close(half.power, 10 * 0.25 + 30 * 0.75, 1e-12);
+  close(half.mean, 25, 1e-12);
+  assert.deepEqual([half.min, half.max], [10, 30]);
+  assert.equal(half.powerErrorExact, false);
+  // Weighted outputs: s = Σ (f SE A)², P = Σ f E A.
+  const [p0, p1] = [10 * 0.25, 30 * 0.75];
+  const s2 = (1 * 0.25) ** 2 + (2 * 0.75) ** 2;
+  close(half.powerError, Math.sqrt(s2 + (p0 * p0 + p1 * p1 - (p0 + p1) ** 2) / 100), 1e-12);
+  // Same corners given the other way round.
+  close(
+    roiStats(flat, FIELD, layout, { kind: 'rectangle', u0: 1, v0: 1, u1: 0, v1: 0 }).power,
+    25,
+    1e-12,
+  );
+  // Outside the receiver: nothing.
+  const none = roiStats(flat, FIELD, layout, { kind: 'rectangle', u0: 5, v0: 5, u1: 6, v1: 6 });
+  assert.deepEqual(
+    [none.whole, none.cut, none.area, none.power, none.powerError],
+    [0, 0, 0, 0, null],
+  );
+  // An ellipse inscribed in [0.5, 1.5] × [0.25, 0.75]: area π·0.5·0.25.
+  const e = roiStats(flat, FIELD, layout, {
+    kind: 'ellipse',
+    u0: 0.5,
+    v0: 0.25,
+    u1: 1.5,
+    v1: 0.75,
+  });
+  close(e.area, Math.PI * 0.5 * 0.25, 1e-9);
+  close(Math.abs(roiPolygon({ kind: 'ellipse', u0: 0, v0: 0, u1: 2, v1: 2 }).length), 128);
+  // A mirrored view lays the triangles out clockwise: same totals.
+  const mirrored = rasterizeMap(flat, FIELD, { orient: mirrorOrientH(ORIENT_IDENTITY) }).layout;
+  close(
+    roiStats(flat, FIELD, mirrored, { kind: 'rectangle', u0: -1, v0: 0, u1: 0, v1: 1 }).power,
+    half.power,
+    1e-12,
+  );
+
+  // An unwrapped cylinder keeps the areas: its whole band is its wall.
+  const tube = cylinderMap();
+  const t = mapLayout(tube);
+  const band = roiStats(tube, FIELD, t, {
+    kind: 'rectangle',
+    u0: -100,
+    v0: -100,
+    u1: 100,
+    v1: 100,
+  });
+  close(band.area, mapStats(tube, FIELD).area, 1e-9);
+  assert.equal(band.powerErrorExact, false);
 });
 
 test('flux map sides: Solstice front side of a plane and of a cylinder', () => {

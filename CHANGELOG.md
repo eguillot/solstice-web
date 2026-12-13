@@ -37,6 +37,11 @@ All notable changes to this project. Format:
   read from the scene file and composed as Solstice does (checked against
   the geometry it dumps). Entities turned by a pivot are listed but not
   offered: their orientation depends on the sun position.
+- Flux map reader, region of interest: a rectangle or an ellipse dragged
+  on the map (it follows turns, mirrors and zoom; kept per receiver and
+  side) gives its area on the receiver, its power with a standard error
+  (OPEN_QUESTIONS Q10), and its mean, minimum and maximum flux density;
+  triangles cut by its edge count by the part inside.
 - *Flux unit* in the top bar: flux densities in W/m² or in suns (1 sun =
   1000 W/m²) in the legend, the flux map cards, the reader and the PNG;
   remembered. The CSV exports stay in W/m².

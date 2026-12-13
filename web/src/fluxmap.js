@@ -563,6 +563,7 @@ export function rasterizeMap(
     range: [min, max],
     bounds,
     orient,
+    base,
   };
 }
 
@@ -652,5 +653,137 @@ export function mapPointAt(map, field, image, x, y) {
     position,
     estimate: data.values[cell * data.components],
     error: data.components > 1 ? data.values[cell * data.components + 1] : NaN,
+  };
+}
+
+/**
+ * A region of interest in a layout's (u, v) metres: { kind: 'rectangle' or
+ * 'ellipse', u0, v0, u1, v1 } (the box; an ellipse is the one inscribed in
+ * it). As a convex polygon, counter-clockwise; an ellipse with `segments`
+ * sides (area within 0.03 % at 128).
+ */
+export function roiPolygon(roi, segments = 128) {
+  const [u0, u1] = [Math.min(roi.u0, roi.u1), Math.max(roi.u0, roi.u1)];
+  const [v0, v1] = [Math.min(roi.v0, roi.v1), Math.max(roi.v0, roi.v1)];
+  if (roi.kind !== 'ellipse') {
+    return [
+      [u0, v0],
+      [u1, v0],
+      [u1, v1],
+      [u0, v1],
+    ];
+  }
+  const [cu, cv, a, b] = [(u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2, (v1 - v0) / 2];
+  // Same area as the ellipse: a regular polygon scaled by √(2π/(n sin(2π/n))).
+  const k = Math.sqrt((2 * Math.PI) / (segments * Math.sin((2 * Math.PI) / segments)));
+  return Array.from({ length: segments }, (_, i) => {
+    const t = (2 * Math.PI * i) / segments;
+    return [cu + k * a * Math.cos(t), cv + k * b * Math.sin(t)];
+  });
+}
+
+/** Area of a polygon [[u, v], …], signed (positive counter-clockwise). */
+function polygonArea(poly) {
+  let a = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const [p, q] = [poly[i], poly[(i + 1) % poly.length]];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+/** `poly` clipped by the convex counter-clockwise polygon `clip` (Sutherland–Hodgman). */
+function clipConvex(poly, clip) {
+  let out = poly;
+  for (let i = 0; i < clip.length && out.length; i += 1) {
+    const [a, b] = [clip[i], clip[(i + 1) % clip.length]];
+    const side = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const input = out;
+    out = [];
+    for (let j = 0; j < input.length; j += 1) {
+      const [p, q] = [input[j], input[(j + 1) % input.length]];
+      const [sp, sq] = [side(p), side(q)];
+      if (sp >= 0) out.push(p);
+      if (sp >= 0 !== sq >= 0) {
+        const t = sp / (sp - sq);
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Totals of a cell array inside a region of interest `roi` (roiPolygon) of
+ * `layout` (mapLayout, the same side): each triangle counts by the fraction
+ * f_i of its laid out area inside the region (planes, unwrapped cylinders
+ * and their caps keep areas; a projected receiver only approximately).
+ * area = Σ f_i A_i, power = Σ f_i E_i A_i, mean = power / area, min and
+ * max over the triangles touched; with `realisations`, the standard error
+ * of the power from the triangles' outputs (OPEN_QUESTIONS Q10, with
+ * f_i P_i and f_i s_i): exact for whole triangles of a planar receiver,
+ * approximate (≈) when a triangle is cut by the edge, or when the receiver
+ * is curved (a path may cross it twice: the same criterion as mapStats,
+ * mapLayout's 'plane' being planarity >= PLANARITY_WARNING), whatever the
+ * region. `whole` and `cut` count the triangles.
+ */
+export function roiStats(map, field, layout, roi, { realisations } = {}) {
+  const clip = roiPolygon(roi);
+  const cells = mapCells(map, field);
+  let [area, power, squares, errors, whole, cut] = [0, 0, 0, 0, 0, 0];
+  let [min, max] = [Infinity, -Infinity];
+  const k = layout.corners;
+  const [bu0, bu1] = [Math.min(...clip.map((p) => p[0])), Math.max(...clip.map((p) => p[0]))];
+  const [bv0, bv1] = [Math.min(...clip.map((p) => p[1])), Math.max(...clip.map((p) => p[1]))];
+  cells.forEach((cell, t) => {
+    // Bounding boxes first: most triangles of a fine map are far away.
+    const [u0, v0, u1, v1, u2, v2] = k.subarray
+      ? k.subarray(t * 6, t * 6 + 6)
+      : k.slice(t * 6, t * 6 + 6);
+    if (
+      Math.max(u0, u1, u2) < bu0 ||
+      Math.min(u0, u1, u2) > bu1 ||
+      Math.max(v0, v1, v2) < bv0 ||
+      Math.min(v0, v1, v2) > bv1
+    )
+      return;
+    const tri = [
+      [u0, v0],
+      [u1, v1],
+      [u2, v2],
+    ];
+    const full = polygonArea(tri);
+    if (Math.abs(full) < 1e-300) return;
+    // Counter-clockwise for the clipping (a mirrored layout winds the other way).
+    const ccw = full > 0 ? tri : tri.slice().reverse();
+    const inside = Math.abs(polygonArea(clipConvex(ccw, clip)));
+    let f = inside / Math.abs(full);
+    if (f < 1e-9) return;
+    if (f > 1 - 1e-9) {
+      f = 1;
+      whole += 1;
+    } else cut += 1;
+    const p = f * cell.estimate * cell.area;
+    area += f * cell.area;
+    power += p;
+    squares += p * p;
+    errors += (f * cell.error * cell.area) ** 2;
+    min = Math.min(min, cell.estimate);
+    max = Math.max(max, cell.estimate);
+  });
+  const powerError =
+    realisations > 0 && !Number.isNaN(errors) && whole + cut > 0
+      ? Math.sqrt(Math.max(0, errors + (squares - power * power) / realisations))
+      : null;
+  return {
+    whole,
+    cut,
+    area,
+    power,
+    powerError,
+    powerErrorExact: powerError !== null && cut === 0 && layout.kind === 'plane',
+    mean: area > 0 ? power / area : 0,
+    min: whole + cut ? min : NaN,
+    max: whole + cut ? max : NaN,
   };
 }
