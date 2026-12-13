@@ -787,3 +787,63 @@ export function roiStats(map, field, layout, roi, { realisations } = {}) {
     max: whole + cut ? max : NaN,
   };
 }
+
+/**
+ * Round tick values between `min` and `max`, about `count` of them, on a
+ * 1, 2 or 5 × 10ⁿ step: { step, values } (values rounded to the step, no
+ * -0). Empty for an empty or reversed interval.
+ */
+export function niceTicks(min, max, count = 5) {
+  if (!(max > min) || !Number.isFinite(min) || !Number.isFinite(max))
+    return { step: 0, values: [] };
+  const raw = (max - min) / Math.max(1, count);
+  const p = 10 ** Math.floor(Math.log10(raw));
+  // The smallest round step at least `raw`; a smaller one if that leaves
+  // fewer than two ticks (an interval astride a round value).
+  const steps = [0.5, 1, 2, 5, 10].map((m) => m * p);
+  let i = steps.findIndex((s) => s >= raw * (1 - 1e-9));
+  const at = (step) => {
+    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    const values = [];
+    for (let k = Math.ceil(min / step - 1e-9); k * step <= max + step * 1e-9; k += 1)
+      values.push(+(k * step).toFixed(digits) || 0);
+    return { step, values };
+  };
+  let ticks = at(steps[i]);
+  while (ticks.values.length < 2 && i > 0) ticks = at(steps[--i]);
+  return ticks;
+}
+
+/**
+ * Rulers of a raster from rasterizeMap: ticks in metres of the view, the
+ * same (u, v) as the reader's "in the view" (the layout's coordinates,
+ * turned and mirrored), with their pixel position: `across` along the
+ * bottom (x), `up` along the left side (y). About one tick per
+ * `spacing` pixels.
+ */
+export function mapRulers(image, { spacing = 90 } = {}) {
+  const { width, height, origin, pixel } = image;
+  const u = niceTicks(origin[0], origin[0] + width * pixel[0], Math.max(2, width / spacing));
+  const v = niceTicks(origin[1] - height * pixel[1], origin[1], Math.max(2, height / spacing));
+  return {
+    across: {
+      step: u.step,
+      ticks: u.values.map((value) => ({ value, x: (value - origin[0]) / pixel[0] })),
+    },
+    up: {
+      step: v.step,
+      ticks: v.values.map((value) => ({ value, y: (origin[1] - value) / pixel[1] })),
+    },
+  };
+}
+
+/**
+ * The view's directions named from the layout's: with `names` [across, up]
+ * of the layout (e.g. ['arc length', 'axis']), what runs across and up in a
+ * view turned and mirrored by `orient` (signed: '−axis' runs the other way).
+ */
+export function orientNames([a, b, c, d], names) {
+  // The view's (u', v') = O (u, v): across = a u + b v, up = c u + d v.
+  const pick = (x, y) => `${x + y < 0 ? '−' : ''}${names[x !== 0 ? 0 : 1]}`;
+  return { across: pick(a, b), up: pick(c, d) };
+}

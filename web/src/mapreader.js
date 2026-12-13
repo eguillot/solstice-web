@@ -117,6 +117,7 @@ function build() {
         </select>
       </label>
       <button type="button" class="reader-roi-clear" disabled>Clear region</button>
+      <button type="button" class="reader-png" title="This map as a PNG: turned and mirrored as shown, its region drawn and measured, rulers in metres (not zoomed)">PNG</button>
     </div>
     <div class="reader-body">
       <div class="reader-image"><canvas class="reader-canvas" tabindex="0" aria-label="Flux map: drag to pan, wheel or pinch to zoom, arrows and + − with the keyboard"></canvas></div>
@@ -226,7 +227,8 @@ function drawMarker(ctx, image, x0, y0, axes, names) {
  * array `field`. `palette` is the current palette name, `onPalette(name)`
  * called when the user picks another one; `unit` the flux unit name
  * (units.js); `realisations` for the power's standard error; `frames` the
- * frames of the scene's entities (sceneframes.js) for the axes marker.
+ * frames of the scene's entities (sceneframes.js) for the axes marker;
+ * `onPng({ map, field, range, orient, roi })` exports the view shown.
  */
 export function openMapReader({
   maps,
@@ -237,6 +239,7 @@ export function openMapReader({
   onPalette,
   realisations,
   frames = new Map(),
+  onPng,
 }) {
   const d = dialog ?? build();
   const $ = (sel) => d.querySelector(sel);
@@ -599,6 +602,15 @@ export function openMapReader({
       draw();
     }
   };
+  $('.reader-png').hidden = !onPng;
+  $('.reader-png').onclick = () =>
+    onPng?.({
+      map: state.map,
+      field: state.field,
+      range: range(),
+      orient: orient(),
+      roi: rois.get(key()) ?? null,
+    });
   $('.reader-roi-clear').onclick = () => {
     rois.delete(key());
     draw();

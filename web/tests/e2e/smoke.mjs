@@ -213,6 +213,18 @@ try {
   const half = await drag([pad.x + 2, pad.y + 2], [pad.x + pad.width / 2, pad.y + pad.height - 2]);
   assert.ok(Number(powerIn(half).replaceAll(',', '')) < Number(powerIn(all).replaceAll(',', '')));
   assert.match(half, /cut by the edge/);
+  // This map as a PNG, its region drawn and measured, rulers in metres.
+  const [readerPng] = await Promise.all([
+    page.waitForEvent('download'),
+    reader.locator('.reader-png').click(),
+  ]);
+  assert.match(
+    readerPng.suggestedFilename(),
+    /^fluxmap-Front_faces_Absorbed_flux-tower\.receptor-.*\.png$/,
+  );
+  const readerPngBytes = await readFile(await readerPng.path());
+  assert.equal(readerPngBytes.subarray(1, 4).toString(), 'PNG');
+  if (process.env.SAVE_READER_PNG) await writeFile(process.env.SAVE_READER_PNG, readerPngBytes);
   await reader.locator('.reader-tool').selectOption('ellipse');
   assert.match(await reader.locator('.reader-roi').innerText(), /^Ellipse /);
   await reader.locator('.reader-roi-clear').click();
