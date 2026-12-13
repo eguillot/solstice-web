@@ -722,8 +722,10 @@ function clipConvex(poly, clip) {
  * max over the triangles touched; with `realisations`, the standard error
  * of the power from the triangles' outputs (OPEN_QUESTIONS Q10, with
  * f_i P_i and f_i s_i): exact for whole triangles of a planar receiver,
- * approximate (≈) when a triangle is cut by the edge or the receiver is
- * curved. `whole` and `cut` count the triangles.
+ * approximate (≈) when a triangle is cut by the edge, or when the receiver
+ * is curved (a path may cross it twice: the same criterion as mapStats,
+ * mapLayout's 'plane' being planarity >= PLANARITY_WARNING), whatever the
+ * region. `whole` and `cut` count the triangles.
  */
 export function roiStats(map, field, layout, roi, { realisations } = {}) {
   const clip = roiPolygon(roi);
@@ -734,14 +736,22 @@ export function roiStats(map, field, layout, roi, { realisations } = {}) {
   const [bu0, bu1] = [Math.min(...clip.map((p) => p[0])), Math.max(...clip.map((p) => p[0]))];
   const [bv0, bv1] = [Math.min(...clip.map((p) => p[1])), Math.max(...clip.map((p) => p[1]))];
   cells.forEach((cell, t) => {
-    const tri = [0, 1, 2].map((c) => [k[t * 6 + 2 * c], k[t * 6 + 2 * c + 1]]);
+    // Bounding boxes first: most triangles of a fine map are far away.
+    const [u0, v0, u1, v1, u2, v2] = k.subarray
+      ? k.subarray(t * 6, t * 6 + 6)
+      : k.slice(t * 6, t * 6 + 6);
     if (
-      Math.max(...tri.map((p) => p[0])) < bu0 ||
-      Math.min(...tri.map((p) => p[0])) > bu1 ||
-      Math.max(...tri.map((p) => p[1])) < bv0 ||
-      Math.min(...tri.map((p) => p[1])) > bv1
+      Math.max(u0, u1, u2) < bu0 ||
+      Math.min(u0, u1, u2) > bu1 ||
+      Math.max(v0, v1, v2) < bv0 ||
+      Math.min(v0, v1, v2) > bv1
     )
       return;
+    const tri = [
+      [u0, v0],
+      [u1, v1],
+      [u2, v2],
+    ];
     const full = polygonArea(tri);
     if (Math.abs(full) < 1e-300) return;
     // Counter-clockwise for the clipping (a mirrored layout winds the other way).

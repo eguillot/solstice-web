@@ -195,7 +195,12 @@ try {
     await page.mouse.move(x0, y0);
     await page.mouse.down();
     await page.mouse.move(x1, y1, { steps: 5 });
+    // While dragging, the size only; the totals once released.
+    assert.match(await reader.locator('.reader-roi').innerText(), /release to measure/);
     await page.mouse.up();
+    await page.waitForFunction(
+      () => !/release/.test(document.querySelector('.reader-roi').textContent),
+    );
     return reader.locator('.reader-roi').innerText();
   };
   const powerIn = (text) => text.match(/power ([\d.,e+-]+)/)[1];

@@ -442,6 +442,14 @@ export function openMapReader({
       $('.reader-roi').textContent = '';
       return;
     }
+    const [w, h] = [Math.abs(roi.u1 - roi.u0), Math.abs(roi.v1 - roi.v0)];
+    const size = `${roi.kind === 'ellipse' ? 'Ellipse' : 'Rectangle'} ${fmt(w)} m × ${fmt(h)} m`;
+    if (drawing) {
+      // While dragging, the size only: the totals when the pointer is released
+      // (a fine map has 10⁵ triangles and more).
+      $('.reader-roi').textContent = `${size}: release to measure.`;
+      return;
+    }
     // Computed once per region, not on every pan or zoom frame.
     if (roiCache.roi !== roi || roiCache.map !== state.map || roiCache.field !== state.field)
       Object.assign(roiCache, {
@@ -452,8 +460,6 @@ export function openMapReader({
       });
     const r = roiCache.stats;
     const flux = (x) => fmt(x * u.scale);
-    const [w, h] = [Math.abs(roi.u1 - roi.u0), Math.abs(roi.v1 - roi.v0)];
-    const size = `${roi.kind === 'ellipse' ? 'Ellipse' : 'Rectangle'} ${fmt(w)} m × ${fmt(h)} m`;
     $('.reader-roi').textContent =
       r.whole + r.cut === 0
         ? `${size}: no triangle of the map inside.`
@@ -530,7 +536,10 @@ export function openMapReader({
   };
   canvas.onpointerup = canvas.onpointercancel = (event) => {
     pointers.delete(event.pointerId);
-    drawing = null;
+    if (drawing) {
+      drawing = null;
+      redraw(); // the region's totals
+    }
   };
   canvas.onwheel = (event) => {
     event.preventDefault();
