@@ -93,12 +93,14 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       the scene), from the transforms of the scene file; not below a pivot
 - [ ] Orientation marker below a pivot: the pivot's angle for the sun
       position, from Solstice's output rather than recomputed
-- [ ] Region of interest on a flux map, rectangle or ellipse: power (sum),
+- [x] Region of interest on a flux map, rectangle or ellipse: power (sum),
       mean flux density and area inside it, triangles cut by the edge
       counted by the part inside; standard error of the sum from the
-      triangles' outputs (exact when a path crosses the map once, Q10), and a
-      one-click receiver of the region's shape for Solstice to compute it
-      exactly otherwise; profile cuts along a line of the reader
+      triangles' outputs (exact when a path crosses the map once, Q10)
+- [ ] One-click receiver of the region's shape, for Solstice to compute
+      its power and standard error exactly (a cut triangle, a path crossing
+      the map twice)
+- [ ] Profile cuts along a line of the flux map reader
 - [ ] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
       as well as the flux colour scale, region of interest drawn
 - [ ] PDF report of a flux map, written by the app (no dependency, ADR):

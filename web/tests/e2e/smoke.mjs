@@ -188,6 +188,32 @@ try {
   await reader.locator('.reader-fit').click();
   assert.equal(await readAt(left), before);
   assert.doesNotMatch(await reader.locator('.reader-note').innerText(), /zoom/);
+  // Region of interest: a rectangle over the whole view holds the map's
+  // power; over the left half, less; turned into an ellipse; cleared.
+  await reader.locator('.reader-tool').selectOption('rectangle');
+  const drag = async ([x0, y0], [x1, y1]) => {
+    await page.mouse.move(x0, y0);
+    await page.mouse.down();
+    await page.mouse.move(x1, y1, { steps: 5 });
+    await page.mouse.up();
+    return reader.locator('.reader-roi').innerText();
+  };
+  const powerIn = (text) => text.match(/power ([\d.,e+-]+)/)[1];
+  const all = await drag([pad.x + 2, pad.y + 2], [pad.x + pad.width - 2, pad.y + pad.height - 2]);
+  assert.match(
+    all,
+    /^Rectangle .+ m²[^·]* · power [\d.,e+-]+( ± ≈? ?[\d.,e+-]+)? W · flux density/,
+  );
+  assert.equal(powerIn(all), powerIn(await reader.locator('.reader-stats').innerText()));
+  const half = await drag([pad.x + 2, pad.y + 2], [pad.x + pad.width / 2, pad.y + pad.height - 2]);
+  assert.ok(Number(powerIn(half).replaceAll(',', '')) < Number(powerIn(all).replaceAll(',', '')));
+  assert.match(half, /cut by the edge/);
+  await reader.locator('.reader-tool').selectOption('ellipse');
+  assert.match(await reader.locator('.reader-roi').innerText(), /^Ellipse /);
+  await reader.locator('.reader-roi-clear').click();
+  assert.equal(await reader.locator('.reader-roi').innerText(), '');
+  await reader.locator('.reader-tool').selectOption('pan');
+  console.log(`ok flux map region: ${half}`);
   // Axes marker: the scene's, or the frame of the receiver's shape, its
   // entity and each parent, read from the scene file.
   assert.deepEqual(
