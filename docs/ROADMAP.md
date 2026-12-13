@@ -112,7 +112,9 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
 
 ## M3 — Integration
 
-- [ ] Use solstice-gui's scene editor (eguillot/solstice-gui) with this engine
+- [ ] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its
+      scene editor as modules of this app, the YAML scene file as the only
+      scene format (ADR 0005 amendment; React or not decided by its own ADR)
 - [ ] Packaged as an npm module (`createSolstice` + parsers) for other apps
 - [ ] Offline support (service worker cache, installable PWA)
 
