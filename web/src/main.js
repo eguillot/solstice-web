@@ -1117,6 +1117,7 @@ function applyMap(result) {
         unit,
         frames: simulationFrames(),
         realisations: result?.counts?.realisations,
+        onPng: (view) => saveMapsPng(result, view.field, view.range, view),
         onPalette: (name) => {
           palette = name;
           try {
@@ -1161,12 +1162,16 @@ async function pngWithProvenance(canvas, run) {
   return pngWithText(bytes, pngProvenance(provenanceEntries(run)));
 }
 
-/** One PNG of every receiver map of the field, on the 3D view's colour scale. */
-async function saveMapsPng(result, field, range) {
-  const canvas = drawFluxMaps(result, field, range, { palette, unit });
+/**
+ * One PNG of every receiver map of the field, on the 3D view's colour scale;
+ * or, from the reader, its `map` as shown (`orient`, `roi`).
+ */
+async function saveMapsPng(result, field, range, { map, orient, roi } = {}) {
+  const canvas = drawFluxMaps(result, field, range, { palette, unit, map, orient, roi });
   if (!canvas) return;
   const png = await pngWithProvenance(canvas, lastSimulation?.run);
-  download(png, mapFileName(result, field, 'png'), 'image/png');
+  const name = map ? `${field}-${map.title}` : field;
+  download(png, mapFileName(result, name, 'png'), 'image/png');
 }
 
 // The build (AUD-03): version and commit in the top bar, the rest on hover.

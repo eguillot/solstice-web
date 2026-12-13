@@ -67,8 +67,8 @@ outputs are byte for byte those of a single invocation.
 
 - **3D view**: the plant, the sun direction, the radiative paths (coloured by
   outcome) and the receiver flux maps, with their colour scale. **Save PNG**
-  or **CSV** exports the map shown: the CSV has one row per triangle
-  (centroid, area, estimate, standard error).
+  or **CSV** exports the map shown: the PNG with rulers in metres, the CSV
+  with one row per triangle (centroid, area, estimate, standard error).
 - **Results**: for each sun position (selector), the global results, the
   receivers, the flux maps and the primaries, each estimate with its
   standard error, as defined in
@@ -85,7 +85,9 @@ outputs are byte for byte those of a single invocation.
   ellipse by dragging on the map: its area on the receiver, its power ±
   standard error, and its mean, minimum and maximum flux density; a
   triangle cut by the edge counts by its part inside. **Clear region**
-  removes it; *None* makes a drag pan again.
+  removes it; *None* makes a drag pan again. **PNG** in the reader saves
+  the map as shown (turns, mirrors, colour range), with rulers in metres
+  and the region drawn and measured.
   **Flux unit**, at the top of the page, shows flux densities in W/m² or in
   suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
   **CSV** exports the tables; **Raw output** downloads the file written by

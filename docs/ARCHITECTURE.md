@@ -236,7 +236,12 @@ centroid, area, estimate, standard error). The PNG is one image of every
 receiver map holding the selected field, laid out as above, on the colour
 scale and palette of the 3D view (common to all receivers, so they compare);
 `fluxmap-png.js` lays out the images, colour bar and captions on a canvas,
-with a warning under projected receivers (use the CSV for them).
+with a warning under projected receivers (use the CSV for them). Each map
+has rulers in metres (`mapRulers()`, `niceTicks()`: round ticks in the view's
+(u, v), the reader's "in the view" coordinates). The reader's **PNG** draws
+one map as shown there: `orient` (its directions named in the captions,
+`orientNames()`), its colour range, and its region of interest outlined
+(clipped to the map) with `roiStats()` in the captions.
 
 ## Provenance (AUD-03)
 

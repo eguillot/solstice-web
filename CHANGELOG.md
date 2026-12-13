@@ -42,6 +42,11 @@ All notable changes to this project. Format:
   side) gives its area on the receiver, its power with a standard error
   (OPEN_QUESTIONS Q10), and its mean, minimum and maximum flux density;
   triangles cut by its edge count by the part inside.
+- Flux map PNG: rulers in metres below and left of each map (the reader's
+  "in the view" coordinates), a long receiver's stretch stated. **PNG** in
+  the reader saves the map shown: turned and mirrored as in the reader, on
+  its colour range, with the region of interest drawn and its totals in
+  the captions.
 - *Flux unit* in the top bar: flux densities in W/m² or in suns (1 sun =
   1000 W/m²) in the legend, the flux map cards, the reader and the PNG;
   remembered. The CSV exports stay in W/m².

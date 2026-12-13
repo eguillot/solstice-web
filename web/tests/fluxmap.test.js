@@ -20,6 +20,9 @@ import {
   mapRange,
   mapStats,
   mapsToCsv,
+  mapRulers,
+  niceTicks,
+  orientNames,
   rasterizeMap,
 } from '../src/fluxmap.js';
 
@@ -542,4 +545,39 @@ test('flux map sides: Solstice front side of a plane and of a cylinder', () => {
   // outside), all of it on one side of the cut, as one band.
   const image = rasterizeMap(map, 'Front_faces_Incoming_flux', { size: 64 });
   assert.equal(image.layout.kind, 'cylinder');
+});
+
+test('flux map rulers: round ticks in metres of the view, at their pixels', () => {
+  assert.deepEqual(niceTicks(-2.5, 2.5, 5), { step: 1, values: [-2, -1, 0, 1, 2] });
+  assert.deepEqual(niceTicks(95.3, 97.1, 4).values, [95.5, 96, 96.5, 97]);
+  assert.deepEqual(niceTicks(0, 0.3, 3).values, [0, 0.1, 0.2, 0.3]);
+  assert.deepEqual(niceTicks(-0.25, 0.25, 2).values, [-0.2, 0, 0.2]);
+  assert.deepEqual(niceTicks(1, 1).values, []);
+  // A 2 m × 1 m map from u = 1 to 3, v = 5 to 6 (the view's metres).
+  const image = { width: 200, height: 100, origin: [1, 6], pixel: [0.01, 0.01] };
+  const { across, up } = mapRulers(image, { spacing: 50 });
+  assert.deepEqual(
+    across.ticks.map((t) => t.value),
+    [1, 1.5, 2, 2.5, 3],
+  );
+  across.ticks.forEach((t) => close(t.x, (t.value - 1) / 0.01, 1e-6));
+  assert.deepEqual(
+    up.ticks.map((t) => t.value),
+    [5, 5.5, 6],
+  );
+  close(up.ticks[0].y, 100, 1e-6); // the lowest tick at the bottom
+  close(up.ticks[2].y, 0, 1e-6);
+  // The directions of a turned or mirrored view, named.
+  assert.deepEqual(orientNames(ORIENT_IDENTITY, ['arc length', 'axis']), {
+    across: 'arc length',
+    up: 'axis',
+  });
+  assert.deepEqual(orientNames(rotateOrient(ORIENT_IDENTITY), ['arc length', 'axis']), {
+    across: 'axis',
+    up: '−arc length',
+  });
+  assert.deepEqual(orientNames(mirrorOrientH(ORIENT_IDENTITY), ['a', 'b']), {
+    across: '−a',
+    up: 'b',
+  });
 });

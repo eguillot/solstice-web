@@ -15,7 +15,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/progress.js`             | run progress: sun positions done, time left (pure)                 |
 | `src/viewer.js`               | three.js view (geometry, flux maps, paths)                         |
 | `src/fluxmap.js`              | flux maps in 2D: layouts, raster, totals, CSV (pure)               |
-| `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, captions)             |
+| `src/fluxmap-png.js`          | flux map PNG layout on a canvas (colour bar, rulers, region)       |
 | `src/colormap.js`             | flux map colour palettes (pure)                                    |
 | `src/mapreader.js`            | flux map reader dialog: view, palette, range, value, region        |
 | `src/units.js`                | flux density unit: W/m² or suns (pure)                             |

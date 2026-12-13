@@ -101,7 +101,7 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       its power and standard error exactly (a cut triangle, a path crossing
       the map twice)
 - [ ] Profile cuts along a line of the flux map reader
-- [ ] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
+- [x] Flux map PNG with a spatial scale (metres, axes of the receiver plane)
       as well as the flux colour scale, region of interest drawn
 - [ ] PDF report of a flux map, written by the app (no dependency, ADR):
       title, date, project and scene description, sun position, the flux map
