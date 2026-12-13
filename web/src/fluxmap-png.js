@@ -62,10 +62,9 @@ export function drawFluxMaps(
   const blocks = maps.map((map) => {
     const image = rasterizeMap(map, field, { size, range, palette, maxAspect: 4, orient });
     const stats = roi ? roiStats(map, field, image.base, roi, { realisations }) : null;
-    const captions =
-      (image.layout.kind === 'plane' ? 2 : 3) +
-      (image.layout.kind === 'projected' ? 1 : 0) +
-      (stats ? 2 : 0);
+    // Caption lines: extent, then normal (plane), normal and warning
+    // (projected) or cylinder and cut (cylinder); two for a region.
+    const captions = (image.layout.kind === 'plane' ? 2 : 3) + (stats ? 2 : 0);
     return { map, image, stats, captions };
   });
   const side = fieldSide(field);
