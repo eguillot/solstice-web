@@ -188,6 +188,19 @@ try {
   await reader.locator('.reader-fit').click();
   assert.equal(await readAt(left), before);
   assert.doesNotMatch(await reader.locator('.reader-note').innerText(), /zoom/);
+  // Axes marker: the scene's, or the frame of the receiver's shape, its
+  // entity and each parent, read from the scene file.
+  assert.deepEqual(
+    await reader.locator('.reader-axes').evaluate((s) => [...s.options].map((o) => o.text)),
+    [
+      'Scene (X, Y, Z)',
+      'receptor: its plane (x, y, z)',
+      'receptor (x, y, z)',
+      'tower (x, y, z)',
+      'Off',
+    ],
+  );
+  await reader.locator('.reader-axes').selectOption({ label: 'tower (x, y, z)' });
   await page.keyboard.press('Escape');
   await reader.waitFor({ state: 'hidden' });
   await page.evaluate(() => localStorage.removeItem('solstice-web-palette'));

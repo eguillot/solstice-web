@@ -88,9 +88,11 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       orientation marker of the scene axes
 - [x] Flux densities in suns (1 sun = 1000 W/m²) as well as W/m², a general
       option (display only: the CSV stays in W/m²)
-- [ ] Orientation marker in the frame of an object of the scene, chosen in
-      the hierarchy of the receiver (the entity, its parents up to the
-      scene), from the transforms of the scene file
+- [x] Orientation marker in the frame of an object of the scene, chosen in
+      the hierarchy of the receiver (its shape, its entity, its parents up to
+      the scene), from the transforms of the scene file; not below a pivot
+- [ ] Orientation marker below a pivot: the pivot's angle for the sun
+      position, from Solstice's output rather than recomputed
 - [ ] Region of interest on a flux map, rectangle or ellipse: power (sum),
       mean flux density and area inside it, triangles cut by the edge
       counted by the part inside; standard error of the sum from the

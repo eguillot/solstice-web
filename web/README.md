@@ -19,6 +19,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/colormap.js`             | flux map colour palettes (pure)                                    |
 | `src/mapreader.js`            | flux map reader dialog: view, palette, range, value under pointer  |
 | `src/units.js`                | flux density unit: W/m² or suns (pure)                             |
+| `src/sceneframes.js`          | frames of the scene's entities and shapes, from its YAML (pure)    |
 | `src/share.js`                | share links: project <-> compressed URL fragment (pure)            |
 | `src/zip.js`, `projectzip.js` | ZIP files, project <-> zip with its manifest (pure)                |
 | `src/sunargs.js`              | sun positioning arguments, validation (pure)                       |
