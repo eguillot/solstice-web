@@ -241,7 +241,8 @@ export function openMapReader({
   const select = $('.reader-map');
   select.replaceChildren(...all.map((m, i) => new Option(m.title, String(i))));
 
-  // One orientation per receiver and side (two maps could share a title).
+  // One orientation per receiver (titles are entity paths) and per side:
+  // its front and back maps turn independently.
   const key = () => `${state.map.title}\u0000${fieldSide(state.field)}`;
   const orient = () => orients.get(key()) ?? ORIENT_IDENTITY;
   let offered = [];

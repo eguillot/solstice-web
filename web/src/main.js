@@ -947,6 +947,9 @@ $('btn-run').onclick = async () => {
     const sun = readSun();
     const extra = checkedOptions($('extra').value);
     const inputs = await runInputs();
+    // The scene as simulated, for the frames of its objects (axes marker):
+    // read before the run, so that an edit during it does not count.
+    const sceneText = textDecoder.decode(project.files[project.scene] ?? new Uint8Array());
     const common = {
       threads: $('threads').value,
       receivers: project.receivers,
@@ -976,8 +979,6 @@ $('btn-run').onclick = async () => {
     const sunNote = annotate(results, sun);
     // The paths invocation, after this, joins the same command list.
     const run = { commands: actionCommands, date: new Date(), inputs };
-    // The scene as simulated, for the frames of its objects (axes marker).
-    const sceneText = textDecoder.decode(project.files[project.scene] ?? new Uint8Array());
     lastSimulation = { text, results, elapsed: performance.now() - t0, run, sceneText };
     showResults(0);
 
