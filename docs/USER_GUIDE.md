@@ -48,9 +48,10 @@ on a phone, one area at a time.
    app, the most accurate; `psa` and `meeus`, computed by Solstice; see
    [sun-position.md](sun-position.md)). Times when the sun is below the
    horizon are left out (`spa`) or flagged.
-2. **Realisations** (`-n`), **Threads** (`-t`, the cores of this computer by
-   default) and **Paths**: the number of radiative paths drawn in the 3D view
-   (0 for none).
+2. **Realisations** (`-n`, shown with thousands separators, typed with or
+   without them: `1 000 000` or `1000000`; room for 1 000 000 000),
+   **Threads** (`-t`, the cores of this computer by default) and **Paths**:
+   the number of radiative paths drawn in the 3D view (0 for none).
 3. **Options**: other `solstice` options, e.g. `-G 42` (random seed). `-o`
    and the sun options are refused: the app names the output files and the
    *Sun* selector owns the sun positions.

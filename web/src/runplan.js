@@ -13,8 +13,42 @@ export const OUTPUTS = Object.freeze({
   render: 'render.ppm',
 });
 
-/** Realisations when the input is empty or not a number. */
+/** Realisations when the input is empty. */
 export const DEFAULT_REALISATIONS = 10000;
+
+// Thousands separator shown in counts: a narrow no-break space (SI).
+const GROUP = '\u202f';
+
+/**
+ * A count typed with or without thousands separators (spaces of any kind,
+ * apostrophes, underscores): "1 000 000", "1'000'000", "1000000". NaN when
+ * it is not a whole number, null when it is empty.
+ */
+export function parseCount(text) {
+  const digits = String(text ?? '').replace(/[\s\u00a0\u2009\u202f'’_]/g, '');
+  if (!digits) return null;
+  return /^\d+$/.test(digits) && Number.isSafeInteger(Number(digits)) ? Number(digits) : NaN;
+}
+
+/** A count with thousands separators: 1000000 → "1 000 000" (narrow spaces). */
+export function formatCount(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, GROUP);
+}
+
+/**
+ * Realisations of the input, checked: the default when empty, refused
+ * (thrown) when not a whole number of at least 1.
+ */
+export function checkedRealisations(text) {
+  const n = parseCount(text);
+  if (n === null) return DEFAULT_REALISATIONS;
+  if (!(n >= 1)) {
+    throw new Error(
+      `Realisations: "${String(text).trim()}" is not a whole number of at least 1 (e.g. 1 000 000).`,
+    );
+  }
+  return n;
+}
 
 /** Split the Options text into arguments, shell-like: "…" and '…' quote. */
 export function splitOptions(text) {
@@ -84,7 +118,7 @@ export function simulationArgs({ threads, realisations, sun, receivers, extra = 
   return [
     ...threadArgs(threads),
     '-n',
-    String(Number(realisations) || DEFAULT_REALISATIONS),
+    String(checkedRealisations(realisations)),
     ...sun,
     ...receiverArgs(receivers),
     ...extra,

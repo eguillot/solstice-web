@@ -18,12 +18,15 @@ import { runSolstice } from './runner.js';
 import {
   OUTPUTS,
   checkedOptions,
+  checkedRealisations,
+  formatCount,
   geometryArgs,
   isJoint,
   pathCount,
   pathsArgs,
   renderArgs,
   renderOptions,
+  parseCount,
   simulationArgs,
 } from './runplan.js';
 import {
@@ -121,8 +124,13 @@ const RUN_OPTIONS = [
   'extra',
   'input-hashes',
 ];
+// Saved as plain digits (projects, share links, zips), shown with separators.
+const savedValue = (k) => {
+  const n = k === 'realisations' ? parseCount($(k).value) : null;
+  return n !== null && !Number.isNaN(n) ? String(n) : $(k).value;
+};
 const runOptions = () => ({
-  ...Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value])),
+  ...Object.fromEntries(RUN_OPTIONS.map((k) => [k, savedValue(k)])),
   'sun-times-utc': ianaUtcTimes(),
 });
 
@@ -179,6 +187,12 @@ let pendingNotice = '';
 
 // The form's own values, before any project: what a run option missing from
 // a saved project, link or zip falls back to.
+/** A count input shown with thousands separators, if it holds a count. */
+function showCount(input) {
+  const n = parseCount(input.value);
+  if (n !== null && !Number.isNaN(n)) input.value = formatCount(n);
+}
+
 const DEFAULT_RUN_OPTIONS = Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
 
 /**
@@ -193,6 +207,7 @@ function applyRunOptions(options) {
     // A select given a value it does not offer is left empty: default.
     if ($(k).tagName === 'SELECT' && !$(k).value) $(k).value = DEFAULT_RUN_OPTIONS[k];
   }
+  showCount($('realisations'));
   updateSunMode();
   // Saved UTC times come from localStorage or a share link: validated.
   const saved = options?.['sun-times-utc'];
@@ -455,6 +470,9 @@ $('receivers-select').onchange = (e) => {
   project.receivers = e.target.value;
   saveProject();
 };
+// Realisations shown with thousands separators once typed (before the
+// project is saved, so that it keeps them); left as typed if not a count.
+$('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
 // Leaving with an editor change still waiting for its debounced save:
 // "hidden" comes first and is the reliable one on mobile.
@@ -482,7 +500,7 @@ async function openExample(ex) {
   $('sun-mode').value = 'direction';
   $('sun').value = ex.sun;
   updateSunMode();
-  $('realisations').value = String(ex.realisations);
+  $('realisations').value = formatCount(ex.realisations);
   setFiles({ files, scene: ex.scene, receivers: ex.receivers });
   await runGeometryPreview();
 }
@@ -946,6 +964,7 @@ $('btn-run').onclick = async () => {
   try {
     const sun = readSun();
     const extra = checkedOptions($('extra').value);
+    const realisations = checkedRealisations($('realisations').value);
     const inputs = await runInputs();
     // The scene as simulated, for the frames of its objects (axes marker):
     // read before the run, so that an edit during it does not count.
@@ -967,7 +986,6 @@ $('btn-run').onclick = async () => {
     viewer.setSun(first.sun?.vector);
 
     const t0 = performance.now();
-    const realisations = $('realisations').value;
     const text = await solsticePerSun(
       'Monte Carlo simulation',
       sun.args,

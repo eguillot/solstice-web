@@ -10,6 +10,9 @@ import {
   renderArgs,
   renderOptions,
   simulationArgs,
+  checkedRealisations,
+  formatCount,
+  parseCount,
   splitOptions,
   threadArgs,
 } from '../src/runplan.js';
@@ -140,4 +143,35 @@ test('runplan: every command writes the output it is read back from', () => {
     assert.equal(args[args.indexOf('-o') + 1], OUTPUTS[kind], kind);
     assert.deepEqual(args.slice(-2), ['-f', scene], kind);
   }
+});
+
+test('runplan: realisations with thousands separators', () => {
+  assert.equal(formatCount(1000000000), '1\u202f000\u202f000\u202f000');
+  assert.equal(formatCount(999), '999');
+  assert.equal(formatCount(12345), '12\u202f345');
+  for (const text of [
+    '1000000',
+    '1 000 000',
+    '1\u202f000\u202f000',
+    "1'000'000",
+    '1_000_000',
+    ' 1\u00a0000 000 ',
+  ])
+    assert.equal(parseCount(text), 1e6, text);
+  assert.equal(parseCount(''), null);
+  assert.equal(parseCount('  '), null);
+  for (const text of ['1e6', '1.5', '-3', 'abc', '1,000', '99999999999999999999'])
+    assert.ok(Number.isNaN(parseCount(text)), text);
+  assert.equal(checkedRealisations(''), 10000);
+  assert.equal(checkedRealisations(formatCount(20000)), 20000);
+  assert.throws(() => checkedRealisations('0'), /Realisations: "0" is not a whole number/);
+  assert.throws(() => checkedRealisations('1,5'), /Realisations/);
+  // The command line gets the plain number.
+  const args = simulationArgs({
+    threads: '1',
+    realisations: '1 000 000',
+    sun: SUN,
+    scene: 'p.yaml',
+  });
+  assert.deepEqual(args.slice(2, 4), ['-n', '1000000']);
 });

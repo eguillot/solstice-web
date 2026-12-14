@@ -84,6 +84,11 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- *Realisations* shows thousands separators (narrow spaces, `1 000 000`)
+  and is wide enough for 1 000 000 000; typed with or without separators
+  (spaces, apostrophes, underscores). Anything else is refused with a
+  message instead of silently running the default. Projects, share links
+  and zips keep the plain number.
 - Faster CI: the reference tests (WebAssembly build against the Solstice
   references) and the web application (lint, unit tests, build, end-to-end
   test) run as two jobs side by side; the sun position check runs its 22
