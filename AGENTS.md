@@ -73,7 +73,7 @@ npm run lint && npm test && npm run build && npm run test:e2e   # npm run format
   merge, restart the branch from `origin/main`. A stacked PR names its
   base and the merge order.
 - **"go", "PrN", "check", "revérifie"**: skill `pr-author` on your own
-  topic or PR, skill `pr-review` on anyone else's PR.
+  topic or PR (it says which PR is yours), `pr-review` on anyone else's.
 - **Language.** The owner may write in French: answer them in their
   language. The repository stays in English.
 - Root docs are not formatted by the lint (`web/` only): never run

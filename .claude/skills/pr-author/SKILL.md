@@ -20,6 +20,13 @@ force-push.
 5. Open the PR from `.github/pull_request_template.md`, and report to
    the owner in their language.
 
+## Which PR is yours
+GitHub can't tell: agents push with the owner's token, so every PR's
+author is the owner. A PR is yours when its head branch is your
+session's development branch, or a branch you pushed to in this
+session. Any other PR is someone else's: review it (skill
+`pr-review`). If in doubt, ask the owner.
+
 ## "PrN", "check", "revérifie" on your own PR
 They mean: handle its review. Read the PR's comments, its CI check runs
 on the head SHA and `mergeable_state`, and act on them.

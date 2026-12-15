@@ -116,8 +116,6 @@ Optional review points waiting for the next change to a file. Each names
 its source PR and the file. Remove an entry when it lands (skill
 `pr-author`, *Optional points*).
 
-- (none yet)
-
 ## M3 — Integration
 
 - [ ] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its

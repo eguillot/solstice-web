@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review someone else's pull request for the owner: what to read, how to probe, what to verify against Solstice, how to post. Triggers on "PrN" / "Pr57", "check", "check prN", "check les PR", "revérifie", "ok poste" when the PR is not yours. On a PR you opened or are the author of, the same words mean handling its review instead (skill pr-author).
+description: Review someone else's pull request for the owner: what to read, how to probe, what to verify against Solstice, how to post. Triggers on "PrN" / "Pr57", "check", "check prN", "check les PR", "revérifie", "ok poste" when the PR is not yours (skill pr-author, *Which PR is yours*). On your own PR, the same words mean handling its review instead (skill pr-author).
 ---
 
 # Reviewing a pull request
@@ -64,8 +64,11 @@ description: Review someone else's pull request for the owner: what to read, how
 ## Solstice sources
 A claim about Solstice is checked against the upstream source, never
 from memory:
-- clone read-only **outside the repository** (scratchpad), at the commit
-  pinned in `wasm/build.sh`, using the repository names it gives;
+- after `./wasm/build.sh`, every source is already in
+  `wasm/.work/src/<name>/` at the pinned commit (`solstice`, `ssol`,
+  `rsys`…). Only if it is absent, clone read-only **outside the
+  repository** (scratchpad), at the commit pinned in `wasm/build.sh`,
+  using the repository names it gives;
 - cite `file` and line numbers in the comment (e.g.
   `src/solstice_args.c` for an option);
 - the wasm build is wasm32: `long` and `unsigned long` are 32 bits;
