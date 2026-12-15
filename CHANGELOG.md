@@ -152,6 +152,10 @@ All notable changes to this project. Format:
   the 393 heliostats of the solar tower example (847,000 triangles) crashed
   the browser out of memory.
 
+- Release workflow: only `X.Y.Z` versions are accepted, and *Latest* goes
+  to the highest `X.Y.Z` tag. A pre-release (`1.0.0-rc.1`) was accepted
+  and, sorted after its final version by `sort -V`, could take *Latest*.
+
 ## [0.2.0] — 2026-12-07
 
 ### Added

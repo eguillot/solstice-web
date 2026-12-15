@@ -5,8 +5,9 @@ description: Cut a version of solstice-web — move the Unreleased CHANGELOG ent
 
 # Cutting a release
 
-Versions are SemVer: a new feature or behaviour bumps the minor version
-while the project is 0.x, a fix alone bumps the patch.
+Versions are SemVer, `X.Y.Z` only (the Release workflow refuses a
+pre-release): a new feature or behaviour bumps the minor version while the
+project is 0.x, a fix alone bumps the patch.
 
 ## In a pull request
 
