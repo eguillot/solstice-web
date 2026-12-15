@@ -100,7 +100,8 @@ first free ID of the next audit.
    a label (`bug`, `enhancement`, `documentation`…), and a body that
    starts with "Mirror of **AUD-nn** in `docs/audits/<file>`
    (severity …). The file is the source of truth: close this issue from
-   a commit or PR that names AUD-nn.", then the finding's text.
+   a commit or PR that names AUD-nn." (the path a link to the file on
+   `main`, as in the existing issues), then the finding's text.
 4. Fill the *Follow-up* table with the issue numbers and the roadmap
    slot agreed with the owner; add the slots to `docs/ROADMAP.md`.
    Push these to the **same** report PR before it is merged, so the

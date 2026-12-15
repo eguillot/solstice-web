@@ -85,5 +85,5 @@ Report: `docs/audits/YYYY-MM-DD-ux-audit.md`, sections as in the skill
 summary, and a *Vocabulary* table (UI / guide / Solstice / proposed)
 before *Strengths to keep*. Report screenshots go in
 `docs/audits/images/` (the first UX audit creates it), few and cropped
-to what they show. Publish as in
-the skill `audit`, in the milestone *UX audit YYYY-MM-DD*.
+to what they show. Publish as in the skill `audit`, in the milestone
+*UX audit YYYY-MM-DD*.
