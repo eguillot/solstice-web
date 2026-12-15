@@ -57,7 +57,7 @@ export function checkedRealisations(text) {
   if (n > MAX_REALISATIONS) {
     throw new Error(
       `Realisations: ${formatCount(n)} is more than the web build of Solstice takes ` +
-        `(${formatCount(MAX_REALISATIONS)}, its 32-bit limit); run several simulations with different seeds (-G) instead.`,
+        `(${formatCount(MAX_REALISATIONS)}, its 32-bit limit); split it into several runs instead.`,
     );
   }
   return n;

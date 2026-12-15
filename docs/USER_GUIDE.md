@@ -54,7 +54,8 @@ on a phone, one area at a time.
    number),
    **Threads** (`-t`, the cores of this computer by default) and **Paths**:
    the number of radiative paths drawn in the 3D view (0 for none).
-3. **Options**: other `solstice` options, e.g. `-G 42` (random seed). `-o`
+3. **Options**: other `solstice` options, e.g. `-G istate=rng.state` (start
+   the random generator from a state file of the project). `-o`
    and the sun options are refused: the app names the output files and the
    *Sun* selector owns the sun positions.
 4. **Simulate**. The status bar shows the sun positions done, the elapsed
