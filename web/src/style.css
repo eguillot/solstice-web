@@ -95,6 +95,12 @@ button.primary:hover:not(:disabled) {
 input[type='number'] {
   width: 7em;
 }
+/* Counts with thousands separators: room for 1 000 000 000. */
+input.count {
+  width: 15ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 
 .topbar {
   display: flex;
