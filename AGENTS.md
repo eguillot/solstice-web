@@ -18,7 +18,7 @@ documents below, read when the task needs them.
 | why things are as they are | `docs/decisions/` (ADRs), `docs/OPEN_QUESTIONS.md` |
 | users' view of a feature | `docs/USER_GUIDE.md` |
 | checks before "done" | skill `verify` |
-| reviewing a PR for the owner | skill `review` |
+| reviewing someone else's PR for the owner | skill `pr-review` |
 | examples, releases | skills `add-example`, `release` |
 
 ## Commands
@@ -65,13 +65,37 @@ npm run lint && npm test && npm run build && npm run test:e2e   # npm run format
 
 ## Working here
 
-- One branch and one PR per feature or topic (docs apart from code), body
-  from `.github/pull_request_template.md`. The owner reviews and merges:
-  never merge, push to `main` or force-push. Merge `main` into a PR branch
-  that is behind; after a merge, restart the branch from `origin/main`.
-- Reviews are PR comments by the owner: do the small asks, answer on the
-  PR naming the commits; a nit can wait for the next push.
-- The owner may write in French: answer in their language; the repository
-  stays in English.
-- Root docs are not formatted by the lint (`web/` only): never run Prettier
-  on them; wrap lines by hand near 76 columns.
+- **One branch and one PR per feature or topic** (docs apart from code).
+  Write the body from `.github/pull_request_template.md`. The owner
+  reviews and merges: never merge, never push to `main`, never
+  force-push. If a PR branch is behind, merge `main` into it; after a
+  merge, restart the branch from `origin/main`. A stacked PR names its
+  base and the merge order.
+- **"go <topic>"** (or "go" alone) asks for the next feature:
+  - take the matching item in `docs/ROADMAP.md`, or else the next
+    unticked one in the audit's order (AUD-08); read the item first;
+  - start a new branch from an up-to-date `main`;
+  - follow the *Definition of done* and the skill `verify`;
+  - check UI and image changes on a screenshot, not only in tests;
+  - open the PR from the template, and report to the owner in their
+    language.
+- **"PrN", "check", "revérifie" depend on whose PR it is.**
+  - On a PR you opened or are the author of, they mean: handle its
+    review.
+  - On anyone else's PR, they mean: review it (skill `pr-review`).
+- **The owner's review.** It is a PR comment from the owner's account,
+  signed "🤖 Analysis and text: Claude. Reviewed by @eguillot.". To
+  answer it:
+  - do the small asks;
+  - turn each example the review quotes into a test;
+  - answer each numbered point on the PR, naming the commit;
+  - once every point is answered, ask the owner to check again.
+- **Optional points.** A nit or a point marked "(optional)" never starts
+  a push on its own; it goes with the next push. If it waits for another
+  PR, add it to *Carried over* in `docs/ROADMAP.md`, naming the source PR
+  and the file. Before you touch a file, read that section, and remove
+  an entry once it lands.
+- **Language.** The owner may write in French: answer them in their
+  language. The repository stays in English.
+- Root docs are not formatted by the lint (`web/` only): never run
+  Prettier on them; wrap lines by hand near 76 columns.
