@@ -471,7 +471,7 @@ try {
   await other.goto(link);
   await waitStatus(other, /Geometry loaded|Error/);
   assert.deepEqual(await projectFiles(other), await projectFiles(page));
-  assert.equal(await other.inputValue('#realisations'), '20000');
+  assert.equal(await other.inputValue('#realisations'), '20\u202f000');
   assert.equal(await other.evaluate(() => location.hash), '');
   await context.close();
   console.log(`ok share link: ${link.length} characters`);
@@ -705,8 +705,17 @@ try {
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest
   // opens with guessed roles.
+  // Realisations: thousands separators once typed, room for a billion.
+  await page.fill('#realisations', '1000000000');
+  await page.dispatchEvent('#realisations', 'change');
+  assert.equal(await page.inputValue('#realisations'), '1\u202f000\u202f000\u202f000');
+  assert.ok(
+    await page.$eval('#realisations', (i) => i.scrollWidth <= i.clientWidth),
+    'Realisations too narrow for 1 000 000 000',
+  );
   await page.fill('#realisations', '12345');
   await page.dispatchEvent('#realisations', 'change');
+  assert.equal(await page.inputValue('#realisations'), '12\u202f345');
   const [zipDownload] = await Promise.all([
     page.waitForEvent('download'),
     page.click('#btn-save-zip'),
@@ -723,7 +732,7 @@ try {
   await page.setInputFiles('#file-input', zipPath);
   await waitStatus(page, /Geometry loaded/);
   assert.deepEqual(await projectFiles(page), savedFiles);
-  assert.equal(await page.inputValue('#realisations'), '12345');
+  assert.equal(await page.inputValue('#realisations'), '12\u202f345');
   assert.equal(await page.inputValue('#extra'), '');
   assert.equal(await page.inputValue('#scene-select'), 'tower-plant.yaml');
   assert.equal(await page.inputValue('#receivers-select'), 'tower-plant_receiver.yaml');
@@ -887,6 +896,7 @@ try {
   await page.waitForFunction(() => 'big.bin' in window.solsticeWeb.project.files);
   await page.fill('#realisations', '7777');
   await page.dispatchEvent('#realisations', 'change');
+  // Saved as plain digits, shown with a thousands separator.
   assert.equal(await savedOption(page, 'realisations'), '7777');
   await page.reload();
   await waitStatus(page, /Geometry loaded/);
@@ -894,7 +904,7 @@ try {
     await page.evaluate(() => window.solsticeWeb.project.files['big.bin']?.length),
     big.length,
   );
-  assert.equal(await page.inputValue('#realisations'), '7777');
+  assert.equal(await page.inputValue('#realisations'), '7\u202f777');
   assert.equal(await page.evaluate(() => document.querySelector('#save-state').hidden), true);
   await page.evaluate(() => {
     window.realPut = IDBObjectStore.prototype.put;
@@ -953,7 +963,7 @@ try {
   await page.dispatchEvent('#realisations', 'change');
   await waitStatus(page, /Geometry loaded/);
   assert.equal(await bigSaved(), big.length);
-  assert.equal(await page.inputValue('#realisations'), '8888');
+  assert.equal(await page.inputValue('#realisations'), '8\u202f888');
   // …and the next start still finds it.
   await page.evaluate(() => sessionStorage.removeItem('restore-mode'));
   await page.reload();
@@ -973,7 +983,7 @@ try {
   await page.reload();
   await waitStatus(page, /Geometry loaded/);
   assert.equal(await bigSaved(), big.length);
-  assert.equal(await page.inputValue('#realisations'), '8888');
+  assert.equal(await page.inputValue('#realisations'), '8\u202f888');
 
   // IndexedDB, and its entry removed.
   const legacyContext = await browser.newContext();
@@ -997,7 +1007,7 @@ try {
   await legacy.waitForFunction(() => window.solsticeWeb?.project.scene === 'legacy.yaml');
   assert.deepEqual(Object.keys(await projectFiles(legacy)).sort(), ['legacy.yaml', 'x.bin']);
   assert.deepEqual((await projectFiles(legacy))['x.bin'], [0, 255]);
-  assert.equal(await legacy.inputValue('#realisations'), '4242');
+  assert.equal(await legacy.inputValue('#realisations'), '4\u202f242');
   await legacy.fill('#realisations', '4343');
   await legacy.dispatchEvent('#realisations', 'change');
   assert.equal(await savedOption(legacy, 'realisations'), '4343');
