@@ -113,8 +113,8 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
 ## Carried over
 
 Optional review points waiting for the next change to a file. Each names
-its source PR and the file. Remove an entry when it lands (AGENTS.md,
-Working here).
+its source PR and the file. Remove an entry when it lands (skill
+`pr-author`, *Optional points*).
 
 - (none yet)
 

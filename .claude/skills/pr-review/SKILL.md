@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review someone else's pull request for the owner: what to read, how to probe, what to verify against Solstice, how to post. Triggers on "PrN" / "Pr57", "check", "check prN", "check les PR", "revérifie", "ok poste" when the PR is not yours. On a PR you opened or are the author of, the same words mean handling its review instead (AGENTS.md, Working here).
+description: Review someone else's pull request for the owner: what to read, how to probe, what to verify against Solstice, how to post. Triggers on "PrN" / "Pr57", "check", "check prN", "check les PR", "revérifie", "ok poste" when the PR is not yours. On a PR you opened or are the author of, the same words mean handling its review instead (skill pr-author).
 ---
 
 # Reviewing a pull request
