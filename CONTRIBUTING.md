@@ -36,7 +36,8 @@ cd web && npm install && npm run dev
 
 ## Releasing
 
-Versions follow [SemVer](https://semver.org/); the CHANGELOG follows
+Versions follow [SemVer](https://semver.org/), as `X.Y.Z` only (the
+Release workflow refuses a pre-release); the CHANGELOG follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 1. In a pull request, move the *Unreleased* entries of `CHANGELOG.md` under

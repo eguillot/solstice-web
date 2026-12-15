@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version without "v", e.g. 0.2.0'
+        description: 'Version without "v", e.g. 0.2.0 (X.Y.Z, no pre-release)'
         required: true
       ref:
         description: Commit to tag (branch, or full SHA for an older version)
@@ -39,8 +39,10 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          echo "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
-            || { echo "::error::invalid version ${VERSION} (X.Y.Z)"; exit 1; }
+          # X.Y.Z only: `sort -V` puts a pre-release (1.0.0-rc.1) after its
+          # final version, so it could take "Latest" below.
+          echo "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error::invalid version ${VERSION} (X.Y.Z, no pre-release)"; exit 1; }
           if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
             echo "::error::tag v${VERSION} already exists"; exit 1
           fi
@@ -66,10 +68,11 @@ jobs:
           git push origin "v${VERSION}"
           # "Latest" only for the highest version (an older version can be
           # tagged afterwards without taking that place).
-          highest=$(git tag -l 'v[0-9]*' | sort -V | tail -n 1)
+          highest=$(git tag -l 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           latest=$([ "${highest}" = "v${VERSION}" ] && echo true || echo false)
           # The date of the CHANGELOG heading, else of the commit.
-          date=$(sed -n "s/^## \\[${VERSION}\\] — //p" CHANGELOG.md | head -n 1)
+          date=$(awk -v h="## [${VERSION}] — " \
+            'index($0, h) == 1 { print substr($0, length(h) + 1); exit }' CHANGELOG.md)
           [ -n "${date}" ] || date=$(git log -1 --format=%cs)
           gh release create "v${VERSION}" --verify-tag --latest="${latest}" \
             --title "v${VERSION} — ${date}" --notes-file "${RUNNER_TEMP}/notes.md"
