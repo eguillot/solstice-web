@@ -322,6 +322,49 @@ pages (ADR 0003):
 The header shows whether the page is isolated and how many cores are
 available.
 
+## Module map
+
+Where each part lives (kept here rather than in `AGENTS.md`, which only
+points to it). Update it when a module is added, renamed or changes role.
+
+| Path | Purpose |
+| --- | --- |
+| `wasm/build.sh` | fetch pinned sources, apply patches, build every library statically, link `solstice.mjs/.wasm` |
+| `wasm/patches/` | minimal portability patches, one `<dir>.patch` per source tree |
+| `wasm/solstice-node.mjs` | Node.js CLI wrapper (NODEFS mount of the host file system) |
+| `wasm/.work/` | git-ignored: sources, builds, install prefix |
+| `tests/reference.sh` | native upstream test driver + wasm build on `yaml/*.ref`, then `tests/sun-position.mjs` |
+| `CITATION.cff` | citation metadata; version and date updated with each release |
+| `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
+| `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
+| `web/src/main.js` | composition root: UI wiring, run orchestration |
+| `web/src/project.js` | project state: files, scene and receivers roles, open file, import dates; every change to them (no DOM) |
+| `web/src/runplan.js` | command line of every invocation (geometry, simulation, paths, rendering), Options checks (no DOM) |
+| `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
+| `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
+| `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
+| `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
+| `web/src/results.js` | HTML tables of simulation results |
+| `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
+| `web/src/fluxmap-png.js` | flux map PNG on a canvas: every map of a field, or the reader's view (turns, region); colour bar, rulers in metres, captions |
+| `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer, region of interest); colour palettes and flux units, W/m² or suns (no DOM) |
+| `web/src/sceneframes.js` | scene file read as YAML (editor's grammar); frames of entities and shapes composed as Solstice does, pivots flagged (no DOM) |
+| `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
+| `web/build-info.mjs`, `web/src/provenance.js` | build version, commit and Solstice revision (injected by Vite); provenance of results in exports (AUD-03, no DOM) |
+| `web/src/storage.js` | project persistence in IndexedDB, legacy localStorage migration (ADR 0011, no DOM) |
+| `web/src/zip.js`, `projectzip.js` | ZIP files; project as a zip with a manifest (ADR 0010, no DOM) |
+| `web/src/bytes.js`, `paths.js` | base64 and (de)compression streams; project file paths, checked everywhere a name enters the project (no DOM) |
+| `web/src/sunargs.js` | sun positioning arguments (-D, or -A -L -T), validated (no DOM) |
+| `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
+| `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
+| `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
+| `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
+| `web/src/examples/` | bundled example projects + `index.js` registry |
+| `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
+| `web/tests/` | parser unit tests, `fixtures/` (real Solstice outputs), `e2e/` |
+| `docs/` | architecture, wasm build, output formats, sun position, roadmap, ADRs, open questions |
+| `docs/audits/` | dated audits; findings `AUD-nn` mirrored by GitHub issues, closed by the commits that name them |
+
 ## Tests
 
 | Level | Tool | What |
