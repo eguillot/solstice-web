@@ -48,6 +48,7 @@ npm run format             # Prettier write + ESLint fix
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
+| `web/src/fluxmap-png.js` | flux map PNG on a canvas: every map of a field, or the reader's view (turns, region); colour bar, rulers in metres, captions |
 | `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer, region of interest); colour palettes and flux units, W/m² or suns (no DOM) |
 | `web/src/sceneframes.js` | scene file read as YAML (editor's grammar); frames of entities and shapes composed as Solstice does, pivots flagged (no DOM) |
 | `web/src/share.js` | share links: project in the URL fragment (ADR 0007) |
@@ -104,6 +105,27 @@ npm run format             # Prettier write + ESLint fix
 - Docs updated (architecture, wasm build notes, output formats, roadmap box,
   open questions, changelog).
 - New behaviour → a fixture, an example or an e2e step exercising it.
+
+## Working on this repository (agents)
+
+- **Branches and PRs.** Work on the branch you were given, one PR per
+  feature, body from `.github/pull_request_template.md` (What, How to
+  check, Checklist). The owner reviews and merges; never merge, never push
+  to `main`, never force-push. Main requires PR branches to be up to date:
+  merge `main` into the head when it is behind. After a merge, move the
+  branch to `origin/main` (a fast-forward when the PR was merged with a
+  merge commit) before the next feature.
+- **Reviews** come as PR comments by the owner ("Relu par …"): do the
+  small asks, answer on the PR, and say which commit addressed what. A
+  point marked minor or a nit can wait for the next push.
+- **Language.** The owner may write in French: answer in their language;
+  everything in the repository stays English (rule 9).
+- **Before a feature**, read its `ROADMAP.md` item: several carry decisions
+  already taken with the owner (e.g. the flux map PDF report: written by
+  the app, no dependency, an ADR first; ADR 0005's amendment on
+  solstice-gui). Tick the box in the PR that lands it.
+- **Look at what you draw.** For a UI or image change, take a screenshot or
+  save the image (`verify` skill) and look at it before opening the PR.
 
 ## Skills (`.claude/skills/`)
 

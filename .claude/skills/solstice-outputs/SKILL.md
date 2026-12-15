@@ -29,3 +29,18 @@ description: Read or change how the app interprets Solstice output files — sim
 5. Unverified interpretation → entry in `docs/OPEN_QUESTIONS.md` and
    `TODO(verify): Q<n>` in the code.
 6. Update `docs/solstice-outputs.md` with anything new you learned.
+7. **Flux maps in 2D** (`fluxmap.js`, pure) build on the parsed maps; read
+   `docs/ARCHITECTURE.md` (*Parsing and visualisation*) before changing them:
+   - layouts: a plane as is, a cylinder unwrapped (cut, caps as discs),
+     other shapes projected; the reader's turns and mirrors are a 2×2
+     matrix `orient` on the layout's (u, v), its inverse the transpose;
+   - which side is `Front`: OPEN_QUESTIONS Q11 and the `front-sides`
+     fixture;
+   - standard error of a sum of triangles: Q10's formula (exact on a
+     planar receiver), regions of interest weight each triangle by its
+     fraction inside;
+   - local frames of the scene's entities (`sceneframes.js`) are composed
+     as Solstice does (rsys `d33_rotation`, sanim): verify against
+     `fixtures/geometry.obj`, never by eye; frames under a pivot are not
+     computed (rule 1).
+
