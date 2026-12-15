@@ -16,7 +16,19 @@ npm run test:e2e      # needs web/public/solstice/ (run ./wasm/build.sh once)
 ```
 
 `test:e2e` uses Playwright's Chromium; set `CHROMIUM_PATH` to a preinstalled
-Chromium binary if `npx playwright install chromium` is not possible.
+Chromium binary if `npx playwright install chromium` is not possible (in a
+Claude Code cloud session: `ls /opt/pw-browsers/chromium-*/chrome-linux64/chrome`).
+The e2e test prints one `ok …` line per step: grep them to see what ran.
+
+- **Lint covers `web/` only** (root docs: see `AGENTS.md`, *Working here*).
+- **Look at images.** `SAVE_MAP_PNG=<file>` and `SAVE_READER_PNG=<file>` make
+  the e2e test write the flux map PNGs it exports; open them. For anything
+  else, a throwaway Playwright script in `web/tests/.x.tmp.mjs` (vite
+  `preview({ preview: { port: 0 } })` on the build, then `chromium.launch`)
+  and a screenshot; delete the script afterwards.
+- **Displayed values are formatted**: counts with narrow no-break spaces
+  (U+202F, `1 000 000` in *Realisations*), flux in the chosen unit. Assert
+  on the text shown, and on plain digits where the project saves them.
 
 ## When wasm/ changed
 
