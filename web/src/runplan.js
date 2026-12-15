@@ -36,8 +36,15 @@ export function formatCount(n) {
 }
 
 /**
+ * Most realisations the web build takes: Solstice reads -n into an
+ * `unsigned long` (cstr_to_ulong), 32 bits in wasm32, and refuses more.
+ */
+export const MAX_REALISATIONS = 2 ** 32 - 1;
+
+/**
  * Realisations of the input, checked: the default when empty, refused
- * (thrown) when not a whole number of at least 1.
+ * (thrown) when not a whole number of at least 1, or above
+ * MAX_REALISATIONS (before any work starts, rather than Solstice's error).
  */
 export function checkedRealisations(text) {
   const n = parseCount(text);
@@ -45,6 +52,12 @@ export function checkedRealisations(text) {
   if (!(n >= 1)) {
     throw new Error(
       `Realisations: "${String(text).trim()}" is not a whole number of at least 1 (e.g. 1 000 000).`,
+    );
+  }
+  if (n > MAX_REALISATIONS) {
+    throw new Error(
+      `Realisations: ${formatCount(n)} is more than the web build of Solstice takes ` +
+        `(${formatCount(MAX_REALISATIONS)}, its 32-bit limit); run several simulations with different seeds (-G) instead.`,
     );
   }
   return n;

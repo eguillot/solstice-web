@@ -166,6 +166,13 @@ test('runplan: realisations with thousands separators', () => {
   assert.equal(checkedRealisations(formatCount(20000)), 20000);
   assert.throws(() => checkedRealisations('0'), /Realisations: "0" is not a whole number/);
   assert.throws(() => checkedRealisations('1,5'), /Realisations/);
+  // Solstice's -n is an unsigned long: 32 bits in the web build.
+  assert.equal(checkedRealisations('4 294 967 295'), 2 ** 32 - 1);
+  assert.throws(
+    () => checkedRealisations('4294967296'),
+    /4\u202f294\u202f967\u202f295, its 32-bit limit/,
+  );
+  assert.throws(() => checkedRealisations('5 000 000 000'), /more than the web build/);
   // The command line gets the plain number.
   const args = simulationArgs({
     threads: '1',

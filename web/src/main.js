@@ -185,14 +185,14 @@ function ianaUtcTimes() {
 // Notice for the next status (applyRunOptions runs before the geometry preview).
 let pendingNotice = '';
 
-// The form's own values, before any project: what a run option missing from
-// a saved project, link or zip falls back to.
 /** A count input shown with thousands separators, if it holds a count. */
 function showCount(input) {
   const n = parseCount(input.value);
   if (n !== null && !Number.isNaN(n)) input.value = formatCount(n);
 }
 
+// The form's own values, before any project: what a run option missing from
+// a saved project, link or zip falls back to.
 const DEFAULT_RUN_OPTIONS = Object.fromEntries(RUN_OPTIONS.map((k) => [k, $(k).value]));
 
 /**
