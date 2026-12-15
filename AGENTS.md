@@ -36,7 +36,7 @@ npm run lint && npm test && npm run build && npm run test:e2e   # npm run format
 
 1. **Do not fork Solstice's behaviour.** `wasm/patches/` is for portability
    only; the web build gives native Solstice's results, even where upstream
-   is wrong (OPEN_QUESTIONS Q8).
+   is wrong (OPEN_QUESTIONS Q8), and never relabels a Solstice quantity.
 2. **Pin everything** in `build.sh` (tags, commits, emsdk); a change is
    documented in `docs/WASM_BUILD.md` and `CHANGELOG.md`.
 3. **The reference tests decide**: `tests/reference.sh` after any `wasm/` change.

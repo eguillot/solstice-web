@@ -13,11 +13,10 @@ first.
 
 ## Before starting
 1. **Ask the owner who the users are**, unless the context says so, and
-   write it in the report header. The default, from
-   `docs/USER_GUIDE.md` and the 2026-12-07 audit: people in research
-   laboratories, engineers and students in concentrated solar power. They
-   know the physics. Some know Solstice's command line and YAML, others
-   only its results. Ask which tasks matter most.
+   write it in the report header. The default (owner's decision, #59):
+   researchers, engineers and students in concentrated solar power, who
+   know the physics but not necessarily Solstice's command line. Ask
+   which tasks matter most.
 2. Read `docs/USER_GUIDE.md`, the README, `docs/ROADMAP.md` and the
    previous UX audits; keep Solstice's manual pages at hand
    (`solstice(1)`, `solstice-input(5)`, `solstice-receiver(5)`,
@@ -51,10 +50,10 @@ tree (`await page.locator('body').ariaSnapshot()`).
 - **Ergonomics**: steps per task, discoverability, defaults, feedback
   and progress, whether every error says what to do next.
 - **Vocabulary**: one word for one thing across the UI, the guide, the
-  exports and Solstice's manual pages. Prefer Solstice's own terms
-  (rule 1 covers the meaning too: never relabel a Solstice quantity as
-  something it is not). Every quantity has its unit. No jargon of the
-  app's own without an explanation.
+  exports and Solstice's manual pages. Prefer Solstice's own terms, and
+  never relabel a Solstice quantity as something it is not (rule 1).
+  Every quantity has its unit. No jargon of the app's own without an
+  explanation.
 - **Consistency**: button labels and their order, verbs, number formats
   and units, colours and scales, the style of status messages,
   desktop against phone.
@@ -85,5 +84,6 @@ Report: `docs/audits/YYYY-MM-DD-ux-audit.md`, sections as in the skill
 `audit`, plus a *Tasks* table (task, steps, time, blockers) after the
 summary, and a *Vocabulary* table (UI / guide / Solstice / proposed)
 before *Strengths to keep*. Report screenshots go in
-`docs/audits/images/`, few and cropped to what they show. Publish as in
+`docs/audits/images/` (the first UX audit creates it), few and cropped
+to what they show. Publish as in
 the skill `audit`, in the milestone *UX audit YYYY-MM-DD*.
