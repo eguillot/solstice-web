@@ -110,6 +110,12 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
 - [ ] Simulation over a day / a year (series of sun directions) with charts
 - [x] Share a project through a URL (compressed in the fragment, ADR 0007)
 
+## Carried over
+
+Optional review points waiting for the next change to a file. Each names
+its source PR and the file. Remove an entry when it lands (skill
+`pr-author`, *Optional points*).
+
 ## M3 — Integration
 
 - [ ] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its

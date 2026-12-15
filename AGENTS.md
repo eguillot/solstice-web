@@ -18,7 +18,8 @@ documents below, read when the task needs them.
 | why things are as they are | `docs/decisions/` (ADRs), `docs/OPEN_QUESTIONS.md` |
 | users' view of a feature | `docs/USER_GUIDE.md` |
 | checks before "done" | skill `verify` |
-| reviewing a PR for the owner | skill `review` |
+| your topic or PR ("go", its review); someone else's PR | skills `pr-author`; `pr-review` |
+| auditing code, docs and state of the work; auditing UX | skills `audit`, `ux-audit`, `docs/audits/` |
 | examples, releases | skills `add-example`, `release` |
 
 ## Commands
@@ -35,7 +36,7 @@ npm run lint && npm test && npm run build && npm run test:e2e   # npm run format
 
 1. **Do not fork Solstice's behaviour.** `wasm/patches/` is for portability
    only; the web build gives native Solstice's results, even where upstream
-   is wrong (OPEN_QUESTIONS Q8).
+   is wrong (OPEN_QUESTIONS Q8), and never relabels a Solstice quantity.
 2. **Pin everything** in `build.sh` (tags, commits, emsdk); a change is
    documented in `docs/WASM_BUILD.md` and `CHANGELOG.md`.
 3. **The reference tests decide**: `tests/reference.sh` after any `wasm/` change.
@@ -65,13 +66,15 @@ npm run lint && npm test && npm run build && npm run test:e2e   # npm run format
 
 ## Working here
 
-- One branch and one PR per feature or topic (docs apart from code), body
-  from `.github/pull_request_template.md`. The owner reviews and merges:
-  never merge, push to `main` or force-push. Merge `main` into a PR branch
-  that is behind; after a merge, restart the branch from `origin/main`.
-- Reviews are PR comments by the owner: do the small asks, answer on the
-  PR naming the commits; a nit can wait for the next push.
-- The owner may write in French: answer in their language; the repository
-  stays in English.
-- Root docs are not formatted by the lint (`web/` only): never run Prettier
-  on them; wrap lines by hand near 76 columns.
+- **One branch and one PR per feature or topic** (docs apart from code).
+  Write the body from `.github/pull_request_template.md`. The owner
+  reviews and merges: never merge, never push to `main`, never
+  force-push. If a PR branch is behind, merge `main` into it; after a
+  merge, restart the branch from `origin/main`. A stacked PR names its
+  base and the merge order.
+- **"go", "PrN", "check", "revérifie"**: skill `pr-author` on your own
+  topic or PR (it says which PR is yours), `pr-review` on anyone else's.
+- **Language.** The owner may write in French: answer them in their
+  language. The repository stays in English.
+- Root docs are not formatted by the lint (`web/` only): never run
+  Prettier on them; wrap lines by hand near 76 columns.
