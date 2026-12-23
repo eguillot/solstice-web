@@ -102,6 +102,21 @@ test('scene editor: only what changed elsewhere is given', async () => {
   assert.deepEqual(take(), []);
 });
 
+test('scene editor: another project with the same scene is opened again', async () => {
+  const { scene, take } = setup();
+  await scene.sync(project());
+  take();
+  scene.forget();
+  await scene.sync(project());
+  assert.equal(take()[0][0], 'setYaml');
+  // Once only.
+  const p = project();
+  await scene.sync(p);
+  take();
+  await scene.sync(p);
+  assert.deepEqual(take(), []);
+});
+
 test('scene editor: without a scene, a note instead', async () => {
   const { scene, take, host, note } = setup();
   await scene.sync({ files: {}, scene: '' });

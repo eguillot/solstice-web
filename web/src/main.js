@@ -286,7 +286,7 @@ const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
   onEdit(path, text) {
     // Not the scene any more: the project was replaced while it was edited.
     if (path !== project.scene) return;
-    editor.dropErrors(path);
+    editor.forget(path);
     fileEdited(path, text);
   },
 });
@@ -406,6 +406,7 @@ async function restoreProject() {
 /** Replace the project: { files, scene, receivers, active? } (replaceProject). */
 function setFiles(opened) {
   editor.forget();
+  sceneEditor.forget();
   replaceProject(project, opened);
   refreshFileUi();
   saveProject();
@@ -942,12 +943,13 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
   }
 }
 
-/** Open the file of a Solstice error at its line, the editor visible. */
+/**
+ * Open the file of a Solstice error at its line, the editor visible; from the
+ * scene editor, once the user leaves it: an edit there is not interrupted.
+ */
 function showError(error) {
-  if (project.active !== error.file) {
-    project.active = error.file;
-    refreshFileUi();
-  }
+  project.active = error.file;
+  refreshFileUi(); // also the text as last edited in the scene editor
   if (document.querySelector('.layout').dataset.focus === 'run') {
     // Shown, not remembered: the user's layout choice stays.
     setLayout(COMPACT.matches ? 'editor' : 'both', { remember: false });

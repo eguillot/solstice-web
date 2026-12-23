@@ -49,7 +49,8 @@ tab).
 
 - An edit changes the YAML of that value only: comments and formatting stay.
   It is saved with the project, and **Editor** shows it. Undo and redo are in
-  the bar at the top.
+  the bar at the top; they start again if the scene is edited in **Editor**.
+- Its **YAML** tab shows the same file as text, following the tree.
 - The scene edited is the one chosen as **Scene** in the **Editor**; the
   receivers file is edited there too.
 - Heliostats and other pivots are turned for the sun direction of the run

@@ -302,9 +302,10 @@ with what the editor holds and gives it only what changed: the text
 (`setYaml`, which drops its undo history), the other files (`setAssets`,
 without the YAML ones), the run form's sun when it is a single `-D`
 direction (`setSun`). While a new text opens, the editor is inert, so that an
-edit of the old text cannot reach the project. Leaving the mode refreshes the
+edit of the old text cannot reach the project. A replaced project is always
+opened again (`forget()`): its undo history must not cross over. Leaving the mode refreshes the
 text editor. The build publishes the licences of the packages solstice-gui
-bundles as `solstice-gui-licenses.txt` (`vite.config.js`).
+bundles as `THIRD_PARTY_NOTICES-solstice-gui.txt` (`vite.config.js`).
 
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active

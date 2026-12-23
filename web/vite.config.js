@@ -17,7 +17,7 @@ const solsticeGuiLicenses = {
   generateBundle() {
     this.emitFile({
       type: 'asset',
-      fileName: 'solstice-gui-licenses.txt',
+      fileName: 'THIRD_PARTY_NOTICES-solstice-gui.txt',
       source: readFileSync(
         new URL('node_modules/solstice-gui/THIRD_PARTY_LICENSES.txt', import.meta.url),
       ),

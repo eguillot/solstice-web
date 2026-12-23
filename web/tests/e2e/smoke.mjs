@@ -755,6 +755,10 @@ try {
   if (process.env.SAVE_SCENE_EDITOR_PNG) {
     await gui.screenshot({ path: process.env.SAVE_SCENE_EDITOR_PNG });
   }
+  // Saved with the project: the editor's unsaved mark goes.
+  await tree.locator('.sg-toolbar__edited').waitFor({ state: 'detached' });
+  const notices = await gui.request.get(`${url}THIRD_PARTY_NOTICES-solstice-gui.txt`);
+  assert.match(await notices.text(), /react-dom/);
   // Half the irradiance, the same random numbers: half the flux.
   await gui.click('.layout-switch button[data-focus="both"]');
   assert.match(

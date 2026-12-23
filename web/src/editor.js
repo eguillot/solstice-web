@@ -196,15 +196,18 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
     forceLinting(view);
   }
 
-  /** Forget the state of a file (removed), or of all files (new project). */
+  /**
+   * Forget the state of a file (removed, or edited elsewhere: the lines of its
+   * Solstice errors no longer hold), or of all files (new project).
+   */
   function forget(name) {
-    if (name === undefined) states.clear();
-    else states.delete(name);
-  }
-
-  /** A file was edited elsewhere: the lines of its Solstice errors no longer hold. */
-  function dropErrors(name) {
-    runErrors.delete(name);
+    if (name === undefined) {
+      states.clear();
+      runErrors.clear();
+    } else {
+      states.delete(name);
+      runErrors.delete(name);
+    }
   }
 
   /**
@@ -238,7 +241,6 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
     forget,
     getText: () => view.state.doc.toString(),
     showErrors,
-    dropErrors,
     goTo,
     view,
   };

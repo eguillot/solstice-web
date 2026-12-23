@@ -200,7 +200,7 @@ v3+ for Solstice). This repository distributes a compiled build of Solstice and 
 therefore licensed under the **GNU GPL v3 or later** (see [LICENSE](LICENSE)).
 Embree (Apache 2.0), Clipper2 (BSL 1.0), Random123 (BSD-3), libyaml (MIT) and
 three.js (MIT) keep their own licenses, as do the packages bundled in
-solstice-gui (GPL v3 or later; listed in `solstice-gui-licenses.txt`,
-published with the app). The MICROSOL-R example is © CNRS 2017,
+solstice-gui (GPL v3 or later; listed in
+`THIRD_PARTY_NOTICES-solstice-gui.txt`, published with the app). The MICROSOL-R example is © CNRS 2017,
 the linear Fresnel and solar tower examples © CNRS 2018, GPL v3 or later
 (LABEX SOLSTICE tutorials).

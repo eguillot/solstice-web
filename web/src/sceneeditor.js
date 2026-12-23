@@ -39,6 +39,7 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
   let wanted = null; // the project given by the last sync
   let mounting = null;
   let given = null; // what the editor holds: { path, text, assets, sun }
+  let stale = false; // another project: even the same text is opened again
   let opening = 0; // the last setYaml: the previous ones no longer count
 
   function show(message) {
@@ -50,7 +51,7 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
   /** Give the editor what changed, and only that: its undo history survives. */
   function update() {
     const { path, text, assets, sun } = wanted;
-    if (path !== given.path || text !== given.text) {
+    if (stale || path !== given.path || text !== given.text) {
       // Until the new text is there, an edit would be one of the old text.
       opening += 1;
       const mine = opening;
@@ -65,6 +66,7 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
     // The form's direction, when it changed: one set in the editor stays.
     if (!sameSun(sun, given.sun)) gui.setSun(sun);
     given = wanted;
+    stale = false;
   }
 
   async function mountEditor() {
@@ -73,6 +75,7 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
     if (!wanted) return;
     show('');
     given = wanted;
+    stale = false;
     gui = mount(host, {
       yaml: { path: given.path, text: given.text },
       assets: given.assets,
@@ -119,6 +122,10 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
 
   return {
     sync,
+    /** Another project replaces this one: its undo history must not cross over. */
+    forget() {
+      stale = true;
+    },
     /** The project was saved: the editor's "unsaved" mark goes. */
     saved: () => gui?.markSaved(),
     /** solstice-gui's handle (tests, debugging). */
