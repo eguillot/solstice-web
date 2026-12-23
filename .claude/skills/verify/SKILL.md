@@ -22,7 +22,9 @@ The e2e test prints one `ok …` line per step: grep them to see what ran.
 
 - **Lint covers `web/` only** (root docs: see `AGENTS.md`, *Working here*).
 - **Look at images.** `SAVE_MAP_PNG=<file>` and `SAVE_READER_PNG=<file>` make
-  the e2e test write the flux map PNGs it exports; open them. For anything
+  the e2e test write the flux map PNGs it exports; open them.
+  `SAVE_SCENE_EDITOR_PNG` and `SAVE_SCENE_EDITOR_PHONE_PNG`: the scene
+  editor, on a desktop and a phone. For anything
   else, a throwaway Playwright script in `web/tests/.x.tmp.mjs` (vite
   `preview({ preview: { port: 0 } })` on the build, then `chromium.launch`)
   and a screenshot; delete the script afterwards.

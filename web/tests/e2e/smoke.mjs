@@ -432,6 +432,18 @@ try {
   await phone.tap('.layout-switch [data-focus="editor"]');
   assert.equal(await phone.locator('#editor').isVisible(), true);
   assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  // The scene editor there: its own switch goes from the 3D view to the tree.
+  await phone.tap('.layout-switch [data-focus="scene"]');
+  await phone.locator('#scene-editor canvas').waitFor();
+  await phone.locator('#scene-editor').getByRole('button', { name: 'Text', exact: true }).tap();
+  await phone.locator('#scene-editor').getByText('dni 900', { exact: false }).first().waitFor();
+  assert.ok(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'the scene editor overflows on a phone',
+  );
+  if (process.env.SAVE_SCENE_EDITOR_PHONE_PNG) {
+    await phone.screenshot({ path: process.env.SAVE_SCENE_EDITOR_PHONE_PNG });
+  }
   await phoneContext.close();
   console.log('ok phone: one area at a time, touch controls, double tap to fit, no overflow');
 
@@ -701,6 +713,128 @@ try {
   await page.click('#btn-run');
   await waitStatus(page, /Simulation done/);
   console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
+
+  // Scene editor (solstice-gui, ADR 0012): loaded when first shown, its edits
+  // in the project, the text editor and the run; in its own browser context.
+  const guiContext = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const gui = await guiContext.newPage();
+  gui.on('pageerror', (e) => errors.push(String(e)));
+  gui.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const guiChunks = [];
+  gui.on('request', (r) => /solstice-gui|Viewport|YamlEditor/.test(r.url()) && guiChunks.push(r));
+  await gui.goto(url);
+  await waitStatus(gui, /Geometry loaded|Error/);
+  await gui.fill('#realisations', '20000');
+  const absorbed = async () => {
+    await gui.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await gui.click('#btn-run');
+    await waitStatus(gui, /Simulation done|Error/);
+    return gui.evaluate(() => window.solsticeWeb.lastSimulation.results[0].global.absorbedFlux.E);
+  };
+  const sceneText = () =>
+    gui.evaluate(() => {
+      const { project } = window.solsticeWeb;
+      return new TextDecoder().decode(project.files[project.scene]);
+    });
+  const at900 = await absorbed();
+  const textBefore = await sceneText();
+  assert.equal(guiChunks.length, 0, 'the scene editor is loaded before it is shown');
+  // Top bar: whatever the width, nothing overflows nor is drawn over the next
+  // item (cores: the widest label).
+  await gui.evaluate(() => document.querySelector('#env').lastChild.replaceWith(' 128 cores'));
+  for (const width of [1400, 1280, 1181, 1180, 1115, 1024, 961, 900, 800, 601, 375]) {
+    await gui.setViewportSize({ width, height: 900 });
+    const problems = await gui.evaluate(() => {
+      const found = [];
+      if (document.documentElement.scrollWidth > innerWidth) found.push('overflow');
+      const items = [
+        ...document.querySelectorAll(
+          '.brand strong, #version, #env, .layout-switch, .unit-pick, .topbar nav',
+        ),
+      ].filter((e) => e.offsetWidth);
+      const boxes = items.map((e) => {
+        const range = document.createRange(); // the text itself, not its box
+        range.selectNodeContents(e);
+        const text = range.getBoundingClientRect();
+        const box = e.getBoundingClientRect();
+        // The version is cut by its box (ellipsis); the others are not.
+        const right = e.id === 'version' ? box.right : Math.max(box.right, text.right);
+        const { left, top, bottom } = box;
+        return { name: e.id || e.className || e.tagName, left, right, top, bottom };
+      });
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b) => {
+          const [l, r] = a.left < b.left ? [a, b] : [b, a];
+          if (l.right > r.left + 1 && a.top < b.bottom && b.top < a.bottom) {
+            found.push(`${l.name} over ${r.name}`);
+          }
+        }),
+      );
+      return found;
+    });
+    assert.deepEqual(problems, [], `top bar at ${width} px`);
+  }
+  await gui.setViewportSize({ width: 1400, height: 900 });
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  const tree = gui.locator('#scene-editor');
+  await tree.getByText('dni 900', { exact: false }).first().click();
+  await tree.locator('canvas').waitFor();
+  assert.deepEqual(await gui.evaluate(() => window.solsticeWeb.sceneEditor.gui.getSun()), {
+    azimuth: 270,
+    elevation: 55,
+  });
+  assert.equal(await gui.locator('.editor-panel').isHidden(), true);
+  assert.equal(await gui.locator('.run-panel').isHidden(), true);
+  await tree.getByLabel('dni', { exact: true }).fill('450');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  assert.equal(await sceneText(), textBefore.replace('dni: 900', 'dni: 450'));
+  if (process.env.SAVE_SCENE_EDITOR_PNG) {
+    await gui.screenshot({ path: process.env.SAVE_SCENE_EDITOR_PNG });
+  }
+  // Saved with the project: the editor's unsaved mark goes.
+  await tree.locator('.sg-toolbar__edited').waitFor({ state: 'detached' });
+  const notices = await gui.request.get(`${url}THIRD_PARTY_NOTICES-solstice-gui.txt`);
+  assert.match(await notices.text(), /react-dom/);
+  // Half the irradiance, the same random numbers: half the flux.
+  await gui.click('.layout-switch button[data-focus="both"]');
+  assert.match(
+    await gui.evaluate(() => window.solsticeWeb.editor.getText()),
+    /dni: 450 /,
+    'the edit is not in the text editor',
+  );
+  const at450 = await absorbed();
+  assert.ok(Math.abs(at450 / at900 - 0.5) < 1e-4, `${at900} W, then ${at450} W`);
+  // Back in the scene editor, its undo history is still there; saved too.
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  await tree.getByRole('button', { name: /undo/i }).click();
+  assert.equal(await sceneText(), textBefore);
+  // A text edit reaches it, and so does another project; the mode is kept.
+  await gui.click('.layout-switch button[data-focus="editor"]');
+  await gui.evaluate(() => {
+    const { view } = window.solsticeWeb.editor;
+    const at = view.state.doc.toString().indexOf('dni: 900');
+    view.dispatch({ changes: { from: at, to: at + 8, insert: 'dni: 800' } });
+  });
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  await tree.getByText('dni 800', { exact: false }).first().waitFor();
+  await gui.waitForFunction(() => !document.querySelector('#scene-editor').inert);
+  await tree.getByText('dni 800', { exact: false }).first().click();
+  await tree.getByLabel('dni', { exact: true }).fill('700');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  // Saved after the debounce (waitForFunction does not await a predicate).
+  const savedScene = () =>
+    gui.evaluate(async () => {
+      const { scene, files } = await window.solsticeWeb.store.load();
+      return new TextDecoder().decode(files[scene]);
+    });
+  for (let i = 0; i < 50 && !/dni: 700 /.test(await savedScene()); i += 1) {
+    await gui.waitForTimeout(100);
+  }
+  assert.match(await savedScene(), /dni: 700 /);
+  await gui.reload();
+  await tree.getByText('dni 700', { exact: false }).first().waitFor();
+  await guiContext.close();
+  console.log(`ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload`);
 
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest

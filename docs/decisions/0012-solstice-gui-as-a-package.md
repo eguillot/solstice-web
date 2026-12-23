@@ -45,7 +45,8 @@ build).
 - solstice-gui is a **dependency pinned to a release**: the archive's URL in
   `web/package.json`, its SHA-512 in `package-lock.json`, checked by `npm ci`.
   No npm registry, no copy in this repository. The archive needs a
-  `package.json` for that, which 0.2.0 lacks: the next release adds it.
+  `package.json` for that, which 0.2.0 lacks: the next release adds it
+  (0.3.0, the version integrated first).
 - **React is accepted inside that package only.** The code of this app stays
   plain ES modules without TypeScript (ADR 0005), and does not import React.
 - It is loaded with a dynamic `import()` when its mode is first opened.
