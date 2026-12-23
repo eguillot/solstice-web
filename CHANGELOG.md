@@ -11,7 +11,8 @@ All notable changes to this project. Format:
 - *Scene editor*, a new layout in the top bar (solstice-gui 0.3.0, ADR 0012):
   the scene file edited as a tree, forms and a 3D view, comments and
   formatting kept, saved with the project. Loaded when first opened. Pivots
-  are turned for the sun direction of the run form when it holds a single one.
+  are turned for the sun direction of the run form when it holds a single one,
+  and a direction set there goes to the form.
 - *Results* tab: the flux maps come first, before the primaries table. Each
   map has a card with a thumbnail of the plant framed on the receiver
   (a click shows it in the 3D view), the map in 2D on the 3D view's colour

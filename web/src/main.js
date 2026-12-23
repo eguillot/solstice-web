@@ -49,6 +49,7 @@ import {
   annotateLocalTimes,
   annotateSpaBlocks,
   directionArgs,
+  directionText,
   locationTimeArgs,
   parseDeltaUT1,
   parseLocalTimes,
@@ -289,6 +290,14 @@ const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
     editor.forget(path);
     fileEdited(path, text);
   },
+  // Into the form when it holds a single direction. Several, or a location
+  // and times, are not replaced: the editor's sun is then for its view only.
+  onSun(sun) {
+    if (!sun || $('sun-mode').value !== 'direction' || !formSun()) return false;
+    $('sun').value = directionText(sun);
+    saveSoon();
+    return true;
+  },
 });
 let projectShown = false; // refreshFileUi() has shown a project
 
@@ -495,7 +504,11 @@ function refreshFileUi() {
 }
 
 function fileEdited(path, text) {
-  if (!editFile(project, path, textEncoder.encode(text))) return;
+  if (editFile(project, path, textEncoder.encode(text))) saveSoon();
+}
+
+/** Save after a change that comes in a burst (typing, a slider), once it pauses. */
+function saveSoon() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
 }

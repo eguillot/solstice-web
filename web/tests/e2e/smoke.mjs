@@ -833,8 +833,31 @@ try {
   assert.match(await savedScene(), /dni: 700 /);
   await gui.reload();
   await tree.getByText('dni 700', { exact: false }).first().waitFor();
+  // The sun set there goes to the run form and to Solstice, and is saved.
+  const azimuth = tree.getByLabel('azimuth', { exact: true });
+  await azimuth.fill('200.5');
+  assert.equal(await gui.inputValue('#sun'), '200.5,55');
+  await gui.click('.layout-switch button[data-focus="both"]');
+  await gui.fill('#realisations', '20000');
+  await absorbed();
+  assert.deepEqual(
+    await gui.evaluate(() => {
+      const { azimuth, elevation } = window.solsticeWeb.lastSimulation.results[0].sun;
+      return [azimuth, elevation];
+    }),
+    [200.5, 55],
+  );
+  await gui.waitForTimeout(600); // the debounced save
+  assert.equal(await savedOption(gui, 'sun'), '200.5,55');
+  // Several directions are not replaced: the editor's sun is its own.
+  await gui.fill('#sun', '270,55;200,30');
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  assert.equal(await azimuth.inputValue(), '');
+  await azimuth.fill('10');
+  await tree.getByLabel('elevation', { exact: true }).fill('20');
+  assert.equal(await gui.inputValue('#sun'), '270,55;200,30');
   await guiContext.close();
-  console.log(`ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload`);
+  console.log(`ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload, sun`);
 
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest

@@ -53,9 +53,12 @@ tab).
 - Its **YAML** tab shows the same file as text, following the tree.
 - The scene edited is the one chosen as **Scene** in the **Editor**; the
   receivers file is edited there too.
-- Heliostats and other pivots are turned for the sun direction of the run
-  form when it holds a single one. The *Sun direction* of the scene editor
-  is for its own view: it changes neither the form nor the run.
+- Heliostats and other pivots are turned for the *Sun direction* shown over
+  the 3D view. It is that of the run form when the form holds a single one
+  under **Directions**, and changing it in either place changes the other.
+  With several directions, or **Location & time** at several times, the scene
+  editor's is for its own view only. With **Location & time** at one time
+  (`spa`), it starts from the sun of that time, and the form is not changed.
 - To run the edited scene, go to **3D & results** and **Simulate**; its 3D
   view shows the scene of the last run.
 

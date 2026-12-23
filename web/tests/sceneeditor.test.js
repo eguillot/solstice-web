@@ -5,7 +5,7 @@ import { createSceneEditor, sceneAssets } from '../src/sceneeditor.js';
 const bytes = (text) => new TextEncoder().encode(text);
 
 /** A scene editor on a fake solstice-gui, which records the calls it gets. */
-function setup({ load } = {}) {
+function setup({ load, onSun } = {}) {
   const calls = [];
   const edits = [];
   const host = { hidden: false, inert: false };
@@ -21,12 +21,16 @@ function setup({ load } = {}) {
         return new Promise((resolve) => (opened = resolve));
       },
       setAssets: (assets) => calls.push(['setAssets', Object.keys(assets)]),
-      setSun: (sun) => calls.push(['setSun', sun]),
+      setSun: (sun) => {
+        calls.push(['setSun', sun]);
+        options.onSunChange(sun); // as solstice-gui does
+      },
       markSaved: () => calls.push(['markSaved']),
     };
   };
   const scene = createSceneEditor(host, note, {
     onEdit: (path, text) => edits.push([path, text]),
+    onSun,
     load: load ?? (async () => mount),
   });
   const take = () => calls.splice(0);
@@ -37,6 +41,7 @@ function setup({ load } = {}) {
     edits,
     take,
     mount,
+    setSun: (sun) => options.onSunChange(sun),
     edit: (path, text) => options.onChange({ path, text }),
     opened: async () => {
       opened();
@@ -118,6 +123,31 @@ test('scene editor: another project with the same scene is opened again', async 
   await scene.sync(p, sun);
   take();
   await scene.sync(p, sun);
+  assert.deepEqual(take(), []);
+});
+
+test('scene editor: a sun set there goes to the form, or stays its own', async () => {
+  const suns = [];
+  let takes = true;
+  const { scene, take, setSun } = setup({ onSun: (sun) => suns.push(sun) > 0 && takes });
+  const [a, b, c] = [10, 20, 30].map((azimuth) => ({ azimuth, elevation: 45 }));
+  const p = project();
+  await scene.sync(p, a);
+  take();
+  setSun(b);
+  assert.deepEqual(suns, [b]);
+  // The form holds it now: nothing to give back; then the form changes.
+  await scene.sync(p, b);
+  assert.deepEqual(take(), []);
+  await scene.sync(p, c);
+  assert.deepEqual(take(), [['setSun', c]]);
+  assert.deepEqual(suns, [b], 'the direction we give is not reported');
+  // Not taken (several directions in the form): kept in the editor.
+  await scene.sync(p, null);
+  take();
+  takes = false;
+  setSun(a);
+  await scene.sync(p, null);
   assert.deepEqual(take(), []);
 });
 

@@ -32,13 +32,21 @@ const sameSun = (a, b) => a?.azimuth === b?.azimuth && a?.elevation === b?.eleva
 /**
  * The scene editor in `host`; `note` is shown instead of it when there is
  * nothing to edit. `onEdit(path, text)` is called after every edit, undo or
- * redo. `load` returns solstice-gui's `mount` (replaced in tests).
+ * redo; `onSun(sun)` when the user sets the sun direction in the editor (null:
+ * unset), returning whether the run form took it. `load` returns
+ * solstice-gui's `mount` (replaced in tests).
  */
-export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }) {
+export function createSceneEditor(
+  host,
+  note,
+  { onEdit, onSun = () => false, load = loadSolsticeGui },
+) {
   let gui = null; // solstice-gui's handle, once mounted
   let wanted = null; // the project given by the last sync
   let mounting = null;
-  let given = null; // what the editor holds: { path, text, assets, sun }
+  // What the editor was given: { path, text, assets, sun }, its edits included.
+  let given = null;
+  let giving = false; // our own setSun, which solstice-gui reports too
   let stale = false; // another project: even the same text is opened again
   let opening = 0; // the last setYaml: the previous ones no longer count
 
@@ -63,9 +71,16 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
     } else if (!sameAssets(assets, given.assets)) {
       gui.setAssets(assets);
     }
-    // The form's direction, when it changed: one set in the editor stays,
-    // but not for another project.
-    if (stale || !sameSun(sun, given.sun)) gui.setSun(sun);
+    // The form's direction, when it changed: one set in the editor that the
+    // form did not take stays, but not for another project.
+    if (stale || !sameSun(sun, given.sun)) {
+      giving = true;
+      try {
+        gui.setSun(sun);
+      } finally {
+        giving = false;
+      }
+    }
     given = wanted;
     stale = false;
   }
@@ -86,6 +101,9 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
       onChange({ path, text }) {
         given = { ...given, text };
         onEdit(path, text);
+      },
+      onSunChange(sun) {
+        if (!giving && onSun(sun)) given = { ...given, sun };
       },
     });
   }

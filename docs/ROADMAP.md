@@ -131,8 +131,7 @@ its source PR and the file. Remove an entry when it lands (skill
         its built-in examples (0.3.0)
   - [x] A mode of the layout switch that edits the scene file with it, loaded
         on demand and saved with the project
-  - [ ] The sun direction shared with the run form when it holds a single one
-        (done from the form to the editor; the other way remains)
+  - [x] The sun direction shared with the run form when it holds a single one
   - [ ] An error of a run on the scene file shown on its node
 - [ ] Packaged as an npm module (`createSolstice` + parsers) for other apps
 - [ ] Offline support (service worker cache, installable PWA)
