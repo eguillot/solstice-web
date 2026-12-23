@@ -864,6 +864,8 @@ async function solstice(label, args, outputs) {
   actionCommands.push([...args]);
   status(`${label}…`);
   const stderr = [];
+  const { scene } = project;
+  const sceneBytes = project.files[scene]; // an edit during the run replaces them
   current = runSolstice({
     files: project.files,
     args,
@@ -891,6 +893,9 @@ async function solstice(label, args, outputs) {
   );
   actionErrors.push(...errors);
   editor.showErrors(actionErrors);
+  // On their nodes too; if the scene editor is on screen, its selection stays.
+  const select = document.querySelector('.layout').dataset.focus !== 'scene';
+  sceneEditor.showErrors(scene, sceneBytes, actionErrors, { select });
   if (result.code !== 0) {
     const [first] = errors;
     if (first) {

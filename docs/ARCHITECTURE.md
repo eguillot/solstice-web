@@ -304,11 +304,14 @@ changed: the text (`setYaml`, which drops its undo history), the other files
 `-D` direction (`setSun`). A sun set in the editor goes to the form the same
 way (`onSun`), only over a single direction typed under *Directions*. While
 a new text opens, the editor is inert, so that an edit of the old text
-cannot reach the project. A replaced project is always opened again
-(`forget()`): its undo history must not cross over. Leaving the mode
-refreshes the text editor. The build publishes the licences of the packages
-solstice-gui bundles as `THIRD_PARTY_NOTICES-solstice-gui.txt`
-(`vite.config.js`).
+cannot reach the project. Solstice's errors in the scene file
+(`showErrors()`) are given once the editor holds its text, and only if it is
+the text Solstice ran on (`setDiagnostics`); the node of the first one is
+selected when the mode is next shown (`selectAt`). A replaced project is
+always opened again (`forget()`): its undo history must not cross over.
+Leaving the mode refreshes the text editor. The build publishes the licences
+of the packages solstice-gui bundles as
+`THIRD_PARTY_NOTICES-solstice-gui.txt` (`vite.config.js`).
 
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active

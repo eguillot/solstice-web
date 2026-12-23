@@ -123,7 +123,7 @@ its source PR and the file. Remove an entry when it lands (skill
 
 ## M3 — Integration
 
-- [ ] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its
+- [x] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its
       scene editor as a pinned package (ADR 0012), the YAML scene file as the
       only scene format (ADR 0005 amendment)
   - [x] solstice-gui release that installs as a package, without what this app
@@ -132,7 +132,7 @@ its source PR and the file. Remove an entry when it lands (skill
   - [x] A mode of the layout switch that edits the scene file with it, loaded
         on demand and saved with the project
   - [x] The sun direction shared with the run form when it holds a single one
-  - [ ] An error of a run on the scene file shown on its node
+  - [x] An error of a run on the scene file shown on its node
 - [ ] Packaged as an npm module (`createSolstice` + parsers) for other apps
 - [ ] Offline support (service worker cache, installable PWA)
 

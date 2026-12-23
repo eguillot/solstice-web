@@ -49,6 +49,10 @@ export function createSceneEditor(
   let giving = false; // our own setSun, which solstice-gui reports too
   let stale = false; // another project: even the same text is opened again
   let opening = 0; // the last setYaml: the previous ones no longer count
+  let opened = null; // settles when the editor holds the last text given
+  // Solstice's errors in the scene file: { path, text, list, select }, for the
+  // text it ran on; select: the first one's node, when the mode is next shown.
+  let run = null;
 
   function show(message) {
     note.textContent = message;
@@ -67,13 +71,14 @@ export function createSceneEditor(
       const done = () => {
         if (mine === opening) host.inert = false;
       };
-      gui.setYaml({ path, text }, assets).then(done, done);
+      opened = gui.setYaml({ path, text }, assets).then(done, done);
     } else if (!sameAssets(assets, given.assets)) {
       gui.setAssets(assets);
     }
     // The form's direction, when it changed: one set in the editor that the
-    // form did not take stays, but not for another project.
-    if (stale || !sameSun(sun, given.sun)) {
+    // form did not take stays, but not for another project; one unset there
+    // comes back.
+    if (stale || !sameSun(sun, given.sun) || (sun && !gui.getSun())) {
       giving = true;
       try {
         gui.setSun(sun);
@@ -83,6 +88,23 @@ export function createSceneEditor(
     }
     given = wanted;
     stale = false;
+  }
+
+  /**
+   * List the errors of the run in the editor, once it holds its text; none if
+   * it is not the text Solstice ran on, whose lines they give.
+   */
+  async function listErrors({ reveal = false } = {}) {
+    const mine = opening;
+    await opened;
+    if (mine !== opening) return; // another text since, with its own call
+    const current = run && run.path === given.path && run.text === given.text;
+    gui.setDiagnostics(current ? run.list : []);
+    if (!current || !reveal || !run.select) return;
+    run.select = false;
+    const [first] = run.list;
+    // The place itself, else the YAML nodes around it, innermost first.
+    if (first) [first, ...first.by].some((e) => gui.selectAt(e.line, e.column) !== null);
   }
 
   async function mountEditor() {
@@ -106,6 +128,7 @@ export function createSceneEditor(
         if (!giving && onSun(sun)) given = { ...given, sun };
       },
     });
+    opened = gui.ready;
   }
 
   /**
@@ -135,6 +158,7 @@ export function createSceneEditor(
     if (!gui || !wanted) return;
     show('');
     update();
+    await listErrors({ reveal: true });
   }
 
   return {
@@ -142,6 +166,17 @@ export function createSceneEditor(
     /** Another project replaces this one: its undo history must not cross over. */
     forget() {
       stale = true;
+      run = null;
+    },
+    /**
+     * The errors of a Solstice run (parseSolsticeErrors) in its scene file, of
+     * content `bytes`: they replace those of the previous run. With `select`,
+     * the node of the first one is selected when the mode is next shown.
+     */
+    showErrors(path, bytes, errors, { select = false } = {}) {
+      const list = errors.filter((e) => e.file === path);
+      run = { path, text: decoder.decode(bytes), list, select };
+      if (gui) listErrors();
     },
     /** The project was saved: the editor's "unsaved" mark goes. */
     saved: () => gui?.markSaved(),

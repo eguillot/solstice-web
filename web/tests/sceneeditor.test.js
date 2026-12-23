@@ -11,18 +11,32 @@ function setup({ load, onSun } = {}) {
   const host = { hidden: false, inert: false };
   const note = { hidden: true, textContent: '' };
   let options;
+  let sunShown;
+  let listed = false; // clearing an empty list is not recorded
   let opened; // settles the last setYaml
   const mount = (element, given) => {
     options = given;
+    sunShown = given.sun;
     calls.push(['mount', given.yaml, Object.keys(given.assets), given.sun]);
     return {
       setYaml: (yaml, assets) => {
         calls.push(['setYaml', yaml, Object.keys(assets)]);
         return new Promise((resolve) => (opened = resolve));
       },
+      ready: Promise.resolve(),
+      getSun: () => sunShown,
+      setDiagnostics: (list) => {
+        if (list.length || listed) calls.push(['setDiagnostics', list.map((e) => e.message)]);
+        listed = list.length > 0;
+      },
+      selectAt: (line, column) => {
+        calls.push(['selectAt', line, column]);
+        return line === 1 ? '0/sun' : null;
+      },
       setAssets: (assets) => calls.push(['setAssets', Object.keys(assets)]),
       setSun: (sun) => {
         calls.push(['setSun', sun]);
+        sunShown = sun;
         options.onSunChange(sun); // as solstice-gui does
       },
       markSaved: () => calls.push(['markSaved']),
@@ -41,7 +55,10 @@ function setup({ load, onSun } = {}) {
     edits,
     take,
     mount,
-    setSun: (sun) => options.onSunChange(sun),
+    setSun: (sun) => {
+      sunShown = sun;
+      options.onSunChange(sun);
+    },
     edit: (path, text) => options.onChange({ path, text }),
     opened: async () => {
       opened();
@@ -87,7 +104,7 @@ test('scene editor: only what changed elsewhere is given', async () => {
   take();
   // The text: no edit until the new one is there, whatever opens last.
   p.files['scene.yaml'] = bytes('- sun: {dni: 1}\n');
-  await scene.sync(p);
+  scene.sync(p); // settles with the text
   assert.deepEqual(take(), [
     ['setYaml', { path: 'scene.yaml', text: '- sun: {dni: 1}\n' }, ['mesh.stl']],
   ]);
@@ -108,16 +125,17 @@ test('scene editor: only what changed elsewhere is given', async () => {
 });
 
 test('scene editor: another project with the same scene is opened again', async () => {
-  const { scene, take } = setup();
+  const { scene, take, opened } = setup();
   const sun = { azimuth: 270, elevation: 55 };
   await scene.sync(project(), sun);
   take();
   scene.forget();
-  await scene.sync(project(), sun);
+  scene.sync(project(), sun);
   // The sun too: one set in the editor was for the project before.
   const calls = take();
   assert.equal(calls[0][0], 'setYaml');
   assert.deepEqual(calls[1], ['setSun', sun]);
+  await opened();
   // Once only.
   const p = project();
   await scene.sync(p, sun);
@@ -149,6 +167,88 @@ test('scene editor: a sun set there goes to the form, or stays its own', async (
   setSun(a);
   await scene.sync(p, null);
   assert.deepEqual(take(), []);
+});
+
+test("scene editor: the form's sun is back when shown again without one", async () => {
+  const { scene, take, setSun } = setup();
+  const p = project();
+  const sun = { azimuth: 270, elevation: 55 };
+  await scene.sync(p, sun);
+  take();
+  setSun(null);
+  await scene.sync(p, sun);
+  assert.deepEqual(take(), [['setSun', sun]]);
+});
+
+const error = (line, message, by = [], file = 'scene.yaml') => ({
+  file,
+  line,
+  column: 2,
+  message,
+  by: by.map((l) => ({ file, line: l, column: 3 })),
+});
+
+test('scene editor: the errors of a run, on their node', async () => {
+  const { scene, take, edit } = setup();
+  const p = project();
+  const ran = p.files['scene.yaml'];
+  // Before the editor is loaded; the errors of the receivers file are not its.
+  const errors = [error(9, 'bad', [8, 1, 1]), error(1, 'r', [], 'receivers.yml')];
+  scene.showErrors('scene.yaml', ran, errors, { select: true });
+  await scene.sync(p);
+  assert.deepEqual(take().slice(1), [
+    ['setDiagnostics', ['bad']],
+    ['selectAt', 9, 2],
+    ['selectAt', 8, 3],
+    ['selectAt', 1, 3], // found: no further
+  ]);
+  // Shown again: still listed, the selection left alone.
+  await scene.sync(p);
+  assert.deepEqual(take(), [['setDiagnostics', ['bad']]]);
+  // A run that ends while the editor is shown: at once, nothing selected.
+  scene.showErrors('scene.yaml', ran, [error(1, 'other')]);
+  await new Promise(setImmediate);
+  assert.deepEqual(take(), [['setDiagnostics', ['other']]]);
+  // Edited: their lines no longer hold.
+  edit('scene.yaml', '- sun: {dni: 900}\n');
+  p.files['scene.yaml'] = bytes('- sun: {dni: 900}\n');
+  await scene.sync(p);
+  assert.deepEqual(take(), [['setDiagnostics', []]]);
+  // Errors of a text edited during the run.
+  scene.showErrors('scene.yaml', ran, [error(1, 'late')], { select: true });
+  await scene.sync(p);
+  assert.deepEqual(take(), []);
+});
+
+test('scene editor: errors wait for the text, and go with the project', async () => {
+  const { scene, take, opened } = setup();
+  const p = project();
+  await scene.sync(p);
+  take();
+  p.files['scene.yaml'] = bytes('- sun: {dni: x}\n');
+  scene.showErrors('scene.yaml', p.files['scene.yaml'], [error(1, 'bad')], { select: true });
+  scene.sync(p);
+  await new Promise(setImmediate);
+  assert.deepEqual(
+    take().map(([call]) => call),
+    ['setYaml'],
+  );
+  await opened();
+  assert.deepEqual(take(), [
+    ['setDiagnostics', ['bad']],
+    ['selectAt', 1, 2],
+  ]);
+  scene.forget();
+  scene.sync(p);
+  await opened();
+  assert.deepEqual(
+    take().map(([call, list]) => [call, call === 'setDiagnostics' && list]),
+    [
+      ['setYaml', false],
+      ['setSun', false],
+      ['setDiagnostics', []],
+    ],
+  );
 });
 
 test('scene editor: without a scene, a note instead', async () => {

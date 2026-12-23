@@ -61,6 +61,10 @@ tab).
   (`spa`), it starts from the sun of that time, and the form is not changed.
 - To run the edited scene, go to **3D & results** and **Simulate**; its 3D
   view shows the scene of the last run.
+- When a run fails on the scene file, open the **Scene editor**: Solstice's
+  errors are listed at the bottom, marked *Solstice*, and the node of the
+  first one is selected. A click on an error selects its node. They go when
+  the scene is edited; the next run checks it again.
 
 ## Run a simulation
 
