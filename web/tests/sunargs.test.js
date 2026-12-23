@@ -8,6 +8,7 @@ import {
   parseLocation,
   parseUtcTimes,
   sunOptionsIn,
+  directionText,
   singleDirection,
 } from '../src/sunargs.js';
 
@@ -194,5 +195,16 @@ test('sunargs: the single direction of -D arguments', () => {
   // Out of the bounds of -D.
   for (const d of ['360,10', '-1,10', '10,-1', '10,91']) {
     assert.equal(singleDirection(directionArgs(d)), null, d);
+  }
+});
+
+test('sunargs: a direction written as the Directions field reads it', () => {
+  assert.equal(directionText({ azimuth: 270, elevation: 55.5 }), '270,55.5');
+  for (const sun of [
+    { azimuth: 0, elevation: 90 },
+    { azimuth: 1e-7, elevation: 1.5e-9 },
+    { azimuth: 359.99999999, elevation: 0.1 },
+  ]) {
+    assert.deepEqual(singleDirection(directionArgs(directionText(sun))), sun);
   }
 });

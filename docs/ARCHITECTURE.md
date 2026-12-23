@@ -293,19 +293,22 @@ IndexedDB (`storage.js`, ADR 0011): one record with the files as bytes, saves
 queued and coalesced, a status warning and a *Not saved* mark while saving
 fails; the `localStorage` entry of versions up to 0.2.0 is migrated.
 
-**Scene editor** (`sceneeditor.js`, ADR 0012): solstice-gui, a package pinned
-to a release, in its own layout mode, imported when the mode is first shown.
-`project.files` stays the only state. Every edit writes the scene file there
-(`editFile`, then the debounced save, as for the text editor). When the mode
-is shown, or the project replaced while it is, `sync()` compares the project
-with what the editor holds and gives it only what changed: the text
-(`setYaml`, which drops its undo history), the other files (`setAssets`,
-without the YAML ones), the run form's sun when it is a single `-D`
-direction (`setSun`). While a new text opens, the editor is inert, so that an
-edit of the old text cannot reach the project. A replaced project is always
-opened again (`forget()`): its undo history must not cross over. Leaving the mode refreshes the
-text editor. The build publishes the licences of the packages solstice-gui
-bundles as `THIRD_PARTY_NOTICES-solstice-gui.txt` (`vite.config.js`).
+**Scene editor** (`sceneeditor.js`, ADR 0012): solstice-gui, a package
+pinned to a release, in its own layout mode, imported when the mode is first
+shown. `project.files` stays the only state. Every edit writes the scene
+file there (`editFile`, then the debounced save, as for the text editor).
+When the mode is shown, or the project replaced while it is, `sync()`
+compares the project with what the editor holds and gives it only what
+changed: the text (`setYaml`, which drops its undo history), the other files
+(`setAssets`, without the YAML ones), the run form's sun when it is a single
+`-D` direction (`setSun`). A sun set in the editor goes to the form the same
+way (`onSun`), only over a single direction typed under *Directions*. While
+a new text opens, the editor is inert, so that an edit of the old text
+cannot reach the project. A replaced project is always opened again
+(`forget()`): its undo history must not cross over. Leaving the mode
+refreshes the text editor. The build publishes the licences of the packages
+solstice-gui bundles as `THIRD_PARTY_NOTICES-solstice-gui.txt`
+(`vite.config.js`).
 
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active
