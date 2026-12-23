@@ -739,6 +739,42 @@ try {
   const at900 = await absorbed();
   const textBefore = await sceneText();
   assert.equal(guiChunks.length, 0, 'the scene editor is loaded before it is shown');
+  // Top bar: whatever the width, nothing overflows nor is drawn over the next
+  // item (cores: the widest label).
+  await gui.evaluate(() => document.querySelector('#env').lastChild.replaceWith(' 128 cores'));
+  for (const width of [1400, 1280, 1181, 1180, 1115, 1024, 961, 900, 800, 601, 375]) {
+    await gui.setViewportSize({ width, height: 900 });
+    const problems = await gui.evaluate(() => {
+      const found = [];
+      if (document.documentElement.scrollWidth > innerWidth) found.push('overflow');
+      const items = [
+        ...document.querySelectorAll(
+          '.brand strong, #version, #env, .layout-switch, .unit-pick, .topbar nav',
+        ),
+      ].filter((e) => e.offsetWidth);
+      const boxes = items.map((e) => {
+        const range = document.createRange(); // the text itself, not its box
+        range.selectNodeContents(e);
+        const text = range.getBoundingClientRect();
+        const box = e.getBoundingClientRect();
+        // The version is cut by its box (ellipsis); the others are not.
+        const right = e.id === 'version' ? box.right : Math.max(box.right, text.right);
+        const { left, top, bottom } = box;
+        return { name: e.id || e.className || e.tagName, left, right, top, bottom };
+      });
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b) => {
+          const [l, r] = a.left < b.left ? [a, b] : [b, a];
+          if (l.right > r.left + 1 && a.top < b.bottom && b.top < a.bottom) {
+            found.push(`${l.name} over ${r.name}`);
+          }
+        }),
+      );
+      return found;
+    });
+    assert.deepEqual(problems, [], `top bar at ${width} px`);
+  }
+  await gui.setViewportSize({ width: 1400, height: 900 });
   await gui.click('.layout-switch button[data-focus="scene"]');
   const tree = gui.locator('#scene-editor');
   await tree.getByText('dni 900', { exact: false }).first().click();

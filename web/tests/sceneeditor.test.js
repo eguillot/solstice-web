@@ -104,16 +104,20 @@ test('scene editor: only what changed elsewhere is given', async () => {
 
 test('scene editor: another project with the same scene is opened again', async () => {
   const { scene, take } = setup();
-  await scene.sync(project());
+  const sun = { azimuth: 270, elevation: 55 };
+  await scene.sync(project(), sun);
   take();
   scene.forget();
-  await scene.sync(project());
-  assert.equal(take()[0][0], 'setYaml');
+  await scene.sync(project(), sun);
+  // The sun too: one set in the editor was for the project before.
+  const calls = take();
+  assert.equal(calls[0][0], 'setYaml');
+  assert.deepEqual(calls[1], ['setSun', sun]);
   // Once only.
   const p = project();
-  await scene.sync(p);
+  await scene.sync(p, sun);
   take();
-  await scene.sync(p);
+  await scene.sync(p, sun);
   assert.deepEqual(take(), []);
 });
 

@@ -839,8 +839,8 @@ table.data tr:hover td {
   }
 }
 
-/* The top bar no longer fits on one line. */
-@media (max-width: 960px) {
+/* The top bar no longer fits on one line, its title and buttons whole. */
+@media (max-width: 1180px) {
   .topbar {
     flex-wrap: wrap;
     row-gap: 6px;

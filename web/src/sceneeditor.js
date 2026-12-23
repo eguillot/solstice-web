@@ -63,8 +63,9 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
     } else if (!sameAssets(assets, given.assets)) {
       gui.setAssets(assets);
     }
-    // The form's direction, when it changed: one set in the editor stays.
-    if (!sameSun(sun, given.sun)) gui.setSun(sun);
+    // The form's direction, when it changed: one set in the editor stays,
+    // but not for another project.
+    if (stale || !sameSun(sun, given.sun)) gui.setSun(sun);
     given = wanted;
     stale = false;
   }
@@ -107,9 +108,7 @@ export function createSceneEditor(host, note, { onEdit, load = loadSolsticeGui }
         mounting ??= mountEditor();
         await mounting;
       } catch (error) {
-        show(
-          `The scene editor could not be loaded (${error.message}). Reload the page to try again.`,
-        );
+        show(`The scene editor could not be loaded (${error.message}). Show it again to retry.`);
         return;
       } finally {
         mounting = null;
