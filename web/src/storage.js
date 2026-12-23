@@ -86,6 +86,10 @@ function validRecord(record) {
  * may still be restoring it). onSaved(error) runs after each write: error is
  * null on success.
  *
+ * saveNow(record) is for a page being left: written at once, without waiting
+ * for the save in progress (the backend keeps the order of its writes).
+ * Without a record, the one waiting, if any.
+ *
  * load() and has() reject when the backend cannot be read, as opposed to
  * holding no project: the caller must not then save over the record.
  */
@@ -143,6 +147,16 @@ export function createProjectStore({ backend, legacy = null, onSaved = () => {} 
       if (!writing) writing = drain();
       return writing;
     },
+    saveNow(record = pending) {
+      pending = null;
+      if (!hasFiles(record)) return writing ?? Promise.resolve();
+      const both = Promise.all([writing, write(record)]).then(() => {
+        if (writing === both) writing = null;
+        if (pending && !writing) writing = drain();
+      });
+      writing = both;
+      return both;
+    },
     /** Resolves once every save requested so far is written (or failed). */
     flush() {
       return writing ?? Promise.resolve();
@@ -199,6 +213,9 @@ export function indexedDbBackend(idb = globalThis.indexedDB) {
       transaction('readwrite', (store) => {
         const tx = store.transaction;
         store.put(record, RECORD_KEY);
+        // Now, not once the page has seen the request succeed: a page being
+        // left never does, and its last save would be aborted.
+        tx.commit?.();
         // Resolved when committed: a quota error surfaces on the transaction.
         return new Promise((resolve, reject) => {
           tx.oncomplete = () => resolve();

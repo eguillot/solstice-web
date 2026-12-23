@@ -60,10 +60,10 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       (0.007°); `meeus` sidereal time bug found (Q8, to report upstream)
 - [x] Local times: time zone offset (or IANA zone) next to UTC, and a solar
       noon helper, for the *Location & time* sun mode
-- [ ] Warn when a text file that is not UTF-8 is opened: its other characters
+- [x] Warn when a text file that is not UTF-8 is opened: its other characters
       are replaced by `�` at the first edit, in both editors, and a BOM is
       dropped (review of #64 and #65)
-- [ ] Keep an edit made just before a reload (under 0.5 s): the save on
+- [x] Keep an edit made just before a reload (under 0.5 s): the save on
       leaving does not finish in time, in both editors
 - [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
       faster over long time series

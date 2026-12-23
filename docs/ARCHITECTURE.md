@@ -285,13 +285,18 @@ modified }` (`modified`: import dates). `project.js` (pure, unit tested,
 AUD-04) holds every change to it: replacing it (example, share link, zip,
 saved project), importing files, creating, editing and removing one, with
 the roles, the open file and the dates kept consistent; `main.js` shows it
-and saves it. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
-YAML highlighting, line numbers, search, warnings for YAML syntax while
-typing, and the errors of the last Solstice run on their lines
-(`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to
-IndexedDB (`storage.js`, ADR 0011): one record with the files as bytes, saves
-queued and coalesced, a status warning and a *Not saved* mark while saving
-fails; the `localStorage` entry of versions up to 0.2.0 is migrated.
+and saves it. Text files are edited with CodeMirror 6 (`editor.js`, ADR
+0009): YAML highlighting, line numbers, search, warnings for YAML syntax
+while typing, and the errors of the last Solstice run on their lines
+(`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes.
+Text is read as UTF-8: a file in another encoding is said above both editors
+(`encodingWarning`), and an edit keeps a byte order mark (`textBytes`). The
+project and run options are persisted to IndexedDB (`storage.js`, ADR 0011):
+one record with the files as bytes, saves queued and coalesced, a status
+warning and a *Not saved* mark while saving fails; a page being left writes
+at once (`saveNow`) and commits its transaction without waiting for the
+request, or the browser would abort it; the `localStorage` entry of versions
+up to 0.2.0 is migrated.
 
 **Scene editor** (`sceneeditor.js`, ADR 0012): solstice-gui, a package
 pinned to a release, in its own layout mode, imported when the mode is first
