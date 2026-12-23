@@ -40,7 +40,8 @@ the other way round.
 - Plain ES modules remain the default. Bringing React, or any other UI
   framework, in with solstice-gui's code is a new runtime dependency: it
   needs its own ADR (rule 6), weighed against porting its components to
-  plain modules. That choice is made when the integration starts.
+  plain modules. That choice is made when the integration starts (made in
+  ADR 0012: its library build as a package, React inside it only).
 - The edited scene is the YAML file Solstice reads: no second scene format
   next to it.
 
