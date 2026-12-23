@@ -856,8 +856,34 @@ try {
   await azimuth.fill('10');
   await tree.getByLabel('elevation', { exact: true }).fill('20');
   assert.equal(await gui.inputValue('#sun'), '270,55;200,30');
+  // An error of a run on its node: listed, selected, gone with the edit.
+  await gui.click('.layout-switch button[data-focus="both"]');
+  await gui.evaluate((sel) => {
+    const { view } = window.solsticeWeb.editor;
+    const at = view.state.doc.toString().indexOf('dni: 700');
+    view.dispatch({ changes: { from: at, to: at + 8, insert: 'dni: -1' } });
+    document.querySelector(sel).textContent = '';
+  }, STATUS);
+  await gui.click('#btn-run');
+  await gui.waitForFunction(
+    (sel) => /Error: tower-plant\.yaml:\d+:\d+: /.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  const failed = tree.locator('.sg-diag', { hasText: 'Solstice' });
+  await failed.waitFor();
+  assert.match(await failed.textContent(), /line \d+:\d+/);
+  if (process.env.SAVE_SCENE_ERROR_PNG) {
+    await gui.screenshot({ path: process.env.SAVE_SCENE_ERROR_PNG });
+  }
+  assert.equal(await tree.getByLabel('dni', { exact: true }).inputValue(), '-1');
+  await tree.getByLabel('dni', { exact: true }).fill('700');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  await failed.waitFor({ state: 'detached' });
   await guiContext.close();
-  console.log(`ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload, sun`);
+  console.log(
+    `ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload, sun, error`,
+  );
 
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest
