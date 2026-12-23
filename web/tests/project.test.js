@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createFile,
-  editActiveFile,
+  editFile,
   emptyProject,
   importFiles,
   isText,
@@ -114,14 +114,15 @@ test('project: a removed file loses its roles; the scene opens instead', () => {
   assert.deepEqual(Object.keys(project.files), []);
 });
 
-test('project: an edit replaces the active file and forgets its date', () => {
+test('project: an edit replaces the file and forgets its date', () => {
   const project = sample();
-  project.active = 'assets/m.stl';
-  assert.equal(editActiveFile(project, bytes('z')), true);
+  assert.equal(editFile(project, 'assets/m.stl', bytes('z')), true);
   assert.deepEqual([...project.files['assets/m.stl']], [...bytes('z')]);
   assert.equal(Object.hasOwn(project.modified, 'assets/m.stl'), false);
-  project.active = '';
-  assert.equal(editActiveFile(project, bytes('lost')), false);
+  // No file open, or a file removed meanwhile: nothing is created.
+  assert.equal(editFile(project, '', bytes('lost')), false);
+  assert.equal(editFile(project, 'gone.yaml', bytes('lost')), false);
+  assert.equal(Object.hasOwn(project.files, 'gone.yaml'), false);
 });
 
 test('project: text detection', () => {

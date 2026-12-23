@@ -96,11 +96,11 @@ export function removeFile(project, name) {
   if (project.receivers === name) project.receivers = '';
 }
 
-/** New content of the active file, edited in the app: its date is no longer known. */
-export function editActiveFile(project, bytes) {
-  if (!project.active) return false;
-  project.files[project.active] = bytes;
-  delete project.modified[project.active];
+/** New content of a file, edited in the app: its date is no longer known. */
+export function editFile(project, name, bytes) {
+  if (!Object.hasOwn(project.files, name)) return false;
+  project.files[name] = bytes;
+  delete project.modified[name];
   return true;
 }
 

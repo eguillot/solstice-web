@@ -8,6 +8,10 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Scene* in the top bar: the scene file edited with its tree, forms and a 3D
+  view, by solstice-gui 0.3.0 (ADR 0012). It is downloaded (about 430 kB) only
+  when first opened; its edits change only the lines concerned and are saved
+  with the project.
 - *Results* tab: the flux maps come first, before the primaries table. Each
   map has a card with a thumbnail of the plant framed on the receiver
   (a click shows it in the 3D view), the map in 2D on the 3D view's colour

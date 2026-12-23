@@ -1,9 +1,9 @@
 // End-to-end smoke test: serve the production build with `vite preview`,
 // open it in headless Chromium and run every example (geometry, Monte Carlo
 // simulation, radiative paths, flux map), the flux map CSV and PNG export,
-// the no-map hint, a share link opened in a fresh context and on a static
-// host (service worker reload), one image rendering, and sun positions from a
-// location and times.
+// the no-map hint, the scene editor (an edit in a form, then its run), a share
+// link opened in a fresh context and on a static host (service worker reload),
+// one image rendering, and sun positions from a location and times.
 //
 //   npm run build && npm run test:e2e
 //
@@ -432,6 +432,16 @@ try {
   await phone.tap('.layout-switch [data-focus="editor"]');
   assert.equal(await phone.locator('#editor').isVisible(), true);
   assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  // The scene editor: 3D view or tree, its own switch being the only way there.
+  await phone.tap('.layout-switch [data-focus="scene"]');
+  await phone.locator('#scene-editor canvas').waitFor();
+  assert.equal(await phone.locator('.sg-panel--left').isVisible(), false);
+  await phone.locator('#scene-editor').getByRole('button', { name: 'Text' }).tap();
+  await phone.locator('.sg-panel--left').waitFor();
+  assert.ok(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'the scene editor overflows sideways',
+  );
   await phoneContext.close();
   console.log('ok phone: one area at a time, touch controls, double tap to fit, no overflow');
 
@@ -701,6 +711,76 @@ try {
   await page.click('#btn-run');
   await waitStatus(page, /Simulation done/);
   console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
+
+  // Scene layout (solstice-gui, ADR 0012): loaded when first opened; an edit
+  // in a form reaches the project and Solstice; its undo history survives a
+  // look at the results; a text edited in the Editor is followed.
+  const sceneText = () =>
+    page.evaluate(() =>
+      new TextDecoder().decode(window.solsticeWeb.project.files['tower-plant.yaml']),
+    );
+  const potential = () =>
+    page.evaluate(() => window.solsticeWeb.lastSimulation.results[0].global.potentialFlux.E);
+  const layoutButton = (name) => page.locator(`.layout-switch button[data-focus="${name}"]`);
+  const gui = page.locator('#scene-editor');
+  assert.equal(await gui.locator('*').count(), 0, 'not loaded before it is shown');
+  const original = await sceneText();
+  const dni = Number(original.match(/^\s+dni:\s*([\d.]+)/m)[1]);
+  const full = await potential();
+  await layoutButton('scene').click();
+  await gui.locator('canvas').waitFor();
+  assert.equal(await page.locator('#editor').isVisible(), false);
+  assert.equal(await page.locator('#viewer').isVisible(), false);
+  // What this app decides is not offered twice.
+  assert.equal(await gui.getByRole('group', { name: 'Panes' }).count(), 0);
+  assert.equal(await gui.getByRole('combobox', { name: 'Scene' }).count(), 0);
+  assert.equal(await gui.getByRole('combobox', { name: 'Run folder' }).count(), 0);
+  await gui.locator('.sg-tree__label', { hasText: /^\W*sun/ }).click();
+  await gui
+    .getByLabel(/^dni/)
+    .first()
+    .fill(String(dni / 2));
+  const edited = await sceneText();
+  assert.equal(edited, original.replace(/(^\s+dni:\s*)[\d.]+/m, `$1${dni / 2}`));
+  // Saved with the project: the editor's unsaved mark goes.
+  await gui.locator('.sg-toolbar__edited').waitFor({ state: 'detached' });
+  await layoutButton('run').click();
+  await page.click('#btn-run');
+  await waitStatus(page, /Simulation done|Error/);
+  const ratio = (await potential()) / full;
+  assert.ok(Math.abs(ratio - 0.5) < 1e-6, `potential flux × ${ratio}`);
+  await layoutButton('scene').click();
+  await gui.getByRole('button', { name: 'Undo' }).click();
+  assert.equal(await sceneText(), original);
+  await layoutButton('editor').click();
+  assert.equal(await page.evaluate(() => window.solsticeWeb.editor.getText()), original);
+  await page.evaluate(() =>
+    window.solsticeWeb.editor.view.dispatch({ changes: { from: 0, insert: '# From the text\n' } }),
+  );
+  await layoutButton('scene').click();
+  await page.waitForFunction(() =>
+    window.solsticeWeb.sceneEditor.handle.getText().startsWith('# From the text\n'),
+  );
+  // Remembered: after a reload, the saved project opens in it.
+  // (Typing is saved after a pause: wait for it. waitForFunction would take
+  // the promise itself as true.)
+  const savedText = () =>
+    page.evaluate(async () => {
+      const { files } = await window.solsticeWeb.store.load();
+      return new TextDecoder().decode(files['tower-plant.yaml']);
+    });
+  for (let i = 0; i < 50 && !(await savedText()).startsWith('# From the text\n'); i += 1) {
+    await page.waitForTimeout(100);
+  }
+  await page.reload();
+  await gui.locator('.sg-tree__label', { hasText: /^\W*sun/ }).waitFor();
+  assert.ok((await sceneText()).startsWith('# From the text\n'));
+  assert.equal(await page.locator('.layout').getAttribute('data-focus'), 'scene');
+  const notices = await page.request.get(`${url}THIRD_PARTY_NOTICES-solstice-gui.txt`);
+  assert.match(await notices.text(), /react-dom/);
+  await layoutButton('both').click();
+  await waitStatus(page, /Geometry loaded|Error/);
+  console.log(`ok scene editor: dni ${dni} to ${dni / 2}, potential flux × ${ratio}`);
 
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest

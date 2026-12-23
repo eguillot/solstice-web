@@ -49,7 +49,15 @@
       </div>
       <div class="env" id="env"></div>
       <div class="layout-switch" role="group" aria-label="Layout">
-        <button data-focus="editor" title="Show the project editor only">Editor</button>
+        <button
+          data-focus="scene"
+          title="Edit the scene file with its tree, forms and a 3D view (solstice-gui)"
+        >
+          Scene
+        </button>
+        <button data-focus="editor" title="Show the project files and the text editor only">
+          Editor
+        </button>
         <button
           data-focus="both"
           class="active"
@@ -93,6 +101,10 @@
     </header>
 
     <main class="layout" data-focus="both">
+      <section class="scene-panel" aria-label="Scene editor">
+        <p id="scene-message" class="scene-message" role="status" hidden></p>
+        <div id="scene-editor" class="scene-editor" hidden></div>
+      </section>
       <section class="panel editor-panel">
         <div class="toolbar">
           <label

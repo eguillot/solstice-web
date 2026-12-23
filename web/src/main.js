@@ -1,11 +1,12 @@
 import './style.css';
 import { createEditor } from './editor.js';
+import { createSceneEditor } from './sceneeditor.js';
 import { createProgress, planInvocations, progressLabel } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import {
   createFile,
-  editActiveFile,
+  editFile,
   emptyProject,
   importFiles,
   isText,
@@ -109,6 +110,19 @@ $('env').innerHTML = isolated
 /* ------------------------------------------------------------------------ */
 // State and its changes: project.js; shown here, saved by storage.js.
 const project = emptyProject();
+
+// The scene file in its own editor (Scene layout, ADR 0012). The text editor
+// gets the edits when it is shown again (refreshFileUi).
+const sceneEditor = createSceneEditor({
+  element: $('scene-editor'),
+  message: $('scene-message'),
+  project,
+  onEdit(path, text) {
+    if (!editFile(project, path, textEncoder.encode(text))) return;
+    editor.forget(path);
+    saveSoon();
+  },
+});
 
 const RUN_OPTIONS = [
   'sun-mode',
@@ -275,23 +289,28 @@ $('btn-noon').onclick = () => {
   }
 };
 
-// Layout: both areas, or one of them only (editor / 3D view and results),
-// remembered in this browser. Compact screens (phones, portrait or
-// landscape; not short desktop windows) show one area at a time: "Both" then shows the 3D
-// view and results, and the remembered choice is kept for larger screens.
+// Layout: the scene editor, or the text editor and the 3D view and results,
+// both or one of them only; remembered in this browser. Compact screens
+// (phones, portrait or landscape; not short desktop windows) show one area at
+// a time: "Both" then shows the 3D view and results, and the remembered choice
+// is kept for larger screens.
 const LAYOUT_KEY = 'solstice-web-layout';
 const COMPACT = window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
 let layoutChoice = 'both';
 function setLayout(focus, { remember = true } = {}) {
-  layoutChoice = ['editor', 'run'].includes(focus) ? focus : 'both';
+  layoutChoice = ['scene', 'editor', 'run'].includes(focus) ? focus : 'both';
   const value = COMPACT.matches && layoutChoice === 'both' ? 'run' : layoutChoice;
-  document.querySelector('.layout').dataset.focus = value;
+  const layout = document.querySelector('.layout');
+  const before = layout.dataset.focus;
+  layout.dataset.focus = value;
+  if (value === 'scene') sceneEditor.show();
+  else if (before === 'scene') refreshFileUi(); // the text as edited there
   for (const button of document.querySelectorAll('.layout-switch button')) {
     const active = button.dataset.focus === value;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  if (value !== 'editor') {
+  if (value === 'both' || value === 'run') {
     const run = document.querySelector('.layout-switch button[data-focus="run"]');
     run.classList.remove('notify', 'info', 'warning', 'error');
     run.title = 'Show the 3D view, results and renderings only';
@@ -346,6 +365,7 @@ const store = createProjectStore({
       saveFailed = true;
     } else {
       mark.hidden = true;
+      if (!saveTimer) sceneEditor.markSaved(); // no newer edit waiting
       if (saveFailed) status('Project saved in this browser again.');
       saveFailed = false;
     }
@@ -357,6 +377,12 @@ function saveProject() {
   saveTimer = 0;
   if (!autosave) return;
   store.save(projectRecord(project, runOptions()));
+}
+
+/** Save after an edit, once typing pauses. */
+function saveSoon() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProject, 500);
 }
 
 /**
@@ -374,12 +400,14 @@ async function restoreProject() {
 /** Replace the project: { files, scene, receivers, active? } (replaceProject). */
 function setFiles(opened) {
   editor.forget();
+  sceneEditor.forget();
   replaceProject(project, opened);
   refreshFileUi();
   saveProject();
 }
 
 function refreshFileUi() {
+  if (document.querySelector('.layout').dataset.focus === 'scene') sceneEditor.show();
   const names = Object.keys(project.files).sort();
   const yamls = yamlFiles(project);
 
@@ -458,9 +486,7 @@ function refreshFileUi() {
 }
 
 function editorChanged(text) {
-  if (!editActiveFile(project, textEncoder.encode(text))) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveProject, 500);
+  if (editFile(project, project.active, textEncoder.encode(text))) saveSoon();
 }
 $('scene-select').onchange = (e) => {
   project.scene = e.target.value;
@@ -714,8 +740,8 @@ const STATUS_LEVELS = ['info', 'warning', 'error'];
 function status(text, level = 'info') {
   $('status').textContent = text;
   $('status').dataset.level = level;
-  // In the Editor layout the status bar is hidden: flag the other area.
-  if (document.querySelector('.layout').dataset.focus === 'editor') {
+  // In the Scene and Editor layouts the status bar is hidden: flag its area.
+  if (['scene', 'editor'].includes(document.querySelector('.layout').dataset.focus)) {
     const button = document.querySelector('.layout-switch button[data-focus="run"]');
     button.classList.add('notify');
     for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
@@ -906,12 +932,13 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
   }
 }
 
-/** Open the file of a Solstice error at its line, the editor visible. */
+/**
+ * Open the file of a Solstice error at its line, the editor visible; from the
+ * Scene layout, once the user leaves it: an edit there is not interrupted.
+ */
 function showError(error) {
-  if (project.active !== error.file) {
-    project.active = error.file;
-    refreshFileUi();
-  }
+  project.active = error.file;
+  refreshFileUi();
   if (document.querySelector('.layout').dataset.focus === 'run') {
     // Shown, not remembered: the user's layout choice stays.
     setLayout(COMPACT.matches ? 'editor' : 'both', { remember: false });
@@ -1369,6 +1396,7 @@ start();
 // Exposed for automated tests and debugging.
 window.solsticeWeb = {
   editor,
+  sceneEditor,
   project,
   viewer,
   runSolstice,

@@ -144,18 +144,36 @@ input.count {
   display: grid;
   grid-template-columns: minmax(320px, 38%) 1fr;
 }
-/* Focus on one area: the other one is hidden (layout switch of the top bar). */
+/* Focus on one area: the others are hidden (layout switch of the top bar). */
+.layout[data-focus='scene'],
 .layout[data-focus='editor'],
 .layout[data-focus='run'] {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
 }
+.layout:not([data-focus='scene']) .scene-panel,
+.layout[data-focus='scene'] .editor-panel,
+.layout[data-focus='scene'] .run-panel,
 .layout[data-focus='editor'] .run-panel,
 .layout[data-focus='run'] .editor-panel {
   display: none;
 }
 .layout[data-focus='editor'] .editor-panel {
   border-right: none;
+}
+/* The scene editor (solstice-gui, ADR 0012) has its own style, under its root;
+   it fills its parent. */
+.scene-panel {
+  min-width: 0;
+  min-height: 0;
+}
+.scene-editor {
+  height: 100%;
+}
+.scene-message {
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
 }
 .layout-switch {
   display: flex;
@@ -763,9 +781,6 @@ table.data tr:hover td {
   }
   #version {
     display: none;
-  }
-  .layout-switch button[data-focus='editor'] {
-    border-radius: 6px 0 0 6px;
   }
   /* Short screens: the run panel scrolls, the 3D view keeps a usable size. */
   .run-panel {

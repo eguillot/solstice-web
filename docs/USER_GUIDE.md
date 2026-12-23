@@ -36,8 +36,25 @@ project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstic
 The editor highlights YAML and warns on its syntax while you type; Solstice
 checks the rest at each run, and its errors are marked on their lines.
 
-**Editor**, **Both** and **3D & results** (top bar) choose what is shown;
-on a phone, one area at a time.
+**Scene**, **Editor**, **Both** and **3D & results** (top bar) choose what is
+shown; on a phone, one area at a time.
+
+### Edit the scene with forms
+
+**Scene** opens the scene file in an editor of its own
+([solstice-gui](https://github.com/eguillot/solstice-gui)), loaded the first
+time: the tree of the scene, its geometry in 3D, and a form for what is
+selected in either. An edit changes only the lines it concerns; comments and
+layout are kept. **↶** and **↷** undo and redo.
+
+- It edits the file chosen as **Scene** (in **Editor**), and is saved with the
+  project like any edit. The receivers file is edited in **Editor**.
+- Its **YAML** tab shows the same file as text, following the tree.
+- The scene can also be edited as text in **Editor**: the forms follow, but
+  their undo history starts again.
+- **Sun direction**, over its 3D view, only turns the pivots shown there: the
+  sun of a run is set in **3D & results**.
+- To run the edited scene, go to **3D & results** and press **Simulate**.
 
 ## Run a simulation
 

@@ -1,4 +1,7 @@
-solstice-web includes third-party material under the following notices.
+solstice-web includes third-party material under the following notices. Those
+of its scene editor, solstice-gui (GPL-3.0-or-later,
+https://github.com/eguillot/solstice-gui), and of what it bundles are in
+THIRD_PARTY_NOTICES-solstice-gui.txt, next to this file.
 
 pvlib-python 0.16.1: periodic term tables of the NREL Solar Position Algorithm
 (web/src/spa-tables.js, from pvlib/spa.py).

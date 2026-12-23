@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { buildInfo } from './build-info.mjs';
 
@@ -9,7 +10,23 @@ const isolation = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
+// The notices of what solstice-gui bundles (React, three.js…), published with
+// the app (ADR 0012): its minified code does not hold them.
+const sceneEditorLicenses = {
+  name: 'scene-editor-licenses',
+  apply: 'build',
+  generateBundle() {
+    const file = new URL('node_modules/solstice-gui/THIRD_PARTY_LICENSES.txt', import.meta.url);
+    this.emitFile({
+      type: 'asset',
+      fileName: 'THIRD_PARTY_NOTICES-solstice-gui.txt',
+      source: readFileSync(file, 'utf8'),
+    });
+  },
+};
+
 export default defineConfig({
+  plugins: [sceneEditorLicenses],
   base: './',
   // Version, commit, Solstice revision of this build (provenance.js, AUD-03).
   define: { __BUILD_INFO__: JSON.stringify(buildInfo()) },

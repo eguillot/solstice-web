@@ -293,6 +293,16 @@ IndexedDB (`storage.js`, ADR 0011): one record with the files as bytes, saves
 queued and coalesced, a status warning and a *Not saved* mark while saving
 fails; the `localStorage` entry of versions up to 0.2.0 is migrated.
 
+**Scene editor** (`sceneeditor.js`, ADR 0012): the *Scene* layout mounts
+solstice-gui, a package pinned to a release, loaded with a dynamic `import()`
+when first shown (React and its own three.js inside). It gets the scene file
+and the files that are not YAML, and reports every edit, written to
+`project.files` and saved as any other. The two text editors are not kept in
+step live: each reads the project when it is shown. The scene editor keeps
+its undo history unless the text, the scene or the project changed elsewhere.
+`vite.config.js` publishes the licences of what it bundles as
+`THIRD_PARTY_NOTICES-solstice-gui.txt`.
+
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active
 file, run options, the share link's `v: 1` fields); *Import* of a zip opens it
@@ -343,6 +353,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
 | `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
+| `web/src/sceneeditor.js` | the *Scene* layout: loads and mounts solstice-gui (ADR 0012) on the scene file, keeps it in step with the project (no DOM) |
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
@@ -371,7 +382,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | --- | --- | --- |
 | engine | `tests/reference.sh` | upstream `test_solstice_simulation` driver on the 9 `yaml/*.ref` cases, wasm build run by Node.js |
 | parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
-| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
+| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, an edit in the scene editor then its run, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
 
 CI (`.github/workflows/pages.yml`) runs all three before deploying: the engine
 tests in the `reference` job, the others in the `build` job, side by side.
