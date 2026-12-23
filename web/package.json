@@ -23,6 +23,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
+    "solstice-gui": "https://github.com/eguillot/solstice-gui/releases/download/v0.3.0/solstice-gui-0.3.0.tar.gz",
     "three": "^0.187.0"
   },
   "devDependencies": {

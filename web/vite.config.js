@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { buildInfo } from './build-info.mjs';
 
@@ -9,7 +10,26 @@ const isolation = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
+/** Publish the licences of the packages solstice-gui bundles (ADR 0012). */
+const solsticeGuiLicenses = {
+  name: 'solstice-gui-licenses',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'solstice-gui-licenses.txt',
+      source: readFileSync(
+        new URL('node_modules/solstice-gui/THIRD_PARTY_LICENSES.txt', import.meta.url),
+      ),
+    });
+  },
+};
+
 export default defineConfig({
+  plugins: [solsticeGuiLicenses],
+  // Imported on demand: known from the start, or the dev server finds it when
+  // the mode is first opened and reloads the page.
+  optimizeDeps: { include: ['solstice-gui'] },
   base: './',
   // Version, commit, Solstice revision of this build (provenance.js, AUD-03).
   define: { __BUILD_INFO__: JSON.stringify(buildInfo()) },

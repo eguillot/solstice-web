@@ -114,6 +114,20 @@ input.count {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  min-width: 0;
+}
+/* The first to give way on a narrow top bar (its tooltip says it all). */
+#version {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand strong,
+#version,
+.topbar .env,
+.topbar nav a,
+.unit-pick,
+.layout-switch button {
+  white-space: nowrap;
 }
 .brand .logo {
   color: var(--accent);
@@ -144,14 +158,18 @@ input.count {
   display: grid;
   grid-template-columns: minmax(320px, 38%) 1fr;
 }
-/* Focus on one area: the other one is hidden (layout switch of the top bar). */
+/* Focus on one area: the others are hidden (layout switch of the top bar). */
 .layout[data-focus='editor'],
+.layout[data-focus='scene'],
 .layout[data-focus='run'] {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
 }
 .layout[data-focus='editor'] .run-panel,
-.layout[data-focus='run'] .editor-panel {
+.layout[data-focus='run'] .editor-panel,
+.layout[data-focus='scene'] .editor-panel,
+.layout[data-focus='scene'] .run-panel,
+.layout:not([data-focus='scene']) .scene-panel {
   display: none;
 }
 .layout[data-focus='editor'] .editor-panel {
@@ -204,6 +222,16 @@ input.count {
 .editor-panel {
   border-right: 1px solid var(--border);
   background: var(--panel);
+}
+
+/* solstice-gui (sceneeditor.js) lays itself out in its container. */
+.scene-editor {
+  flex: 1;
+  min-height: 0;
+}
+.scene-note {
+  margin: auto;
+  padding: 20px;
 }
 
 .toolbar,
@@ -764,9 +792,6 @@ table.data tr:hover td {
   #version {
     display: none;
   }
-  .layout-switch button[data-focus='editor'] {
-    border-radius: 6px 0 0 6px;
-  }
   /* Short screens: the run panel scrolls, the 3D view keeps a usable size. */
   .run-panel {
     overflow-y: auto;
@@ -811,6 +836,17 @@ table.data tr:hover td {
   .viewer-overlay button,
   .viewer-overlay select {
     min-height: 36px;
+  }
+}
+
+/* The top bar no longer fits on one line. */
+@media (max-width: 960px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  #version {
+    display: none;
   }
 }
 

@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSceneEditor, sceneAssets } from '../src/sceneeditor.js';
+
+const bytes = (text) => new TextEncoder().encode(text);
+
+/** A scene editor on a fake solstice-gui, which records the calls it gets. */
+function setup({ load } = {}) {
+  const calls = [];
+  const edits = [];
+  const host = { hidden: false, inert: false };
+  const note = { hidden: true, textContent: '' };
+  let options;
+  let opened; // settles the last setYaml
+  const mount = (element, given) => {
+    options = given;
+    calls.push(['mount', given.yaml, Object.keys(given.assets), given.sun]);
+    return {
+      setYaml: (yaml, assets) => {
+        calls.push(['setYaml', yaml, Object.keys(assets)]);
+        return new Promise((resolve) => (opened = resolve));
+      },
+      setAssets: (assets) => calls.push(['setAssets', Object.keys(assets)]),
+      setSun: (sun) => calls.push(['setSun', sun]),
+      markSaved: () => calls.push(['markSaved']),
+    };
+  };
+  const scene = createSceneEditor(host, note, {
+    onEdit: (path, text) => edits.push([path, text]),
+    load: load ?? (async () => mount),
+  });
+  const take = () => calls.splice(0);
+  return {
+    scene,
+    host,
+    note,
+    edits,
+    take,
+    mount,
+    edit: (path, text) => options.onChange({ path, text }),
+    opened: async () => {
+      opened();
+      await new Promise(setImmediate);
+    },
+  };
+}
+
+const project = () => ({
+  scene: 'scene.yaml',
+  files: {
+    'scene.yaml': bytes('- sun: {dni: 1000}\n'),
+    'receivers.yml': bytes(''),
+    'mesh.stl': bytes('solid'),
+  },
+});
+
+test('scene editor: the other YAML files are not given', () => {
+  assert.deepEqual(Object.keys(sceneAssets(project().files)), ['mesh.stl']);
+});
+
+test('scene editor: shown again unchanged, it keeps its history', async () => {
+  const { scene, take, edits, edit } = setup();
+  const p = project();
+  const sun = { azimuth: 270, elevation: 55 };
+  await scene.sync(p, sun);
+  assert.deepEqual(take(), [
+    ['mount', { path: 'scene.yaml', text: '- sun: {dni: 1000}\n' }, ['mesh.stl'], sun],
+  ]);
+  edit('scene.yaml', '- sun: {dni: 900}\n');
+  assert.deepEqual(edits, [['scene.yaml', '- sun: {dni: 900}\n']]);
+  p.files['scene.yaml'] = bytes('- sun: {dni: 900}\n');
+  await scene.sync(p, { ...sun });
+  assert.deepEqual(take(), []);
+  scene.saved();
+  assert.deepEqual(take(), [['markSaved']]);
+});
+
+test('scene editor: only what changed elsewhere is given', async () => {
+  const { scene, take, host, opened } = setup();
+  const p = project();
+  await scene.sync(p);
+  take();
+  // The text: no edit until the new one is there, whatever opens last.
+  p.files['scene.yaml'] = bytes('- sun: {dni: 1}\n');
+  await scene.sync(p);
+  assert.deepEqual(take(), [
+    ['setYaml', { path: 'scene.yaml', text: '- sun: {dni: 1}\n' }, ['mesh.stl']],
+  ]);
+  assert.equal(host.inert, true);
+  await opened();
+  assert.equal(host.inert, false);
+  // Another file of the scene, and the sun.
+  p.files['mesh.stl'] = bytes('solid 2');
+  await scene.sync(p, { azimuth: 1, elevation: 2 });
+  assert.deepEqual(take(), [
+    ['setAssets', ['mesh.stl']],
+    ['setSun', { azimuth: 1, elevation: 2 }],
+  ]);
+  // A YAML file the editor does not hold.
+  p.files['receivers.yml'] = bytes('- name: x\n');
+  await scene.sync(p, { azimuth: 1, elevation: 2 });
+  assert.deepEqual(take(), []);
+});
+
+test('scene editor: without a scene, a note instead', async () => {
+  const { scene, take, host, note } = setup();
+  await scene.sync({ files: {}, scene: '' });
+  assert.match(note.textContent, /No scene file/);
+  assert.equal(host.hidden, true);
+  assert.deepEqual(take(), []); // nothing loaded for it
+  await scene.sync(project());
+  assert.equal(host.hidden, false);
+  assert.equal(note.hidden, true);
+  assert.equal(take()[0][0], 'mount');
+});
+
+test('scene editor: the project replaced while it loads', async () => {
+  let loaded;
+  const s = setup({ load: () => new Promise((resolve) => (loaded = resolve)) });
+  const first = s.scene.sync(project());
+  assert.match(s.note.textContent, /Loading/);
+  const other = { scene: 'b.yaml', files: { 'b.yaml': bytes('- b\n') } };
+  const second = s.scene.sync(other);
+  loaded(s.mount);
+  await Promise.all([first, second]);
+  assert.deepEqual(s.take(), [['mount', { path: 'b.yaml', text: '- b\n' }, [], null]]);
+});
+
+test('scene editor: a failed load is said, and tried again', async () => {
+  let offline = true;
+  const s = setup({
+    load: async () => {
+      if (offline) throw new Error('offline');
+      return s.mount;
+    },
+  });
+  await s.scene.sync(project());
+  assert.match(s.note.textContent, /could not be loaded \(offline\)/);
+  assert.equal(s.host.hidden, true);
+  offline = false;
+  await s.scene.sync(project());
+  assert.equal(s.host.hidden, false);
+  assert.equal(s.take()[0][0], 'mount');
+});

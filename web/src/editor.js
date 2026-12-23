@@ -202,6 +202,11 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
     else states.delete(name);
   }
 
+  /** A file was edited elsewhere: the lines of its Solstice errors no longer hold. */
+  function dropErrors(name) {
+    runErrors.delete(name);
+  }
+
   /**
    * Errors of a Solstice run ([{file, line, column, message, by}] from
    * parseSolsticeErrors); replaces those of the previous run.
@@ -233,6 +238,7 @@ export function createEditor(parent, { onChange = () => {} } = {}) {
     forget,
     getText: () => view.state.doc.toString(),
     showErrors,
+    dropErrors,
     goTo,
     view,
   };

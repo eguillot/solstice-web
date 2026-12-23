@@ -21,10 +21,11 @@ export function emptyProject() {
   };
 }
 
-const isYaml = (name) => /\.ya?ml$/i.test(name);
+/** Whether a file name is one of a YAML file. */
+export const isYamlName = (name) => /\.ya?ml$/i.test(name);
 
 /** The files the scene and receivers selectors offer, sorted. */
-export const yamlFiles = (project) => Object.keys(project.files).sort().filter(isYaml);
+export const yamlFiles = (project) => Object.keys(project.files).sort().filter(isYamlName);
 
 /**
  * Replace the whole project (example, new project, share link, zip, saved
@@ -64,7 +65,7 @@ export function importFiles(project, files) {
     project.files[name] = bytes;
     if (Number.isFinite(lastModified)) project.modified[name] = lastModified;
     else delete project.modified[name];
-    if (!project.scene && isYaml(name)) project.scene = name;
+    if (!project.scene && isYamlName(name)) project.scene = name;
     project.active = name;
   }
   return { refused, warnings };
@@ -96,11 +97,14 @@ export function removeFile(project, name) {
   if (project.receivers === name) project.receivers = '';
 }
 
-/** New content of the active file, edited in the app: its date is no longer known. */
-export function editActiveFile(project, bytes) {
-  if (!project.active) return false;
-  project.files[project.active] = bytes;
-  delete project.modified[project.active];
+/**
+ * New content of a file of the project, edited in the app: its date is no
+ * longer known. False, and nothing changed, when there is no such file.
+ */
+export function editFile(project, name, bytes) {
+  if (!name || !Object.hasOwn(project.files, name)) return false;
+  project.files[name] = bytes;
+  delete project.modified[name];
   return true;
 }
 
