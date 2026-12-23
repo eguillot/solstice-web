@@ -821,16 +821,7 @@ try {
   await tree.getByText('dni 800', { exact: false }).first().click();
   await tree.getByLabel('dni', { exact: true }).fill('700');
   await tree.getByLabel('dni', { exact: true }).press('Enter');
-  // Saved after the debounce (waitForFunction does not await a predicate).
-  const savedScene = () =>
-    gui.evaluate(async () => {
-      const { scene, files } = await window.solsticeWeb.store.load();
-      return new TextDecoder().decode(files[scene]);
-    });
-  for (let i = 0; i < 50 && !/dni: 700 /.test(await savedScene()); i += 1) {
-    await gui.waitForTimeout(100);
-  }
-  assert.match(await savedScene(), /dni: 700 /);
+  // Reloaded at once, before the debounced save: kept.
   await gui.reload();
   await tree.getByText('dni 700', { exact: false }).first().waitFor();
   // The sun set there goes to the run form and to Solstice, and is saved.
@@ -849,6 +840,12 @@ try {
   );
   await gui.waitForTimeout(600); // the debounced save
   assert.equal(await savedOption(gui, 'sun'), '200.5,55');
+  // The same from the text editor.
+  await gui.evaluate(() => {
+    window.solsticeWeb.editor.view.dispatch({ changes: { from: 0, insert: '# kept\n' } });
+    location.reload();
+  });
+  await gui.waitForFunction(() => window.solsticeWeb?.editor.getText().startsWith('# kept\n'));
   // Several directions are not replaced: the editor's sun is its own.
   await gui.fill('#sun', '270,55;200,30');
   await gui.click('.layout-switch button[data-focus="scene"]');
@@ -993,7 +990,34 @@ try {
       date: true,
     },
   );
-  console.log('ok import: clash refused and case warning shown together, other files imported');
+  // A scene that is not UTF-8: said over both editors, until an edit.
+  await page.setInputFiles('#file-input', [
+    {
+      name: 'latin1.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('# été\n- sun: {dni: 1000}\n', 'latin1'),
+    },
+  ]);
+  const notes = ['#encoding-note', '#scene-encoding-note'].map((id) => page.locator(id));
+  await notes[0].waitFor();
+  assert.match(await notes[0].textContent(), /latin1\.yaml is not in UTF-8/);
+  const sceneBefore = await page.inputValue('#scene-select');
+  await page.selectOption('#scene-select', 'latin1.yaml');
+  await page.click('.layout-switch button[data-focus="scene"]');
+  await notes[1].waitFor();
+  if (process.env.SAVE_ENCODING_PNG) {
+    await page.locator('#scene-editor canvas').waitFor();
+    await page.screenshot({ path: process.env.SAVE_ENCODING_PNG });
+  }
+  await page.click('.layout-switch button[data-focus="both"]');
+  await page.evaluate(() =>
+    window.solsticeWeb.editor.view.dispatch({ changes: { from: 0, insert: '#' } }),
+  );
+  await notes[0].waitFor({ state: 'hidden' });
+  await page.selectOption('#scene-select', sceneBefore);
+  console.log(
+    'ok import: clash refused and case warning shown together, other files imported, not UTF-8 told',
+  );
 
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,

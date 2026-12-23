@@ -29,6 +29,11 @@ remain the reference for the scene format.
   same relative path as in the scene.
 - **New**: an empty project with a scene and a receivers file.
 - **+** in the file tabs creates a text file; **×** removes one.
+- Text files are read as **UTF-8**. Another encoding (Windows-1252,
+  Latin-1, UTF-16) is said above the editor: an edit there would lose the
+  characters it cannot show. Solstice itself refuses a YAML file in
+  Windows-1252 or Latin-1 with an accent, even in a comment, with an error
+  at line 1. Save the file as UTF-8 and import it again.
 
 **Scene** and **Receivers** choose the two roles among the YAML files of the
 project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstice-input.5.html),

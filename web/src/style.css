@@ -319,6 +319,13 @@ input.count {
 #editor .cm-editor.cm-focused {
   outline: none;
 }
+.encoding-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent-2);
+  font-size: 13px;
+}
 .binary-note {
   padding: 20px;
   color: var(--muted);

@@ -8,11 +8,13 @@ import {
   createFile,
   editFile,
   emptyProject,
+  encodingWarning,
   importFiles,
   isText,
   isTextName,
   removeFile,
   replaceProject,
+  textBytes,
   yamlFiles,
 } from './project.js';
 import { runSolstice } from './runner.js';
@@ -498,13 +500,29 @@ function refreshFileUi() {
     note.hidden = false;
     note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
+  showEncoding();
   if (document.querySelector('.layout').dataset.focus === 'scene') {
     sceneEditor.sync(project, formSun());
   }
 }
 
 function fileEdited(path, text) {
-  if (editFile(project, path, textEncoder.encode(text))) saveSoon();
+  if (!editFile(project, path, textBytes(text, project.files[path]))) return;
+  showEncoding();
+  saveSoon();
+}
+
+/** Say, over each editor, that the file it shows is not UTF-8. */
+function showEncoding() {
+  const { files, active, scene } = project;
+  for (const [id, name, shown] of [
+    ['encoding-note', active, !$('editor').hidden],
+    ['scene-encoding-note', scene, true],
+  ]) {
+    const message = shown && files[name] ? encodingWarning(name, files[name]) : '';
+    $(id).textContent = message;
+    $(id).hidden = !message;
+  }
 }
 
 /** Save after a change that comes in a burst (typing, a slider), once it pauses. */
@@ -524,10 +542,17 @@ $('receivers-select').onchange = (e) => {
 // project is saved, so that it keeps them); left as typed if not a count.
 $('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
-// Leaving with an editor change still waiting for its debounced save:
-// "hidden" comes first and is the reliable one on mobile.
+// Leaving with a change not saved yet (debounced, or behind a save in
+// progress): "hidden" is the reliable event on mobile.
 const flushEditorSave = () => {
-  if (saveTimer) saveProject();
+  if (!autosave) return;
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    store.saveNow(projectRecord(project, runOptions()));
+  } else {
+    store.saveNow();
+  }
 };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushEditorSave();

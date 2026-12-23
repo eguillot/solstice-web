@@ -81,6 +81,34 @@ test('a burst of saves writes the first and the last only, in order', async () =
   );
 });
 
+test('a page being left writes at once, behind no other save', async () => {
+  const backend = memoryBackend({ delay: 5 });
+  const started = [];
+  const { put } = backend;
+  backend.put = (record) => {
+    started.push(record.options.realisations);
+    return put(record);
+  };
+  const store = createProjectStore({ backend });
+  const save = (n) => projectRecord(project, { realisations: n });
+  store.save(save('1'));
+  store.save(save('2'));
+  store.saveNow(); // the one waiting
+  assert.deepEqual(started, ['1', '2']);
+  store.save(save('3'));
+  store.saveNow(save('4')); // replaces the one waiting
+  assert.deepEqual(started, ['1', '2', '4']);
+  store.saveNow(); // nothing left
+  // The page was not left after all: saving goes on.
+  store.save(save('5'));
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  await store.flush();
+  assert.deepEqual(started, ['1', '2', '4', '5']);
+  store.save(save('6'));
+  await store.flush();
+  assert.equal(backend.record.options.realisations, '6');
+});
+
 test('a failed save is reported, and the next success too', async () => {
   const backend = memoryBackend({ failWith: new DOMException('full', 'QuotaExceededError') });
   const reports = [];

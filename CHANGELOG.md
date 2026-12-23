@@ -128,6 +128,11 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- An edit made less than half a second before a reload, or before the page is
+  closed, is saved.
+- A text file that is not in UTF-8 is said above the editor and the scene
+  editor, before an edit replaces the characters they cannot show. A UTF-8
+  byte order mark is kept.
 - Flux map thumbnails: a rendering error no longer leaves the yellow
   receiver marker in the 3D view or the other receivers hidden (#42).
 - Imported files follow the rules of new files: a file named like a folder
