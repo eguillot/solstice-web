@@ -62,6 +62,13 @@ build).
 - Options passed to `mount`: `runDir: ''`, `guardUnsaved: false`, no file
   buttons, and the other YAML files left out of `assets`, so that the scene is
   chosen in one place, the *Scene* selector.
+- **The editor keeps its YAML tab** (`panes` left at its default): its text
+  follows the tree and the 3D view, and its 126 kB load only when the tab is
+  opened. That synchronisation is inside solstice-gui only.
+- **The editor's own layout switch** (*Text / Both / 3D*) shows only where
+  the panes don't fit side by side, as on a phone: there it is the only way
+  from the 3D view to the tree. On a wide screen it is hidden, as it would
+  repeat this app's *Editor / Both / 3D & results* just above.
 
 ## Consequences
 
@@ -73,7 +80,12 @@ build).
 - A fix in the editor goes to solstice-gui and comes with its next release.
 - solstice-gui's `THIRD_PARTY_LICENSES.txt` must be published with the app.
 - The editor must not offer what this app decides. In 0.2.0 it still shows
-  *Run from* and its own name: to be hidden there when embedded.
+  *Run from*, its own name, and its layout switch on wide screens: to be
+  hidden there when embedded.
+- The deployed site grows from 2.9 to 6.7 MB. About 1.85 MB of it is
+  solstice-gui's built-in examples, never offered here: no visitor downloads
+  them, but an offline cache might. The next release leaves them out of the
+  library, or in a form this app can drop.
 - Two calls are missing for later steps: apply a text as an edit (`setYaml`
   drops the undo history), and select the node at a place of the text (for
   the errors of a run). Neither blocks the first step.

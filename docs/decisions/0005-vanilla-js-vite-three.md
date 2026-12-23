@@ -1,7 +1,8 @@
 # 0005 — Vanilla JavaScript, Vite and three.js for the web app
 
 - Status: accepted, amended 2026-12-13 (solstice-gui is integrated into
-  solstice-web, not the other way round)
+  solstice-web, not the other way round); how it comes in is decided by
+  ADR 0012, which replaces one point of the amendment
 - Date: 2026-12-06
 
 ## Context
@@ -37,6 +38,7 @@ the other way round.
   YAML files Solstice reads) and its run path (ADR 0004).
 - solstice-gui's features (scene editing in the 3D view, STL import, its
   open questions) come in as modules of this app, on the same three.js.
+  *Replaced by ADR 0012: they come in as a package, with its own three.js.*
 - Plain ES modules remain the default. Bringing React, or any other UI
   framework, in with solstice-gui's code is a new runtime dependency: it
   needs its own ADR (rule 6), weighed against porting its components to

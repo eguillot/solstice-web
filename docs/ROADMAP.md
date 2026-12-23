@@ -122,7 +122,8 @@ its source PR and the file. Remove an entry when it lands (skill
       scene editor as a pinned package (ADR 0012), the YAML scene file as the
       only scene format (ADR 0005 amendment)
   - [ ] solstice-gui release that installs as a package, without what this app
-        decides (*Run from*, its name)
+        decides (*Run from*, its name, its layout switch on wide screens) nor
+        its built-in examples
   - [ ] A mode of the layout switch that edits the scene file with it, loaded
         on demand and saved with the project
   - [ ] The sun direction shared with the run form when it holds a single one
