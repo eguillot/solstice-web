@@ -8,11 +8,14 @@ import {
   createFile,
   editFile,
   emptyProject,
+  encodingWarning,
+  holdsOnly,
   importFiles,
   isText,
   isTextName,
   removeFile,
   replaceProject,
+  textBytes,
   yamlFiles,
 } from './project.js';
 import { runSolstice } from './runner.js';
@@ -498,13 +501,29 @@ function refreshFileUi() {
     note.hidden = false;
     note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
+  showEncoding();
   if (document.querySelector('.layout').dataset.focus === 'scene') {
     sceneEditor.sync(project, formSun());
   }
 }
 
 function fileEdited(path, text) {
-  if (editFile(project, path, textEncoder.encode(text))) saveSoon();
+  if (!editFile(project, path, textBytes(text, project.files[path]))) return;
+  showEncoding();
+  saveSoon();
+}
+
+/** Say, over each editor, that the file it shows is not UTF-8. */
+function showEncoding() {
+  const { files, active, scene } = project;
+  for (const [id, name, shown] of [
+    ['encoding-note', active, !$('editor').hidden],
+    ['scene-encoding-note', scene, true],
+  ]) {
+    const message = shown && files[name] ? encodingWarning(name, files[name]) : '';
+    $(id).textContent = message;
+    $(id).hidden = !message;
+  }
 }
 
 /** Save after a change that comes in a burst (typing, a slider), once it pauses. */
@@ -524,10 +543,17 @@ $('receivers-select').onchange = (e) => {
 // project is saved, so that it keeps them); left as typed if not a count.
 $('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
-// Leaving with an editor change still waiting for its debounced save:
-// "hidden" comes first and is the reliable one on mobile.
+// Leaving with a change not saved yet (debounced, or behind a save in
+// progress): "hidden" is the reliable event on mobile.
 const flushEditorSave = () => {
-  if (saveTimer) saveProject();
+  if (!autosave) return;
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    store.saveNow(projectRecord(project, runOptions()));
+  } else {
+    store.saveNow();
+  }
 };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushEditorSave();
@@ -541,9 +567,41 @@ exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
   if (!ex) return;
+  if (
+    !(await isUntouched()) &&
+    !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
+  ) {
+    return;
+  }
   enableAutosave();
   await openExample(ex);
 };
+
+const newProject = () => ({
+  files: {
+    'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
+    'receivers.yaml': textEncoder.encode(''),
+  },
+  scene: 'scene.yaml',
+  receivers: 'receivers.yaml',
+});
+
+/**
+ * Whether the project is an example or a new project as opened: another
+ * example may replace it without a question (AUD-22). Compared with the
+ * files themselves, so that it holds after a reload and once an edit is
+ * undone.
+ */
+async function isUntouched() {
+  if (!Object.keys(project.files).length || holdsOnly(project, newProject())) return true;
+  const ex = EXAMPLES.find((e) => e.scene === project.scene);
+  if (!ex) return false;
+  try {
+    return holdsOnly(project, { ...ex, files: await loadExample(ex) });
+  } catch {
+    return false; // example files unreachable: ask
+  }
+}
 
 async function openExample(ex) {
   const files = await loadExample(ex);
@@ -558,14 +616,7 @@ async function openExample(ex) {
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
   enableAutosave();
-  setFiles({
-    files: {
-      'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
-      'receivers.yaml': textEncoder.encode(''),
-    },
-    scene: 'scene.yaml',
-    receivers: 'receivers.yaml',
-  });
+  setFiles(newProject());
 };
 
 /* Share links: the project compressed into the URL fragment (share.js). */
