@@ -190,3 +190,18 @@ export function renderArgs({ threads, sun, extra = [], render, scene }) {
     scene,
   ];
 }
+
+/**
+ * The run options a result depends on, from the values of the form (by id),
+ * to tell whether they changed since. Left out: the inputs of the other way
+ * of positioning the sun, the paths (3D view only) and the checksums, and,
+ * for a rendering, the realisations.
+ */
+export function resultOptions(values, { rendering = false } = {}) {
+  const sun =
+    values['sun-mode'] === 'time'
+      ? ['sun-location', 'sun-times', 'sun-algo', 'sun-tz', 'sun-dut1', 'sun-refraction']
+      : ['sun'];
+  const keys = ['sun-mode', ...sun, 'extra', 'threads', ...(rendering ? [] : ['realisations'])];
+  return JSON.stringify(keys.map((k) => [k, String(values[k] ?? '').trim()]));
+}

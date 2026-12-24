@@ -128,6 +128,10 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- *Results* and *Image rendering* name the scene and the time of their run,
+  and say when the project or the run options have changed since. Opening
+  another project clears them, and the 3D view: they used to show the
+  previous plant beside the new project (AUD-23).
 - The scene file is read with `@lezer/yaml` 1.1 too, which names plain
   scalars by type; if the axes of the entities cannot be read from a scene,
   the *Log* tab says so (AUD-18).

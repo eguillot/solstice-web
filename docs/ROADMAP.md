@@ -123,7 +123,7 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
 - [x] 1. Ask before an example replaces an edited project (AUD-22)
 - [x] 2. Runs on a snapshot of the project, in a module of their own, with
       a *Stop* that always works (AUD-16, AUD-17, AUD-19)
-- [ ] 3. Results of another project cleared, or marked after an edit
+- [x] 3. Results of another project cleared, or marked after an edit
       (AUD-23)
 - [x] 4. YAML reader ready for `@lezer/yaml` 1.1, then the npm updates
       (AUD-18)

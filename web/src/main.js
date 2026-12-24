@@ -31,6 +31,7 @@ import {
   pathsArgs,
   renderArgs,
   renderOptions,
+  resultOptions,
   parseCount,
   simulationArgs,
 } from './runplan.js';
@@ -397,6 +398,7 @@ const store = createProjectStore({
 });
 
 function saveProject() {
+  markResults();
   clearTimeout(saveTimer);
   saveTimer = 0;
   if (!autosave) return;
@@ -426,7 +428,7 @@ function setFiles(opened) {
   editor.forget();
   sceneEditor.forget();
   replaceProject(project, opened);
-  viewFitted = false;
+  clearResults();
   refreshFileUi();
   saveProject();
 }
@@ -535,6 +537,7 @@ function showEncoding() {
 
 /** Save after a change that comes in a burst (typing, a slider), once it pauses. */
 function saveSoon() {
+  markResults();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
 }
@@ -550,6 +553,7 @@ $('receivers-select').onchange = (e) => {
 // project is saved, so that it keeps them); left as typed if not a count.
 $('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
+for (const id of [...RUN_OPTIONS, 'threads']) $(id).addEventListener('input', () => markResults());
 // Leaving with a change not saved yet (debounced, or behind a save in
 // progress): "hidden" is the reliable event on mobile.
 const flushEditorSave = () => {
@@ -636,6 +640,7 @@ async function openExample(ex, files) {
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
   enableAutosave();
+  status('New project.');
   setFiles(newProject());
 };
 
@@ -821,6 +826,55 @@ let lastSimulation = null;
 // Whether the 3D view was framed on the project: its first geometry is, that
 // of the preview or of a run that replaced it; the next runs keep the camera.
 let viewFitted = false;
+
+/*
+ * What Results and Image rendering show, each with the project and the run
+ * options it was computed from (AUD-23): { project, options, date }, or
+ * null. Compared with the current ones, so that undoing an edit removes the
+ * mark.
+ */
+const shownRuns = { results: null, render: null };
+const NO_OUTPUT = { results: $('results').innerHTML, render: $('render-output').innerHTML };
+const resultsOptions = (rendering) =>
+  resultOptions({ ...runOptions(), threads: $('threads').value }, { rendering });
+
+/** Name the scene and the time of a run over its results. */
+function showRun(tab, shown) {
+  shownRuns[tab] = shown;
+  const note = $(`${tab}-note`);
+  note.hidden = !shown;
+  if (shown) {
+    note.querySelector('.muted').textContent =
+      `Scene ${shown.project.scene}, run of ${shown.date.toLocaleString('sv-SE')}`;
+  }
+  markResults();
+}
+
+/** Say of results that the project or the run options changed since. */
+function markResults() {
+  for (const [tab, shown] of Object.entries(shownRuns)) {
+    const changed =
+      shown &&
+      (!holdsOnly(project, shown.project) || resultsOptions(tab === 'render') !== shown.options);
+    const text = changed ? 'The project or the run options have changed since this run.' : '';
+    const mark = $(`${tab}-note`).querySelector('.warning');
+    if (mark.textContent !== text) mark.textContent = text;
+  }
+}
+
+/** Another project: nothing of the previous one stays, 3D view included. */
+function clearResults() {
+  lastSimulation = null;
+  $('results').innerHTML = NO_OUTPUT.results;
+  $('render-output').innerHTML = NO_OUTPUT.render;
+  showRun('results', null);
+  showRun('render', null);
+  viewer.setGeometry({ vertices: [], groups: [] }, { fit: false });
+  viewer.setSun(null);
+  viewer.setPaths(null);
+  updateMapFields(null);
+  viewFitted = false;
+}
 
 function logLine(text, cls = '') {
   const span = document.createElement('span');
@@ -1024,6 +1078,7 @@ $('btn-run').onclick = () => {
 
 /** Geometry, simulation, then radiative paths; every input is read first. */
 async function simulate({ project: ran, commands, solstice, perSun }) {
+  const options = resultsOptions(false);
   const sun = readSun();
   const extra = checkedOptions($('extra').value);
   const realisations = checkedRealisations($('realisations').value);
@@ -1060,6 +1115,7 @@ async function simulate({ project: ran, commands, solstice, perSun }) {
   const run = { commands, date: new Date(), inputs };
   lastSimulation = { text, results, elapsed: performance.now() - t0, run, sceneText };
   showResults(0);
+  showRun('results', { project: ran, options, date: run.date });
 
   if (paths > 0) {
     const p = await solstice('Radiative paths', pathsArgs({ ...common, paths, sun: sun.args }), [
@@ -1325,6 +1381,7 @@ $('btn-render').onclick = () => runs.start(project, render);
 
 /** One image per sun position; every input is read first. */
 async function render({ project: ran, commands, perSun }) {
+  const ranOptions = resultsOptions(true);
   const sun = readSun();
   const options = renderOptions({
     size: $('img-size').value,
@@ -1366,6 +1423,7 @@ async function render({ project: ran, commands, perSun }) {
     fig.append(canvas, cap);
     out.appendChild(fig);
   }
+  showRun('render', { project: ran, options: ranOptions, date: run.date });
   const notes = `${sunNote}`;
   status(
     `Rendering done in ${((performance.now() - t0) / 1000).toFixed(2)} s.${notes}`,

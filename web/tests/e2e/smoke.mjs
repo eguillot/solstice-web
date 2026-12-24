@@ -1150,6 +1150,36 @@ try {
     view.dispatch({ changes: { from, to: from + 8, insert: 'dni: 450' } });
   });
   await waitStatus(page, /Simulation done/);
+  // Results of another state of the project say so, until it is back to it,
+  // whether a file or a run option changed (AUD-23).
+  const note = (tab) =>
+    page.evaluate((id) => {
+      const el = document.querySelector(id);
+      return el.hidden ? null : [...el.children].map((p) => p.textContent);
+    }, `#${tab}-note`);
+  const changed = 'The project or the run options have changed since this run.';
+  const [ofRun, marked] = await note('results');
+  assert.match(ofRun, /^Scene tower-plant\.yaml, run of \d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/);
+  assert.equal(marked, changed, 'edited during the run');
+  await page.evaluate(() => {
+    const { view } = window.solsticeWeb.editor;
+    const from = view.state.doc.toString().indexOf('dni: 450');
+    view.dispatch({ changes: { from, to: from + 8, insert: 'dni: 900' } });
+  });
+  assert.equal((await note('results'))[1], '', 'edit undone');
+  await page.fill('#extra', '-G 1');
+  assert.equal((await note('results'))[1], changed, 'run option edited');
+  await page.fill('#extra', '');
+  assert.equal((await note('results'))[1], '', 'run option restored');
+  await page.click('[data-tab=render]');
+  await page.click('#btn-render');
+  await waitStatus(page, /Rendering done/);
+  assert.deepEqual((await note('render'))[1], '');
+  await page.fill('#realisations', '1000');
+  assert.equal((await note('render'))[1], '', 'realisations: not used by a rendering');
+  await page.fill('#sun', '180,50');
+  assert.equal((await note('render'))[1], changed, 'sun edited');
+  await page.click('[data-tab=view]');
   const potentials = await page.evaluate(() =>
     window.solsticeWeb.lastSimulation.results.map((r) => r.global.potentialFlux.E),
   );
@@ -1158,6 +1188,7 @@ try {
     page.waitForFunction(() => document.querySelector('#btn-stop').disabled, null, {
       timeout: 5000,
     });
+  await page.fill('#sun', '180,50;210,50;240,50;270,50');
   await page.fill('#realisations', '100000000');
   await running();
   await page.waitForFunction(
@@ -1169,6 +1200,11 @@ try {
   await waitStatus(page, /Geometry loaded/);
   assert.match(await page.textContent('#log'), /Cancelled: another project was opened/);
   assert.equal(await page.locator('#progress').isVisible(), false);
+  // Nothing of the previous project stays (AUD-23).
+  assert.deepEqual([await note('results'), await note('render')], [null, null]);
+  assert.match(await page.textContent('#results'), /Run a simulation/);
+  assert.equal(await page.locator('#render-output canvas').count(), 0);
+  assert.equal(await page.evaluate(() => window.solsticeWeb.lastSimulation), null);
   await page.fill('#realisations', '100000000');
   await running();
   await page.waitForFunction(
@@ -1198,6 +1234,7 @@ try {
     return [shown, viewer.sceneSize];
   });
   assert.equal(shownSize, fittedSize, 'view not framed on the new project');
+  console.log('ok results: scene and time of the run, marked after an edit, cleared by a project');
   console.log('ok run: an edit during it changes nothing, another project ends it, Stop stops it');
 
   // -o in Options is refused: the app names the output files it reads back.

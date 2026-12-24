@@ -9,6 +9,7 @@ import {
   pathsArgs,
   renderArgs,
   renderOptions,
+  resultOptions,
   simulationArgs,
   checkedRealisations,
   formatCount,
@@ -181,4 +182,34 @@ test('runplan: realisations with thousands separators', () => {
     scene: 'p.yaml',
   });
   assert.deepEqual(args.slice(2, 4), ['-n', '1000000']);
+});
+
+test('runplan: the options a result depends on', () => {
+  const form = {
+    'sun-mode': 'direction',
+    sun: '180,45',
+    'sun-times': '2026-06-21T12:00',
+    realisations: '1000',
+    paths: '100',
+    extra: '',
+    threads: '4',
+  };
+  const same = (change, from = form, options) =>
+    resultOptions({ ...from, ...change }, options) === resultOptions(from, options);
+  assert.ok(same({ sun: ' 180,45 ' }));
+  assert.ok(same({ paths: '0', 'input-hashes': 'sha256' }));
+  assert.ok(same({ 'sun-times': '2026-12-21T12:00' }), 'not used by directions');
+  for (const change of [
+    { sun: '90,45' },
+    { 'sun-mode': 'time' },
+    { realisations: '2000' },
+    { extra: '-G 1' },
+    { threads: '2' },
+  ]) {
+    assert.ok(!same(change), JSON.stringify(change));
+  }
+  assert.ok(same({ realisations: '2000' }, form, { rendering: true }));
+  const time = { ...form, 'sun-mode': 'time' };
+  assert.ok(same({ sun: '90,45' }, time));
+  assert.ok(!same({ 'sun-times': '2026-12-21T12:00' }, time));
 });
