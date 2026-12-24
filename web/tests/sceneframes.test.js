@@ -41,6 +41,29 @@ test('scene frames: YAML values, anchors, aliases, merges', () => {
   assert.throws(() => parseYaml('- a: *nowhere'), /Unknown alias/);
 });
 
+test('scene frames: every type of scalar, in a mapping, a sequence and as a key', () => {
+  const scalars = [
+    ['1', 1],
+    ['-1.5e3', -1500],
+    ['.5', 0.5],
+    ['true', true],
+    ['False', false],
+    ['null', null],
+    ['~', null],
+    ['plain text', 'plain text'],
+    ['12 m', '12 m'],
+    ['"1"', '1'],
+  ];
+  for (const [text, value] of scalars) {
+    assert.deepEqual(parseYaml(`a: ${text}\nb: 2\n`), { a: value, b: 2 }, `value ${text}`);
+    assert.deepEqual(parseYaml(`a: [${text}, 2]\n`), { a: [value, 2] }, `flow ${text}`);
+    assert.deepEqual(parseYaml(`- ${text}\n- 2\n`), [value, 2], `item ${text}`);
+    assert.deepEqual(parseYaml(`a: &x ${text}\nb: *x\n`), { a: value, b: value }, `anchor ${text}`);
+  }
+  for (const key of ['1', 'true', 'null']) assert.deepEqual(parseYaml(`${key}: 2\n`), { [key]: 2 });
+  assert.deepEqual(parseYaml('a:\nb: 2\n'), { a: null, b: 2 }, 'empty value');
+});
+
 test("scene frames: Solstice's rotation Rx·Ry·Rz, in degrees", () => {
   for (const r of [
     [10, 20, 30],

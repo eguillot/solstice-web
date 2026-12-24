@@ -1159,8 +1159,10 @@ function simulationFrames() {
     let frames = new Map();
     try {
       frames = sceneFrames(parseYaml(lastSimulation.sceneText ?? ''));
-    } catch {
-      /* the marker offers the scene axes only */
+    } catch (error) {
+      // The marker offers the scene axes only; Solstice read the file, so
+      // the reader of sceneframes.js is at fault.
+      logLine(`Axes of the entities not read from the scene: ${error.message}`, 'err');
     }
     framesCache.set(lastSimulation, frames);
   }

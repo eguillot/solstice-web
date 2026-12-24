@@ -125,7 +125,7 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
       a *Stop* that always works (AUD-16, AUD-17, AUD-19)
 - [ ] 3. Results of another project cleared, or marked after an edit
       (AUD-23)
-- [ ] 4. YAML reader ready for `@lezer/yaml` 1.1, then the npm updates
+- [x] 4. YAML reader ready for `@lezer/yaml` 1.1, then the npm updates
       (AUD-18)
 - [ ] 5. Release 0.3.0 (AUD-20), with the guide linked from the app and new
       screenshots (AUD-32)
