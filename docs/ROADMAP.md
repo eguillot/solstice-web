@@ -121,7 +121,7 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
 [UX](audits/2026-12-24-ux-audit.md), in the order agreed with the owner:
 
 - [x] 1. Ask before an example replaces an edited project (AUD-22)
-- [ ] 2. Runs on a snapshot of the project, in a module of their own, with
+- [x] 2. Runs on a snapshot of the project, in a module of their own, with
       a *Stop* that always works (AUD-16, AUD-17, AUD-19)
 - [ ] 3. Results of another project cleared, or marked after an edit
       (AUD-23)
