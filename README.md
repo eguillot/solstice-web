@@ -10,7 +10,7 @@ The engine is the *jdpipe* line of Solstice 0.11: version 0.11 plus
 target-aligned tracking and two shapes (elliptic paraboloid, `quadricxy`),
 every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
 
-![3D view: tower plant, radiative paths and receiver flux map](docs/images/screenshot-view.png)
+![3D view: tower plant, radiative paths and receiver flux map](docs/images/guide-simulate.png)
 
 ## Features
 

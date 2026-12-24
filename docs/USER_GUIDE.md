@@ -42,10 +42,15 @@ project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstic
 The editor highlights YAML and warns on its syntax while you type; Solstice
 checks the rest at each run, and its errors are marked on their lines.
 
+With the keyboard, **Tab** indents in the text editor: press **Escape**,
+then **Tab**, to move on to the next control.
+
 **Scene editor**, **Editor**, **Both** and **3D & results** (top bar)
 choose what is shown; on a phone, one area at a time.
 
 ### Scene editor
+
+![Scene editor: the tree of the tower plant, its 3D view with the sun rays on the heliostats, and the properties of the selected heliostat](images/guide-scene-editor.png)
 
 **Scene editor** edits the scene file without writing YAML
 ([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
@@ -202,7 +207,8 @@ storage in the browser, [ADR 0011](decisions/0011-project-in-indexeddb.md)):
 - The site is static files. Its host sees the requests for those files (the
   address of the computer, as for any web page), not what is done with
   them.
-- The *Solstice*, *Documentation* and *Source code* links open other sites.
+- The *Guide*, *Solstice*, *Solstice manual* and *Source code* links open
+  other sites.
 
 ## Cite
 

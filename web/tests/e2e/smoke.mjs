@@ -731,6 +731,14 @@ try {
   await page.waitForSelector('#editor .cm-lintRange-error', { state: 'detached' });
   await page.click('#btn-run');
   await waitStatus(page, /Simulation done/);
+  // Tab indents in the editor; Escape first, it leaves it (user guide).
+  const inEditor = () =>
+    page.evaluate(() => !!document.activeElement.closest('#editor .cm-content'));
+  await page.click('#editor .cm-content');
+  await page.keyboard.press('Escape');
+  assert.equal(await inEditor(), true);
+  await page.keyboard.press('Tab');
+  assert.equal(await inEditor(), false, 'Escape then Tab leaves the editor');
   console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
 
   // Scene editor (solstice-gui, ADR 0012): loaded when first shown, its edits

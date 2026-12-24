@@ -19,9 +19,12 @@ project is 0.x, a fix alone bumps the patch.
 2. `cd web && npm version X.Y.Z --no-git-tag-version` (package.json and the
    lock file), and `version: X.Y.Z` / `date-released: YYYY-MM-DD` in
    `CITATION.cff` (the Release workflow checks both).
-3. Check the notes: `scripts/release-notes.sh X.Y.Z` prints the section and
+3. If the interface changed since the last screenshots, take those of the
+   guide again: `cd web && npm run build && npm run screenshots`, on a
+   commit without local changes. Look at each image before committing it.
+4. Check the notes: `scripts/release-notes.sh X.Y.Z` prints the section and
    fails if it is missing or empty.
-4. Commit as `chore: release X.Y.Z`.
+5. Commit as `chore: release X.Y.Z`.
 
 ## After the merge
 
