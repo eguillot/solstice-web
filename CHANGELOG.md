@@ -128,6 +128,9 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Choosing an example asks before it replaces a project whose files were
+  changed, as *New* and *Import* do; an untouched example is replaced
+  without a question (AUD-22).
 - An edit made less than half a second before a reload, or before the page is
   closed, is saved.
 - A text file that is not in UTF-8 is said above the editor and the scene

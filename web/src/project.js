@@ -21,6 +21,22 @@ export function emptyProject() {
   };
 }
 
+const sameBytes = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+
+/**
+ * Whether a project holds exactly these files, scene and receivers (example,
+ * empty project): nothing in it is lost if it is replaced.
+ */
+export function holdsOnly(project, { files, scene, receivers }) {
+  const names = Object.keys(project.files);
+  return (
+    project.scene === scene &&
+    project.receivers === receivers &&
+    names.length === Object.keys(files).length &&
+    names.every((name) => Object.hasOwn(files, name) && sameBytes(project.files[name], files[name]))
+  );
+}
+
 /** Whether a file name is one of a YAML file. */
 export const isYamlName = (name) => /\.ya?ml$/i.test(name);
 
@@ -152,7 +168,11 @@ export function encodingWarning(name, bytes) {
 /** Bytes of an edited text, with the byte order mark of the file it replaces. */
 export function textBytes(text, previous = []) {
   const bytes = new TextEncoder().encode(text);
-  return hasBom(previous) && !hasBom(bytes) ? Uint8Array.from([...BOM, ...bytes]) : bytes;
+  if (!hasBom(previous) || hasBom(bytes)) return bytes;
+  const marked = new Uint8Array(BOM.length + bytes.length);
+  marked.set(BOM);
+  marked.set(bytes, BOM.length);
+  return marked;
 }
 
 /** Whether a file name is one of the text formats Solstice projects use. */
