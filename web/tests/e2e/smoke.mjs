@@ -1178,6 +1178,26 @@ try {
   await page.click('#btn-stop');
   await waitStatus(page, /Cancelled\./, 5000);
   await ended();
+  // Simulate during the preview of a project just opened: the view is framed
+  // on it all the same.
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.evaluate(async () => {
+    const select = document.querySelector('#example-select');
+    select.value = 'beam-down';
+    select.dispatchEvent(new Event('change'));
+    while (window.solsticeWeb.project.scene !== 'beam_down.yaml') {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+    document.querySelector('#btn-run').click();
+  });
+  await waitStatus(page, /Simulation done/);
+  const [shownSize, fittedSize] = await page.evaluate(() => {
+    const { viewer } = window.solsticeWeb;
+    const shown = viewer.sceneSize;
+    viewer.fit();
+    return [shown, viewer.sceneSize];
+  });
+  assert.equal(shownSize, fittedSize, 'view not framed on the new project');
   console.log('ok run: an edit during it changes nothing, another project ends it, Stop stops it');
 
   // -o in Options is refused: the app names the output files it reads back.

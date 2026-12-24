@@ -426,6 +426,7 @@ function setFiles(opened) {
   editor.forget();
   sceneEditor.forget();
   replaceProject(project, opened);
+  viewFitted = false;
   refreshFileUi();
   saveProject();
 }
@@ -817,6 +818,9 @@ for (const b of $('result-tabs').querySelectorAll('button'))
 const viewer = new PlantViewer($('viewer'));
 const log = $('log');
 let lastSimulation = null;
+// Whether the 3D view was framed on the project: its first geometry is, that
+// of the preview or of a run that replaced it; the next runs keep the camera.
+let viewFitted = false;
 
 function logLine(text, cls = '') {
   const span = document.createElement('span');
@@ -981,6 +985,7 @@ function runGeometryPreview() {
       const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
       const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
       viewer.setGeometry(first.mesh);
+      viewFitted = true;
       viewer.setSun(first.sun?.vector);
       viewer.setPaths(null);
       viewer.setReceiverMaps([], '');
@@ -1037,7 +1042,8 @@ async function simulate({ project: ran, commands, solstice, perSun }) {
     OUTPUTS.geometry,
   ]);
   const [first] = parseGeometry(geo.files[OUTPUTS.geometry] ?? '');
-  viewer.setGeometry(first.mesh, { fit: !viewer.sceneSize });
+  viewer.setGeometry(first.mesh, { fit: !viewFitted });
+  viewFitted = true;
   viewer.setSun(first.sun?.vector);
 
   const t0 = performance.now();
