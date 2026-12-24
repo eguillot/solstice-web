@@ -59,6 +59,25 @@ async function waitStatus(page, pattern, timeout = 120000) {
   return text;
 }
 
+/**
+ * Open an example, agreeing to replace an edited project; returns whether
+ * the app asked. The status is cleared: wait for the example's own.
+ */
+async function chooseExample(page, id, { accept = true } = {}) {
+  let asked = false;
+  const answer = (dialog) => {
+    asked = true;
+    return accept ? dialog.accept() : dialog.dismiss();
+  };
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  page.on('dialog', answer);
+  await page.selectOption('#example-select', id);
+  const asking = page.waitForEvent('dialog', { timeout: 1500 }).catch(() => {});
+  await Promise.race([asking, waitStatus(page, /Geometry loaded/)]);
+  page.off('dialog', answer);
+  return asked;
+}
+
 /** A run option of the project saved in the browser, once saves are done. */
 function savedOption(page, name) {
   return page.evaluate(async (key) => {
@@ -100,7 +119,7 @@ try {
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
-    await page.selectOption('#example-select', id);
+    await chooseExample(page, id);
     await waitStatus(page, /Geometry loaded|Error/);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
@@ -515,7 +534,7 @@ try {
   // Sun positions computed by Solstice from a location and UTC times (-L, -T,
   // -A): one result per time, a warning for the night time.
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
-  await page.selectOption('#example-select', 'tower-plant');
+  await chooseExample(page, 'tower-plant');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.selectOption('#sun-mode', 'time');
   assert.equal(await page.locator('#sun-location').isVisible(), true);
@@ -659,7 +678,7 @@ try {
   // and line numbers; a Solstice error is located in the editor (file, line,
   // marker), and cleared once the file is fixed.
   await page.selectOption('#sun-mode', 'direction');
-  await page.selectOption('#example-select', 'tower-plant');
+  await chooseExample(page, 'tower-plant');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.click('.layout-switch button[data-focus="both"]');
   assert.ok((await page.locator('#editor .cm-lineNumbers .cm-gutterElement').count()) > 10);
@@ -903,7 +922,7 @@ try {
   assert.equal(zipDownload.suggestedFilename(), 'tower-plant.zip');
   const zipPath = await zipDownload.path();
   const savedFiles = await projectFiles(page);
-  await page.selectOption('#example-select', 'beam-down');
+  await chooseExample(page, 'beam-down');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#realisations', '1000');
   await page.fill('#extra', '-I 950'); // not in the saved project: must not leak into it
@@ -1019,10 +1038,49 @@ try {
     'ok import: clash refused and case warning shown together, other files imported, not UTF-8 told',
   );
 
+  // An example replaces an edited project only once the user agrees, and an
+  // untouched one without a question, also after a reload (AUD-22).
+  {
+    const context = await browser.newContext();
+    const fresh = await context.newPage();
+    const loaded = () => waitStatus(fresh, /Geometry loaded/);
+    const scene = () => fresh.inputValue('#scene-select');
+    const edit = (from, to, insert) =>
+      fresh.evaluate((changes) => window.solsticeWeb.editor.view.dispatch({ changes }), {
+        from,
+        to,
+        insert,
+      });
+    const edited = () =>
+      fresh.evaluate(() =>
+        window.solsticeWeb.editor.view.state.doc.toString().startsWith('# mine'),
+      );
+    await fresh.goto(url);
+    await loaded();
+    assert.equal(await chooseExample(fresh, 'beam-down'), false, 'asked for an untouched example');
+    await loaded();
+    assert.equal(await scene(), 'beam_down.yaml');
+    await edit(0, 0, '# mine\n');
+    assert.equal(await chooseExample(fresh, 'tower-plant', { accept: false }), true, 'not asked');
+    assert.equal(await scene(), 'beam_down.yaml');
+    await fresh.reload();
+    await loaded();
+    assert.equal(await edited(), true, 'edit lost although the user refused');
+    assert.equal(await chooseExample(fresh, 'tower-plant'), true, 'not asked after a reload');
+    await loaded();
+    assert.equal(await scene(), 'tower-plant.yaml');
+    await edit(0, 0, '# mine\n');
+    await edit(0, 7, '');
+    assert.equal(await chooseExample(fresh, 'beam-down'), false, 'asked for an undone edit');
+    await loaded();
+    await context.close();
+    console.log('ok example: asks before it replaces an edited project, and only then');
+  }
+
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,
   // elapsed time and time left; hidden at the end.
-  await page.selectOption('#example-select', 'heliostat-field');
+  await chooseExample(page, 'heliostat-field');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#sun', '180,45;90,60;200,30');
   await page.fill('#realisations', '400000');

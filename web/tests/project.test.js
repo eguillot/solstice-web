@@ -6,6 +6,7 @@ import {
   emptyProject,
   encodingOf,
   encodingWarning,
+  holdsOnly,
   importFiles,
   isText,
   isTextName,
@@ -27,6 +28,23 @@ function sample() {
   });
   return project;
 }
+
+test('project: holds only the files and roles it was opened with', () => {
+  const opened = () => ({ ...sample() });
+  const project = sample();
+  assert.equal(holdsOnly(project, opened()), true);
+  editFile(project, 'plant.yaml', bytes('- son')); // same length
+  assert.equal(holdsOnly(project, opened()), false);
+  editFile(project, 'plant.yaml', bytes('- sun')); // edit undone
+  assert.equal(holdsOnly(project, opened()), true);
+  createFile(project, 'more.yaml');
+  assert.equal(holdsOnly(project, opened()), false);
+  removeFile(project, 'more.yaml');
+  project.receivers = '';
+  assert.equal(holdsOnly(project, opened()), false);
+  removeFile(project, 'rcv.yaml');
+  assert.equal(holdsOnly(project, opened()), false);
+});
 
 test('project: replaced whole, the scene opened, dates only for its files', () => {
   const project = sample();

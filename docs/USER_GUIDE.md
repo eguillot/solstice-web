@@ -23,7 +23,8 @@ remain the reference for the scene format.
 
 - **Example**: a bundled project (a small tower plant, a heliostat field,
   MICROSOL-R, a linear Fresnel plant, a solar tower, a beam-down). Its
-  geometry is shown at once.
+  geometry is shown at once. It replaces the current project, after a
+  question if its files were changed.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.

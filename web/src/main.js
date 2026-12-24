@@ -9,6 +9,7 @@ import {
   editFile,
   emptyProject,
   encodingWarning,
+  holdsOnly,
   importFiles,
   isText,
   isTextName,
@@ -566,9 +567,41 @@ exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
   if (!ex) return;
+  if (
+    !(await isUntouched()) &&
+    !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
+  ) {
+    return;
+  }
   enableAutosave();
   await openExample(ex);
 };
+
+const newProject = () => ({
+  files: {
+    'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
+    'receivers.yaml': textEncoder.encode(''),
+  },
+  scene: 'scene.yaml',
+  receivers: 'receivers.yaml',
+});
+
+/**
+ * Whether the project is an example or a new project as opened: another
+ * example may replace it without a question (AUD-22). Compared with the
+ * files themselves, so that it holds after a reload and once an edit is
+ * undone.
+ */
+async function isUntouched() {
+  if (!Object.keys(project.files).length || holdsOnly(project, newProject())) return true;
+  const ex = EXAMPLES.find((e) => e.scene === project.scene);
+  if (!ex) return false;
+  try {
+    return holdsOnly(project, { ...ex, files: await loadExample(ex) });
+  } catch {
+    return false; // example files unreachable: ask
+  }
+}
 
 async function openExample(ex) {
   const files = await loadExample(ex);
@@ -583,14 +616,7 @@ async function openExample(ex) {
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
   enableAutosave();
-  setFiles({
-    files: {
-      'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
-      'receivers.yaml': textEncoder.encode(''),
-    },
-    scene: 'scene.yaml',
-    receivers: 'receivers.yaml',
-  });
+  setFiles(newProject());
 };
 
 /* Share links: the project compressed into the URL fragment (share.js). */
