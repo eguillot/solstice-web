@@ -50,8 +50,10 @@ Accuracies are measured against JPL Horizons without refraction (below).
 
 ### `spa`: NREL SPA in the app
 
-Solstice has no ephemeris of its own in its released versions, so the app
-carries one: `web/src/spa.js`, written from Reda & Andreas, *Solar position
+Solstice's own algorithms leave refraction out, and its `meeus` is off by
+0.3–0.7° (Q8), so the app carries an ephemeris
+([ADR 0008](decisions/0008-sun-position-computed-in-the-app.md)):
+`web/src/spa.js`, written from Reda & Andreas, *Solar position
 algorithm for solar radiation applications*, Solar Energy 76 (2004), revised
 as NREL/TP-560-34302 (2008). The periodic terms (`spa-tables.js`) were taken
 from pvlib (BSD-3), which copies them from the report. Checks

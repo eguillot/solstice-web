@@ -19,14 +19,16 @@ Force a rebuild of one library: delete `wasm/.work/src/<dir>`.
 
 ## Upgrade a component
 
-1. Edit its `fetch` line in `build.sh` (tag or **full** commit hash).
+1. Edit its `fetch` line in `build.sh` (the **full** commit hash; the
+   tag it comes from, if any, as the last field: `build.sh` refuses a tag
+   alone).
 2. Build. If its patch fails to apply: fix the tree in `wasm/.work/src/<dir>`
    by hand, then `git -C wasm/.work/src/<dir> diff > wasm/patches/<dir>.patch`.
 3. New `pkg-config` names or flags: adapt the `mkmeso` call or the link line.
 4. Run the `verify` skill (reference tests + e2e).
 5. Output format changed? Run the `solstice-outputs` skill.
-6. Update the table in `docs/WASM_BUILD.md`, `CHANGELOG.md`, the version label
-   in `web/index.html`.
+6. Update the table in `docs/WASM_BUILD.md`, `CHANGELOG.md`. The app
+   reads the versions it shows from the sources.
 
 ## Add a portability patch
 
@@ -52,5 +54,5 @@ the *Patches* table of `docs/WASM_BUILD.md`, and add an entry in
 
 ## Emscripten upgrade
 
-Change `EMSDK_VERSION` in `build.sh` and `version` in
-`.github/workflows/pages.yml` together. Emscripten ≥ 7 is required (libomp).
+Change `EMSDK_COMMIT` and `EMSDK_VERSION` in `build.sh`; the CI takes the
+toolchain from there. Emscripten ≥ 7 is required (libomp).

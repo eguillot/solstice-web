@@ -2,10 +2,8 @@
 
 Tick a box when the feature lands (with tests and docs).
 
-The [2026-12-07 audit](audits/2026-12-07-audit.md) proposes an order for the open
-items (AUD-08) and adds robustness work to do first in M2: project
-persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
-(AUD-04), adaptive invocations (AUD-02).
+The findings of the [audits](audits/README.md) that are still open are in
+*Audit fixes*, under M2.
 
 ## M0 — Solstice runs in the browser ✅
 
@@ -135,6 +133,9 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
       (AUD-21), units and formats (AUD-31), run form (AUD-33)
 - [ ] Finished sun positions kept by *Stop*, before the day and year series
       (AUD-29)
+- [ ] From the [2026-12-07 audit](audits/2026-12-07-audit.md), no order set:
+      3D view drawn only when it changes (AUD-12), test harness (AUD-14),
+      defence in depth for a static site (AUD-15)
 
 ## Carried over
 

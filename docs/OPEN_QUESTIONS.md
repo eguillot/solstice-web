@@ -102,6 +102,10 @@ exclusive, and with P_i = E_i A_i, s_i = SE_i A_i and N realisations:
 
     SE(Σ P_i)² = Σ s_i² + (Σ P_i² − (Σ P_i)²) / N
 
+N is the number of realisations Solstice prints, the successful ones: a
+failed one is cancelled, counted apart and left out of every estimate
+(Solstice-Solver `src/ssol_solver.c`, `src/ssol_estimator.c`; issue #41).
+
 Checked on `fixtures/simulation.txt` (N = 500): 345.300 W from the 5 000
 triangles, Solstice's receiver total 345.301 W (the quadratic sum gives
 636.6 W). `mapStats()` uses it for the map power, and `roiStats()` for a

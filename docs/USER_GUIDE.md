@@ -55,8 +55,8 @@ choose what is shown; on a phone, one area at a time.
 **Scene editor** edits the scene file without writing YAML
 ([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
 scene on the left, its 3D view, and the properties of the selected node on
-the right. It loads when first opened (about 430 kB, 560 kB with its *YAML*
-tab).
+the right. It loads when first opened (about 430 kB
+compressed, 560 kB with its *YAML* tab).
 
 - An edit changes the YAML of that value only: comments and formatting stay.
   It is saved with the project, and **Editor** shows it. Undo and redo are in
@@ -72,6 +72,8 @@ tab).
   (`spa`), it starts from the sun of that time, and the form is not changed.
 - To run the edited scene, go to **3D & results** and **Simulate**; its 3D
   view shows the scene of the last run.
+- It checks the scene against the Solstice format as you edit: what it finds
+  is listed at the bottom, with a link to the rule (*spec*).
 - When a run fails on the scene file, open the **Scene editor**: Solstice's
   errors are listed at the bottom, marked *Solstice*, and the node of the
   first one is selected. A click on an error selects its node. They go when
@@ -110,9 +112,10 @@ outputs are byte for byte those of a single invocation.
 ![Results tab: global results and receivers with their standard errors, then a flux map card](images/guide-results.png)
 
 - **3D view**: the plant, the sun direction, the radiative paths (coloured by
-  outcome) and the receiver flux maps, with their colour scale. **Save PNG**
-  or **CSV** exports the map shown: the PNG with rulers in metres, the CSV
-  with one row per triangle (centroid, area, estimate, standard error).
+  outcome) and the receiver flux maps, with their colour scale. **PNG**
+  or **CSV**, beside *Save*, exports the maps of the quantity shown: the
+  PNG with rulers in metres, the CSV with one row per triangle (centroid,
+  area, estimate, standard error).
 - **Results**: for each sun position (selector), the global results, the
   receivers, the flux maps and the primaries, each estimate with its
   standard error, as defined in

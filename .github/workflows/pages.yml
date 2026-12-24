@@ -101,7 +101,7 @@ jobs:
         working-directory: web
         run: npm run lint
 
-      - name: Parser unit tests
+      - name: Unit tests
         working-directory: web
         run: npm test
 

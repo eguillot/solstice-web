@@ -134,7 +134,8 @@ Solstice reports input errors on its standard error, one per line, as
 with 1-based lines and columns, `<file>` as given on the command line or in
 the scene (relative to the working directory), and one `by` line per
 enclosing YAML node, innermost first. Examples (fixture
-`web/tests/fixtures/solstice-errors.txt`, from `tests/make-fixtures.sh`):
+`web/tests/fixtures/solstice-errors.txt`, from
+`web/tests/make-fixtures.sh`):
 
 ```
 tower-plant.yaml:10:5: did not find expected key.
