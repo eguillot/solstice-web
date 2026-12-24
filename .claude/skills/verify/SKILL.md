@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Checks to run before declaring a change done in solstice-web, and how to read their failures — lint, parser unit tests, production build, Playwright smoke test, upstream reference tests of the WebAssembly build.
+description: Checks to run before declaring a change done in solstice-web, and how to read their failures — lint, unit tests, production build, Playwright smoke test, upstream reference tests of the WebAssembly build.
 ---
 
 # Verifying a change

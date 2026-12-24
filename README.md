@@ -66,8 +66,8 @@ about 2.6 s, flux map included. `solstice.wasm` weighs 3.8 MB (0.9 MB gzipped).
 ## Quick start
 
 Prerequisites: `git`, `make`, `cmake`, `autoconf`, `automake`, `libtool`,
-`pkg-config`, a C compiler and Node.js 20.19 or ≥ 22.12. The build script installs emsdk
-7.0.3 itself (or uses `$EMSDK` when set).
+`pkg-config`, a C compiler and Node.js 20.19+, 22.13+ or ≥ 24. The build
+script installs emsdk 7.0.3 itself (or uses `$EMSDK` when set).
 
 ```bash
 ./wasm/build.sh
@@ -90,7 +90,7 @@ node wasm/solstice-node.mjs -D 270,55 -n 100000 -R receivers.yaml scene.yaml
 | --- | --- |
 | [`wasm/`](wasm/) | WebAssembly build of Solstice: `build.sh`, source patches, Node.js CLI wrapper |
 | [`web/`](web/) | Web application (Vite, vanilla JS, three.js) and its tests |
-| [`tests/`](tests/) | `reference.sh`: upstream reference cases run against the WebAssembly build |
+| [`tests/`](tests/) | `reference.sh`: upstream reference cases run against the WebAssembly build; `sun-position.mjs`: its sun positions against JPL Horizons |
 | [`docs/`](docs/) | architecture, WebAssembly build notes, output formats, roadmap, ADRs |
 | [`.claude/skills/`](.claude/skills/) | task procedures for coding agents |
 | [`.github/`](.github/) | CI/deployment workflow, issue and PR templates |
@@ -117,6 +117,8 @@ node wasm/solstice-node.mjs -D 270,55 -n 100000 -R receivers.yaml scene.yaml
   (`src/test_solstice_simulation.c`) natively and replays the **9 reference
   cases** (`yaml/*.ref`) with the WebAssembly module run by Node.js: every
   Monte Carlo estimate must agree with the reference within its uncertainty.
+  It then checks the sun positions of `-A psa|meeus` against JPL Horizons
+  (`tests/sun-position.mjs`).
 - `npm test` (in `web/`): unit tests of the modules without DOM, the output
   parsers on real Solstice outputs among them.
 - `npm run test:e2e` (in `web/`): headless Chromium runs every example and an

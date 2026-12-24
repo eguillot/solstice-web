@@ -15,7 +15,7 @@ what waits on the owner: open PRs, questions), then wait for "go".
 
 ## "go <topic>" (or "go" alone)
 1. Take the matching item in `docs/ROADMAP.md`, or else the next
-   unticked one in the audit's order (AUD-08). Read the item first, and
+   unticked one of its *Audit fixes*, in their order. Read the item first, and
    the *Carried over* section for the files you will touch.
 2. Start a new branch from an up-to-date `main`.
 3. Follow the *Definition of done* in `AGENTS.md` and the skill

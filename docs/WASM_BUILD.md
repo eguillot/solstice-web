@@ -40,8 +40,8 @@ the elliptic paraboloid and the generic quadric `z = f(x, y)` (`quadricxy`)
 shapes, and their documentation. A scene written for Solstice 0.11 runs
 unchanged; scenes that use those three additions do not run with
 `meso-star` 0.11. It is the line of the native release build above; moving
-to `meso-star/solstice` would drop those features; that review is left
-to the maintenance items of the audit roadmap (AUD-08).
+to `meso-star/solstice` would drop those features; that review goes
+with *Track upstream Solstice releases* ([ROADMAP.md](ROADMAP.md), M4).
 
 | Directory | Source | Revision | Build | Notes |
 | --- | --- | --- | --- | --- |
