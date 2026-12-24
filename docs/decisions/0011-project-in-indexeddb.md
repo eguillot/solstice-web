@@ -36,8 +36,12 @@ are common in Solstice projects.
   then still there for a later start or another version of the app.
 - Pending editor changes are saved when the page is hidden
   (`visibilitychange`, reliable on mobile) and on `pagehide`. The write is
-  asynchronous: the last half-second of typing may still be lost if the
-  browser closes before it commits.
+  asynchronous. *Amended 2026-12-23*: it goes ahead of the queue and its
+  transaction is committed explicitly (`commit()`). Without that, the
+  transaction waited for an event the page was no longer there to receive,
+  and was aborted: in Chromium, no edit made just before a reload was kept
+  (0 of 12), and all of them are now (12 of 12, also with a 12 MB project).
+  Firefox and Safari were not measured.
 - Every failure is reported: a status warning the first time, and a *Not
   saved* mark next to the file roles, whose tooltip gives the reason, until
   a save succeeds again (then a status says so). The project zip (ADR 0010)

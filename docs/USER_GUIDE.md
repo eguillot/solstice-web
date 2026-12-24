@@ -23,12 +23,18 @@ remain the reference for the scene format.
 
 - **Example**: a bundled project (a small tower plant, a heliostat field,
   MICROSOL-R, a linear Fresnel plant, a solar tower, a beam-down). Its
-  geometry is shown at once.
+  geometry is shown at once. It replaces the current project, after a
+  question if its files were changed.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.
 - **New**: an empty project with a scene and a receivers file.
 - **+** in the file tabs creates a text file; **×** removes one.
+- Text files are read as **UTF-8**. Another encoding (Windows-1252,
+  Latin-1, UTF-16) is said above the editor: an edit there would lose the
+  characters it cannot show. Solstice itself refuses a YAML file in
+  Windows-1252 or Latin-1 with an accent, even in a comment, with an error
+  at line 1. Save the file as UTF-8 and import it again.
 
 **Scene** and **Receivers** choose the two roles among the YAML files of the
 project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstice-input.5.html),
@@ -36,8 +42,35 @@ project ([solstice-input(5)](https://www.meso-star.com/solstice/man/man5/solstic
 The editor highlights YAML and warns on its syntax while you type; Solstice
 checks the rest at each run, and its errors are marked on their lines.
 
-**Editor**, **Both** and **3D & results** (top bar) choose what is shown;
-on a phone, one area at a time.
+**Scene editor**, **Editor**, **Both** and **3D & results** (top bar)
+choose what is shown; on a phone, one area at a time.
+
+### Scene editor
+
+**Scene editor** edits the scene file without writing YAML
+([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
+scene on the left, its 3D view, and the properties of the selected node on
+the right. It loads when first opened (about 430 kB, 560 kB with its *YAML*
+tab).
+
+- An edit changes the YAML of that value only: comments and formatting stay.
+  It is saved with the project, and **Editor** shows it. Undo and redo are in
+  the bar at the top; they start again if the scene is edited in **Editor**.
+- Its **YAML** tab shows the same file as text, following the tree.
+- The scene edited is the one chosen as **Scene** in the **Editor**; the
+  receivers file is edited there too.
+- Heliostats and other pivots are turned for the *Sun direction* shown over
+  the 3D view. It is that of the run form when the form holds a single one
+  under **Directions**, and changing it in either place changes the other.
+  With several directions, or **Location & time** at several times, the scene
+  editor's is for its own view only. With **Location & time** at one time
+  (`spa`), it starts from the sun of that time, and the form is not changed.
+- To run the edited scene, go to **3D & results** and **Simulate**; its 3D
+  view shows the scene of the last run.
+- When a run fails on the scene file, open the **Scene editor**: Solstice's
+  errors are listed at the bottom, marked *Solstice*, and the node of the
+  first one is selected. A click on an error selects its node. They go when
+  the scene is edited; the next run checks it again.
 
 ## Run a simulation
 

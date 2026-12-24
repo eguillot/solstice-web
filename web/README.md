@@ -10,6 +10,7 @@ Static web application running the WebAssembly build of Solstice
 | `src/runner.js`               | one Worker per solstice invocation                                 |
 | `src/solstice.worker.js`      | MEMFS setup, runs `main()`, returns output files                   |
 | `src/editor.js`               | CodeMirror editor, YAML warnings, Solstice error locations         |
+| `src/sceneeditor.js`          | scene editor mode: solstice-gui, loaded on demand (ADR 0012)       |
 | `src/parsers.js`              | pure parsers of Solstice outputs                                   |
 | `src/results.js`              | results tables and CSV export                                      |
 | `src/progress.js`             | run progress: sun positions done, time left (pure)                 |

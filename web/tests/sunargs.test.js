@@ -8,6 +8,8 @@ import {
   parseLocation,
   parseUtcTimes,
   sunOptionsIn,
+  directionText,
+  singleDirection,
 } from '../src/sunargs.js';
 
 test('sun args: directions', () => {
@@ -182,4 +184,27 @@ test('sun args: UTC times saved with a project', async () => {
     '2026-06-21T13:00:00',
   ]);
   assert.equal(mismatch.times[0].utc, '2026-06-21T12:00:00');
+});
+
+test('sunargs: the single direction of -D arguments', () => {
+  assert.deepEqual(singleDirection(directionArgs('270,55')), { azimuth: 270, elevation: 55 });
+  assert.deepEqual(singleDirection(directionArgs('0.,.5')), { azimuth: 0, elevation: 0.5 });
+  // Several directions, or none in the arguments (computed by Solstice).
+  assert.equal(singleDirection(directionArgs('270,55;200,30')), null);
+  assert.equal(singleDirection(['-A', 'psa', '-L', '43,1', '-T', '2026-06-21T12:00:00']), null);
+  // Out of the bounds of -D.
+  for (const d of ['360,10', '-1,10', '10,-1', '10,91']) {
+    assert.equal(singleDirection(directionArgs(d)), null, d);
+  }
+});
+
+test('sunargs: a direction written as the Directions field reads it', () => {
+  assert.equal(directionText({ azimuth: 270, elevation: 55.5 }), '270,55.5');
+  for (const sun of [
+    { azimuth: 0, elevation: 90 },
+    { azimuth: 1e-7, elevation: 1.5e-9 },
+    { azimuth: 359.99999999, elevation: 0.1 },
+  ]) {
+    assert.deepEqual(singleDirection(directionArgs(directionText(sun))), sun);
+  }
 });

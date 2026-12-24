@@ -59,6 +59,25 @@ async function waitStatus(page, pattern, timeout = 120000) {
   return text;
 }
 
+/**
+ * Open an example, agreeing to replace an edited project; returns whether
+ * the app asked. The status is cleared: wait for the example's own.
+ */
+async function chooseExample(page, id, { accept = true } = {}) {
+  let asked = false;
+  const answer = (dialog) => {
+    asked = true;
+    return accept ? dialog.accept() : dialog.dismiss();
+  };
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  page.on('dialog', answer);
+  await page.selectOption('#example-select', id);
+  const asking = page.waitForEvent('dialog', { timeout: 1500 }).catch(() => {});
+  await Promise.race([asking, waitStatus(page, /Geometry loaded/)]);
+  page.off('dialog', answer);
+  return asked;
+}
+
 /** A run option of the project saved in the browser, once saves are done. */
 function savedOption(page, name) {
   return page.evaluate(async (key) => {
@@ -100,7 +119,7 @@ try {
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
-    await page.selectOption('#example-select', id);
+    await chooseExample(page, id);
     await waitStatus(page, /Geometry loaded|Error/);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
@@ -432,6 +451,18 @@ try {
   await phone.tap('.layout-switch [data-focus="editor"]');
   assert.equal(await phone.locator('#editor').isVisible(), true);
   assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
+  // The scene editor there: its own switch goes from the 3D view to the tree.
+  await phone.tap('.layout-switch [data-focus="scene"]');
+  await phone.locator('#scene-editor canvas').waitFor();
+  await phone.locator('#scene-editor').getByRole('button', { name: 'Text', exact: true }).tap();
+  await phone.locator('#scene-editor').getByText('dni 900', { exact: false }).first().waitFor();
+  assert.ok(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'the scene editor overflows on a phone',
+  );
+  if (process.env.SAVE_SCENE_EDITOR_PHONE_PNG) {
+    await phone.screenshot({ path: process.env.SAVE_SCENE_EDITOR_PHONE_PNG });
+  }
   await phoneContext.close();
   console.log('ok phone: one area at a time, touch controls, double tap to fit, no overflow');
 
@@ -503,7 +534,7 @@ try {
   // Sun positions computed by Solstice from a location and UTC times (-L, -T,
   // -A): one result per time, a warning for the night time.
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
-  await page.selectOption('#example-select', 'tower-plant');
+  await chooseExample(page, 'tower-plant');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.selectOption('#sun-mode', 'time');
   assert.equal(await page.locator('#sun-location').isVisible(), true);
@@ -647,7 +678,7 @@ try {
   // and line numbers; a Solstice error is located in the editor (file, line,
   // marker), and cleared once the file is fixed.
   await page.selectOption('#sun-mode', 'direction');
-  await page.selectOption('#example-select', 'tower-plant');
+  await chooseExample(page, 'tower-plant');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.click('.layout-switch button[data-focus="both"]');
   assert.ok((await page.locator('#editor .cm-lineNumbers .cm-gutterElement').count()) > 10);
@@ -702,6 +733,174 @@ try {
   await waitStatus(page, /Simulation done/);
   console.log(`ok editor: highlighting, error located at tower-plant.yaml:${dniLine + 1}`);
 
+  // Scene editor (solstice-gui, ADR 0012): loaded when first shown, its edits
+  // in the project, the text editor and the run; in its own browser context.
+  const guiContext = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  const gui = await guiContext.newPage();
+  gui.on('pageerror', (e) => errors.push(String(e)));
+  gui.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const guiChunks = [];
+  gui.on('request', (r) => /solstice-gui|Viewport|YamlEditor/.test(r.url()) && guiChunks.push(r));
+  await gui.goto(url);
+  await waitStatus(gui, /Geometry loaded|Error/);
+  await gui.fill('#realisations', '20000');
+  const absorbed = async () => {
+    await gui.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await gui.click('#btn-run');
+    await waitStatus(gui, /Simulation done|Error/);
+    return gui.evaluate(() => window.solsticeWeb.lastSimulation.results[0].global.absorbedFlux.E);
+  };
+  const sceneText = () =>
+    gui.evaluate(() => {
+      const { project } = window.solsticeWeb;
+      return new TextDecoder().decode(project.files[project.scene]);
+    });
+  const at900 = await absorbed();
+  const textBefore = await sceneText();
+  assert.equal(guiChunks.length, 0, 'the scene editor is loaded before it is shown');
+  // Top bar: whatever the width, nothing overflows nor is drawn over the next
+  // item (cores: the widest label).
+  await gui.evaluate(() => document.querySelector('#env').lastChild.replaceWith(' 128 cores'));
+  for (const width of [1400, 1280, 1181, 1180, 1115, 1024, 961, 900, 800, 601, 375]) {
+    await gui.setViewportSize({ width, height: 900 });
+    const problems = await gui.evaluate(() => {
+      const found = [];
+      if (document.documentElement.scrollWidth > innerWidth) found.push('overflow');
+      const items = [
+        ...document.querySelectorAll(
+          '.brand strong, #version, #env, .layout-switch, .unit-pick, .topbar nav',
+        ),
+      ].filter((e) => e.offsetWidth);
+      const boxes = items.map((e) => {
+        const range = document.createRange(); // the text itself, not its box
+        range.selectNodeContents(e);
+        const text = range.getBoundingClientRect();
+        const box = e.getBoundingClientRect();
+        // The version is cut by its box (ellipsis); the others are not.
+        const right = e.id === 'version' ? box.right : Math.max(box.right, text.right);
+        const { left, top, bottom } = box;
+        return { name: e.id || e.className || e.tagName, left, right, top, bottom };
+      });
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b) => {
+          const [l, r] = a.left < b.left ? [a, b] : [b, a];
+          if (l.right > r.left + 1 && a.top < b.bottom && b.top < a.bottom) {
+            found.push(`${l.name} over ${r.name}`);
+          }
+        }),
+      );
+      return found;
+    });
+    assert.deepEqual(problems, [], `top bar at ${width} px`);
+  }
+  await gui.setViewportSize({ width: 1400, height: 900 });
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  const tree = gui.locator('#scene-editor');
+  await tree.getByText('dni 900', { exact: false }).first().click();
+  await tree.locator('canvas').waitFor();
+  assert.deepEqual(await gui.evaluate(() => window.solsticeWeb.sceneEditor.gui.getSun()), {
+    azimuth: 270,
+    elevation: 55,
+  });
+  assert.equal(await gui.locator('.editor-panel').isHidden(), true);
+  assert.equal(await gui.locator('.run-panel').isHidden(), true);
+  await tree.getByLabel('dni', { exact: true }).fill('450');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  assert.equal(await sceneText(), textBefore.replace('dni: 900', 'dni: 450'));
+  if (process.env.SAVE_SCENE_EDITOR_PNG) {
+    await gui.screenshot({ path: process.env.SAVE_SCENE_EDITOR_PNG });
+  }
+  // Saved with the project: the editor's unsaved mark goes.
+  await tree.locator('.sg-toolbar__edited').waitFor({ state: 'detached' });
+  const notices = await gui.request.get(`${url}THIRD_PARTY_NOTICES-solstice-gui.txt`);
+  assert.match(await notices.text(), /react-dom/);
+  // Half the irradiance, the same random numbers: half the flux.
+  await gui.click('.layout-switch button[data-focus="both"]');
+  assert.match(
+    await gui.evaluate(() => window.solsticeWeb.editor.getText()),
+    /dni: 450 /,
+    'the edit is not in the text editor',
+  );
+  const at450 = await absorbed();
+  assert.ok(Math.abs(at450 / at900 - 0.5) < 1e-4, `${at900} W, then ${at450} W`);
+  // Back in the scene editor, its undo history is still there; saved too.
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  await tree.getByRole('button', { name: /undo/i }).click();
+  assert.equal(await sceneText(), textBefore);
+  // A text edit reaches it, and so does another project; the mode is kept.
+  await gui.click('.layout-switch button[data-focus="editor"]');
+  await gui.evaluate(() => {
+    const { view } = window.solsticeWeb.editor;
+    const at = view.state.doc.toString().indexOf('dni: 900');
+    view.dispatch({ changes: { from: at, to: at + 8, insert: 'dni: 800' } });
+  });
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  await tree.getByText('dni 800', { exact: false }).first().waitFor();
+  await gui.waitForFunction(() => !document.querySelector('#scene-editor').inert);
+  await tree.getByText('dni 800', { exact: false }).first().click();
+  await tree.getByLabel('dni', { exact: true }).fill('700');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  // Reloaded at once, before the debounced save: kept.
+  await gui.reload();
+  await tree.getByText('dni 700', { exact: false }).first().waitFor();
+  // The sun set there goes to the run form and to Solstice, and is saved.
+  const azimuth = tree.getByLabel('azimuth', { exact: true });
+  await azimuth.fill('200.5');
+  assert.equal(await gui.inputValue('#sun'), '200.5,55');
+  await gui.click('.layout-switch button[data-focus="both"]');
+  await gui.fill('#realisations', '20000');
+  await absorbed();
+  assert.deepEqual(
+    await gui.evaluate(() => {
+      const { azimuth, elevation } = window.solsticeWeb.lastSimulation.results[0].sun;
+      return [azimuth, elevation];
+    }),
+    [200.5, 55],
+  );
+  await gui.waitForTimeout(600); // the debounced save
+  assert.equal(await savedOption(gui, 'sun'), '200.5,55');
+  // The same from the text editor.
+  await gui.evaluate(() => {
+    window.solsticeWeb.editor.view.dispatch({ changes: { from: 0, insert: '# kept\n' } });
+    location.reload();
+  });
+  await gui.waitForFunction(() => window.solsticeWeb?.editor.getText().startsWith('# kept\n'));
+  // Several directions are not replaced: the editor's sun is its own.
+  await gui.fill('#sun', '270,55;200,30');
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  assert.equal(await azimuth.inputValue(), '');
+  await azimuth.fill('10');
+  await tree.getByLabel('elevation', { exact: true }).fill('20');
+  assert.equal(await gui.inputValue('#sun'), '270,55;200,30');
+  // An error of a run on its node: listed, selected, gone with the edit.
+  await gui.click('.layout-switch button[data-focus="both"]');
+  await gui.evaluate((sel) => {
+    const { view } = window.solsticeWeb.editor;
+    const at = view.state.doc.toString().indexOf('dni: 700');
+    view.dispatch({ changes: { from: at, to: at + 8, insert: 'dni: -1' } });
+    document.querySelector(sel).textContent = '';
+  }, STATUS);
+  await gui.click('#btn-run');
+  await gui.waitForFunction(
+    (sel) => /Error: tower-plant\.yaml:\d+:\d+: /.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await gui.click('.layout-switch button[data-focus="scene"]');
+  const failed = tree.locator('.sg-diag', { hasText: 'Solstice' });
+  await failed.waitFor();
+  assert.match(await failed.textContent(), /line \d+:\d+/);
+  if (process.env.SAVE_SCENE_ERROR_PNG) {
+    await gui.screenshot({ path: process.env.SAVE_SCENE_ERROR_PNG });
+  }
+  assert.equal(await tree.getByLabel('dni', { exact: true }).inputValue(), '-1');
+  await tree.getByLabel('dni', { exact: true }).fill('700');
+  await tree.getByLabel('dni', { exact: true }).press('Enter');
+  await failed.waitFor({ state: 'detached' });
+  await guiContext.close();
+  console.log(
+    `ok scene editor: ${at900} W, ${at450} W at half the irradiance, undo, reload, sun, error`,
+  );
+
   // Project as a zip: saved with its roles and run options, opened again
   // through Import (replacing the project); a zipped folder without manifest
   // opens with guessed roles.
@@ -723,7 +922,7 @@ try {
   assert.equal(zipDownload.suggestedFilename(), 'tower-plant.zip');
   const zipPath = await zipDownload.path();
   const savedFiles = await projectFiles(page);
-  await page.selectOption('#example-select', 'beam-down');
+  await chooseExample(page, 'beam-down');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#realisations', '1000');
   await page.fill('#extra', '-I 950'); // not in the saved project: must not leak into it
@@ -810,12 +1009,78 @@ try {
       date: true,
     },
   );
-  console.log('ok import: clash refused and case warning shown together, other files imported');
+  // A scene that is not UTF-8: said over both editors, until an edit.
+  await page.setInputFiles('#file-input', [
+    {
+      name: 'latin1.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('# été\n- sun: {dni: 1000}\n', 'latin1'),
+    },
+  ]);
+  const notes = ['#encoding-note', '#scene-encoding-note'].map((id) => page.locator(id));
+  await notes[0].waitFor();
+  assert.match(await notes[0].textContent(), /latin1\.yaml is not in UTF-8/);
+  const sceneBefore = await page.inputValue('#scene-select');
+  await page.selectOption('#scene-select', 'latin1.yaml');
+  await page.click('.layout-switch button[data-focus="scene"]');
+  await notes[1].waitFor();
+  if (process.env.SAVE_ENCODING_PNG) {
+    await page.locator('#scene-editor canvas').waitFor();
+    await page.screenshot({ path: process.env.SAVE_ENCODING_PNG });
+  }
+  await page.click('.layout-switch button[data-focus="both"]');
+  await page.evaluate(() =>
+    window.solsticeWeb.editor.view.dispatch({ changes: { from: 0, insert: '#' } }),
+  );
+  await notes[0].waitFor({ state: 'hidden' });
+  await page.selectOption('#scene-select', sceneBefore);
+  console.log(
+    'ok import: clash refused and case warning shown together, other files imported, not UTF-8 told',
+  );
+
+  // An example replaces an edited project only once the user agrees, and an
+  // untouched one without a question, also after a reload (AUD-22).
+  {
+    const context = await browser.newContext();
+    const fresh = await context.newPage();
+    const loaded = () => waitStatus(fresh, /Geometry loaded/);
+    const scene = () => fresh.inputValue('#scene-select');
+    const edit = (from, to, insert) =>
+      fresh.evaluate((changes) => window.solsticeWeb.editor.view.dispatch({ changes }), {
+        from,
+        to,
+        insert,
+      });
+    const edited = () =>
+      fresh.evaluate(() =>
+        window.solsticeWeb.editor.view.state.doc.toString().startsWith('# mine'),
+      );
+    await fresh.goto(url);
+    await loaded();
+    assert.equal(await chooseExample(fresh, 'beam-down'), false, 'asked for an untouched example');
+    await loaded();
+    assert.equal(await scene(), 'beam_down.yaml');
+    await edit(0, 0, '# mine\n');
+    assert.equal(await chooseExample(fresh, 'tower-plant', { accept: false }), true, 'not asked');
+    assert.equal(await scene(), 'beam_down.yaml');
+    await fresh.reload();
+    await loaded();
+    assert.equal(await edited(), true, 'edit lost although the user refused');
+    assert.equal(await chooseExample(fresh, 'tower-plant'), true, 'not asked after a reload');
+    await loaded();
+    assert.equal(await scene(), 'tower-plant.yaml');
+    await edit(0, 0, '# mine\n');
+    await edit(0, 7, '');
+    assert.equal(await chooseExample(fresh, 'beam-down'), false, 'asked for an undone edit');
+    await loaded();
+    await context.close();
+    console.log('ok example: asks before it replaces an edited project, and only then');
+  }
 
   // Progress of a long run: the sun positions split into invocations
   // (Solstice prints nothing within one), positions done out of the total,
   // elapsed time and time left; hidden at the end.
-  await page.selectOption('#example-select', 'heliostat-field');
+  await chooseExample(page, 'heliostat-field');
   await waitStatus(page, /Geometry loaded|Error/);
   await page.fill('#sun', '180,45;90,60;200,30');
   await page.fill('#realisations', '400000');

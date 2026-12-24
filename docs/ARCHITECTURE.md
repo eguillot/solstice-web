@@ -285,13 +285,38 @@ modified }` (`modified`: import dates). `project.js` (pure, unit tested,
 AUD-04) holds every change to it: replacing it (example, share link, zip,
 saved project), importing files, creating, editing and removing one, with
 the roles, the open file and the dates kept consistent; `main.js` shows it
-and saves it. Text files are edited with CodeMirror 6 (`editor.js`, ADR 0009):
-YAML highlighting, line numbers, search, warnings for YAML syntax while
-typing, and the errors of the last Solstice run on their lines
-(`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes. The project and run options are persisted to
-IndexedDB (`storage.js`, ADR 0011): one record with the files as bytes, saves
-queued and coalesced, a status warning and a *Not saved* mark while saving
-fails; the `localStorage` entry of versions up to 0.2.0 is migrated.
+and saves it. Text files are edited with CodeMirror 6 (`editor.js`, ADR
+0009): YAML highlighting, line numbers, search, warnings for YAML syntax
+while typing, and the errors of the last Solstice run on their lines
+(`parseSolsticeErrors`); binary files (e.g. binary STL) are kept as bytes.
+Text is read as UTF-8: a file in another encoding is said above both editors
+(`encodingWarning`), and an edit keeps a byte order mark (`textBytes`). The
+project and run options are persisted to IndexedDB (`storage.js`, ADR 0011):
+one record with the files as bytes, saves queued and coalesced, a status
+warning and a *Not saved* mark while saving fails; a page being left writes
+at once (`saveNow`) and commits its transaction without waiting for the
+request, or the browser would abort it; the `localStorage` entry of versions
+up to 0.2.0 is migrated.
+
+**Scene editor** (`sceneeditor.js`, ADR 0012): solstice-gui, a package
+pinned to a release, in its own layout mode, imported when the mode is first
+shown. `project.files` stays the only state. Every edit writes the scene
+file there (`editFile`, then the debounced save, as for the text editor).
+When the mode is shown, or the project replaced while it is, `sync()`
+compares the project with what the editor holds and gives it only what
+changed: the text (`setYaml`, which drops its undo history), the other files
+(`setAssets`, without the YAML ones), the run form's sun when it is a single
+`-D` direction (`setSun`). A sun set in the editor goes to the form the same
+way (`onSun`), only over a single direction typed under *Directions*. While
+a new text opens, the editor is inert, so that an edit of the old text
+cannot reach the project. Solstice's errors in the scene file
+(`showErrors()`) are given once the editor holds its text, and only if it is
+the text Solstice ran on (`setDiagnostics`); the node of the first one is
+selected when the mode is next shown (`selectAt`). A replaced project is
+always opened again (`forget()`): its undo history must not cross over.
+Leaving the mode refreshes the text editor. The build publishes the licences
+of the packages solstice-gui bundles as
+`THIRD_PARTY_NOTICES-solstice-gui.txt` (`vite.config.js`).
 
 **Project zip** (`zip.js`, `projectzip.js`, ADR 0010): *Save .zip* writes
 the project files and a manifest, `solstice-web-project.json` (roles, active
@@ -343,6 +368,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |
 | `web/src/solstice.worker.js` | writes files to MEMFS, runs solstice, returns outputs |
 | `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
+| `web/src/sceneeditor.js` | scene editor mode: solstice-gui loaded on demand and kept in step with the project (ADR 0012) |
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
 | `web/src/results.js` | HTML tables of simulation results |
 | `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
@@ -371,7 +397,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | --- | --- | --- |
 | engine | `tests/reference.sh` | upstream `test_solstice_simulation` driver on the 9 `yaml/*.ref` cases, wasm build run by Node.js |
 | parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
-| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
+| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, the scene editor (edit, run, undo, reload), share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
 
 CI (`.github/workflows/pages.yml`) runs all three before deploying: the engine
 tests in the `reference` job, the others in the `build` job, side by side.

@@ -1,17 +1,21 @@
 import './style.css';
 import { createEditor } from './editor.js';
+import { createSceneEditor } from './sceneeditor.js';
 import { createProgress, planInvocations, progressLabel } from './progress.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import {
   createFile,
-  editActiveFile,
+  editFile,
   emptyProject,
+  encodingWarning,
+  holdsOnly,
   importFiles,
   isText,
   isTextName,
   removeFile,
   replaceProject,
+  textBytes,
   yamlFiles,
 } from './project.js';
 import { runSolstice } from './runner.js';
@@ -48,6 +52,7 @@ import {
   annotateLocalTimes,
   annotateSpaBlocks,
   directionArgs,
+  directionText,
   locationTimeArgs,
   parseDeltaUT1,
   parseLocalTimes,
@@ -55,6 +60,7 @@ import {
   parseSavedUtcTimes,
   parseUtcTimes,
   pinnedLocalTimes,
+  singleDirection,
   spaPlan,
 } from './sunargs.js';
 import { drawFluxMaps } from './fluxmap-png.js';
@@ -92,7 +98,7 @@ import {
 const $ = (id) => document.getElementById(id);
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();
-const editor = createEditor($('editor'), { onChange: (text) => editorChanged(text) });
+const editor = createEditor($('editor'), { onChange: (text) => fileEdited(project.active, text) });
 
 /* ------------------------------------------------------------------------ */
 /* Environment                                                              */
@@ -275,23 +281,60 @@ $('btn-noon').onclick = () => {
   }
 };
 
-// Layout: both areas, or one of them only (editor / 3D view and results),
-// remembered in this browser. Compact screens (phones, portrait or
-// landscape; not short desktop windows) show one area at a time: "Both" then shows the 3D
-// view and results, and the remembered choice is kept for larger screens.
+/*
+ * Scene editor (sceneeditor.js, ADR 0012), a layout mode of its own: loaded
+ * when first shown, given the project when shown; its edits go to the project
+ * as those of the text editor do.
+ */
+const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
+  onEdit(path, text) {
+    // Not the scene any more: the project was replaced while it was edited.
+    if (path !== project.scene) return;
+    editor.forget(path);
+    fileEdited(path, text);
+  },
+  // Into the form when it holds a single direction. Several, or a location
+  // and times, are not replaced: the editor's sun is then for its view only.
+  onSun(sun) {
+    if (!sun || $('sun-mode').value !== 'direction' || !formSun()) return false;
+    $('sun').value = directionText(sun);
+    saveSoon();
+    return true;
+  },
+});
+let projectShown = false; // refreshFileUi() has shown a project
+
+/** The sun direction of the run form, when it holds a single one; else null. */
+function formSun() {
+  try {
+    return singleDirection(readSun().args);
+  } catch {
+    return null; // invalid inputs: reported when running
+  }
+}
+
+// Layout: both areas, or one of them only (scene editor / project editor /
+// 3D view and results), remembered in this browser. Compact screens (phones,
+// portrait or landscape; not short desktop windows) show one area at a time:
+// "Both" then shows the 3D view and results, and the remembered choice is
+// kept for larger screens.
 const LAYOUT_KEY = 'solstice-web-layout';
 const COMPACT = window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
 let layoutChoice = 'both';
 function setLayout(focus, { remember = true } = {}) {
-  layoutChoice = ['editor', 'run'].includes(focus) ? focus : 'both';
+  const layout = document.querySelector('.layout');
+  const before = layout.dataset.focus;
+  layoutChoice = ['scene', 'editor', 'run'].includes(focus) ? focus : 'both';
   const value = COMPACT.matches && layoutChoice === 'both' ? 'run' : layoutChoice;
-  document.querySelector('.layout').dataset.focus = value;
+  layout.dataset.focus = value;
   for (const button of document.querySelectorAll('.layout-switch button')) {
     const active = button.dataset.focus === value;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  if (value !== 'editor') {
+  // What was edited in one editor, shown in the other.
+  if (projectShown && (value === 'scene') !== (before === 'scene')) refreshFileUi();
+  if (value === 'both' || value === 'run') {
     const run = document.querySelector('.layout-switch button[data-focus="run"]');
     run.classList.remove('notify', 'info', 'warning', 'error');
     run.title = 'Show the 3D view, results and renderings only';
@@ -346,6 +389,7 @@ const store = createProjectStore({
       saveFailed = true;
     } else {
       mark.hidden = true;
+      if (!saveTimer) sceneEditor.saved(); // else edited since: a save follows
       if (saveFailed) status('Project saved in this browser again.');
       saveFailed = false;
     }
@@ -374,12 +418,14 @@ async function restoreProject() {
 /** Replace the project: { files, scene, receivers, active? } (replaceProject). */
 function setFiles(opened) {
   editor.forget();
+  sceneEditor.forget();
   replaceProject(project, opened);
   refreshFileUi();
   saveProject();
 }
 
 function refreshFileUi() {
+  projectShown = true;
   const names = Object.keys(project.files).sort();
   const yamls = yamlFiles(project);
 
@@ -455,10 +501,33 @@ function refreshFileUi() {
     note.hidden = false;
     note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
+  showEncoding();
+  if (document.querySelector('.layout').dataset.focus === 'scene') {
+    sceneEditor.sync(project, formSun());
+  }
 }
 
-function editorChanged(text) {
-  if (!editActiveFile(project, textEncoder.encode(text))) return;
+function fileEdited(path, text) {
+  if (!editFile(project, path, textBytes(text, project.files[path]))) return;
+  showEncoding();
+  saveSoon();
+}
+
+/** Say, over each editor, that the file it shows is not UTF-8. */
+function showEncoding() {
+  const { files, active, scene } = project;
+  for (const [id, name, shown] of [
+    ['encoding-note', active, !$('editor').hidden],
+    ['scene-encoding-note', scene, true],
+  ]) {
+    const message = shown && files[name] ? encodingWarning(name, files[name]) : '';
+    $(id).textContent = message;
+    $(id).hidden = !message;
+  }
+}
+
+/** Save after a change that comes in a burst (typing, a slider), once it pauses. */
+function saveSoon() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProject, 500);
 }
@@ -474,10 +543,17 @@ $('receivers-select').onchange = (e) => {
 // project is saved, so that it keeps them); left as typed if not a count.
 $('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
-// Leaving with an editor change still waiting for its debounced save:
-// "hidden" comes first and is the reliable one on mobile.
+// Leaving with a change not saved yet (debounced, or behind a save in
+// progress): "hidden" is the reliable event on mobile.
 const flushEditorSave = () => {
-  if (saveTimer) saveProject();
+  if (!autosave) return;
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    store.saveNow(projectRecord(project, runOptions()));
+  } else {
+    store.saveNow();
+  }
 };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flushEditorSave();
@@ -491,9 +567,41 @@ exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
   if (!ex) return;
+  if (
+    !(await isUntouched()) &&
+    !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
+  ) {
+    return;
+  }
   enableAutosave();
   await openExample(ex);
 };
+
+const newProject = () => ({
+  files: {
+    'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
+    'receivers.yaml': textEncoder.encode(''),
+  },
+  scene: 'scene.yaml',
+  receivers: 'receivers.yaml',
+});
+
+/**
+ * Whether the project is an example or a new project as opened: another
+ * example may replace it without a question (AUD-22). Compared with the
+ * files themselves, so that it holds after a reload and once an edit is
+ * undone.
+ */
+async function isUntouched() {
+  if (!Object.keys(project.files).length || holdsOnly(project, newProject())) return true;
+  const ex = EXAMPLES.find((e) => e.scene === project.scene);
+  if (!ex) return false;
+  try {
+    return holdsOnly(project, { ...ex, files: await loadExample(ex) });
+  } catch {
+    return false; // example files unreachable: ask
+  }
+}
 
 async function openExample(ex) {
   const files = await loadExample(ex);
@@ -508,14 +616,7 @@ async function openExample(ex) {
 $('btn-new').onclick = () => {
   if (!confirm('Create an empty project? The current files will be lost.')) return;
   enableAutosave();
-  setFiles({
-    files: {
-      'scene.yaml': textEncoder.encode('- sun: {dni: 1000}\n'),
-      'receivers.yaml': textEncoder.encode(''),
-    },
-    scene: 'scene.yaml',
-    receivers: 'receivers.yaml',
-  });
+  setFiles(newProject());
 };
 
 /* Share links: the project compressed into the URL fragment (share.js). */
@@ -714,8 +815,8 @@ const STATUS_LEVELS = ['info', 'warning', 'error'];
 function status(text, level = 'info') {
   $('status').textContent = text;
   $('status').dataset.level = level;
-  // In the Editor layout the status bar is hidden: flag the other area.
-  if (document.querySelector('.layout').dataset.focus === 'editor') {
+  // In both editor layouts the status bar is hidden: flag the other area.
+  if (['editor', 'scene'].includes(document.querySelector('.layout').dataset.focus)) {
     const button = document.querySelector('.layout-switch button[data-focus="run"]');
     button.classList.add('notify');
     for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
@@ -814,6 +915,8 @@ async function solstice(label, args, outputs) {
   actionCommands.push([...args]);
   status(`${label}…`);
   const stderr = [];
+  const { scene } = project;
+  const sceneBytes = project.files[scene]; // an edit during the run replaces them
   current = runSolstice({
     files: project.files,
     args,
@@ -841,6 +944,9 @@ async function solstice(label, args, outputs) {
   );
   actionErrors.push(...errors);
   editor.showErrors(actionErrors);
+  // On their nodes too; if the scene editor is on screen, its selection stays.
+  const select = document.querySelector('.layout').dataset.focus !== 'scene';
+  sceneEditor.showErrors(scene, sceneBytes, actionErrors, { select });
   if (result.code !== 0) {
     const [first] = errors;
     if (first) {
@@ -906,12 +1012,13 @@ async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false 
   }
 }
 
-/** Open the file of a Solstice error at its line, the editor visible. */
+/**
+ * Open the file of a Solstice error at its line, the editor visible; from the
+ * scene editor, once the user leaves it: an edit there is not interrupted.
+ */
 function showError(error) {
-  if (project.active !== error.file) {
-    project.active = error.file;
-    refreshFileUi();
-  }
+  project.active = error.file;
+  refreshFileUi(); // also the text as last edited in the scene editor
   if (document.querySelector('.layout').dataset.focus === 'run') {
     // Shown, not remembered: the user's layout choice stays.
     setLayout(COMPACT.matches ? 'editor' : 'both', { remember: false });
@@ -1369,6 +1476,7 @@ start();
 // Exposed for automated tests and debugging.
 window.solsticeWeb = {
   editor,
+  sceneEditor,
   project,
   viewer,
   runSolstice,

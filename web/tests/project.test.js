@@ -2,13 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createFile,
-  editActiveFile,
+  editFile,
   emptyProject,
+  encodingOf,
+  encodingWarning,
+  holdsOnly,
   importFiles,
   isText,
   isTextName,
   removeFile,
   replaceProject,
+  textBytes,
   yamlFiles,
 } from '../src/project.js';
 
@@ -24,6 +28,23 @@ function sample() {
   });
   return project;
 }
+
+test('project: holds only the files and roles it was opened with', () => {
+  const opened = () => ({ ...sample() });
+  const project = sample();
+  assert.equal(holdsOnly(project, opened()), true);
+  editFile(project, 'plant.yaml', bytes('- son')); // same length
+  assert.equal(holdsOnly(project, opened()), false);
+  editFile(project, 'plant.yaml', bytes('- sun')); // edit undone
+  assert.equal(holdsOnly(project, opened()), true);
+  createFile(project, 'more.yaml');
+  assert.equal(holdsOnly(project, opened()), false);
+  removeFile(project, 'more.yaml');
+  project.receivers = '';
+  assert.equal(holdsOnly(project, opened()), false);
+  removeFile(project, 'rcv.yaml');
+  assert.equal(holdsOnly(project, opened()), false);
+});
 
 test('project: replaced whole, the scene opened, dates only for its files', () => {
   const project = sample();
@@ -114,14 +135,15 @@ test('project: a removed file loses its roles; the scene opens instead', () => {
   assert.deepEqual(Object.keys(project.files), []);
 });
 
-test('project: an edit replaces the active file and forgets its date', () => {
+test('project: an edit replaces a file of the project and forgets its date', () => {
   const project = sample();
-  project.active = 'assets/m.stl';
-  assert.equal(editActiveFile(project, bytes('z')), true);
+  assert.equal(editFile(project, 'assets/m.stl', bytes('z')), true);
   assert.deepEqual([...project.files['assets/m.stl']], [...bytes('z')]);
   assert.equal(Object.hasOwn(project.modified, 'assets/m.stl'), false);
-  project.active = '';
-  assert.equal(editActiveFile(project, bytes('lost')), false);
+  // No file open, or a file removed meanwhile: nothing is created.
+  assert.equal(editFile(project, '', bytes('lost')), false);
+  assert.equal(editFile(project, 'gone.yaml', bytes('lost')), false);
+  assert.equal(Object.hasOwn(project.files, 'gone.yaml'), false);
 });
 
 test('project: text detection', () => {
@@ -130,4 +152,25 @@ test('project: text detection', () => {
   assert.equal(isText(new Uint8Array([0x1b, 0x5b])), false);
   assert.equal(isTextName('a/B.YML'), true);
   assert.equal(isTextName('mesh.stl'), false);
+});
+
+test('project: a text file that is not UTF-8 is told', () => {
+  const latin1 = Uint8Array.from([0x23, 0x20, 0xe0, 0x20, 0x0a]); // "# à "
+  const utf16 = Uint8Array.from([0xff, 0xfe, 0x23, 0x00]);
+  assert.equal(encodingOf(bytes('# à 🌞')), 'utf-8');
+  assert.equal(encodingOf(new Uint8Array(0)), 'utf-8');
+  assert.equal(encodingOf(latin1), 'other');
+  assert.equal(encodingOf(utf16), 'utf-16');
+  assert.equal(encodingOf(Uint8Array.from([0xfe, 0xff, 0x00, 0x23])), 'utf-16');
+  assert.equal(encodingWarning('a.yaml', bytes('à')), '');
+  assert.match(encodingWarning('a.yaml', latin1), /^a\.yaml is not in UTF-8.*Solstice refuses/);
+  assert.doesNotMatch(encodingWarning('a.txt', latin1), /Solstice/);
+  assert.match(encodingWarning('a.yaml', utf16), /UTF-16/);
+});
+
+test('project: an edit keeps the byte order mark of a file, and adds none', () => {
+  const marked = Uint8Array.from([0xef, 0xbb, 0xbf, 0x61]);
+  assert.deepEqual([...textBytes('b', marked)], [0xef, 0xbb, 0xbf, 0x62]);
+  assert.deepEqual([...textBytes('b', bytes('a'))], [0x62]);
+  assert.deepEqual([...textBytes('b')], [0x62]);
 });

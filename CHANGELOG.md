@@ -8,6 +8,13 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Scene editor*, a new layout in the top bar (solstice-gui 0.4.0, ADR 0012):
+  the scene file edited as a tree, forms and a 3D view, comments and
+  formatting kept, saved with the project. Loaded when first opened. Pivots
+  are turned for the sun direction of the run form when it holds a single one,
+  and a direction set there goes to the form. After a run that fails on the
+  scene file, Solstice's errors are listed there, the node of the first one
+  selected.
 - *Results* tab: the flux maps come first, before the primaries table. Each
   map has a card with a thumbnail of the plant framed on the receiver
   (a click shows it in the 3D view), the map in 2D on the 3D view's colour
@@ -121,6 +128,14 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Choosing an example asks before it replaces a project whose files were
+  changed, as *New* and *Import* do; an untouched example is replaced
+  without a question (AUD-22).
+- An edit made less than half a second before a reload, or before the page is
+  closed, is saved.
+- A text file that is not in UTF-8 is said above the editor and the scene
+  editor, before an edit replaces the characters they cannot show. A UTF-8
+  byte order mark is kept.
 - Flux map thumbnails: a rendering error no longer leaves the yellow
   receiver marker in the 3D view or the other receivers hidden (#42).
 - Imported files follow the rules of new files: a file named like a folder

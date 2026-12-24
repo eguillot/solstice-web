@@ -41,6 +41,9 @@ every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
   sent to a server.
 - **Image rendering** (`-r`): ray casting (`draft`) or Monte Carlo path tracing
   (`pt`), optionally from the viewpoint of the 3D view.
+- **Scene editor** ([solstice-gui](https://github.com/eguillot/solstice-gui)):
+  the scene as a tree, forms and a 3D view, in its own layout; edits keep the
+  comments and formatting of the YAML file.
 - **Layout**: editor and 3D view side by side, or one of them alone to focus
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
@@ -195,7 +198,9 @@ lists more articles that use Solstice.
 Solstice and its libraries are free software by |Méso|Star> and the CNRS (GPL
 v3+ for Solstice). This repository distributes a compiled build of Solstice and is
 therefore licensed under the **GNU GPL v3 or later** (see [LICENSE](LICENSE)).
-Embree (Apache 2.0), Clipper2 (BSL 1.0), Random123 (BSD-3), libyaml (MIT) and
-three.js (MIT) keep their own licenses. The MICROSOL-R example is © CNRS 2017,
-the linear Fresnel and solar tower examples © CNRS 2018, GPL v3 or later
-(LABEX SOLSTICE tutorials).
+Embree (Apache 2.0), Clipper2 (BSL 1.0), Random123 (BSD-3), libyaml (MIT)
+and three.js (MIT) keep their own licenses, as do the packages bundled in
+solstice-gui (GPL v3 or later; listed in
+`THIRD_PARTY_NOTICES-solstice-gui.txt`, published with the app). The
+MICROSOL-R example is © CNRS 2017, the linear Fresnel and solar tower
+examples © CNRS 2018, GPL v3 or later (LABEX SOLSTICE tutorials).

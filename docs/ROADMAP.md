@@ -60,6 +60,11 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
       (0.007°); `meeus` sidereal time bug found (Q8, to report upstream)
 - [x] Local times: time zone offset (or IANA zone) next to UTC, and a solar
       noon helper, for the *Location & time* sun mode
+- [x] Warn when a text file that is not UTF-8 is opened: its other characters
+      are replaced by `�` at the first edit, in both editors, and a BOM is
+      dropped (review of #64 and #65)
+- [x] Keep an edit made just before a reload (under 0.5 s): the save on
+      leaving does not finish in time, in both editors
 - [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
       faster over long time series
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
@@ -110,6 +115,27 @@ persistence (AUD-01), release and provenance (AUD-03), splitting `main.js`
 - [ ] Simulation over a day / a year (series of sun directions) with charts
 - [x] Share a project through a URL (compressed in the fragment, ADR 0007)
 
+### Audit fixes
+
+From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
+[UX](audits/2026-12-24-ux-audit.md), in the order agreed with the owner:
+
+- [x] 1. Ask before an example replaces an edited project (AUD-22)
+- [ ] 2. Runs on a snapshot of the project, in a module of their own, with
+      a *Stop* that always works (AUD-16, AUD-17, AUD-19)
+- [ ] 3. Results of another project cleared, or marked after an edit
+      (AUD-23)
+- [ ] 4. YAML reader ready for `@lezer/yaml` 1.1, then the npm updates
+      (AUD-18)
+- [ ] 5. Release 0.3.0 (AUD-20), with the guide linked from the app and new
+      screenshots (AUD-32)
+- [ ] Then: messages (AUD-25, AUD-28), both sides in the primaries table
+      and CSV (AUD-26), keyboard and announcements (AUD-27), STL in
+      subfolders (AUD-24), map reader on phones (AUD-30), refused options
+      (AUD-21), units and formats (AUD-31), run form (AUD-33)
+- [ ] Finished sun positions kept by *Stop*, before the day and year series
+      (AUD-29)
+
 ## Carried over
 
 Optional review points waiting for the next change to a file. Each names
@@ -118,9 +144,16 @@ its source PR and the file. Remove an entry when it lands (skill
 
 ## M3 — Integration
 
-- [ ] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its
-      scene editor as modules of this app, the YAML scene file as the only
-      scene format (ADR 0005 amendment; React or not decided by its own ADR)
+- [x] Integrate solstice-gui (eguillot/solstice-gui) into solstice-web: its
+      scene editor as a pinned package (ADR 0012), the YAML scene file as the
+      only scene format (ADR 0005 amendment)
+  - [x] solstice-gui release that installs as a package, without what this app
+        decides (*Run from*, its name, its layout switch on wide screens) nor
+        its built-in examples (0.3.0)
+  - [x] A mode of the layout switch that edits the scene file with it, loaded
+        on demand and saved with the project
+  - [x] The sun direction shared with the run form when it holds a single one
+  - [x] An error of a run on the scene file shown on its node
 - [ ] Packaged as an npm module (`createSolstice` + parsers) for other apps
 - [ ] Offline support (service worker cache, installable PWA)
 

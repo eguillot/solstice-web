@@ -22,6 +22,27 @@ export function directionArgs(text) {
   return dirs.flatMap((d) => ['-D', d]);
 }
 
+/**
+ * The sun of `-D` arguments holding a single direction Solstice accepts, as
+ * { azimuth, elevation } in degrees; null otherwise (several directions, a
+ * sun computed by Solstice from -A -L -T).
+ */
+export function singleDirection(args) {
+  if (args.length !== 2 || args[0] !== '-D') return null;
+  const [azimuth, elevation] = args[1].split(',').map(Number);
+  const accepted = azimuth >= 0 && azimuth < 360 && elevation >= 0 && elevation <= 90;
+  return accepted ? { azimuth, elevation } : null;
+}
+
+/**
+ * Text of the Directions field for one direction, plain decimals: the inverse
+ * of singleDirection (JavaScript writes 1e-7, which the field refuses).
+ */
+export function directionText({ azimuth, elevation }) {
+  const plain = (n) => (/e/.test(String(n)) ? n.toFixed(20).replace(/\.?0+$/, '') : String(n));
+  return `${plain(azimuth)},${plain(elevation)}`;
+}
+
 /** "lat,lon" in degrees, north and east positive. Throws when out of range. */
 export function parseLocation(text) {
   const location = text.replace(/\s+/g, '');
