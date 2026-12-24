@@ -22,5 +22,5 @@ than renumbering them.
 | Audit | Revision | Findings |
 | --- | --- | --- |
 | [2026-12-07](2026-12-07-audit.md) | `ebe3fbb` | 2 high, 7 medium, 6 low; milestone [Audit 2026-12-07](https://github.com/eguillot/solstice-web/milestone/1) |
-| [2026-12-24](2026-12-24-audit.md) | `6083c94` | 1 high, 4 medium, 1 low |
-| [2026-12-24, UX](2026-12-24-ux-audit.md) | `6083c94` | 2 high, 7 medium, 3 low |
+| [2026-12-24](2026-12-24-audit.md) | `6083c94` | 1 high, 4 medium, 1 low; milestone [Audit 2026-12-24](https://github.com/eguillot/solstice-web/milestone/2) |
+| [2026-12-24, UX](2026-12-24-ux-audit.md) | `6083c94` | 2 high, 7 medium, 3 low; milestone [UX audit 2026-12-24](https://github.com/eguillot/solstice-web/milestone/3) |
