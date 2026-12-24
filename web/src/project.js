@@ -21,7 +21,10 @@ export function emptyProject() {
   };
 }
 
-const sameBytes = (a, b) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+// The same array first: a file not edited since is not read (compared at every
+// keystroke, main.js markResults).
+const sameBytes = (a, b) =>
+  a === b || (a.length === b.length && a.every((byte, i) => byte === b[i]));
 
 /**
  * Whether a project holds exactly these files, scene and receivers (example,

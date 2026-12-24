@@ -139,6 +139,11 @@ outputs are byte for byte those of a single invocation.
   of every project file. Results depend on the thread count, so keep it to
   reproduce a result.
 
+The scene and the time of the run are written above the results, with a
+warning if the project or the run options have changed since; undoing the
+change removes it. Opening another project clears the results. The same
+holds for **Image rendering**.
+
 ## Render an image
 
 **Image rendering**: size, samples per pixel, and path tracing or draft ray

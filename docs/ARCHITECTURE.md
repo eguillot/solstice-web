@@ -119,6 +119,13 @@ lines, its located errors and its cancellation. There is one action at a
 time: starting one replaces the one in progress, and opening another project
 ends it (AUD-17); an action that was replaced tells the page nothing more.
 
+*Results* and *Image rendering* remember the snapshot and the run options of
+their run (`shownRuns` in `main.js`). At every change they are compared with
+the current ones (`holdsOnly`, `resultOptions`), so the mark "changed since
+this run" goes away when an edit is undone. The paths and the checksums do
+not count, nor the realisations for a rendering. Opening another project
+clears both tabs and the 3D view (AUD-23).
+
 | Button | Invocations |
 | --- | --- |
 | example load / project restore | `-D <first> -g format=obj:split=object -o geometry.obj` |

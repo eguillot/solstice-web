@@ -337,6 +337,10 @@
         </div>
 
         <div class="tab-content scroll" data-tab="results" hidden>
+          <div id="results-note" class="run-note" hidden>
+            <p class="muted small"></p>
+            <p class="warning" role="status"></p>
+          </div>
           <div id="results"><p class="muted">Run a simulation to display the results.</p></div>
         </div>
 
@@ -357,6 +361,10 @@
             <button id="btn-camera" title="Use the viewpoint of the 3D view">📷 3D view</button>
             <button id="btn-render" class="primary">🖼 Render</button>
           </form>
+          <div id="render-note" class="run-note" hidden>
+            <p class="muted small"></p>
+            <p class="warning" role="status"></p>
+          </div>
           <div id="render-output" class="render-output">
             <p class="muted">
               Ray casting (draft) or Monte Carlo path tracing (pt) with the Solstice engine.
