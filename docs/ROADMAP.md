@@ -127,8 +127,8 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
       (AUD-23)
 - [x] 4. YAML reader ready for `@lezer/yaml` 1.1, then the npm updates
       (AUD-18)
-- [ ] 5. Release 0.3.0 (AUD-20), with the guide linked from the app and new
-      screenshots (AUD-32)
+- [x] 5. Guide linked from the app, new screenshots (AUD-32)
+- [ ] 6. Release 0.3.0 (AUD-20)
 - [ ] Then: messages (AUD-25, AUD-28), both sides in the primaries table
       and CSV (AUD-26), keyboard and announcements (AUD-27), STL in
       subfolders (AUD-24), map reader on phones (AUD-30), refused options

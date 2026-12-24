@@ -8,6 +8,9 @@ All notable changes to this project. Format:
 
 ### Added
 
+- *Guide*, in the top bar, opens the user guide. The link to Solstice's
+  manual pages is now called *Solstice manual* instead of *Documentation*.
+  New screenshots in the guide, one of them of the scene editor (AUD-32).
 - *Scene editor*, a new layout in the top bar (solstice-gui 0.4.0, ADR 0012):
   the scene file edited as a tree, forms and a 3D view, comments and
   formatting kept, saved with the project. Loaded when first opened. Pivots

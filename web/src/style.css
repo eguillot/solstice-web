@@ -861,8 +861,9 @@ table.data tr:hover td {
   }
 }
 
-/* The top bar no longer fits on one line, its title and buttons whole. */
-@media (max-width: 1180px) {
+/* The top bar no longer fits on one line, its title and buttons whole, in
+   a wide fallback font (DejaVu Sans, 128 cores: about 1260 px). */
+@media (max-width: 1270px) {
   .topbar {
     flex-wrap: wrap;
     row-gap: 6px;

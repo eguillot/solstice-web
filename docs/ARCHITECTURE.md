@@ -403,6 +403,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | parser unit tests, `fixtures/` (real Solstice outputs), `e2e/` |
+| `web/tests/guide-screenshots.mjs` | `npm run screenshots`: the images of the user guide and the README, from the production build |
 | `docs/` | architecture, wasm build, output formats, sun position, roadmap, ADRs, open questions |
 | `docs/audits/` | dated audits and UX audits (skills `audit`, `ux-audit`); findings `AUD-nn` mirrored by GitHub issues, closed by the commits that name them |
 
