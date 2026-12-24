@@ -128,6 +128,9 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- The scene file is read with `@lezer/yaml` 1.1 too, which names plain
+  scalars by type; if the axes of the entities cannot be read from a scene,
+  the *Log* tab says so (AUD-18).
 - A run works on the project as it was when it started: an edit during a
   run over several sun positions used to change the scene of the next ones,
   without a warning (AUD-16). Same for the rendering and the checksums.

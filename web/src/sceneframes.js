@@ -75,7 +75,13 @@ export function parseYaml(text) {
       }
       case 'Tagged':
         return value(children(node).at(-1));
+      // One name for every plain scalar before @lezer/yaml 1.1, one per type
+      // since (AUD-18); scalar() decides the type from the text in both.
       case 'Literal':
+      case 'IntLiteral':
+      case 'FloatLiteral':
+      case 'BoolLiteral':
+      case 'NullLiteral':
         return scalar(src(node).trim());
       case 'QuotedLiteral':
         return unquote(src(node));
