@@ -93,7 +93,7 @@ node wasm/solstice-node.mjs -D 270,55 -n 100000 -R receivers.yaml scene.yaml
 | [`tests/`](tests/) | `reference.sh`: upstream reference cases run against the WebAssembly build; `sun-position.mjs`: its sun positions against JPL Horizons |
 | [`docs/`](docs/) | architecture, WebAssembly build notes, output formats, roadmap, ADRs |
 | [`.claude/skills/`](.claude/skills/) | task procedures for coding agents |
-| [`.github/`](.github/) | CI/deployment workflow, issue and PR templates |
+| [`.github/`](.github/) | CI/deployment and release workflows, Dependabot, issue and PR templates |
 
 ## Documentation
 
@@ -142,8 +142,9 @@ and the page reloads once on first visit.
 See [docs/ROADMAP.md](docs/ROADMAP.md) and
 [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md). In short: 4 GB memory cap
 (wasm32), files referenced by the scene must be imported with the same
-relative path; the editor checks YAML syntax only, Solstice checks the rest
-at each run (its errors are then marked on their lines).
+relative path; the text editor checks YAML syntax only, the *Scene editor*
+also checks the scene against the Solstice format, and Solstice checks the
+rest at each run (its errors are then marked on their lines).
 
 ## Credits and references
 
@@ -156,8 +157,9 @@ Excellence, French *Investissements d'Avenir* programme managed by the
 Agence Nationale de la Recherche, ANR-10-LABX-22-01-SOLSTICE); since 2026 a
 new development effort is funded by ADEME. Copyright © 2016–2018 CNRS,
 © 2018–2026 |Méso|Star> (headers of the Solstice sources built here); GPL v3
-or later. solstice-web compiles that code
-unchanged and is not affiliated with either.
+or later. solstice-web compiles that code with
+portability patches only ([WebAssembly build](docs/WASM_BUILD.md#patches)),
+to give native Solstice's results, and is not affiliated with either.
 
 Documentation of the engine, by |Méso|Star>:
 

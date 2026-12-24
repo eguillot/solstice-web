@@ -55,8 +55,8 @@ choose what is shown; on a phone, one area at a time.
 **Scene editor** edits the scene file without writing YAML
 ([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
 scene on the left, its 3D view, and the properties of the selected node on
-the right. It loads when first opened (about 430 kB, 560 kB with its *YAML*
-tab).
+the right. It loads when first opened (about 430 kB
+compressed, 560 kB with its *YAML* tab).
 
 - An edit changes the YAML of that value only: comments and formatting stay.
   It is saved with the project, and **Editor** shows it. Undo and redo are in
@@ -72,6 +72,8 @@ tab).
   (`spa`), it starts from the sun of that time, and the form is not changed.
 - To run the edited scene, go to **3D & results** and **Simulate**; its 3D
   view shows the scene of the last run.
+- It checks the scene against the Solstice format as you edit: what it finds
+  is listed at the bottom, with a link to the rule (*spec*).
 - When a run fails on the scene file, open the **Scene editor**: Solstice's
   errors are listed at the bottom, marked *Solstice*, and the node of the
   first one is selected. A click on an error selects its node. They go when

@@ -15,7 +15,8 @@ All notable changes to this project. Format:
   the scene file edited as a tree, forms and a 3D view, comments and
   formatting kept, saved with the project. Loaded when first opened. Pivots
   are turned for the sun direction of the run form when it holds a single one,
-  and a direction set there goes to the form. After a run that fails on the
+  and a direction set there goes to the form. The scene is checked against
+  the Solstice format as it is edited. After a run that fails on the
   scene file, Solstice's errors are listed there, the node of the first one
   selected.
 - *Results* tab: the flux maps come first, before the primaries table. Each
@@ -111,6 +112,8 @@ All notable changes to this project. Format:
 - CI checks the shell scripts with `shellcheck`, and `npm run lint` covers
   the Node.js scripts outside `web/` (AUD-06). Dependabot proposes weekly,
   grouped updates of the GitHub Actions and the npm packages.
+- Building from source: `engines` and the README state the Node.js versions
+  that Vite 8 and ESLint 10 need, 20.19+, 22.13+ or ≥ 24 (they said ≥ 20).
 - Every source of the WebAssembly build is pinned by its full commit id
   instead of a tag, and the emsdk repository by commit (AUD-05); the build
   refuses a tag or a short id. The revisions are the ones built so far
