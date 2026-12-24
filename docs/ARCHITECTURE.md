@@ -15,7 +15,7 @@ arguments:
 │  main thread                                                                                 │
 │  ┌──────────────┐  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐                      │
 │  │ main.js      │  │ parsers.js  │  │ results.js   │  │ viewer.js     │                      │
-│  │ project, UI, │  │ output →    │  │ tables, CSV  │  │ three.js:     │                      │
+│  │ UI; runs.js: │  │ output →    │  │ tables, CSV  │  │ three.js:     │                      │
 │  │ run sequence │  │ JS objects  │  │              │  │ geometry, maps│                      │
 │  └──────┬───────┘  └─────▲───────┘  └──────────────┘  │ paths         │                      │
 │         │ runner.js       │ output files               └───────────────┘                      │
@@ -140,7 +140,7 @@ times, passes one `-D` per remaining time, and gives the parsed blocks their
 time and location back (`annotateSpaBlocks`, only for blocks whose header
 direction matches); see [sun-position.md](sun-position.md) and ADR 0008.
 Each action (run, render, geometry preview) reads the sun inputs once
-(`readSun()` in main.js, `{ args, plan }`) and keeps that plan for its own
+(`readSun()` in main.js, `{ args, plan, times }`) and keeps that plan for its own
 outputs: no module-level state, so a preview or an edit during a run cannot
 mislabel its blocks.
 
@@ -166,7 +166,7 @@ unit tested on real outputs (`web/tests/fixtures/`).
 
 The *Results* tab lists the flux maps before the primaries table
 (`renderMapCards()` in `results.js`), one card per map holding the selected
-field: a thumbnail of the plant framed on the receiver (`viewer.thumbnail()`:
+field: a thumbnail of the plant framed on the receiver (`viewer.thumbnails()`:
 the view's own renderer, resized for one frame, a camera centred on the
 receiver from the side the field describes, from above, showing most of the
 plant, the receiver outlined; a click moves the 3D view there), the map in 2D
@@ -376,6 +376,8 @@ points to it). Update it when a module is added, renamed or changes role.
 | `CITATION.cff` | citation metadata; version and date updated with each release |
 | `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
+| `web/index.html`, `web/src/style.css` | page: every control and its tooltip; styles, compact and touch screens |
+| `web/vite.config.js` | build, COOP/COEP headers of the dev and preview servers, build information, licences of solstice-gui |
 | `web/src/main.js` | composition root: UI wiring, inputs of the runs and display of their outputs |
 | `web/src/runs.js` | the actions that run Solstice, one at a time: project snapshot, invocations, progress, errors, cancellation (no DOM) |
 | `web/src/project.js` | project state: files, scene and receivers roles, open file, import dates; every change to them (no DOM) |
@@ -402,7 +404,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
-| `web/tests/` | parser unit tests, `fixtures/` (real Solstice outputs), `e2e/` |
+| `web/tests/` | unit tests of the modules without DOM, `fixtures/` (real Solstice outputs) and the scripts that make them (`make-*`), `e2e/` |
 | `web/tests/guide-screenshots.mjs` | `npm run screenshots`: the images of the user guide and the README, from the production build |
 | `docs/` | architecture, wasm build, output formats, sun position, roadmap, ADRs, open questions |
 | `docs/audits/` | dated audits and UX audits (skills `audit`, `ux-audit`); findings `AUD-nn` mirrored by GitHub issues, closed by the commits that name them |
@@ -412,8 +414,8 @@ points to it). Update it when a module is added, renamed or changes role.
 | Level | Tool | What |
 | --- | --- | --- |
 | engine | `tests/reference.sh` | upstream `test_solstice_simulation` driver on the 9 `yaml/*.ref` cases, wasm build run by Node.js |
-| parsers | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk |
-| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, the scene editor (edit, run, undo, reload), share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
+| modules without DOM | `web/tests/*.test.js` (`node --test`) | every output format on real fixtures, energy balance, OBJ index quirk; project, runs, command lines, sun position, flux maps, zip, share links, storage |
+| app | `web/tests/e2e/smoke.mjs` (Playwright) | every example, flux map export, the scene editor (edit, run, undo, reload), runs edited, stopped or replaced, share links (also on a header-less static host, through the service worker reload) and one rendering on the production build, no console error |
 
 CI (`.github/workflows/pages.yml`) runs all three before deploying: the engine
 tests in the `reference` job, the others in the `build` job, side by side.

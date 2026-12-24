@@ -77,8 +77,8 @@ All notable changes to this project. Format:
 - Credits and references: Solstice is developed by |Méso|Star> with
   PROMES-CNRS (UPR 8521), initially funded by the LABEX SOLSTICE; README
   section with the official documentation, the LABEX tutorials and the
-  articles to cite. The *Solstice* and *Documentation* links of the top bar
-  go to |Méso|Star>'s Solstice page and manual pages.
+  articles to cite. The *Solstice* and *Solstice manual* links of the top
+  bar go to |Méso|Star>'s Solstice page and manual pages.
 - Provenance of the build and of every result (AUD-03). The top bar shows
   the version and commit of the app and the Solstice version
   (`solstice-web 0.2.0+11 (b103f23) · Solstice 0.11.0`, details on hover).
@@ -135,9 +135,6 @@ All notable changes to this project. Format:
   and say when the project or the run options have changed since. Opening
   another project clears them, and the 3D view: they used to show the
   previous plant beside the new project (AUD-23).
-- The scene file is read with `@lezer/yaml` 1.1 too, which names plain
-  scalars by type; if the axes of the entities cannot be read from a scene,
-  the *Log* tab says so (AUD-18).
 - A run works on the project as it was when it started: an edit during a
   run over several sun positions used to change the scene of the next ones,
   without a warning (AUD-16). Same for the rendering and the checksums.
@@ -151,8 +148,6 @@ All notable changes to this project. Format:
 - A text file that is not in UTF-8 is said above the editor and the scene
   editor, before an edit replaces the characters they cannot show. A UTF-8
   byte order mark is kept.
-- Flux map thumbnails: a rendering error no longer leaves the yellow
-  receiver marker in the 3D view or the other receivers hidden (#42).
 - Imported files follow the rules of new files: a file named like a folder
   of the project (`assets` next to `assets/mesh.stl`), or the other way
   round, and a file named `solstice-web-project.json` are refused with a

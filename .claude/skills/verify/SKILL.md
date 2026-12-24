@@ -10,7 +10,7 @@ description: Checks to run before declaring a change done in solstice-web, and h
 ```sh
 cd web
 npm run lint          # ESLint + Prettier; fix with npm run format
-npm test              # parser unit tests
+npm test              # unit tests of the modules without DOM
 npm run build         # production build
 npm run test:e2e      # needs web/public/solstice/ (run ./wasm/build.sh once)
 ```
@@ -20,7 +20,8 @@ Chromium binary if `npx playwright install chromium` is not possible (in a
 Claude Code cloud session: `ls /opt/pw-browsers/chromium-*/chrome-linux64/chrome`).
 The e2e test prints one `ok …` line per step: grep them to see what ran.
 
-- **Lint covers `web/` only** (root docs: see `AGENTS.md`, *Working here*).
+- **Lint covers `web/` and the Node.js scripts outside it**, not the root
+  docs (see `AGENTS.md`, *Working here*).
 - **Look at images.** `SAVE_MAP_PNG=<file>` and `SAVE_READER_PNG=<file>` make
   the e2e test write the flux map PNGs it exports; open them.
   `SAVE_SCENE_EDITOR_PNG` and `SAVE_SCENE_EDITOR_PHONE_PNG`: the scene

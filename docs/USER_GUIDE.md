@@ -110,9 +110,10 @@ outputs are byte for byte those of a single invocation.
 ![Results tab: global results and receivers with their standard errors, then a flux map card](images/guide-results.png)
 
 - **3D view**: the plant, the sun direction, the radiative paths (coloured by
-  outcome) and the receiver flux maps, with their colour scale. **Save PNG**
-  or **CSV** exports the map shown: the PNG with rulers in metres, the CSV
-  with one row per triangle (centroid, area, estimate, standard error).
+  outcome) and the receiver flux maps, with their colour scale. **PNG**
+  or **CSV**, beside *Save*, exports the maps of the quantity shown: the
+  PNG with rulers in metres, the CSV with one row per triangle (centroid,
+  area, estimate, standard error).
 - **Results**: for each sun position (selector), the global results, the
   receivers, the flux maps and the primaries, each estimate with its
   standard error, as defined in

@@ -158,8 +158,8 @@ rebuild with a new patch.
 3. Run `./tests/reference.sh` and `cd web && npm run test:e2e`.
 4. Check the output formats did not change (`docs/solstice-outputs.md`), else
    update the parsers, fixtures (`web/tests/fixtures/`) and tests.
-5. Update this file's table, `CHANGELOG.md` and the version shown in
-   `web/index.html`.
+5. Update this file's table and `CHANGELOG.md`. The versions the app shows
+   follow by themselves (`web/build-info.mjs` reads them from the sources).
 
 The CI installs the toolchain through `build.sh`, like a local build (no
 separate emsdk action), and caches `wasm/.work`, emsdk included, keyed on the
