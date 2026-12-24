@@ -1,7 +1,8 @@
 import './style.css';
 import { createEditor } from './editor.js';
 import { createSceneEditor } from './sceneeditor.js';
-import { createProgress, planInvocations, progressLabel } from './progress.js';
+import { progressLabel } from './progress.js';
+import { createRuns } from './runs.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
 import { EXAMPLES, loadExample } from './examples/index.js';
 import {
@@ -38,7 +39,6 @@ import {
   parsePaths,
   parseRendering,
   parseSimulation,
-  parseSolsticeErrors,
   sunLabel,
   sunSlug,
 } from './parsers.js';
@@ -417,9 +417,16 @@ async function restoreProject() {
 
 /** Replace the project: { files, scene, receivers, active? } (replaceProject). */
 function setFiles(opened) {
+  // A run of the project that goes away: its results would be shown with the
+  // new one.
+  if (runs.abandon()) {
+    status('Cancelled: another project was opened.');
+    logLine('Cancelled: another project was opened.', 'err');
+  }
   editor.forget();
   sceneEditor.forget();
   replaceProject(project, opened);
+  viewFitted = false;
   refreshFileUi();
   saveProject();
 }
@@ -567,14 +574,20 @@ exampleSelect.onchange = async () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
   if (!ex) return;
-  if (
-    !(await isUntouched()) &&
-    !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
-  ) {
-    return;
+  // Files first, question next: what is typed meanwhile counts.
+  try {
+    const [files, current] = await Promise.all([loadExample(ex), currentExample()]);
+    if (
+      !isUntouched(current) &&
+      !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
+    ) {
+      return;
+    }
+    enableAutosave();
+    await openExample(ex, files);
+  } catch (error) {
+    status(`Cannot open the example: ${error.message}`, 'error');
   }
-  enableAutosave();
-  await openExample(ex);
 };
 
 const newProject = () => ({
@@ -586,25 +599,32 @@ const newProject = () => ({
   receivers: 'receivers.yaml',
 });
 
-/**
- * Whether the project is an example or a new project as opened: another
- * example may replace it without a question (AUD-22). Compared with the
- * files themselves, so that it holds after a reload and once an edit is
- * undone.
- */
-async function isUntouched() {
-  if (!Object.keys(project.files).length || holdsOnly(project, newProject())) return true;
+/** The bundled example whose scene the project has, with its files; else null. */
+async function currentExample() {
   const ex = EXAMPLES.find((e) => e.scene === project.scene);
-  if (!ex) return false;
+  if (!ex) return null;
   try {
-    return holdsOnly(project, { ...ex, files: await loadExample(ex) });
+    return { ...ex, files: await loadExample(ex) };
   } catch {
-    return false; // example files unreachable: ask
+    return null; // files unreachable: the project counts as changed
   }
 }
 
-async function openExample(ex) {
-  const files = await loadExample(ex);
+/**
+ * Whether the project is `example` (currentExample()) or a new project, as
+ * opened: another example may replace it without a question (AUD-22).
+ * Compared with the files themselves, so that it holds after a reload and
+ * once an edit is undone.
+ */
+function isUntouched(example) {
+  return (
+    !Object.keys(project.files).length ||
+    holdsOnly(project, newProject()) ||
+    (example !== null && holdsOnly(project, example))
+  );
+}
+
+async function openExample(ex, files) {
   $('sun-mode').value = 'direction';
   $('sun').value = ex.sun;
   updateSunMode();
@@ -797,8 +817,10 @@ for (const b of $('result-tabs').querySelectorAll('button'))
 /* ------------------------------------------------------------------------ */
 const viewer = new PlantViewer($('viewer'));
 const log = $('log');
-let current = null; // cancellable run
 let lastSimulation = null;
+// Whether the 3D view was framed on the project: its first geometry is, that
+// of the preview or of a run that replaced it; the next runs keep the camera.
+let viewFitted = false;
 
 function logLine(text, cls = '') {
   const span = document.createElement('span');
@@ -893,123 +915,52 @@ function annotate(blocks, sun) {
   return night + mismatch + savedUtcNote(sun.times);
 }
 
-/** SHA-256 of the project files as the run starts, when the option asks for it. */
-async function runInputs() {
+/** SHA-256 of the files of an action's project, when the option asks for it. */
+async function runInputs({ files, modified }) {
   if (!$('input-hashes').value) return undefined;
-  return inputChecksums(project.files, project.modified);
+  return inputChecksums(files, modified);
 }
 
-// Located errors and command lines of the current action (startAction() at
-// each user action); the command lines go into the provenance of its results.
-let actionErrors = [];
-let actionCommands = [];
-function startAction() {
-  actionErrors = [];
-  actionCommands = [];
-}
-
-/** Run solstice once; its output files are in the result's `files`. */
-async function solstice(label, args, outputs) {
-  if (!project.scene || !project.files[project.scene]) throw new Error('No scene file selected.');
-  logLine(`$ solstice ${args.join(' ')}`, 'cmd');
-  actionCommands.push([...args]);
-  status(`${label}…`);
-  const stderr = [];
-  const { scene } = project;
-  const sceneBytes = project.files[scene]; // an edit during the run replaces them
-  current = runSolstice({
-    files: project.files,
-    args,
-    outputs,
-    onLine: (stream, line) => {
-      if (stream === 'stderr') stderr.push(line);
-      logLine(line, stream === 'stderr' ? 'err' : '');
-    },
-  });
-  let result;
-  try {
-    result = await current.promise;
-  } finally {
-    current = null;
-  }
-  logLine(
-    `→ exit code ${result.code}, ${(result.elapsed / 1000).toFixed(2)} s`,
-    result.code ? 'err' : 'ok',
-  );
-  // Errors located in project files: marked in the editor, those of every
-  // invocation of the action (geometry, simulation, paths…) until the next
-  // action; the first one of a failed invocation opened.
-  const errors = parseSolsticeErrors(stderr.join('\n')).filter((e) =>
-    Object.hasOwn(project.files, e.file),
-  );
-  actionErrors.push(...errors);
-  editor.showErrors(actionErrors);
-  // On their nodes too; if the scene editor is on screen, its selection stays.
-  const select = document.querySelector('.layout').dataset.focus !== 'scene';
-  sceneEditor.showErrors(scene, sceneBytes, actionErrors, { select });
-  if (result.code !== 0) {
-    const [first] = errors;
-    if (first) {
-      showError(first);
-      throw new Error(`${first.file}:${first.line}:${first.column}: ${first.message}`);
-    }
-    throw new Error(`solstice failed (exit code ${result.code}), see the log.`);
-  }
-  return result;
-}
+// The actions that run Solstice, one at a time, each on the project as it was
+// when it started (runs.js).
+const runs = createRuns(runSolstice, {
+  busy: setBusy,
+  command: (args) => logLine(`$ solstice ${args.join(' ')}`, 'cmd'),
+  status,
+  line: (stream, line) => logLine(line, stream === 'stderr' ? 'err' : ''),
+  exit: ({ code, elapsed }) =>
+    logLine(`→ exit code ${code}, ${(elapsed / 1000).toFixed(2)} s`, code ? 'err' : 'ok'),
+  errors: showRunErrors,
+  progress: showProgress,
+  failed: reportError,
+});
 
 /**
- * Run solstice for every sun position of `sunArgs` (simulation, rendering),
- * the status bar showing the positions done, the elapsed time and the time
- * left. Solstice prints nothing within one computation, so the positions are
- * split into invocations of consecutive positions sized from the measured
- * time per position (planInvocations: the first alone, then about 2 s each,
- * MAX_INVOCATIONS at most), `makeArgs(groupArgs)` writing `output` with -o;
- * their outputs, concatenated,
- * are byte for byte those of a single invocation with every position (one
- * random generator per position in Solstice). With `joint`, a single
- * invocation (-G: the random state goes from one position to the next).
- * Returns the concatenated output text.
+ * Errors Solstice located in the files of an action, until the next action:
+ * marked in the editor and on their nodes in the scene editor; `first`, that
+ * of a failed invocation, opened. A file edited since the action started is
+ * left alone: its lines may have moved.
  */
-async function solsticePerSun(label, sunArgs, makeArgs, output, { joint = false } = {}) {
-  const plan = planInvocations(sunArgs, { joint });
-  const { total } = plan;
-  const progress = createProgress(total, performance.now());
-  const showProgress = () => {
-    const state = progress.state(performance.now());
-    const bar = $('progress-bar');
-    // One position: no fraction to show, an indeterminate bar.
-    if (state.total > 1) bar.value = state.fraction;
-    else bar.removeAttribute('value');
-    $('progress-text').textContent = progressLabel(state);
-  };
-  showProgress();
-  $('progress').hidden = false;
-  const timer = setInterval(showProgress, 500);
-  try {
-    let text = '';
-    for (let run = plan.next(); run; run = plan.next()) {
-      const last = run.first + run.count;
-      const step =
-        total === 1
-          ? ''
-          : run.count === 1
-            ? ` (sun position ${last} of ${total})`
-            : ` (sun positions ${run.first + 1}–${last} of ${total})`;
-      const started = performance.now();
-      const result = await solstice(`${label}${step}`, makeArgs(run.args), [output]);
-      text += result.files[output] ?? '';
-      // The worker's run time, or the whole invocation without it (start-up
-      // included: smaller groups, the progress kept).
-      plan.record(run.count, result.timings?.run ?? performance.now() - started);
-      progress.done(performance.now(), run.count);
-      showProgress();
-    }
-    return text;
-  } finally {
-    clearInterval(timer);
-    $('progress').hidden = true;
+function showRunErrors(errors, { project: ran, first }) {
+  const same = (e) => project.files[e.file] === ran.files[e.file];
+  editor.showErrors(errors.filter(same));
+  // If the scene editor is on screen, its selection stays.
+  const select = document.querySelector('.layout').dataset.focus !== 'scene';
+  if (ran.scene === project.scene) {
+    sceneEditor.showErrors(ran.scene, ran.files[ran.scene], errors, { select });
   }
+  if (first && same(first)) showError(first);
+}
+
+/** The progress of a run in the status bar; null: over. */
+function showProgress(state) {
+  $('progress').hidden = !state;
+  if (!state) return;
+  const bar = $('progress-bar');
+  // One position: no fraction to show, an indeterminate bar.
+  if (state.total > 1) bar.value = state.fraction;
+  else bar.removeAttribute('value');
+  $('progress-text').textContent = progressLabel(state);
 }
 
 /**
@@ -1026,22 +977,24 @@ function showError(error) {
   editor.goTo(error.line, error.column);
 }
 
-async function runGeometryPreview() {
-  startAction();
-  try {
-    const args = geometryArgs({ sun: readSun().args, scene: project.scene });
-    const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
-    const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
-    viewer.setGeometry(first.mesh);
-    viewer.setSun(first.sun?.vector);
-    viewer.setPaths(null);
-    viewer.setReceiverMaps([], '');
-    updateMapFields(null);
-    status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
-    pendingNotice = '';
-  } catch (err) {
-    reportError(err);
-  }
+function runGeometryPreview() {
+  return runs.start(
+    project,
+    async ({ project: { scene }, solstice }) => {
+      const args = geometryArgs({ sun: readSun().args, scene });
+      const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
+      const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
+      viewer.setGeometry(first.mesh);
+      viewFitted = true;
+      viewer.setSun(first.sun?.vector);
+      viewer.setPaths(null);
+      viewer.setReceiverMaps([], '');
+      updateMapFields(null);
+      status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+      pendingNotice = '';
+    },
+    { stoppable: false },
+  );
 }
 
 /** Solstice computes blocks whose sun is below the horizon: flag them. */
@@ -1062,74 +1015,69 @@ function reportError(err) {
   logLine(String(err.message), 'err');
 }
 
-$('btn-stop').onclick = () => current?.cancel();
+$('btn-stop').onclick = () => runs.stop();
 
-$('btn-run').onclick = async () => {
-  startAction();
-  setBusy(true);
+$('btn-run').onclick = () => {
   log.textContent = '';
-  try {
-    const sun = readSun();
-    const extra = checkedOptions($('extra').value);
-    const realisations = checkedRealisations($('realisations').value);
-    const inputs = await runInputs();
-    // The scene as simulated, for the frames of its objects (axes marker):
-    // read before the run, so that an edit during it does not count.
-    const sceneText = textDecoder.decode(project.files[project.scene] ?? new Uint8Array());
-    const common = {
-      threads: $('threads').value,
-      receivers: project.receivers,
-      extra,
-      scene: project.scene,
-    };
-
-    const geo = await solstice(
-      'Geometry',
-      geometryArgs({ sun: sun.args, extra, scene: project.scene }),
-      [OUTPUTS.geometry],
-    );
-    const [first] = parseGeometry(geo.files[OUTPUTS.geometry] ?? '');
-    viewer.setGeometry(first.mesh, { fit: !viewer.sceneSize });
-    viewer.setSun(first.sun?.vector);
-
-    const t0 = performance.now();
-    const text = await solsticePerSun(
-      'Monte Carlo simulation',
-      sun.args,
-      (group) => simulationArgs({ ...common, realisations, sun: group }),
-      OUTPUTS.simulation,
-      { joint: isJoint(extra) },
-    );
-    const results = parseSimulation(text);
-    const sunNote = annotate(results, sun);
-    // The paths invocation, after this, joins the same command list.
-    const run = { commands: actionCommands, date: new Date(), inputs };
-    lastSimulation = { text, results, elapsed: performance.now() - t0, run, sceneText };
-    showResults(0);
-
-    const paths = pathCount($('paths').value);
-    if (paths > 0) {
-      const p = await solstice('Radiative paths', pathsArgs({ ...common, paths, sun: sun.args }), [
-        OUTPUTS.paths,
-      ]);
-      const [drawn] = parsePaths(p.files[OUTPUTS.paths] ?? '');
-      viewer.setPaths(drawn?.paths ?? null);
-    } else {
-      viewer.setPaths(null);
-    }
-    const s = lastSimulation.results[0];
-    const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}`;
-    status(
-      `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
-        `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
-      notes || s.counts.failed ? 'warning' : 'info',
-    );
-  } catch (err) {
-    reportError(err);
-  } finally {
-    setBusy(false);
-  }
+  return runs.start(project, simulate);
 };
+
+/** Geometry, simulation, then radiative paths; every input is read first. */
+async function simulate({ project: ran, commands, solstice, perSun }) {
+  const sun = readSun();
+  const extra = checkedOptions($('extra').value);
+  const realisations = checkedRealisations($('realisations').value);
+  const paths = pathCount($('paths').value);
+  const common = {
+    threads: $('threads').value,
+    receivers: ran.receivers,
+    extra,
+    scene: ran.scene,
+  };
+  const inputs = await runInputs(ran);
+  // The scene as simulated, for the frames of its objects (axes marker).
+  const sceneText = textDecoder.decode(ran.files[ran.scene] ?? new Uint8Array());
+
+  const geo = await solstice('Geometry', geometryArgs({ sun: sun.args, extra, scene: ran.scene }), [
+    OUTPUTS.geometry,
+  ]);
+  const [first] = parseGeometry(geo.files[OUTPUTS.geometry] ?? '');
+  viewer.setGeometry(first.mesh, { fit: !viewFitted });
+  viewFitted = true;
+  viewer.setSun(first.sun?.vector);
+
+  const t0 = performance.now();
+  const text = await perSun(
+    'Monte Carlo simulation',
+    sun.args,
+    (group) => simulationArgs({ ...common, realisations, sun: group }),
+    OUTPUTS.simulation,
+    { joint: isJoint(extra) },
+  );
+  const results = parseSimulation(text);
+  const sunNote = annotate(results, sun);
+  // The paths invocation, after this, joins the same command list.
+  const run = { commands, date: new Date(), inputs };
+  lastSimulation = { text, results, elapsed: performance.now() - t0, run, sceneText };
+  showResults(0);
+
+  if (paths > 0) {
+    const p = await solstice('Radiative paths', pathsArgs({ ...common, paths, sun: sun.args }), [
+      OUTPUTS.paths,
+    ]);
+    const [drawn] = parsePaths(p.files[OUTPUTS.paths] ?? '');
+    viewer.setPaths(drawn?.paths ?? null);
+  } else {
+    viewer.setPaths(null);
+  }
+  const s = lastSimulation.results[0];
+  const notes = `${belowHorizonWarning(lastSimulation.results)}${sunNote}`;
+  status(
+    `Simulation done: ${s.counts.realisations} realisations in ${(lastSimulation.elapsed / 1000).toFixed(2)} s` +
+      `${s.counts.failed ? `, ${s.counts.failed} failures` : ''}.${notes}`,
+    notes || s.counts.failed ? 'warning' : 'info',
+  );
+}
 
 function showResults(index) {
   if (!lastSimulation) return;
@@ -1211,8 +1159,10 @@ function simulationFrames() {
     let frames = new Map();
     try {
       frames = sceneFrames(parseYaml(lastSimulation.sceneText ?? ''));
-    } catch {
-      /* the marker offers the scene axes only */
+    } catch (error) {
+      // The marker offers the scene axes only; Solstice read the file, so
+      // the reader of sceneframes.js is at fault.
+      logLine(`Axes of the entities not read from the scene: ${error.message}`, 'err');
     }
     framesCache.set(lastSimulation, frames);
   }
@@ -1371,62 +1321,57 @@ $('btn-camera').onclick = () => {
   if (w > 0) $('img-size').value = `${w}x${Math.round(w / cam.aspect)}`;
 };
 
-$('btn-render').onclick = async () => {
-  startAction();
-  setBusy(true);
-  try {
-    const sun = readSun();
-    const inputs = await runInputs();
-    const render = renderOptions({
-      size: $('img-size').value,
-      spp: $('img-spp').value,
-      mode: $('img-mode').value,
-      camera: $('img-camera').value,
-    });
-    const threads = $('threads').value;
-    const extra = checkedOptions($('extra').value);
-    const t0 = performance.now();
-    const ppm = await solsticePerSun(
-      'Rendering',
-      sun.args,
-      (group) => renderArgs({ threads, sun: group, extra, render, scene: project.scene }),
-      OUTPUTS.render,
-      { joint: isJoint(extra) },
-    );
-    const images = parseRendering(ppm);
-    const run = { commands: actionCommands, date: new Date(), inputs };
-    const sunNote = annotate(images, sun);
-    const out = $('render-output');
-    out.innerHTML = '';
-    for (const { sun, image } of images) {
-      const fig = document.createElement('figure');
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      canvas
-        .getContext('2d')
-        .putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
-      const cap = document.createElement('figcaption');
-      cap.textContent = `Sun ${sunLabel(sun)} — ${image.width}×${image.height} `;
-      const dl = document.createElement('button');
-      dl.textContent = 'PNG';
-      dl.onclick = async () =>
-        download(await pngWithProvenance(canvas, run), `solstice-${sunSlug(sun)}.png`, 'image/png');
-      cap.appendChild(dl);
-      fig.append(canvas, cap);
-      out.appendChild(fig);
-    }
-    const notes = `${sunNote}`;
-    status(
-      `Rendering done in ${((performance.now() - t0) / 1000).toFixed(2)} s.${notes}`,
-      notes ? 'warning' : 'info',
-    );
-  } catch (err) {
-    reportError(err);
-  } finally {
-    setBusy(false);
+$('btn-render').onclick = () => runs.start(project, render);
+
+/** One image per sun position; every input is read first. */
+async function render({ project: ran, commands, perSun }) {
+  const sun = readSun();
+  const options = renderOptions({
+    size: $('img-size').value,
+    spp: $('img-spp').value,
+    mode: $('img-mode').value,
+    camera: $('img-camera').value,
+  });
+  const threads = $('threads').value;
+  const extra = checkedOptions($('extra').value);
+  const inputs = await runInputs(ran);
+  const t0 = performance.now();
+  const ppm = await perSun(
+    'Rendering',
+    sun.args,
+    (group) => renderArgs({ threads, sun: group, extra, render: options, scene: ran.scene }),
+    OUTPUTS.render,
+    { joint: isJoint(extra) },
+  );
+  const images = parseRendering(ppm);
+  const run = { commands, date: new Date(), inputs };
+  const sunNote = annotate(images, sun);
+  const out = $('render-output');
+  out.innerHTML = '';
+  for (const { sun, image } of images) {
+    const fig = document.createElement('figure');
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    canvas
+      .getContext('2d')
+      .putImageData(new ImageData(image.rgba, image.width, image.height), 0, 0);
+    const cap = document.createElement('figcaption');
+    cap.textContent = `Sun ${sunLabel(sun)} — ${image.width}×${image.height} `;
+    const dl = document.createElement('button');
+    dl.textContent = 'PNG';
+    dl.onclick = async () =>
+      download(await pngWithProvenance(canvas, run), `solstice-${sunSlug(sun)}.png`, 'image/png');
+    cap.appendChild(dl);
+    fig.append(canvas, cap);
+    out.appendChild(fig);
   }
-};
+  const notes = `${sunNote}`;
+  status(
+    `Rendering done in ${((performance.now() - t0) / 1000).toFixed(2)} s.${notes}`,
+    notes ? 'warning' : 'info',
+  );
+}
 
 /* ------------------------------------------------------------------------ */
 /* Start                                                                    */
@@ -1465,10 +1410,10 @@ async function start() {
     const mark = $('save-state');
     mark.hidden = false;
     mark.title = `The project saved in this browser could not be read (${reason}): saving is paused until you open a project.`;
-    await openExample(EXAMPLES[0]);
+    await openExample(EXAMPLES[0], await loadExample(EXAMPLES[0]));
   } else {
     enableAutosave();
-    await openExample(EXAMPLES[0]);
+    await openExample(EXAMPLES[0], await loadExample(EXAMPLES[0]));
   }
 }
 start();

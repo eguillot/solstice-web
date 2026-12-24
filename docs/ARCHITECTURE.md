@@ -104,13 +104,20 @@ In *Options*, `-o` is refused (the app names the output files itself), and
 so are sun options (`-D`, `-L`, `-T`, `-A`: they would be repeated in every
 invocation; the *Sun* selector owns the positions).
 
-## Run sequences (main.js, runplan.js)
+## Run sequences (main.js, runs.js, runplan.js)
 
 `runplan.js` (pure, unit tested) builds every command line from the values
 of the inputs: `geometryArgs`, `simulationArgs`, `pathsArgs`, `renderArgs`,
 the Options checks (`checkedOptions`: no `-o`, no sun option) and `-G`
-(`isJoint`). `main.js` reads the inputs, runs the invocations and shows
-their outputs (AUD-04).
+(`isJoint`). `main.js` reads the inputs and shows the outputs (AUD-04).
+
+`runs.js` (no DOM, unit tested) runs the actions of the user: geometry
+preview, simulation, rendering. An action is one or several invocations and
+works on a **snapshot** of the project, taken when it starts: an edit during
+a run cannot mix two scenes in one result (AUD-16). It owns its command
+lines, its located errors and its cancellation. There is one action at a
+time: starting one replaces the one in progress, and opening another project
+ends it (AUD-17); an action that was replaced tells the page nothing more.
 
 | Button | Invocations |
 | --- | --- |
@@ -362,7 +369,8 @@ points to it). Update it when a module is added, renamed or changes role.
 | `CITATION.cff` | citation metadata; version and date updated with each release |
 | `scripts/release-notes.sh` | release notes of a version, from its `CHANGELOG.md` section (used by the Release workflow) |
 | `tests/sun-position.mjs` | `-A psa\|meeus` sun positions of the wasm build against JPL Horizons (`meeus`: known offset) |
-| `web/src/main.js` | composition root: UI wiring, run orchestration |
+| `web/src/main.js` | composition root: UI wiring, inputs of the runs and display of their outputs |
+| `web/src/runs.js` | the actions that run Solstice, one at a time: project snapshot, invocations, progress, errors, cancellation (no DOM) |
 | `web/src/project.js` | project state: files, scene and receivers roles, open file, import dates; every change to them (no DOM) |
 | `web/src/runplan.js` | command line of every invocation (geometry, simulation, paths, rendering), Options checks (no DOM) |
 | `web/src/runner.js` | main-thread side of a run: one Worker per solstice invocation |

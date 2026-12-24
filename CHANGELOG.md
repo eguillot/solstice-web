@@ -128,6 +128,14 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- The scene file is read with `@lezer/yaml` 1.1 too, which names plain
+  scalars by type; if the axes of the entities cannot be read from a scene,
+  the *Log* tab says so (AUD-18).
+- A run works on the project as it was when it started: an edit during a
+  run over several sun positions used to change the scene of the next ones,
+  without a warning (AUD-16). Same for the rendering and the checksums.
+- *Stop* always stops the run in progress. Opening another project ends it;
+  it used to go on, out of reach of *Stop* (AUD-17).
 - Choosing an example asks before it replaces a project whose files were
   changed, as *New* and *Import* do; an untouched example is replaced
   without a question (AUD-22).

@@ -1127,6 +1127,79 @@ try {
     `ok progress: sun positions done, time left; 32 short positions in ${grouped} invocations`,
   );
 
+  // A run is that of the project as it started: an edit in between changes
+  // no sun position (AUD-16). Opening an example ends it, and Stop always
+  // stops the run in progress (AUD-17).
+  await chooseExample(page, 'tower-plant');
+  await waitStatus(page, /Geometry loaded/);
+  await page.click('.layout-switch button[data-focus="both"]');
+  await page.fill('#sun', '180,50;210,50;240,50;270,50');
+  await page.fill('#realisations', '300000');
+  const running = async () => {
+    await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await page.click('#btn-run');
+  };
+  await running();
+  await page.waitForFunction(
+    (sel) => /position/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.evaluate(() => {
+    const { view } = window.solsticeWeb.editor;
+    const from = view.state.doc.toString().indexOf('dni: 900');
+    view.dispatch({ changes: { from, to: from + 8, insert: 'dni: 450' } });
+  });
+  await waitStatus(page, /Simulation done/);
+  const potentials = await page.evaluate(() =>
+    window.solsticeWeb.lastSimulation.results.map((r) => r.global.potentialFlux.E),
+  );
+  assert.deepEqual(potentials, [259200, 259200, 259200, 259200]);
+  const ended = () =>
+    page.waitForFunction(() => document.querySelector('#btn-stop').disabled, null, {
+      timeout: 5000,
+    });
+  await page.fill('#realisations', '100000000');
+  await running();
+  await page.waitForFunction(
+    (sel) => /position/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await chooseExample(page, 'heliostat-field');
+  await ended();
+  await waitStatus(page, /Geometry loaded/);
+  assert.match(await page.textContent('#log'), /Cancelled: another project was opened/);
+  assert.equal(await page.locator('#progress').isVisible(), false);
+  await page.fill('#realisations', '100000000');
+  await running();
+  await page.waitForFunction(
+    (sel) => /Monte Carlo/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.click('#btn-stop');
+  await waitStatus(page, /Cancelled\./, 5000);
+  await ended();
+  // Simulate during the preview of a project just opened: the view is framed
+  // on it all the same.
+  await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+  await page.evaluate(async () => {
+    const select = document.querySelector('#example-select');
+    select.value = 'beam-down';
+    select.dispatchEvent(new Event('change'));
+    while (window.solsticeWeb.project.scene !== 'beam_down.yaml') {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+    document.querySelector('#btn-run').click();
+  });
+  await waitStatus(page, /Simulation done/);
+  const [shownSize, fittedSize] = await page.evaluate(() => {
+    const { viewer } = window.solsticeWeb;
+    const shown = viewer.sceneSize;
+    viewer.fit();
+    return [shown, viewer.sceneSize];
+  });
+  assert.equal(shownSize, fittedSize, 'view not framed on the new project');
+  console.log('ok run: an edit during it changes nothing, another project ends it, Stop stops it');
+
   // -o in Options is refused: the app names the output files it reads back.
   await page.fill('#extra', '-oout.txt');
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
