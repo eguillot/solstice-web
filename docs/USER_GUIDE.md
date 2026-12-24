@@ -93,7 +93,9 @@ tab).
    *Sun* selector owns the sun positions.
 4. **Simulate**. The status bar shows the sun positions done, the elapsed
    time and the time left; **Stop** cancels. The **Log** tab holds every
-   command line and what Solstice printed.
+   command line and what Solstice printed. The files may be edited during
+   a run: it uses them as they were when it started. Opening another
+   project ends it.
 
 Several sun positions are run in a few invocations of Solstice, whose
 outputs are byte for byte those of a single invocation.
