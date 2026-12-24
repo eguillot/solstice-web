@@ -769,8 +769,11 @@ try {
   // Top bar: whatever the width, nothing overflows nor is drawn over the next
   // item (cores: the widest label).
   await gui.evaluate(() => document.querySelector('#env').lastChild.replaceWith(' 128 cores'));
-  for (const width of [1400, 1280, 1181, 1180, 1115, 1024, 961, 900, 800, 601, 375]) {
+  // In the page's font, then in a wide one that a Linux without it falls back to.
+  const widths = [1400, 1280, 1271, 1270, 1200, 1180, 1115, 1024, 961, 900, 800, 601, 375];
+  for (const [font, width] of ['', 'DejaVu Sans'].flatMap((f) => widths.map((w) => [f, w]))) {
     await gui.setViewportSize({ width, height: 900 });
+    await gui.evaluate((f) => (document.body.style.fontFamily = f), font);
     const problems = await gui.evaluate(() => {
       const found = [];
       if (document.documentElement.scrollWidth > innerWidth) found.push('overflow');
@@ -799,8 +802,9 @@ try {
       );
       return found;
     });
-    assert.deepEqual(problems, [], `top bar at ${width} px`);
+    assert.deepEqual(problems, [], `top bar at ${width} px ${font}`);
   }
+  await gui.evaluate(() => (document.body.style.fontFamily = ''));
   await gui.setViewportSize({ width: 1400, height: 900 });
   await gui.click('.layout-switch button[data-focus="scene"]');
   const tree = gui.locator('#scene-editor');
