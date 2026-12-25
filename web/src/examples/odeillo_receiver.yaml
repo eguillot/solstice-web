@@ -1,0 +1,3 @@
+# Receivers of odeillo.yaml: the disc of 80 cm at the focus, on the side of the
+# concentrator. It is transparent (virtual), so only its incoming flux counts.
+- {name: focus, side: FRONT, per_primitive: INCOMING}

@@ -75,6 +75,12 @@ All notable changes to this project. Format:
   their C programs. Four Fresnel modules with glass-enveloped absorber tubes
   and CAD dampers (STL); 393 parabolic heliostats in a phyllotaxis layout
   around a cylindrical receiver.
+- Examples *Odeillo solar furnace* and *Thémis solar tower*, two
+  installations of PROMES-CNRS rebuilt from published plans in solstice-gui:
+  63 heliostats, the concentrator and the doors that set the power of the
+  1 MW furnace, 20,666 mirrors in all; 107 heliostats of 52 mirrors and the
+  head of the tower. Each has a flux map, at the focus and in the opening of
+  the receiver.
 - Credits and references: Solstice is developed by |Méso|Star> with
   PROMES-CNRS (UPR 8521), initially funded by the LABEX SOLSTICE; README
   section with the official documentation, the LABEX tutorials and the

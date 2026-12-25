@@ -1,0 +1,2168 @@
+# =============================================================================
+# themis.yaml — the Thémis solar tower (Targasonne, France): the 107 heliostats
+# operated by PROMES-CNRS, of 9 modules and 52 mirrors each, aimed at the main
+# focal point, 86 m above the foot of the tower.
+#
+#   solstice -D 270,45 -n 100000 -R themis_receiver.yaml themis.yaml
+# The receivers file asks for the flux map of the opening of the receiver.
+# Units: metres, degrees. Frame: right-handed, Z up; X east, Y north, origin
+# below the focal point, at the height of the foot of the tower.
+#
+# Sources
+# - Places of the heliostats (centres of rotation), sizes and places of the
+#   mirrors, tower: E. Guillot, "Thémis solar tower plant: a short technical
+#   description", PROMES-CNRS, 2026, https://doi.org/10.5281/zenodo.25632549,
+#   CC BY 4.0. Changed here: heliostat "F9" of its coordinate file is named F09
+#   and counted among the 107, as in its PDF. B09, B14, D14 and F12 differ by
+#   0.3 to 9 cm between the two: the file is followed.
+# - Shape of the mirrors and of the modules: F. Hénault, thesis, Université
+#   Paris XI, 1987, chapter II,
+#   http://francois.henault.free.fr/odeillo/these/chap2.pdf
+# - Axis of the tower and cladding of its head: drawings of the project, given
+#   by PROMES-CNRS, not public.
+# - Slope error, about 1 mrad: A. Sánchez-González et al., Solar Energy 150,
+#   2017, https://hal.science/hal-03368189v1
+#
+# Simplified or assumed
+# - Canting: each heliostat is focused at its distance to the focal point. The
+#   real ones are optimised by hand, one by one.
+# - Curvature of the modules: the nearest of the focal lengths as built, 100 or
+#   140 m here. PROMES-CNRS now uses 9 groups, whose values are not published.
+# - Reflectivity 0.90: average of clean mirrors. It ranges from 0.70 (dusty) to
+#   0.95 (new).
+# - Mirrors pass through the centre of rotation: the real offset is not given.
+# - Tower: a plain cylinder. Its axis is 8 m south of the focal point, as on the
+#   drawings of the project, instead of about 8.7 m in the note.
+# - Metal cladding of the head of the tower: a shell of 50 cm, without its frame
+#   and floors. Some lengths are read on the drawings by scale. It reflects
+#   nothing, by choice: Solstice is not reliable in a matte cavity
+#   (solstice-web, docs/OPEN_QUESTIONS.md, Q12).
+# - No pedestals, no terraces, no other buildings, and none of the 94
+#   heliostats that PROMES-CNRS does not use.
+#
+# This file is examples/themis.yaml of solstice-gui at a90ea0c
+# (https://github.com/eguillot/solstice-gui/pull/101, GNU GPL v3 or later),
+# written by its scripts/themis.ts. Changed here: this header, and the mesh of
+# the receiver ("slices"), for its flux map. Change the geometry there.
+# =============================================================================
+
+- sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+# --- Materials ---------------------------------------------------------------
+- material: &mirror
+    front: {mirror: {reflectivity: 0.9, slope_error: 0.001}}
+    back: {matte: {reflectivity: 0.1}}
+- material: &concrete {matte: {reflectivity: 0.3}}
+- material: &cladding {matte: {reflectivity: 0}}
+
+# --- Tower: 8 m in diameter, its axis 8 m south of the focal point ------------
+- entity:
+    name: tower
+    primary: 0
+    transform: {translation: [0, -8, 50.775]}
+    geometry: [{material: *concrete, cylinder: {radius: 4, height: 101.55, slices: 48}}]
+
+# --- Metal cladding of the head of the tower: a shell of 50 cm ----------------
+# 9.4 m wide. Its front leans by 30 degrees, square to the axis of the receiver.
+- entity:
+    name: cladding
+    primary: 0
+    geometry:
+    # Side walls: tilted top, strip along the front, straight bottom
+    - {material: *cladding, cuboid: {size: [0.5, 15.8, 10.4]}, transform: {translation: [-4.45, -1.26, 95.618], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [0.5, 4.5, 7.06]}, transform: {translation: [-4.45, -0.732, 85.233], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [0.5, 10.1, 24.5]}, transform: {translation: [-4.45, -5.6, 82.75]}}
+    - {material: *cladding, cuboid: {size: [0.5, 15.8, 10.4]}, transform: {translation: [4.45, -1.26, 95.618], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [0.5, 4.5, 7.06]}, transform: {translation: [4.45, -0.732, 85.233], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [0.5, 10.1, 24.5]}, transform: {translation: [4.45, -5.6, 82.75]}}
+    # Front, in the plane of the receiver, around its opening of 4 m x 4 m
+    - {material: *cladding, cuboid: {size: [2.2, 0.5, 16]}, transform: {translation: [-3.1, 1.283, 88.723], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [2.2, 0.5, 16]}, transform: {translation: [3.1, 1.283, 88.723], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [4, 0.5, 3]}, transform: {translation: [0, -1.967, 83.094], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [4, 0.5, 9]}, transform: {translation: [0, 3.033, 91.754], rotation: [-30, 0, 0]}}
+    # Front below the receiver, floor, roofs, back on each side of the tower
+    - {material: *cladding, cuboid: {size: [8.4, 0.5, 10.4]}, transform: {translation: [0, -1.8, 77.2]}}
+    - {material: *cladding, cuboid: {size: [8.4, 9.1, 1.5]}, transform: {translation: [0, -6.1, 71.25]}}
+    - {material: *cladding, cuboid: {size: [8.4, 9.66, 0.5]}, transform: {translation: [0, 2.308, 97.658], rotation: [-30, 0, 0]}}
+    - {material: *cladding, cuboid: {size: [8.4, 8.85, 0.5]}, transform: {translation: [0, -6.225, 99.95]}}
+    - {material: *cladding, cuboid: {size: [1.3, 0.5, 23]}, transform: {translation: [-3.55, -10.4, 83.5]}}
+    - {material: *cladding, cuboid: {size: [1.3, 0.5, 23]}, transform: {translation: [3.55, -10.4, 83.5]}}
+
+# The opening of the historic receiver, 4 m x 4 m, looking down at 30 degrees:
+# transparent. themis_receiver.yaml names it (side FRONT) to get its flux.
+- entity:
+    name: receiver
+    primary: 0
+    transform: {translation: [0, 0, 86], rotation: [-120, 0, 0]}
+    anchors: [{name: focus, position: [0, 0, 0]}]
+    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-2, -2], [-2, 2], [2, 2], [2, -2]]}], slices: 40}}]
+
+# --- Modules: strips of two mirrors, curved along their long side -------------
+- geometry: &large_f100
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}, transform: {translation: [-0.622, 0, 0.000967], rotation: [0, 0.17819, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}, transform: {translation: [-0.622, 0, 0.000967], rotation: [0, 0.17819, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}, transform: {translation: [0.622, 0, 0.000967], rotation: [0, -0.17819, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}, transform: {translation: [0.622, 0, 0.000967], rotation: [0, -0.17819, 0]}}
+- geometry: &small_f100
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.207, -1.28], [-0.207, 0], [0.207, 0], [0.207, -1.28]]}]}, transform: {translation: [-0.219, 0, 0.00012], rotation: [0, 0.06274, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.207, 0], [-0.207, 1.28], [0.207, 1.28], [0.207, 0]]}]}, transform: {translation: [-0.219, 0, 0.00012], rotation: [0, 0.06274, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.207, -1.28], [-0.207, 0], [0.207, 0], [0.207, -1.28]]}]}, transform: {translation: [0.219, 0, 0.00012], rotation: [0, -0.06274, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 100, clip: [{operation: AND, vertices: [[-0.207, 0], [-0.207, 1.28], [0.207, 1.28], [0.207, 0]]}]}, transform: {translation: [0.219, 0, 0.00012], rotation: [0, -0.06274, 0]}}
+- geometry: &large_f140
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}, transform: {translation: [-0.622, 0, 0.000691], rotation: [0, 0.12728, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}, transform: {translation: [-0.622, 0, 0.000691], rotation: [0, 0.12728, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, -1.81], [-0.299, 0], [0.299, 0], [0.299, -1.81]]}]}, transform: {translation: [0.622, 0, 0.000691], rotation: [0, -0.12728, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.299, 0], [-0.299, 1.81], [0.299, 1.81], [0.299, 0]]}]}, transform: {translation: [0.622, 0, 0.000691], rotation: [0, -0.12728, 0]}}
+- geometry: &small_f140
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.207, -1.28], [-0.207, 0], [0.207, 0], [0.207, -1.28]]}]}, transform: {translation: [-0.219, 0, 0.000086], rotation: [0, 0.04481, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.207, 0], [-0.207, 1.28], [0.207, 1.28], [0.207, 0]]}]}, transform: {translation: [-0.219, 0, 0.000086], rotation: [0, 0.04481, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.207, -1.28], [-0.207, 0], [0.207, 0], [0.207, -1.28]]}]}, transform: {translation: [0.219, 0, 0.000086], rotation: [0, -0.04481, 0]}}
+  - {material: *mirror, parabolic-cylinder: {focal: 140, clip: [{operation: AND, vertices: [[-0.207, 0], [-0.207, 1.28], [0.207, 1.28], [0.207, 0]]}]}, transform: {translation: [0.219, 0, 0.000086], rotation: [0, -0.04481, 0]}}
+
+# --- Shared by the heliostats (this template is not instantiated) -------------
+- template:
+    name: shared
+    # zx_pivot reflects with local +Y as normal; the normal of the modules is +Z.
+    zx_pivot: &aim {target: {anchor: receiver.focus}}
+    children:
+    - name: upright
+      transform: &upright {rotation: [-90, 0, 180]}
+
+# --- Heliostats: modules 1 to 4 below, 5 to 8 above, 9 above the pedestal ------
+- entity: # 84.4 m from the focal point
+    name: A01
+    transform: {translation: [-23.644, 47.846, 20.58]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04558], rotation: [-0.63128, 1.17209, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01663], rotation: [-0.63117, 0.49813, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01663], rotation: [-0.63117, -0.49813, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04558], rotation: [-0.63128, -1.17209, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04558], rotation: [0.63128, 1.17209, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01663], rotation: [0.63117, 0.49813, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01663], rotation: [0.63117, -0.49813, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04558], rotation: [0.63128, -1.17209, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01692], rotation: [0.811, 0, 0]}, geometry: *small_f100}
+- entity: # 92.5 m from the focal point
+    name: A02
+    transform: {translation: [-34.97, 55.811, 21.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04161], rotation: [-0.57626, 1.06998, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01518], rotation: [-0.57618, 0.45473, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01518], rotation: [-0.57618, -0.45473, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04161], rotation: [-0.57626, -1.06998, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04161], rotation: [0.57626, 1.06998, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01518], rotation: [0.57618, 0.45473, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01518], rotation: [0.57618, -0.45473, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04161], rotation: [0.57626, -1.06998, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01544], rotation: [0.74035, 0, 0]}, geometry: *small_f100}
+- entity: # 91.4 m from the focal point
+    name: A03
+    transform: {translation: [-23.961, 60.846, 22.074]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04208], rotation: [-0.58279, 1.08209, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01535], rotation: [-0.5827, 0.45988, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01535], rotation: [-0.5827, -0.45988, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04208], rotation: [-0.58279, -1.08209, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04208], rotation: [0.58279, 1.08209, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01535], rotation: [0.5827, 0.45988, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01535], rotation: [0.5827, -0.45988, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04208], rotation: [0.58279, -1.08209, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01562], rotation: [0.74873, 0, 0]}, geometry: *small_f100}
+- entity: # 103.1 m from the focal point
+    name: A04
+    transform: {translation: [-56.41, 56.334, 20.564]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03731], rotation: [-0.51672, 0.95944, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01361], rotation: [-0.51666, 0.40776, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01361], rotation: [-0.51666, -0.40776, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03731], rotation: [-0.51672, -0.95944, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03731], rotation: [0.51672, 0.95944, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01361], rotation: [0.51666, 0.40776, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01361], rotation: [0.51666, -0.40776, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03731], rotation: [0.51672, -0.95944, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01385], rotation: [0.66387, 0, 0]}, geometry: *small_f100}
+- entity: # 102.2 m from the focal point
+    name: A05
+    transform: {translation: [-46.46, 63.429, 20.676]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03764], rotation: [-0.52136, 0.96805, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01373], rotation: [-0.5213, 0.41142, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01373], rotation: [-0.5213, -0.41142, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03764], rotation: [-0.52136, -0.96805, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03764], rotation: [0.52136, 0.96805, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01373], rotation: [0.5213, 0.41142, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01373], rotation: [0.5213, -0.41142, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03764], rotation: [0.52136, -0.96805, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01397], rotation: [0.66983, 0, 0]}, geometry: *small_f100}
+- entity: # 100.8 m from the focal point
+    name: A06
+    transform: {translation: [-35.627, 69.007, 21.782]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03818], rotation: [-0.52885, 0.98196, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01393], rotation: [-0.52878, 0.41733, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01393], rotation: [-0.52878, -0.41733, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03818], rotation: [-0.52885, -0.98196, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03818], rotation: [0.52885, 0.98196, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01393], rotation: [0.52878, 0.41733, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01393], rotation: [0.52878, -0.41733, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03818], rotation: [0.52885, -0.98196, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01417], rotation: [0.67945, 0, 0]}, geometry: *small_f100}
+- entity: # 99.2 m from the focal point
+    name: A07
+    transform: {translation: [-24.24, 73.2, 23.574]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03878], rotation: [-0.53718, 0.99742, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01415], rotation: [-0.53711, 0.4239, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01415], rotation: [-0.53711, -0.4239, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03878], rotation: [-0.53718, -0.99742, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03878], rotation: [0.53718, 0.99742, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01415], rotation: [0.53711, 0.4239, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01415], rotation: [0.53711, -0.4239, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03878], rotation: [0.53718, -0.99742, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01439], rotation: [0.69015, 0, 0]}, geometry: *small_f100}
+- entity: # 112.9 m from the focal point
+    name: A09
+    transform: {translation: [-67.23, 63.223, 20.98]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03408], rotation: [-0.47206, 0.87653, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01243], rotation: [-0.47202, 0.37253, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01243], rotation: [-0.47202, -0.37253, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03408], rotation: [-0.47206, -0.87653, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03408], rotation: [0.47206, 0.87653, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01243], rotation: [0.47202, 0.37253, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01243], rotation: [0.47202, -0.37253, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03408], rotation: [0.47206, -0.87653, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01265], rotation: [0.60651, 0, 0]}, geometry: *small_f100}
+- entity: # 111.5 m from the focal point
+    name: A10
+    transform: {translation: [-57.504, 70.646, 21.765]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03452], rotation: [-0.47812, 0.88778, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01259], rotation: [-0.47807, 0.37731, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01259], rotation: [-0.47807, -0.37731, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03452], rotation: [-0.47812, -0.88778, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03452], rotation: [0.47812, 0.88778, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01259], rotation: [0.47807, 0.37731, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01259], rotation: [0.47807, -0.37731, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03452], rotation: [0.47812, -0.88778, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01281], rotation: [0.61429, 0, 0]}, geometry: *small_f100}
+- entity: # 110.7 m from the focal point
+    name: A11
+    transform: {translation: [-47.234, 77.163, 22.164]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03475], rotation: [-0.4813, 0.89368, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01268], rotation: [-0.48125, 0.37982, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01268], rotation: [-0.48125, -0.37982, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03475], rotation: [-0.4813, -0.89368, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03475], rotation: [0.4813, 0.89368, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01268], rotation: [0.48125, 0.37982, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01268], rotation: [0.48125, -0.37982, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03475], rotation: [0.4813, -0.89368, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0129], rotation: [0.61837, 0, 0]}, geometry: *small_f100}
+- entity: # 109.4 m from the focal point
+    name: A12
+    transform: {translation: [-36.055, 82.071, 23.275]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03517], rotation: [-0.4871, 0.90445, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01283], rotation: [-0.48705, 0.38439, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01283], rotation: [-0.48705, -0.38439, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03517], rotation: [-0.4871, -0.90445, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03517], rotation: [0.4871, 0.90445, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01283], rotation: [0.48705, 0.38439, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01283], rotation: [0.48705, -0.38439, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03517], rotation: [0.4871, -0.90445, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01305], rotation: [0.62582, 0, 0]}, geometry: *small_f100}
+- entity: # 108 m from the focal point
+    name: A13
+    transform: {translation: [-24.403, 85.608, 24.863]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03563], rotation: [-0.49349, 0.91632, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.013], rotation: [-0.49344, 0.38944, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.013], rotation: [-0.49344, -0.38944, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03563], rotation: [-0.49349, -0.91632, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03563], rotation: [0.49349, 0.91632, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.013], rotation: [0.49344, 0.38944, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.013], rotation: [0.49344, -0.38944, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03563], rotation: [0.49349, -0.91632, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01322], rotation: [0.63404, 0, 0]}, geometry: *small_f100}
+- entity: # 123.8 m from the focal point
+    name: A14
+    transform: {translation: [-86.469, 61.349, 22.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03108], rotation: [-0.43045, 0.79928, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01134], rotation: [-0.43041, 0.33969, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01134], rotation: [-0.43041, -0.33969, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03108], rotation: [-0.43045, -0.79928, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03108], rotation: [0.43045, 0.79928, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01134], rotation: [0.43041, 0.33969, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01134], rotation: [0.43041, -0.33969, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03108], rotation: [0.43045, -0.79928, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01153], rotation: [0.55305, 0, 0]}, geometry: *small_f140}
+- entity: # 122.8 m from the focal point
+    name: A15
+    transform: {translation: [-78.218, 70.358, 22.583]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03132], rotation: [-0.43382, 0.80553, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01143], rotation: [-0.43378, 0.34235, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01143], rotation: [-0.43378, -0.34235, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03132], rotation: [-0.43382, -0.80553, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03132], rotation: [0.43382, 0.80553, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01143], rotation: [0.43378, 0.34235, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01143], rotation: [0.43378, -0.34235, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03132], rotation: [0.43382, -0.80553, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01163], rotation: [0.55738, 0, 0]}, geometry: *small_f140}
+- entity: # 121.7 m from the focal point
+    name: A16
+    transform: {translation: [-68.74, 78.174, 22.883]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03161], rotation: [-0.43775, 0.81284, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01153], rotation: [-0.43772, 0.34546, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01153], rotation: [-0.43772, -0.34546, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03161], rotation: [-0.43775, -0.81284, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03161], rotation: [0.43775, 0.81284, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01153], rotation: [0.43772, 0.34546, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01153], rotation: [0.43772, -0.34546, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03161], rotation: [0.43775, -0.81284, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01173], rotation: [0.56243, 0, 0]}, geometry: *small_f140}
+- entity: # 120.6 m from the focal point
+    name: A17
+    transform: {translation: [-58.655, 85.034, 23.783]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03191], rotation: [-0.44192, 0.82057, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01164], rotation: [-0.44188, 0.34874, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01164], rotation: [-0.44188, -0.34874, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03191], rotation: [-0.44192, -0.82057, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03191], rotation: [0.44192, 0.82057, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01164], rotation: [0.44188, 0.34874, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01164], rotation: [0.44188, -0.34874, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03191], rotation: [0.44192, -0.82057, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01184], rotation: [0.56778, 0, 0]}, geometry: *small_f140}
+- entity: # 119.3 m from the focal point
+    name: A18
+    transform: {translation: [-47.727, 90.52, 24.583]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03224], rotation: [-0.44652, 0.82912, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01176], rotation: [-0.44648, 0.35238, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01176], rotation: [-0.44648, -0.35238, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03224], rotation: [-0.44652, -0.82912, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03224], rotation: [0.44652, 0.82912, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01176], rotation: [0.44648, 0.35238, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01176], rotation: [0.44648, -0.35238, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03224], rotation: [0.44652, -0.82912, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01197], rotation: [0.5737, 0, 0]}, geometry: *small_f100}
+- entity: # 118 m from the focal point
+    name: A19
+    transform: {translation: [-36.369, 94.913, 26.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03261], rotation: [-0.45165, 0.83864, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.0119], rotation: [-0.45161, 0.35642, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.0119], rotation: [-0.45161, -0.35642, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03261], rotation: [-0.45165, -0.83864, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03261], rotation: [0.45165, 0.83864, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.0119], rotation: [0.45161, 0.35642, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.0119], rotation: [0.45161, -0.35642, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03261], rotation: [0.45165, -0.83864, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0121], rotation: [0.58028, 0, 0]}, geometry: *small_f100}
+- entity: # 117.3 m from the focal point
+    name: A20
+    transform: {translation: [-24.66, 98.215, 26.783]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0328], rotation: [-0.45429, 0.84354, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01197], rotation: [-0.45425, 0.35851, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01197], rotation: [-0.45425, -0.35851, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0328], rotation: [-0.45429, -0.84354, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0328], rotation: [0.45429, 0.84354, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01197], rotation: [0.45425, 0.35851, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01197], rotation: [0.45425, -0.35851, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0328], rotation: [0.45429, -0.84354, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01217], rotation: [0.58368, 0, 0]}, geometry: *small_f100}
+- entity: # 79 m from the focal point
+    name: B01
+    transform: {translation: [-11.834, 38.139, 17.834]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04871], rotation: [-0.67466, 1.25261, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01777], rotation: [-0.67453, 0.53234, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01777], rotation: [-0.67453, -0.53234, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04871], rotation: [-0.67466, -1.25261, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04871], rotation: [0.67466, 1.25261, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01777], rotation: [0.67453, 0.53234, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01777], rotation: [0.67453, -0.53234, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04871], rotation: [0.67466, -1.25261, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01808], rotation: [0.86671, 0, 0]}, geometry: *small_f100}
+- entity: # 79 m from the focal point
+    name: B02
+    transform: {translation: [-0.149, 39.902, 17.821]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04871], rotation: [-0.67469, 1.25267, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01777], rotation: [-0.67456, 0.53237, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01777], rotation: [-0.67456, -0.53237, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04871], rotation: [-0.67469, -1.25267, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04871], rotation: [0.67469, 1.25267, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01777], rotation: [0.67456, 0.53237, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01777], rotation: [0.67456, -0.53237, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04871], rotation: [0.67469, -1.25267, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01808], rotation: [0.86675, 0, 0]}, geometry: *small_f100}
+- entity: # 79.3 m from the focal point
+    name: B03
+    transform: {translation: [11.67, 38.695, 17.816]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04855], rotation: [-0.67244, 1.24848, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01771], rotation: [-0.6723, 0.53059, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01771], rotation: [-0.6723, -0.53059, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04855], rotation: [-0.67244, -1.24848, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04855], rotation: [0.67244, 1.24848, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01771], rotation: [0.6723, 0.53059, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01771], rotation: [0.6723, -0.53059, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04855], rotation: [0.67244, -1.24848, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01802], rotation: [0.86385, 0, 0]}, geometry: *small_f100}
+- entity: # 83.8 m from the focal point
+    name: B04
+    transform: {translation: [-12.204, 51.519, 21.067]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04593], rotation: [-0.63614, 1.18112, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01675], rotation: [-0.63603, 0.50196, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01675], rotation: [-0.63603, -0.50196, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04593], rotation: [-0.63614, -1.18112, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04593], rotation: [0.63614, 1.18112, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01675], rotation: [0.63603, 0.50196, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01675], rotation: [0.63603, -0.50196, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04593], rotation: [0.63614, -1.18112, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01705], rotation: [0.81725, 0, 0]}, geometry: *small_f100}
+- entity: # 83.5 m from the focal point
+    name: B06
+    transform: {translation: [11.683, 51.225, 21.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04607], rotation: [-0.63812, 1.18479, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01681], rotation: [-0.63801, 0.50352, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01681], rotation: [-0.63801, -0.50352, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04607], rotation: [-0.63812, -1.18479, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04607], rotation: [0.63812, 1.18479, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01681], rotation: [0.63801, 0.50352, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01681], rotation: [0.63801, -0.50352, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04607], rotation: [0.63812, -1.18479, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0171], rotation: [0.81979, 0, 0]}, geometry: *small_f100}
+- entity: # 91.3 m from the focal point
+    name: B07
+    transform: {translation: [-12.326, 64.001, 22.076]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04215], rotation: [-0.58379, 1.08394, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01538], rotation: [-0.5837, 0.46067, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01538], rotation: [-0.5837, -0.46067, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04215], rotation: [-0.58379, -1.08394, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04215], rotation: [0.58379, 1.08394, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01538], rotation: [0.5837, 0.46067, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01538], rotation: [0.5837, -0.46067, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04215], rotation: [0.58379, -1.08394, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01564], rotation: [0.75001, 0, 0]}, geometry: *small_f100}
+- entity: # 91 m from the focal point
+    name: B08
+    transform: {translation: [-0.288, 64.82, 22.074]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04227], rotation: [-0.58541, 1.08695, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01542], rotation: [-0.58532, 0.46195, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01542], rotation: [-0.58532, -0.46195, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04227], rotation: [-0.58541, -1.08695, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04227], rotation: [0.58541, 1.08695, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01542], rotation: [0.58532, 0.46195, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01542], rotation: [0.58532, -0.46195, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04227], rotation: [0.58541, -1.08695, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01569], rotation: [0.75209, 0, 0]}, geometry: *small_f100}
+- entity: # 91 m from the focal point
+    name: B09
+    transform: {translation: [11.71, 63.756, 22.076]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04227], rotation: [-0.58541, 1.08695, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01542], rotation: [-0.58532, 0.46195, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01542], rotation: [-0.58532, -0.46195, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04227], rotation: [-0.58541, -1.08695, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04227], rotation: [0.58541, 1.08695, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01542], rotation: [0.58532, 0.46195, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01542], rotation: [0.58532, -0.46195, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04227], rotation: [0.58541, -1.08695, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01569], rotation: [0.75209, 0, 0]}, geometry: *small_f100}
+- entity: # 98.8 m from the focal point
+    name: B10
+    transform: {translation: [-12.397, 75.785, 23.872]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03895], rotation: [-0.53954, 1.0018, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01421], rotation: [-0.53947, 0.42576, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01421], rotation: [-0.53947, -0.42576, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03895], rotation: [-0.53954, -1.0018, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03895], rotation: [0.53954, 1.0018, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01421], rotation: [0.53947, 0.42576, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01421], rotation: [0.53947, -0.42576, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03895], rotation: [0.53954, -1.0018, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01446], rotation: [0.69318, 0, 0]}, geometry: *small_f100}
+- entity: # 99 m from the focal point
+    name: B11
+    transform: {translation: [-0.31, 76.649, 23.278]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03885], rotation: [-0.5381, 0.99913, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01417], rotation: [-0.53803, 0.42462, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01417], rotation: [-0.53803, -0.42462, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03885], rotation: [-0.5381, -0.99913, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03885], rotation: [0.5381, 0.99913, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01417], rotation: [0.53803, 0.42462, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01417], rotation: [0.53803, -0.42462, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03885], rotation: [0.5381, -0.99913, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01442], rotation: [0.69133, 0, 0]}, geometry: *small_f100}
+- entity: # 99.2 m from the focal point
+    name: B12
+    transform: {translation: [11.738, 75.768, 23.074]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03879], rotation: [-0.5373, 0.99765, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01415], rotation: [-0.53724, 0.424, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01415], rotation: [-0.53724, -0.424, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03879], rotation: [-0.5373, -0.99765, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03879], rotation: [0.5373, 0.99765, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01415], rotation: [0.53724, 0.424, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01415], rotation: [0.53724, -0.424, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03879], rotation: [0.5373, -0.99765, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0144], rotation: [0.69031, 0, 0]}, geometry: *small_f100}
+- entity: # 107.6 m from the focal point
+    name: B13
+    transform: {translation: [-12.491, 87.885, 25.17]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03576], rotation: [-0.49523, 0.91955, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01304], rotation: [-0.49518, 0.39081, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01304], rotation: [-0.49518, -0.39081, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03576], rotation: [-0.49523, -0.91955, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03576], rotation: [0.49523, 0.91955, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01304], rotation: [0.49518, 0.39081, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01304], rotation: [0.49518, -0.39081, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03576], rotation: [0.49523, -0.91955, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01327], rotation: [0.63627, 0, 0]}, geometry: *small_f100}
+- entity: # 107.6 m from the focal point
+    name: B14
+    transform: {translation: [-0.332, 88.508, 24.874]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03577], rotation: [-0.49545, 0.91995, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01305], rotation: [-0.49539, 0.39098, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01305], rotation: [-0.49539, -0.39098, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03577], rotation: [-0.49545, -0.91995, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03577], rotation: [0.49545, 0.91995, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01305], rotation: [0.49539, 0.39098, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01305], rotation: [0.49539, -0.39098, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03577], rotation: [0.49545, -0.91995, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01328], rotation: [0.63655, 0, 0]}, geometry: *small_f100}
+- entity: # 107.9 m from the focal point
+    name: B15
+    transform: {translation: [11.724, 87.823, 24.465]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03567], rotation: [-0.49402, 0.91731, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01301], rotation: [-0.49397, 0.38986, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01301], rotation: [-0.49397, -0.38986, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03567], rotation: [-0.49402, -0.91731, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03567], rotation: [0.49402, 0.91731, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01301], rotation: [0.49397, 0.38986, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01301], rotation: [0.49397, -0.38986, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03567], rotation: [0.49402, -0.91731, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01324], rotation: [0.63472, 0, 0]}, geometry: *small_f100}
+- entity: # 116.6 m from the focal point
+    name: B16
+    transform: {translation: [-12.616, 99.952, 27.283]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.033], rotation: [-0.45702, 0.8486, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01204], rotation: [-0.45698, 0.36066, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01204], rotation: [-0.45698, -0.36066, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.033], rotation: [-0.45702, -0.8486, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.033], rotation: [0.45702, 0.8486, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01204], rotation: [0.45698, 0.36066, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01204], rotation: [0.45698, -0.36066, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.033], rotation: [0.45702, -0.8486, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01225], rotation: [0.58718, 0, 0]}, geometry: *small_f100}
+- entity: # 116.9 m from the focal point
+    name: B17
+    transform: {translation: [11.75, 99.83, 26.373]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03292], rotation: [-0.45597, 0.84667, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01201], rotation: [-0.45593, 0.35984, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01201], rotation: [-0.45593, -0.35984, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03292], rotation: [-0.45597, -0.84667, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03292], rotation: [0.45597, 0.84667, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01201], rotation: [0.45593, 0.35984, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01201], rotation: [0.45593, -0.35984, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03292], rotation: [0.45597, -0.84667, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01222], rotation: [0.58584, 0, 0]}, geometry: *small_f100}
+- entity: # 84.8 m from the focal point
+    name: C01
+    transform: {translation: [23.259, 47.899, 20.057]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0454], rotation: [-0.62882, 1.16753, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01656], rotation: [-0.62872, 0.49619, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01656], rotation: [-0.62872, -0.49619, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0454], rotation: [-0.62882, -1.16753, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0454], rotation: [0.62882, 1.16753, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01656], rotation: [0.62872, 0.49619, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01656], rotation: [0.62872, -0.49619, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0454], rotation: [0.62882, -1.16753, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01685], rotation: [0.80785, 0, 0]}, geometry: *small_f100}
+- entity: # 91.4 m from the focal point
+    name: C02
+    transform: {translation: [23.339, 60.56, 21.578]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04208], rotation: [-0.58281, 1.08212, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01535], rotation: [-0.58272, 0.45989, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01535], rotation: [-0.58272, -0.45989, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04208], rotation: [-0.58281, -1.08212, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04208], rotation: [0.58281, 1.08212, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01535], rotation: [0.58272, 0.45989, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01535], rotation: [0.58272, -0.45989, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04208], rotation: [0.58281, -1.08212, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01562], rotation: [0.74875, 0, 0]}, geometry: *small_f100}
+- entity: # 92.8 m from the focal point
+    name: C03
+    transform: {translation: [34.577, 55.938, 20.571]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.04148], rotation: [-0.57451, 1.06672, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01513], rotation: [-0.57443, 0.45335, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01513], rotation: [-0.57443, -0.45335, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.04148], rotation: [-0.57451, -1.06672, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.04148], rotation: [0.57451, 1.06672, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01513], rotation: [0.57443, 0.45335, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01513], rotation: [0.57443, -0.45335, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.04148], rotation: [0.57451, -1.06672, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01539], rotation: [0.7381, 0, 0]}, geometry: *small_f100}
+- entity: # 99.4 m from the focal point
+    name: C04
+    transform: {translation: [23.485, 72.942, 22.675]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03871], rotation: [-0.53611, 0.99543, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01412], rotation: [-0.53604, 0.42306, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01412], rotation: [-0.53604, -0.42306, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03871], rotation: [-0.53611, -0.99543, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03871], rotation: [0.53611, 0.99543, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01412], rotation: [0.53604, 0.42306, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01412], rotation: [0.53604, -0.42306, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03871], rotation: [0.53611, -0.99543, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01437], rotation: [0.68877, 0, 0]}, geometry: *small_f100}
+- entity: # 99.8 m from the focal point
+    name: C05
+    transform: {translation: [34.823, 68.683, 22.571]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03857], rotation: [-0.53419, 0.99187, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01407], rotation: [-0.53412, 0.42154, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01407], rotation: [-0.53412, -0.42154, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03857], rotation: [-0.53419, -0.99187, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03857], rotation: [0.53419, 0.99187, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01407], rotation: [0.53412, 0.42154, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01407], rotation: [0.53412, -0.42154, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03857], rotation: [0.53419, -0.99187, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01431], rotation: [0.68631, 0, 0]}, geometry: *small_f100}
+- entity: # 101.2 m from the focal point
+    name: C06
+    transform: {translation: [45.728, 63.181, 21.568]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03803], rotation: [-0.5268, 0.97815, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01388], rotation: [-0.52674, 0.41571, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01388], rotation: [-0.52674, -0.41571, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03803], rotation: [-0.5268, -0.97815, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03803], rotation: [0.5268, 0.97815, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01388], rotation: [0.52674, 0.41571, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01388], rotation: [0.52674, -0.41571, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03803], rotation: [0.5268, -0.97815, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01412], rotation: [0.67682, 0, 0]}, geometry: *small_f100}
+- entity: # 108.3 m from the focal point
+    name: C07
+    transform: {translation: [23.622, 85.53, 23.873]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03552], rotation: [-0.49199, 0.91354, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01296], rotation: [-0.49194, 0.38825, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01296], rotation: [-0.49194, -0.38825, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03552], rotation: [-0.49199, -0.91354, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03552], rotation: [0.49199, 0.91354, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01296], rotation: [0.49194, 0.38825, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01296], rotation: [0.49194, -0.38825, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03552], rotation: [0.49199, -0.91354, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01318], rotation: [0.63211, 0, 0]}, geometry: *small_f100}
+- entity: # 108.4 m from the focal point
+    name: C08
+    transform: {translation: [35.182, 81.772, 24.069]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03548], rotation: [-0.49143, 0.9125, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01294], rotation: [-0.49138, 0.38781, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01294], rotation: [-0.49138, -0.38781, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03548], rotation: [-0.49143, -0.9125, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03548], rotation: [0.49143, 0.9125, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01294], rotation: [0.49138, 0.38781, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01294], rotation: [0.49138, -0.38781, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03548], rotation: [0.49143, -0.9125, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01317], rotation: [0.63139, 0, 0]}, geometry: *small_f100}
+- entity: # 108.7 m from the focal point
+    name: C09
+    transform: {translation: [46.105, 76.495, 24.083]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03541], rotation: [-0.49037, 0.91053, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01292], rotation: [-0.49032, 0.38697, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01292], rotation: [-0.49032, -0.38697, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03541], rotation: [-0.49037, -0.91053, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03541], rotation: [0.49037, 0.91053, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01292], rotation: [0.49032, 0.38697, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01292], rotation: [0.49032, -0.38697, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03541], rotation: [0.49037, -0.91053, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01314], rotation: [0.63003, 0, 0]}, geometry: *small_f100}
+- entity: # 109 m from the focal point
+    name: C10
+    transform: {translation: [56.127, 69.641, 23.683]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0353], rotation: [-0.48887, 0.90774, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01288], rotation: [-0.48882, 0.38579, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01288], rotation: [-0.48882, -0.38579, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0353], rotation: [-0.48887, -0.90774, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0353], rotation: [0.48887, 0.90774, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01288], rotation: [0.48882, 0.38579, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01288], rotation: [0.48882, -0.38579, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0353], rotation: [0.48887, -0.90774, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0131], rotation: [0.6281, 0, 0]}, geometry: *small_f100}
+- entity: # 110.5 m from the focal point
+    name: C11
+    transform: {translation: [66.061, 62.424, 23.183]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03483], rotation: [-0.48235, 0.89564, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.0127], rotation: [-0.4823, 0.38065, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.0127], rotation: [-0.4823, -0.38065, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03483], rotation: [-0.48235, -0.89564, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03483], rotation: [0.48235, 0.89564, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.0127], rotation: [0.4823, 0.38065, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.0127], rotation: [0.4823, -0.38065, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03483], rotation: [0.48235, -0.89564, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01293], rotation: [0.61972, 0, 0]}, geometry: *small_f100}
+- entity: # 117.5 m from the focal point
+    name: C12
+    transform: {translation: [23.802, 98.194, 26.075]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03275], rotation: [-0.45365, 0.84236, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01195], rotation: [-0.45361, 0.358, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01195], rotation: [-0.45361, -0.358, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03275], rotation: [-0.45365, -0.84236, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03275], rotation: [0.45365, 0.84236, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01195], rotation: [0.45361, 0.358, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01195], rotation: [0.45361, -0.358, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03275], rotation: [0.45365, -0.84236, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01216], rotation: [0.58286, 0, 0]}, geometry: *small_f100}
+- entity: # 117.8 m from the focal point
+    name: C13
+    transform: {translation: [35.514, 94.962, 26.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03267], rotation: [-0.4525, 0.84021, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01192], rotation: [-0.45246, 0.35709, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01192], rotation: [-0.45246, -0.35709, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03267], rotation: [-0.4525, -0.84021, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03267], rotation: [0.4525, 0.84021, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01192], rotation: [0.45246, 0.35709, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01192], rotation: [0.45246, -0.35709, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03267], rotation: [0.4525, -0.84021, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01213], rotation: [0.58137, 0, 0]}, geometry: *small_f100}
+- entity: # 117.8 m from the focal point
+    name: C14
+    transform: {translation: [46.649, 90.087, 26.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03266], rotation: [-0.45229, 0.83982, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01191], rotation: [-0.45225, 0.35693, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01191], rotation: [-0.45225, -0.35693, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03266], rotation: [-0.45229, -0.83982, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03266], rotation: [0.45229, 0.83982, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01191], rotation: [0.45225, 0.35693, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01191], rotation: [0.45225, -0.35693, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03266], rotation: [0.45229, -0.83982, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01212], rotation: [0.58111, 0, 0]}, geometry: *small_f100}
+- entity: # 118.3 m from the focal point
+    name: C15
+    transform: {translation: [57.064, 83.901, 25.168]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03252], rotation: [-0.45045, 0.83642, 0]}, geometry: *large_f100}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01186], rotation: [-0.45042, 0.35548, 0]}, geometry: *large_f100}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01186], rotation: [-0.45042, -0.35548, 0]}, geometry: *large_f100}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03252], rotation: [-0.45045, -0.83642, 0]}, geometry: *large_f100}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03252], rotation: [0.45045, 0.83642, 0]}, geometry: *large_f100}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01186], rotation: [0.45042, 0.35548, 0]}, geometry: *large_f100}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01186], rotation: [0.45042, -0.35548, 0]}, geometry: *large_f100}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03252], rotation: [0.45045, -0.83642, 0]}, geometry: *large_f100}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01207], rotation: [0.57875, 0, 0]}, geometry: *small_f100}
+- entity: # 120.7 m from the focal point
+    name: C17
+    transform: {translation: [77.088, 69.683, 24.573]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03187], rotation: [-0.44147, 0.81974, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01163], rotation: [-0.44143, 0.34839, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01163], rotation: [-0.44143, -0.34839, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03187], rotation: [-0.44147, -0.81974, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03187], rotation: [0.44147, 0.81974, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01163], rotation: [0.44143, 0.34839, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01163], rotation: [0.44143, -0.34839, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03187], rotation: [0.44147, -0.81974, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01183], rotation: [0.56721, 0, 0]}, geometry: *small_f140}
+- entity: # 122.6 m from the focal point
+    name: C18
+    transform: {translation: [85.824, 60.993, 23.283]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0314], rotation: [-0.43484, 0.80743, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01145], rotation: [-0.4348, 0.34316, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01145], rotation: [-0.4348, -0.34316, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0314], rotation: [-0.43484, -0.80743, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0314], rotation: [0.43484, 0.80743, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01145], rotation: [0.4348, 0.34316, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01145], rotation: [0.4348, -0.34316, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0314], rotation: [0.43484, -0.80743, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01165], rotation: [0.55869, 0, 0]}, geometry: *small_f140}
+- entity: # 136.5 m from the focal point
+    name: D01
+    transform: {translation: [-98.382, 70.786, 23.178]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02818], rotation: [-0.39036, 0.72485, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01028], rotation: [-0.39033, 0.30806, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01028], rotation: [-0.39033, -0.30806, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02818], rotation: [-0.39036, -0.72485, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02818], rotation: [0.39036, 0.72485, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01028], rotation: [0.39033, 0.30806, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01028], rotation: [0.39033, -0.30806, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02818], rotation: [0.39036, -0.72485, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01046], rotation: [0.50155, 0, 0]}, geometry: *small_f140}
+- entity: # 134 m from the focal point
+    name: D02
+    transform: {translation: [-88.922, 78.915, 24.078]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0287], rotation: [-0.39754, 0.73818, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01047], rotation: [-0.39751, 0.31373, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01047], rotation: [-0.39751, -0.31373, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0287], rotation: [-0.39754, -0.73818, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0287], rotation: [0.39754, 0.73818, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01047], rotation: [0.39751, 0.31373, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01047], rotation: [0.39751, -0.31373, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0287], rotation: [0.39754, -0.73818, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01065], rotation: [0.51078, 0, 0]}, geometry: *small_f140}
+- entity: # 132.8 m from the focal point
+    name: D03
+    transform: {translation: [-79.56, 86.845, 24.578]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02897], rotation: [-0.40118, 0.74494, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01057], rotation: [-0.40115, 0.3166, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01057], rotation: [-0.40115, -0.3166, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02897], rotation: [-0.40118, -0.74494, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02897], rotation: [0.40118, 0.74494, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01057], rotation: [0.40115, 0.3166, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01057], rotation: [0.40115, -0.3166, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02897], rotation: [0.40118, -0.74494, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01075], rotation: [0.51546, 0, 0]}, geometry: *small_f140}
+- entity: # 130.7 m from the focal point
+    name: D04
+    transform: {translation: [-69.19, 93.475, 26.271]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02943], rotation: [-0.40761, 0.75688, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01074], rotation: [-0.40758, 0.32168, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01074], rotation: [-0.40758, -0.32168, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02943], rotation: [-0.40761, -0.75688, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02943], rotation: [0.40761, 0.75688, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01074], rotation: [0.40758, 0.32168, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01074], rotation: [0.40758, -0.32168, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02943], rotation: [0.40761, -0.75688, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01092], rotation: [0.52372, 0, 0]}, geometry: *small_f140}
+- entity: # 128.4 m from the focal point
+    name: D06
+    transform: {translation: [-47.318, 104.503, 28.353]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02997], rotation: [-0.41508, 0.77074, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01093], rotation: [-0.41505, 0.32757, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01093], rotation: [-0.41505, -0.32757, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02997], rotation: [-0.41508, -0.77074, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02997], rotation: [0.41508, 0.77074, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01093], rotation: [0.41505, 0.32757, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01093], rotation: [0.41505, -0.32757, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02997], rotation: [0.41508, -0.77074, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01112], rotation: [0.53331, 0, 0]}, geometry: *small_f140}
+- entity: # 147.9 m from the focal point
+    name: D08
+    transform: {translation: [-100.877, 89.902, 25.773]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02601], rotation: [-0.36021, 0.66887, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00949], rotation: [-0.36019, 0.28428, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00949], rotation: [-0.36019, -0.28428, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02601], rotation: [-0.36021, -0.66887, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02601], rotation: [0.36021, 0.66887, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00949], rotation: [0.36019, 0.28428, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00949], rotation: [0.36019, -0.28428, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02601], rotation: [0.36021, -0.66887, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00965], rotation: [0.46282, 0, 0]}, geometry: *small_f140}
+- entity: # 144.8 m from the focal point
+    name: D09
+    transform: {translation: [-90.182, 96.659, 26.863]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02657], rotation: [-0.36797, 0.68328, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00969], rotation: [-0.36795, 0.2904, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00969], rotation: [-0.36795, -0.2904, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02657], rotation: [-0.36797, -0.68328, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02657], rotation: [0.36797, 0.68328, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00969], rotation: [0.36795, 0.2904, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00969], rotation: [0.36795, -0.2904, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02657], rotation: [0.36797, -0.68328, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00986], rotation: [0.47279, 0, 0]}, geometry: *small_f140}
+- entity: # 143.8 m from the focal point
+    name: D10
+    transform: {translation: [-80.44, 104.031, 27.86]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02676], rotation: [-0.37063, 0.68821, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00976], rotation: [-0.3706, 0.29249, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00976], rotation: [-0.3706, -0.29249, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02676], rotation: [-0.37063, -0.68821, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02676], rotation: [0.37063, 0.68821, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00976], rotation: [0.3706, 0.29249, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00976], rotation: [0.3706, -0.29249, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02676], rotation: [0.37063, -0.68821, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00993], rotation: [0.4762, 0, 0]}, geometry: *small_f140}
+- entity: # 142.4 m from the focal point
+    name: D11
+    transform: {translation: [-69.765, 110.147, 28.768]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02702], rotation: [-0.37425, 0.69494, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00986], rotation: [-0.37423, 0.29535, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00986], rotation: [-0.37423, -0.29535, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02702], rotation: [-0.37425, -0.69494, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02702], rotation: [0.37425, 0.69494, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00986], rotation: [0.37423, 0.29535, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00986], rotation: [0.37423, -0.29535, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02702], rotation: [0.37425, -0.69494, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01003], rotation: [0.48086, 0, 0]}, geometry: *small_f140}
+- entity: # 141.2 m from the focal point
+    name: D12
+    transform: {translation: [-58.782, 115.426, 29.743]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02725], rotation: [-0.37735, 0.70069, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00994], rotation: [-0.37733, 0.2978, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00994], rotation: [-0.37733, -0.2978, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02725], rotation: [-0.37735, -0.70069, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02725], rotation: [0.37735, 0.70069, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00994], rotation: [0.37733, 0.2978, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00994], rotation: [0.37733, -0.2978, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02725], rotation: [0.37735, -0.70069, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01011], rotation: [0.48484, 0, 0]}, geometry: *small_f140}
+- entity: # 141.9 m from the focal point
+    name: D13
+    transform: {translation: [-48.052, 121.161, 29.972]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02712], rotation: [-0.37561, 0.69747, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00989], rotation: [-0.37559, 0.29643, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00989], rotation: [-0.37559, -0.29643, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02712], rotation: [-0.37561, -0.69747, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02712], rotation: [0.37561, 0.69747, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00989], rotation: [0.37559, 0.29643, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00989], rotation: [0.37559, -0.29643, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02712], rotation: [0.37561, -0.69747, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01007], rotation: [0.48261, 0, 0]}, geometry: *small_f140}
+- entity: # 164.9 m from the focal point
+    name: D14
+    transform: {translation: [-121.779, 93.708, 26.258]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02334], rotation: [-0.32322, 0.6002, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00851], rotation: [-0.32321, 0.25509, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00851], rotation: [-0.32321, -0.25509, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02334], rotation: [-0.32322, -0.6002, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02334], rotation: [0.32322, 0.6002, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00851], rotation: [0.32321, 0.25509, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00851], rotation: [0.32321, -0.25509, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02334], rotation: [0.32322, -0.6002, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00866], rotation: [0.4153, 0, 0]}, geometry: *small_f140}
+- entity: # 162.8 m from the focal point
+    name: D15
+    transform: {translation: [-112.519, 102, 27.27]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02363], rotation: [-0.32726, 0.6077, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00862], rotation: [-0.32725, 0.25828, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00862], rotation: [-0.32725, -0.25828, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02363], rotation: [-0.32726, -0.6077, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02363], rotation: [0.32726, 0.6077, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00862], rotation: [0.32725, 0.25828, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00862], rotation: [0.32725, -0.25828, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02363], rotation: [0.32726, -0.6077, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00877], rotation: [0.42049, 0, 0]}, geometry: *small_f140}
+- entity: # 160.4 m from the focal point
+    name: D16
+    transform: {translation: [-102.334, 109.183, 28.253]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02399], rotation: [-0.33222, 0.61691, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00875], rotation: [-0.33221, 0.26219, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00875], rotation: [-0.33221, -0.26219, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02399], rotation: [-0.33222, -0.61691, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02399], rotation: [0.33222, 0.61691, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00875], rotation: [0.33221, 0.26219, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00875], rotation: [0.33221, -0.26219, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02399], rotation: [0.33222, -0.61691, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0089], rotation: [0.42687, 0, 0]}, geometry: *small_f140}
+- entity: # 159.5 m from the focal point
+    name: D17
+    transform: {translation: [-92.716, 116.702, 29.263]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02413], rotation: [-0.33413, 0.62045, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.0088], rotation: [-0.33412, 0.2637, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.0088], rotation: [-0.33412, -0.2637, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02413], rotation: [-0.33413, -0.62045, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02413], rotation: [0.33413, 0.62045, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.0088], rotation: [0.33412, 0.2637, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.0088], rotation: [0.33412, -0.2637, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02413], rotation: [0.33413, -0.62045, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00895], rotation: [0.42932, 0, 0]}, geometry: *small_f140}
+- entity: # 158.1 m from the focal point
+    name: D18
+    transform: {translation: [-82.132, 122.986, 30.168]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02434], rotation: [-0.3371, 0.62597, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00888], rotation: [-0.33709, 0.26604, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00888], rotation: [-0.33709, -0.26604, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02434], rotation: [-0.3371, -0.62597, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02434], rotation: [0.3371, 0.62597, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00888], rotation: [0.33709, 0.26604, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00888], rotation: [0.33709, -0.26604, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02434], rotation: [0.3371, -0.62597, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00903], rotation: [0.43314, 0, 0]}, geometry: *small_f140}
+- entity: # 156.7 m from the focal point
+    name: D19
+    transform: {translation: [-71.118, 128.347, 31.053]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02456], rotation: [-0.3401, 0.63154, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00896], rotation: [-0.34009, 0.26841, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00896], rotation: [-0.34009, -0.26841, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02456], rotation: [-0.3401, -0.63154, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02456], rotation: [0.3401, 0.63154, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00896], rotation: [0.34009, 0.26841, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00896], rotation: [0.34009, -0.26841, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02456], rotation: [0.3401, -0.63154, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00911], rotation: [0.43699, 0, 0]}, geometry: *small_f140}
+- entity: # 155.8 m from the focal point
+    name: D20
+    transform: {translation: [-59.961, 133.261, 32.068]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0247], rotation: [-0.34211, 0.63527, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00901], rotation: [-0.34209, 0.26999, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00901], rotation: [-0.34209, -0.26999, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0247], rotation: [-0.34211, -0.63527, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0247], rotation: [0.34211, 0.63527, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00901], rotation: [0.34209, 0.26999, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00901], rotation: [0.34209, -0.26999, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0247], rotation: [0.34211, -0.63527, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00917], rotation: [0.43957, 0, 0]}, geometry: *small_f140}
+- entity: # 156.3 m from the focal point
+    name: D21
+    transform: {translation: [-48.984, 138.53, 32.653]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02461], rotation: [-0.34089, 0.63301, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00898], rotation: [-0.34088, 0.26903, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00898], rotation: [-0.34088, -0.26903, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02461], rotation: [-0.34089, -0.63301, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02461], rotation: [0.34089, 0.63301, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00898], rotation: [0.34088, 0.26903, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00898], rotation: [0.34088, -0.26903, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02461], rotation: [0.34089, -0.63301, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00914], rotation: [0.43801, 0, 0]}, geometry: *small_f140}
+- entity: # 128.4 m from the focal point
+    name: E01
+    transform: {translation: [-36.128, 109.172, 28.85]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02996], rotation: [-0.41499, 0.77058, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01093], rotation: [-0.41496, 0.3275, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01093], rotation: [-0.41496, -0.3275, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02996], rotation: [-0.41499, -0.77058, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02996], rotation: [0.41499, 0.77058, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01093], rotation: [0.41496, 0.3275, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01093], rotation: [0.41496, -0.3275, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02996], rotation: [0.41499, -0.77058, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01112], rotation: [0.5332, 0, 0]}, geometry: *small_f140}
+- entity: # 128.9 m from the focal point
+    name: E02
+    transform: {translation: [-24.596, 112.888, 28.768]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02984], rotation: [-0.41331, 0.76746, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01089], rotation: [-0.41328, 0.32618, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01089], rotation: [-0.41328, -0.32618, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02984], rotation: [-0.41331, -0.76746, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02984], rotation: [0.41331, 0.76746, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01089], rotation: [0.41328, 0.32618, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01089], rotation: [0.41328, -0.32618, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02984], rotation: [0.41331, -0.76746, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01108], rotation: [0.53104, 0, 0]}, geometry: *small_f140}
+- entity: # 129.4 m from the focal point
+    name: E03
+    transform: {translation: [-12.657, 115.167, 28.458]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02974], rotation: [-0.41194, 0.76492, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01085], rotation: [-0.41191, 0.3251, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01085], rotation: [-0.41191, -0.3251, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02974], rotation: [-0.41194, -0.76492, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02974], rotation: [0.41194, 0.76492, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01085], rotation: [0.41191, 0.3251, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01085], rotation: [0.41191, -0.3251, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02974], rotation: [0.41194, -0.76492, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01104], rotation: [0.52928, 0, 0]}, geometry: *small_f140}
+- entity: # 127.9 m from the focal point
+    name: E06
+    transform: {translation: [23.416, 111.783, 28.363]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03008], rotation: [-0.41656, 0.7735, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01097], rotation: [-0.41653, 0.32874, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01097], rotation: [-0.41653, -0.32874, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03008], rotation: [-0.41656, -0.7735, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03008], rotation: [0.41656, 0.7735, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01097], rotation: [0.41653, 0.32874, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01097], rotation: [0.41653, -0.32874, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03008], rotation: [0.41656, -0.7735, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01116], rotation: [0.53522, 0, 0]}, geometry: *small_f140}
+- entity: # 128 m from the focal point
+    name: E07
+    transform: {translation: [35.227, 108.84, 28.548]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.03006], rotation: [-0.41628, 0.77298, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01097], rotation: [-0.41625, 0.32852, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01097], rotation: [-0.41625, -0.32852, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.03006], rotation: [-0.41628, -0.77298, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.03006], rotation: [0.41628, 0.77298, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01097], rotation: [0.41625, 0.32852, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01097], rotation: [0.41625, -0.32852, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.03006], rotation: [0.41628, -0.77298, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01116], rotation: [0.53486, 0, 0]}, geometry: *small_f140}
+- entity: # 142 m from the focal point
+    name: E08
+    transform: {translation: [-36.708, 125.513, 30.66]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0271], rotation: [-0.37528, 0.69686, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00989], rotation: [-0.37526, 0.29617, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00989], rotation: [-0.37526, -0.29617, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0271], rotation: [-0.37528, -0.69686, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0271], rotation: [0.37528, 0.69686, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00989], rotation: [0.37526, 0.29617, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00989], rotation: [0.37526, -0.29617, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0271], rotation: [0.37528, -0.69686, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01006], rotation: [0.48218, 0, 0]}, geometry: *small_f140}
+- entity: # 141.6 m from the focal point
+    name: E09
+    transform: {translation: [-24.813, 128.003, 30.763]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02717], rotation: [-0.37633, 0.6988, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00991], rotation: [-0.37631, 0.29699, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00991], rotation: [-0.37631, -0.29699, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02717], rotation: [-0.37633, -0.6988, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02717], rotation: [0.37633, 0.6988, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00991], rotation: [0.37631, 0.29699, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00991], rotation: [0.37631, -0.29699, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02717], rotation: [0.37633, -0.6988, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01008], rotation: [0.48353, 0, 0]}, geometry: *small_f140}
+- entity: # 141.3 m from the focal point
+    name: E10
+    transform: {translation: [-12.711, 129.509, 30.85]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02722], rotation: [-0.37704, 0.70012, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00993], rotation: [-0.37702, 0.29756, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00993], rotation: [-0.37702, -0.29756, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02722], rotation: [-0.37704, -0.70012, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02722], rotation: [0.37704, 0.70012, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00993], rotation: [0.37702, 0.29756, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00993], rotation: [0.37702, -0.29756, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02722], rotation: [0.37704, -0.70012, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0101], rotation: [0.48445, 0, 0]}, geometry: *small_f140}
+- entity: # 141.2 m from the focal point
+    name: E11
+    transform: {translation: [-0.552, 129.869, 30.653]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02725], rotation: [-0.37748, 0.70093, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00994], rotation: [-0.37746, 0.2979, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00994], rotation: [-0.37746, -0.2979, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02725], rotation: [-0.37748, -0.70093, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02725], rotation: [0.37748, 0.70093, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00994], rotation: [0.37746, 0.2979, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00994], rotation: [0.37746, -0.2979, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02725], rotation: [0.37748, -0.70093, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01012], rotation: [0.48501, 0, 0]}, geometry: *small_f140}
+- entity: # 156.1 m from the focal point
+    name: E15
+    transform: {translation: [-37.388, 142.168, 33.478]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02465], rotation: [-0.34137, 0.63389, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00899], rotation: [-0.34135, 0.26941, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00899], rotation: [-0.34135, -0.26941, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02465], rotation: [-0.34137, -0.63389, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02465], rotation: [0.34137, 0.63389, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00899], rotation: [0.34135, 0.26941, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00899], rotation: [0.34135, -0.26941, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02465], rotation: [0.34137, -0.63389, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00915], rotation: [0.43861, 0, 0]}, geometry: *small_f140}
+- entity: # 154.5 m from the focal point
+    name: E16
+    transform: {translation: [-25.094, 143.217, 33.673]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0249], rotation: [-0.34485, 0.64035, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00908], rotation: [-0.34483, 0.27215, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00908], rotation: [-0.34483, -0.27215, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0249], rotation: [-0.34485, -0.64035, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0249], rotation: [0.34485, 0.64035, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00908], rotation: [0.34483, 0.27215, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00908], rotation: [0.34483, -0.27215, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0249], rotation: [0.34485, -0.64035, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00924], rotation: [0.44309, 0, 0]}, geometry: *small_f140}
+- entity: # 153 m from the focal point
+    name: E17
+    transform: {translation: [-12.764, 143.197, 33.753]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02515], rotation: [-0.34837, 0.6469, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00918], rotation: [-0.34836, 0.27494, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00918], rotation: [-0.34836, -0.27494, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02515], rotation: [-0.34837, -0.6469, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02515], rotation: [0.34837, 0.6469, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00918], rotation: [0.34836, 0.27494, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00918], rotation: [0.34836, -0.27494, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02515], rotation: [0.34837, -0.6469, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00934], rotation: [0.44762, 0, 0]}, geometry: *small_f140}
+- entity: # 153.1 m from the focal point
+    name: E18
+    transform: {translation: [-0.634, 143.914, 33.658]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02512], rotation: [-0.34798, 0.64616, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00917], rotation: [-0.34796, 0.27462, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00917], rotation: [-0.34796, -0.27462, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02512], rotation: [-0.34798, -0.64616, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02512], rotation: [0.34798, 0.64616, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00917], rotation: [0.34796, 0.27462, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00917], rotation: [0.34796, -0.27462, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02512], rotation: [0.34798, -0.64616, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00933], rotation: [0.44711, 0, 0]}, geometry: *small_f140}
+- entity: # 153.7 m from the focal point
+    name: E19
+    transform: {translation: [11.557, 144.035, 33.568]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02503], rotation: [-0.34667, 0.64373, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00913], rotation: [-0.34665, 0.27359, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00913], rotation: [-0.34665, -0.27359, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02503], rotation: [-0.34667, -0.64373, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02503], rotation: [0.34667, 0.64373, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00913], rotation: [0.34665, 0.27359, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00913], rotation: [0.34665, -0.27359, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02503], rotation: [0.34667, -0.64373, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00929], rotation: [0.44542, 0, 0]}, geometry: *small_f140}
+- entity: # 154.3 m from the focal point
+    name: E20
+    transform: {translation: [23.767, 143.109, 33.453]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02494], rotation: [-0.34537, 0.64133, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.0091], rotation: [-0.34536, 0.27257, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.0091], rotation: [-0.34536, -0.27257, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02494], rotation: [-0.34537, -0.64133, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02494], rotation: [0.34537, 0.64133, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.0091], rotation: [0.34536, 0.27257, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.0091], rotation: [0.34536, -0.27257, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02494], rotation: [0.34537, -0.64133, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00926], rotation: [0.44376, 0, 0]}, geometry: *small_f140}
+- entity: # 155 m from the focal point
+    name: E21
+    transform: {translation: [35.848, 141.297, 33.248]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02482], rotation: [-0.34374, 0.6383, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00905], rotation: [-0.34373, 0.27128, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00905], rotation: [-0.34373, -0.27128, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02482], rotation: [-0.34374, -0.6383, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02482], rotation: [0.34374, 0.6383, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00905], rotation: [0.34373, 0.27128, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00905], rotation: [0.34373, -0.27128, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02482], rotation: [0.34374, -0.6383, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00921], rotation: [0.44167, 0, 0]}, geometry: *small_f140}
+- entity: # 128.7 m from the focal point
+    name: F01
+    transform: {translation: [46.899, 105.292, 28.748]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0299], rotation: [-0.41407, 0.76886, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01091], rotation: [-0.41404, 0.32677, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01091], rotation: [-0.41404, -0.32677, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0299], rotation: [-0.41407, -0.76886, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0299], rotation: [0.41407, 0.76886, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01091], rotation: [0.41404, 0.32677, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01091], rotation: [0.41404, -0.32677, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0299], rotation: [0.41407, -0.76886, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0111], rotation: [0.53201, 0, 0]}, geometry: *small_f140}
+- entity: # 128.5 m from the focal point
+    name: F02
+    transform: {translation: [57.537, 99.394, 28.448]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02995], rotation: [-0.41484, 0.7703, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01093], rotation: [-0.41481, 0.32738, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01093], rotation: [-0.41481, -0.32738, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02995], rotation: [-0.41484, -0.7703, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02995], rotation: [0.41484, 0.7703, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01093], rotation: [0.41481, 0.32738, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01093], rotation: [0.41481, -0.32738, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02995], rotation: [0.41484, -0.7703, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01112], rotation: [0.533, 0, 0]}, geometry: *small_f140}
+- entity: # 128.4 m from the focal point
+    name: F03
+    transform: {translation: [67.398, 92.353, 27.663]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02998], rotation: [-0.41518, 0.77094, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01094], rotation: [-0.41515, 0.32765, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01094], rotation: [-0.41515, -0.32765, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02998], rotation: [-0.41518, -0.77094, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02998], rotation: [0.41518, 0.77094, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01094], rotation: [0.41515, 0.32765, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01094], rotation: [0.41515, -0.32765, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02998], rotation: [0.41518, -0.77094, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01113], rotation: [0.53344, 0, 0]}, geometry: *small_f140}
+- entity: # 128.9 m from the focal point
+    name: F04
+    transform: {translation: [77.217, 85.158, 27.65]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02985], rotation: [-0.41338, 0.76758, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01089], rotation: [-0.41335, 0.32623, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01089], rotation: [-0.41335, -0.32623, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02985], rotation: [-0.41338, -0.76758, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02985], rotation: [0.41338, 0.76758, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01089], rotation: [0.41335, 0.32623, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01089], rotation: [0.41335, -0.32623, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02985], rotation: [0.41338, -0.76758, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01108], rotation: [0.53112, 0, 0]}, geometry: *small_f140}
+- entity: # 131.3 m from the focal point
+    name: F05
+    transform: {translation: [87.492, 78.035, 26.985]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02931], rotation: [-0.40601, 0.75391, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01069], rotation: [-0.40599, 0.32042, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01069], rotation: [-0.40599, -0.32042, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02931], rotation: [-0.40601, -0.75391, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02931], rotation: [0.40601, 0.75391, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01069], rotation: [0.40599, 0.32042, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01069], rotation: [0.40599, -0.32042, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02931], rotation: [0.40601, -0.75391, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01088], rotation: [0.52166, 0, 0]}, geometry: *small_f140}
+- entity: # 131.8 m from the focal point
+    name: F06
+    transform: {translation: [95.22, 68.638, 26.073]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02919], rotation: [-0.40435, 0.75082, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01065], rotation: [-0.40432, 0.3191, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01065], rotation: [-0.40432, -0.3191, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02919], rotation: [-0.40435, -0.75082, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02919], rotation: [0.40435, 0.75082, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01065], rotation: [0.40432, 0.3191, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01065], rotation: [0.40432, -0.3191, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02919], rotation: [0.40435, -0.75082, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01084], rotation: [0.51952, 0, 0]}, geometry: *small_f140}
+- entity: # 141.4 m from the focal point
+    name: F07
+    transform: {translation: [47.2, 121.179, 30.543]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02722], rotation: [-0.37693, 0.69991, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00993], rotation: [-0.37691, 0.29747, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00993], rotation: [-0.37691, -0.29747, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02722], rotation: [-0.37693, -0.69991, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02722], rotation: [0.37693, 0.69991, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00993], rotation: [0.37691, 0.29747, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00993], rotation: [0.37691, -0.29747, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02722], rotation: [0.37693, -0.69991, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0101], rotation: [0.4843, 0, 0]}, geometry: *small_f140}
+- entity: # 141.6 m from the focal point
+    name: F08
+    transform: {translation: [58.395, 116.423, 30.353]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02717], rotation: [-0.37624, 0.69864, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00991], rotation: [-0.37622, 0.29692, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00991], rotation: [-0.37622, -0.29692, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02717], rotation: [-0.37624, -0.69864, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02717], rotation: [0.37624, 0.69864, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00991], rotation: [0.37622, 0.29692, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00991], rotation: [0.37622, -0.29692, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02717], rotation: [0.37624, -0.69864, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01008], rotation: [0.48342, 0, 0]}, geometry: *small_f140}
+- entity: # 140.9 m from the focal point
+    name: F09
+    transform: {translation: [68.543, 109.715, 30.233]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02731], rotation: [-0.37828, 0.70242, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00996], rotation: [-0.37825, 0.29853, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00996], rotation: [-0.37825, -0.29853, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02731], rotation: [-0.37828, -0.70242, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02731], rotation: [0.37828, 0.70242, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00996], rotation: [0.37825, 0.29853, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00996], rotation: [0.37825, -0.29853, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02731], rotation: [0.37828, -0.70242, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01014], rotation: [0.48603, 0, 0]}, geometry: *small_f140}
+- entity: # 139.7 m from the focal point
+    name: F10
+    transform: {translation: [77.742, 101.794, 30.228]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02754], rotation: [-0.38145, 0.70832, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.01005], rotation: [-0.38143, 0.30104, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.01005], rotation: [-0.38143, -0.30104, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02754], rotation: [-0.38145, -0.70832, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02754], rotation: [0.38145, 0.70832, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.01005], rotation: [0.38143, 0.30104, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.01005], rotation: [0.38143, -0.30104, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02754], rotation: [0.38145, -0.70832, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01022], rotation: [0.49011, 0, 0]}, geometry: *small_f140}
+- entity: # 140.8 m from the focal point
+    name: F11
+    transform: {translation: [87.849, 94.832, 30.148]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02732], rotation: [-0.37843, 0.70269, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00997], rotation: [-0.3784, 0.29865, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00997], rotation: [-0.3784, -0.29865, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02732], rotation: [-0.37843, -0.70269, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02732], rotation: [0.37843, 0.70269, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00997], rotation: [0.3784, 0.29865, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00997], rotation: [0.3784, -0.29865, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02732], rotation: [0.37843, -0.70269, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01014], rotation: [0.48622, 0, 0]}, geometry: *small_f140}
+- entity: # 142.4 m from the focal point
+    name: F12
+    transform: {translation: [97.533, 87.176, 29.653]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02701], rotation: [-0.37413, 0.69473, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00985], rotation: [-0.37411, 0.29526, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00985], rotation: [-0.37411, -0.29526, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02701], rotation: [-0.37413, -0.69473, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02701], rotation: [0.37413, 0.69473, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00985], rotation: [0.37411, 0.29526, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00985], rotation: [0.37411, -0.29526, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02701], rotation: [0.37413, -0.69473, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.01003], rotation: [0.48071, 0, 0]}, geometry: *small_f140}
+- entity: # 155.9 m from the focal point
+    name: F14
+    transform: {translation: [47.737, 138.513, 32.748]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02468], rotation: [-0.34184, 0.63477, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.009], rotation: [-0.34183, 0.26978, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.009], rotation: [-0.34183, -0.26978, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02468], rotation: [-0.34184, -0.63477, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02468], rotation: [0.34184, 0.63477, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.009], rotation: [0.34183, 0.26978, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.009], rotation: [0.34183, -0.26978, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02468], rotation: [0.34184, -0.63477, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00916], rotation: [0.43923, 0, 0]}, geometry: *small_f140}
+- entity: # 156.4 m from the focal point
+    name: F15
+    transform: {translation: [59.26, 134.485, 32.548]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.0246], rotation: [-0.34076, 0.63276, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00898], rotation: [-0.34074, 0.26893, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00898], rotation: [-0.34074, -0.26893, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.0246], rotation: [-0.34076, -0.63276, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.0246], rotation: [0.34076, 0.63276, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00898], rotation: [0.34074, 0.26893, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00898], rotation: [0.34074, -0.26893, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.0246], rotation: [0.34076, -0.63276, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00913], rotation: [0.43783, 0, 0]}, geometry: *small_f140}
+- entity: # 156.5 m from the focal point
+    name: F16
+    transform: {translation: [70.174, 129.145, 32.258]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02459], rotation: [-0.34051, 0.6323, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00897], rotation: [-0.34049, 0.26873, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00897], rotation: [-0.34049, -0.26873, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02459], rotation: [-0.34051, -0.6323, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02459], rotation: [0.34051, 0.6323, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00897], rotation: [0.34049, 0.26873, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00897], rotation: [0.34049, -0.26873, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02459], rotation: [0.34051, -0.6323, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00913], rotation: [0.43751, 0, 0]}, geometry: *small_f140}
+- entity: # 155.5 m from the focal point
+    name: F17
+    transform: {translation: [80.035, 121.985, 32.258]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02475], rotation: [-0.34274, 0.63643, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00903], rotation: [-0.34272, 0.27049, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00903], rotation: [-0.34272, -0.27049, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02475], rotation: [-0.34274, -0.63643, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02475], rotation: [0.34274, 0.63643, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00903], rotation: [0.34272, 0.27049, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00903], rotation: [0.34272, -0.27049, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02475], rotation: [0.34274, -0.63643, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00918], rotation: [0.44037, 0, 0]}, geometry: *small_f140}
+- entity: # 154.3 m from the focal point
+    name: F18
+    transform: {translation: [89.159, 113.899, 32.143]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02493], rotation: [-0.34525, 0.6411, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00909], rotation: [-0.34524, 0.27247, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00909], rotation: [-0.34524, -0.27247, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02493], rotation: [-0.34525, -0.6411, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02493], rotation: [0.34525, 0.6411, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00909], rotation: [0.34524, 0.27247, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00909], rotation: [0.34524, -0.27247, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02493], rotation: [0.34525, -0.6411, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00925], rotation: [0.44361, 0, 0]}, geometry: *small_f140}
+- entity: # 155 m from the focal point
+    name: F19
+    transform: {translation: [98.847, 106.48, 32.053]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02483], rotation: [-0.34384, 0.63848, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00906], rotation: [-0.34382, 0.27136, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00906], rotation: [-0.34382, -0.27136, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02483], rotation: [-0.34384, -0.63848, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02483], rotation: [0.34384, 0.63848, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00906], rotation: [0.34382, 0.27136, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00906], rotation: [0.34382, -0.27136, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02483], rotation: [0.34384, -0.63848, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00921], rotation: [0.44179, 0, 0]}, geometry: *small_f140}
+- entity: # 155.3 m from the focal point
+    name: F20
+    transform: {translation: [107.566, 97.991, 31.838]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02478], rotation: [-0.34322, 0.63732, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00904], rotation: [-0.3432, 0.27087, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00904], rotation: [-0.3432, -0.27087, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02478], rotation: [-0.34322, -0.63732, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02478], rotation: [0.34322, 0.63732, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00904], rotation: [0.3432, 0.27087, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00904], rotation: [0.3432, -0.27087, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02478], rotation: [0.34322, -0.63732, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.0092], rotation: [0.44099, 0, 0]}, geometry: *small_f140}
+- entity: # 154.5 m from the focal point
+    name: F21
+    transform: {translation: [114.643, 88.08, 31.648]}
+    children:
+    - name: pivot
+      zx_pivot: *aim
+      children:
+      - name: mirrors
+        transform: *upright
+        children:
+        - {name: m1, primary: 1, transform: {translation: [-3.454, -1.86, 0.02491], rotation: [-0.34502, 0.64067, 0]}, geometry: *large_f140}
+        - {name: m2, primary: 1, transform: {translation: [-1.468, -1.86, 0.00909], rotation: [-0.345, 0.27229, 0]}, geometry: *large_f140}
+        - {name: m3, primary: 1, transform: {translation: [1.468, -1.86, 0.00909], rotation: [-0.345, -0.27229, 0]}, geometry: *large_f140}
+        - {name: m4, primary: 1, transform: {translation: [3.454, -1.86, 0.02491], rotation: [-0.34502, -0.64067, 0]}, geometry: *large_f140}
+        - {name: m5, primary: 1, transform: {translation: [-3.454, 1.86, 0.02491], rotation: [0.34502, 0.64067, 0]}, geometry: *large_f140}
+        - {name: m6, primary: 1, transform: {translation: [-1.468, 1.86, 0.00909], rotation: [0.345, 0.27229, 0]}, geometry: *large_f140}
+        - {name: m7, primary: 1, transform: {translation: [1.468, 1.86, 0.00909], rotation: [0.345, -0.27229, 0]}, geometry: *large_f140}
+        - {name: m8, primary: 1, transform: {translation: [3.454, 1.86, 0.02491], rotation: [0.34502, -0.64067, 0]}, geometry: *large_f140}
+        - {name: m9, primary: 1, transform: {translation: [0, 2.39, 0.00925], rotation: [0.44331, 0, 0]}, geometry: *small_f140}

@@ -51,9 +51,12 @@ every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
 
-Six examples are bundled: a small tower plant with a flux map, the heliostat
+Eight examples are bundled: a small tower plant with a flux map, the heliostat
 field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui),
-the Solstice *beam down* reference case, and three tutorials of the
+the Solstice *beam down* reference case, two installations of PROMES-CNRS
+rebuilt from published plans in solstice-gui (the 1 MW solar furnace of
+Odeillo, with 20,666 mirrors, and the Thémis solar tower, with 107
+heliostats of 52 mirrors), and three tutorials of the
 [LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/)
 (PROMES-CNRS): the MICROSOL-R parabolic troughs, a linear Fresnel system with
 secondary concentrators, and 393 heliostats around a solar tower.
@@ -178,6 +181,24 @@ Tutorials of the [LABEX SOLSTICE](https://www.labex-solstice.fr/solstice-softwar
 a linear Fresnel system with a secondary concentrator, and heliostat fields
 around a solar tower (MUEEN, radial staggered, phyllotaxis and corn field
 layouts). All three are bundled here, the tower with its phyllotaxis layout.
+
+The Odeillo and Thémis examples are scenes of
+[solstice-gui](https://github.com/eguillot/solstice-gui) (GPL v3 or later),
+rebuilt from the documents below; each file lists its sources and what is
+simplified or assumed:
+
+- Odeillo: field plan of the heliostats, B. Rivoire, PROMES-CNRS
+  ([zenodo.org/records/8005925](https://zenodo.org/records/8005925),
+  CC BY 4.0);
+- Thémis: E. Guillot, *Thémis solar tower plant: a short technical
+  description*, PROMES-CNRS, 2026,
+  [doi:10.5281/zenodo.25632549](https://doi.org/10.5281/zenodo.25632549)
+  (CC BY 4.0), and, for the slope error, A. Sánchez-González et al., Solar
+  Energy 150, 2017 ([hal-03368189](https://hal.science/hal-03368189v1));
+- both: F. Hénault, thesis, Université Paris XI, 1987
+  ([annexes](http://francois.henault.free.fr/odeillo/these/annexes.pdf),
+  [chapter II](http://francois.henault.free.fr/odeillo/these/chap2.pdf));
+- both: figures of PROMES-CNRS that are not public, for the buildings.
 
 To cite the method and its validation:
 

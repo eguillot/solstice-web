@@ -66,6 +66,24 @@ export const EXAMPLES = [
     sun: '270,60',
     realisations: 100000,
   },
+  {
+    id: 'odeillo',
+    title: 'Odeillo solar furnace, 63 heliostats and 20,666 mirrors (PROMES-CNRS)',
+    scene: 'odeillo.yaml',
+    receivers: 'odeillo_receiver.yaml',
+    files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'themis',
+    title: 'Thémis solar tower, 107 heliostats of 52 mirrors (PROMES-CNRS)',
+    scene: 'themis.yaml',
+    receivers: 'themis_receiver.yaml',
+    files: ['themis.yaml', 'themis_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
 ];
 
 export async function loadExample(example) {

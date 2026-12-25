@@ -149,6 +149,34 @@ it. The reader cannot tell a mesh from a punched surface from the map alone
 cylinders projected on their mean plane from the side of the mean normal,
 possibly mirrored.
 
+### Q12 — Matte cavities: noisy, underestimated flux (to report upstream, not patched here)
+
+A path that enters an almost closed volume with matte walls bounces many
+times. After 64 bounces, then every 16, `trace_radiative_path`
+(Solstice-Solver `24639a4`, `src/ssol_solver.c`) ends it once in two, and
+doubles the weights of the realisation if it survives, the cosine factor
+included, whatever flux the path still carries. When more than half of the
+paths survive 16 bounces, the variance has no bound: the mean is usually too
+low, and the standard error says little. No error is reported. The cause was
+found in solstice-gui (its
+[PR 101](https://github.com/eguillot/solstice-gui/pull/101)).
+
+Measured here on the Thémis example, `-D 270,45 -n 30000 -t 4`, through the
+opening of the receiver:
+
+| Reflectivity of the cladding | Incoming flux | Cosine factor |
+| --- | --- | --- |
+| 0 (as bundled) | 4.891 ± 0.005 MW | 0.9666 ± 0.0001 |
+| 0.3 | 3.97 ± 0.18 MW | 0.785 ± 0.035 |
+
+The cosine factor only depends on the heliostats and the sun: it should not
+change. Not patched (rule 1). Workaround: a reflectivity of 0 for the walls
+of a cavity, where a path stops at once. A cosine factor with a large
+standard error is the sign to look for.
+
+To report to |Méso|Star>, with a possible fix: base the probability of
+survival on the flux left, or stop a path whose flux is negligible.
+
 ## Answered
 
 ### Q2 — Is a Solstice cylinder centred on z = 0 or based at z = 0?

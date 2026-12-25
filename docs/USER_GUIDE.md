@@ -22,9 +22,12 @@ remain the reference for the scene format.
 ## Open a project
 
 - **Example**: a bundled project (a small tower plant, a heliostat field,
-  MICROSOL-R, a linear Fresnel plant, a solar tower, a beam-down). Its
-  geometry is shown at once. It replaces the current project, after a
-  question if its files were changed.
+  MICROSOL-R, a linear Fresnel plant, a solar tower, the Odeillo solar
+  furnace, the Thémis solar tower, a beam-down). Its geometry is shown at
+  once. Odeillo is by far the largest (20,666 mirrors): it takes some
+  seconds to open in the **Scene editor**, and several hundred megabytes of
+  memory there. An example replaces the current project, after a question if
+  its files were changed.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.
