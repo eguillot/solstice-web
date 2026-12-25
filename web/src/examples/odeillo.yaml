@@ -27,7 +27,10 @@
 # - Each concentrator facet is a small paraboloid focused at its own distance
 #   from the focus, rounded to 1 m. The real ones are flat mirrors bent by
 #   screws. Cut facets are rounded down to 1 cm.
-# - No slope error on the concentrator: no figure was found.
+# - Slope error of the concentrator, 2 mrad: a stopgap, not a measurement.
+#   Fitted so that the flux at the centre is about 10 MW/m2, the most the real
+#   furnace reaches (PROMES-CNRS), for a DNI of 1000 W/m2. It stands for all
+#   the defects of the concentrator. Without it: about 20 MW/m2.
 # - The real facets of the concentrator are rectangular, of about a dozen sizes
 #   to follow the curvature, plus small ones at the top of each panel. Here,
 #   7,488 of 9,326 are squares of 485 mm.
@@ -41,8 +44,8 @@
 # - The newer building around the foot is left out: the foot stops at its roof.
 # - No terraces, no pedestals, no laboratory behind the concentrator.
 #
-# This file is examples/odeillo.yaml of solstice-gui at 9968da2
-# (https://github.com/eguillot/solstice-gui/pull/100, GNU GPL v3 or later),
+# This file is examples/odeillo.yaml of solstice-gui at cd50b5d
+# (https://github.com/eguillot/solstice-gui/pull/102, GNU GPL v3 or later),
 # written by its scripts/odeillo.ts. Changed here: this header, and the mesh of
 # the disc at the focus ("slices"), for its flux map. Change the geometry there.
 # =============================================================================
@@ -54,7 +57,7 @@
     front: {mirror: {reflectivity: 0.8, slope_error: 0.0004}}
     back: {matte: {reflectivity: 0.1}}
 - material: &concentrator_mirror
-    front: {mirror: {reflectivity: 0.78, slope_error: 0}}
+    front: {mirror: {reflectivity: 0.78, slope_error: 0.002}}
     back: {matte: {reflectivity: 0.1}}
 - material: &concrete {matte: {reflectivity: 0}}
 

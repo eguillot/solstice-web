@@ -80,7 +80,8 @@ All notable changes to this project. Format:
   63 heliostats, the concentrator and the doors that set the power of the
   1 MW furnace, 20,666 mirrors in all; 107 heliostats of 52 mirrors and the
   head of the tower. Each has a flux map, at the focus and in the opening of
-  the receiver.
+  the receiver. The slope error of the furnace's concentrator, 2 mrad, is
+  fitted on the 10 MW/m² it reaches at most, not measured.
 - Credits and references: Solstice is developed by |Méso|Star> with
   PROMES-CNRS (UPR 8521), initially funded by the LABEX SOLSTICE; README
   section with the official documentation, the LABEX tutorials and the
