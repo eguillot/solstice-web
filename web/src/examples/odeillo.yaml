@@ -17,8 +17,10 @@
 #   http://francois.henault.free.fr/odeillo/these/annexes.pdf: tiers, panels
 #   and facets rebuilt with the method given there, within about 10 cm of the
 #   real widths, according to its author.
-# - Reflectivities (0.80 and 0.78) and spread of the heliostats' normals
-#   (0.4 mrad): the same thesis. They date from the 1980s.
+# - Reflectivities (0.80 and 0.78), and flatness of the heliostats' mirrors
+#   (0.4 mrad, standard deviation measured by autocollimation, without the
+#   canting of the facets): the same thesis, chapter II for the flatness. They
+#   date from the 1980s.
 # - Focus building and doors: figures of PROMES-CNRS, from the plans of the
 #   project (1966), which may differ a little from what was built, and, for the
 #   heights below the focus, a survey of the front (2015). Not public.
@@ -29,8 +31,10 @@
 #   screws. Cut facets are rounded down to 1 cm.
 # - Slope error of the concentrator, 2 mrad: a stopgap, not a measurement.
 #   Fitted so that the flux at the centre is about 10 MW/m2, the most the real
-#   furnace reaches (PROMES-CNRS), for a DNI of 1000 W/m2. It stands for all
-#   the defects of the concentrator. Without it: about 20 MW/m2.
+#   furnace reaches (PROMES-CNRS), for a DNI of 1000 W/m2. Without it:
+#   about 20 MW/m2. It stands for several defects that cannot be told apart
+#   without a measurement: curvature and canting of the facets of the
+#   concentrator, and canting of the facets of the heliostats.
 # - The real facets of the concentrator are rectangular, of about a dozen sizes
 #   to follow the curvature, plus small ones at the top of each panel. Here,
 #   7,488 of 9,326 are squares of 485 mm.
@@ -44,7 +48,7 @@
 # - The newer building around the foot is left out: the foot stops at its roof.
 # - No terraces, no pedestals, no laboratory behind the concentrator.
 #
-# This file is examples/odeillo.yaml of solstice-gui at cd50b5d
+# This file is examples/odeillo.yaml of solstice-gui at 4d045a2
 # (https://github.com/eguillot/solstice-gui/pull/102, GNU GPL v3 or later),
 # written by its scripts/odeillo.ts. Changed here: this header, and the mesh of
 # the disc at the focus ("slices"), for its flux map. Change the geometry there.
