@@ -268,8 +268,8 @@ them, with the command lines of a run (every invocation of the action, each
 with its `-t`) and its date, and optionally the SHA-256 of every project
 file, into:
 
-- the top bar label, `solstice-web 0.2.0+11 (b103f23) · Solstice 0.11.0`
-  (`+11`: commits after the tag `v0.2.0`; `+?`: tag not found, e.g. a
+- the top bar label, `solstice-web 0.3.0+11 (b103f23) · Solstice 0.11.0`
+  (`+11`: commits after the tag `v0.3.0`; `+?`: tag not found, e.g. a
   shallow clone, so maybe not the release; `-dirty`: uncommitted changes),
   the rest in its tooltip;
 - `# key: value` header lines of the CSV exports (flux maps, results);
