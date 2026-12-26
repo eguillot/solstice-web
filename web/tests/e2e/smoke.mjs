@@ -116,6 +116,8 @@ try {
     'microsolr',
     'linear-fresnel',
     'solar-tower',
+    'odeillo',
+    'themis',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
