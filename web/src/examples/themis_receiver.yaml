@@ -1,3 +1,7 @@
-# Receivers of themis.yaml: the opening of 4 m x 4 m of the historic receiver,
-# from outside. It is transparent (virtual), so only its incoming flux counts.
+# Receivers of themis.yaml: the targets in the openings of the tower, from
+# outside. They are transparent (virtual), so only their incoming flux counts.
+# Main focal point, 4 m x 4 m:
 - {name: receiver, side: FRONT, per_primitive: INCOMING}
+# Mini-Pégase, 1.5 m x 1.5 m: no heliostat aims at it in themis.yaml. Write
+# *aim_mini_pegase instead of *aim in some of them, then uncomment this line:
+# - {name: mini_pegase, side: FRONT, per_primitive: INCOMING}

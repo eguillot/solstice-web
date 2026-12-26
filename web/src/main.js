@@ -554,10 +554,11 @@ $('receivers-select').onchange = (e) => {
 $('realisations').addEventListener('change', (e) => showCount(e.target));
 for (const id of RUN_OPTIONS) $(id).addEventListener('change', saveProject);
 for (const id of [...RUN_OPTIONS, 'threads']) $(id).addEventListener('input', () => markResults());
-// Leaving with a change not saved yet (debounced, or behind a save in
-// progress): "hidden" is the reliable event on mobile.
+// Leaving with a change not saved yet (debounced, behind a save in progress,
+// or just typed in the scene editor): "hidden" is the reliable event on mobile.
 const flushEditorSave = () => {
   if (!autosave) return;
+  sceneEditor.flush();
   if (saveTimer) {
     clearTimeout(saveTimer);
     saveTimer = 0;

@@ -852,9 +852,17 @@ try {
   await tree.getByText('dni 800', { exact: false }).first().waitFor();
   await gui.waitForFunction(() => !document.querySelector('#scene-editor').inert);
   await tree.getByText('dni 800', { exact: false }).first().click();
+  // Reloaded at once, before solstice-gui reports what is typed (after a pause,
+  // as in a large scene) and before the debounced save: kept.
+  await tree
+    .getByText('Follow typing')
+    .locator('select')
+    .evaluate((select) => {
+      select.value = 'pause';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
   await tree.getByLabel('dni', { exact: true }).fill('700');
-  await tree.getByLabel('dni', { exact: true }).press('Enter');
-  // Reloaded at once, before the debounced save: kept.
+  assert.doesNotMatch(await sceneText(), /dni: 700/, 'reported without a pause');
   await gui.reload();
   await tree.getByText('dni 700', { exact: false }).first().waitFor();
   // The sun set there goes to the run form and to Solstice, and is saved.

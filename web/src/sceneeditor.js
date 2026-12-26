@@ -178,6 +178,17 @@ export function createSceneEditor(
       run = { path, text: decoder.decode(bytes), list, select };
       if (gui) listErrors();
     },
+    /**
+     * Hand over what is typed and still waits for a pause: in a large scene,
+     * solstice-gui reports it up to 0.5 s later (its followTyping option).
+     */
+    flush() {
+      if (!gui || !given || host.inert) return; // inert: it holds another text
+      const text = gui.getText();
+      if (text === null || text === given.text) return;
+      given = { ...given, text };
+      onEdit(given.path, text);
+    },
     /** The project was saved: the editor's "unsaved" mark goes. */
     saved: () => gui?.markSaved(),
     /** solstice-gui's handle (tests, debugging). */

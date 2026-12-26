@@ -4,7 +4,7 @@
 # concentrator, a paraboloid of focal length 18 m, 54 m wide and 40 m high.
 #
 #   solstice -D 270,45 -n 100000 -R odeillo_receiver.yaml odeillo.yaml
-# The receivers file asks for the flux map of the disc of 80 cm at the focus.
+# The receivers file asks for the flux map of the target at the focus.
 # Units: metres, degrees. Frame: right-handed, Z up; X east, Y north, origin at
 # the focus. The sun must be in the south: azimuths from 180 to 360.
 #
@@ -47,12 +47,15 @@
 #   the triangle is deduced from the closed leaves.
 # - Building and doors reflect nothing.
 # - The newer building around the foot is left out: the foot stops at its roof.
+# - The support structure under the doors is left out: the simulation does not
+#   need it.
 # - No terraces, no pedestals, no laboratory behind the concentrator.
 #
-# This file is examples/odeillo.yaml of solstice-gui at 062802f
-# (https://github.com/eguillot/solstice-gui/pull/102, GNU GPL v3 or later),
+# This file is examples/odeillo.yaml of solstice-gui 0.5.0
+# (https://github.com/eguillot/solstice-gui, GNU GPL v3 or later),
 # written by its scripts/odeillo.ts. Changed here: this header, and the mesh of
-# the disc at the focus ("slices"), for its flux map. Change the geometry there.
+# the target ("slices": cells of 2 cm), for its flux map. Change the geometry
+# there.
 # =============================================================================
 
 - sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
@@ -77,9 +80,8 @@
     - {material: *concrete, cuboid: {size: [2.3, 4, 9.55]}, transform: {translation: [2.65, 2.2, -1.375]}}
     - {material: *concrete, cuboid: {size: [3, 4, 4.45]}, transform: {translation: [0, 2.2, -3.925]}}
     - {material: *concrete, cuboid: {size: [3, 4, 0.4]}, transform: {translation: [0, 2.2, 3.2]}}
-    # Foot, and the support structure in front of it
+    # Foot
     - {material: *concrete, cuboid: {size: [4.25, 10.25, 7.8]}, transform: {translation: [0, 8.725, -10.05]}}
-    - {material: *concrete, cuboid: {size: [2.4, 1.55, 7.8]}, transform: {translation: [0, -0.775, -10.05]}}
 
 # --- Doors: they control the power -------------------------------------------
 # Two leaves of 2.34 m, hinged 1.89 m on each side of the axis of the furnace
@@ -111,13 +113,13 @@
     transform: {translation: [0, -0.25, 3], rotation: [120, 0, 0]}
     geometry: [{material: *concrete, plane: {clip: [{operation: AND, vertices: [[-1.89, 0], [1.89, 0], [0, -1.38]]}]}}]
 
-# A transparent disc of 80 cm at the focus, facing the concentrator: the size
-# of the 1000 kW spot. odeillo_receiver.yaml names it to get its flux.
+# Target for the flux: a transparent square of 1.5 m x 1.5 m at the focus, facing
+# the concentrator. odeillo_receiver.yaml names it to get its flux.
 - entity:
     name: focus
     primary: 0
     transform: {rotation: [90, 0, 0]}
-    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, circle: {radius: 0.4}}], slices: 40}}]
+    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-0.75, -0.75], [-0.75, 0.75], [0.75, 0.75], [0.75, -0.75]]}], slices: 75}}]
 
 # --- Heliostats: 15 x 12 flat facets, turned to send the sunlight south ------
 - geometry: &heliostat_facets

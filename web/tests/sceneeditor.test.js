@@ -14,6 +14,7 @@ function setup({ load, onSun } = {}) {
   let sunShown;
   let listed = false; // clearing an empty list is not recorded
   let opened; // settles the last setYaml
+  let typed; // typed, not reported yet
   const mount = (element, given) => {
     options = given;
     sunShown = given.sun;
@@ -24,6 +25,7 @@ function setup({ load, onSun } = {}) {
         return new Promise((resolve) => (opened = resolve));
       },
       ready: Promise.resolve(),
+      getText: () => typed ?? given.yaml.text,
       getSun: () => sunShown,
       setDiagnostics: (list) => {
         if (list.length || listed) calls.push(['setDiagnostics', list.map((e) => e.message)]);
@@ -60,6 +62,7 @@ function setup({ load, onSun } = {}) {
       options.onSunChange(sun);
     },
     edit: (path, text) => options.onChange({ path, text }),
+    type: (text) => (typed = text),
     opened: async () => {
       opened();
       await new Promise(setImmediate);
@@ -290,4 +293,24 @@ test('scene editor: a failed load is said, and tried again', async () => {
   await s.scene.sync(project());
   assert.equal(s.host.hidden, false);
   assert.equal(s.take()[0][0], 'mount');
+});
+
+test('what is typed and waits for a pause is handed over on leaving, once', async () => {
+  const { scene, edits, type, opened } = setup();
+  scene.flush(); // not mounted yet
+  await scene.sync(project());
+  scene.flush();
+  assert.deepEqual(edits, [], 'nothing typed');
+  type('- sun: {dni: 900}\n');
+  scene.flush();
+  scene.flush();
+  assert.deepEqual(edits, [['scene.yaml', '- sun: {dni: 900}\n']]);
+  // While another text is being opened, the one shown is not that of the scene.
+  const other = project();
+  other.files['scene.yaml'] = bytes('- sun: {dni: 1}\n');
+  const syncing = scene.sync(other);
+  scene.flush();
+  assert.equal(edits.length, 1);
+  await opened();
+  await syncing;
 });

@@ -58,13 +58,18 @@ choose what is shown; on a phone, one area at a time.
 **Scene editor** edits the scene file without writing YAML
 ([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
 scene on the left, its 3D view, and the properties of the selected node on
-the right. It loads when first opened (about 430 kB
+the right. It loads when first opened (about 440 kB
 compressed, 560 kB with its *YAML* tab).
 
 - An edit changes the YAML of that value only: comments and formatting stay.
   It is saved with the project, and **Editor** shows it. Undo and redo are in
   the bar at the top; they start again if the scene is edited in **Editor**.
 - Its **YAML** tab shows the same file as text, following the tree.
+- The field above the tree finds a node by its name or anchor, closed lines
+  included: Enter goes to the next one, Shift+Enter to the previous one.
+- In a large scene, the tree and the 3D view follow what you type after a
+  pause of half a second, or at once with Enter. **Follow typing**, in the
+  options of the 3D view, changes that until the page is reloaded.
 - The scene edited is the one chosen as **Scene** in the **Editor**; the
   receivers file is edited there too.
 - Heliostats and other pivots are turned for the *Sun direction* shown over
