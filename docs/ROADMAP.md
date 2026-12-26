@@ -63,6 +63,10 @@ The findings of the [audits](audits/README.md) that are still open are in
       dropped (review of #64 and #65)
 - [x] Keep an edit made just before a reload (under 0.5 s): the save on
       leaving does not finish in time, in both editors
+- [ ] Sun position on Earth and the current time: a *Now* button in the
+      *Location & time* sun mode, and the location and time (current one
+      included) within reach of the scene editor's sun, whose pivots follow
+      after a pause on a slow computer; not urgent
 - [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
       faster over long time series
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
