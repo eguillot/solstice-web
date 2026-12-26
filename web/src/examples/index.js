@@ -68,7 +68,7 @@ export const EXAMPLES = [
   },
   {
     id: 'odeillo',
-    title: 'Odeillo solar furnace, 63 heliostats and 20,666 mirrors (PROMES-CNRS)',
+    title: 'Odeillo solar furnace, 20,666 mirrors',
     scene: 'odeillo.yaml',
     receivers: 'odeillo_receiver.yaml',
     files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
@@ -77,7 +77,7 @@ export const EXAMPLES = [
   },
   {
     id: 'themis',
-    title: 'Thémis solar tower, 107 heliostats of 52 mirrors (PROMES-CNRS)',
+    title: 'Thémis solar tower, 107 heliostats',
     scene: 'themis.yaml',
     receivers: 'themis_receiver.yaml',
     files: ['themis.yaml', 'themis_receiver.yaml'],

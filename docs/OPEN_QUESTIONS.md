@@ -161,8 +161,8 @@ low, and the standard error says little. No error is reported. The cause was
 found in solstice-gui (its
 [PR 101](https://github.com/eguillot/solstice-gui/pull/101)).
 
-Measured here on the Thémis example, `-D 270,45 -n 30000 -t 4`, through the
-opening of the receiver:
+Measured here on the Thémis example (as it was before the front of its tower
+was redrawn), `-D 270,45 -n 30000 -t 4`, through the opening of the receiver:
 
 | Reflectivity of the cladding | Incoming flux | Cosine factor |
 | --- | --- | --- |
