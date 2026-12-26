@@ -51,8 +51,8 @@
 #   need it.
 # - No terraces, no pedestals, no laboratory behind the concentrator.
 #
-# This file is examples/odeillo.yaml of solstice-gui at 3bd3479
-# (https://github.com/eguillot/solstice-gui/pull/110, GNU GPL v3 or later),
+# This file is examples/odeillo.yaml of solstice-gui 0.5.0
+# (https://github.com/eguillot/solstice-gui, GNU GPL v3 or later),
 # written by its scripts/odeillo.ts. Changed here: this header, and the mesh of
 # the target ("slices": cells of 2 cm), for its flux map. Change the geometry
 # there.

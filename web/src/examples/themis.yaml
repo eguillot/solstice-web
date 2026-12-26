@@ -49,8 +49,8 @@
 # - No pedestals, no terraces, no other buildings, and none of the 94
 #   heliostats that PROMES-CNRS does not use.
 #
-# This file is examples/themis.yaml of solstice-gui at 3bd3479
-# (https://github.com/eguillot/solstice-gui/pull/110, GNU GPL v3 or later),
+# This file is examples/themis.yaml of solstice-gui 0.5.0
+# (https://github.com/eguillot/solstice-gui, GNU GPL v3 or later),
 # written by its scripts/themis.ts. Changed here: this header, and the mesh of
 # both targets ("slices"), for their flux maps. Change the geometry there.
 # =============================================================================

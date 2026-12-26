@@ -328,6 +328,8 @@ cannot reach the project. Solstice's errors in the scene file
 the text Solstice ran on (`setDiagnostics`); the node of the first one is
 selected when the mode is next shown (`selectAt`). A replaced project is
 always opened again (`forget()`): its undo history must not cross over.
+In a large scene, solstice-gui reports what is typed after a pause: a page
+being left asks for it first (`flush()`, before `saveNow`).
 Leaving the mode refreshes the text editor. The build publishes the licences
 of the packages solstice-gui bundles as
 `THIRD_PARTY_NOTICES-solstice-gui.txt` (`vite.config.js`).
