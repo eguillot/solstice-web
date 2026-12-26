@@ -1355,6 +1355,38 @@ $('viewer').addEventListener('dblclick', () => viewer.fit());
   });
 }
 
+// Navigation in the 3D view, remembered in this browser.
+const NAVIGATION_KEY = 'solstice-web-navigation';
+const TOUCH = window.matchMedia('(pointer: coarse)');
+const NAVIGATION_HINTS = {
+  fly: [
+    'Drag: look around. Wheel: forward, back. Right drag: slide. After a click: W A S D (Z Q S D on AZERTY) or arrows; E and Q (A on AZERTY) up and down; Shift faster.',
+    'One finger: look around. Pinch: forward, back. Two fingers: slide.',
+  ],
+  orbit: [
+    'Drag: turn. Wheel: zoom. Right drag: slide.',
+    'One finger: turn. Pinch: zoom. Two fingers: slide.',
+  ],
+};
+function setNavigation(mode) {
+  $('navigation').value = mode;
+  $('navigation-hint').textContent = NAVIGATION_HINTS[mode][TOUCH.matches ? 1 : 0];
+  viewer.setNavigation(mode);
+}
+$('navigation').onchange = (event) => {
+  setNavigation(event.target.value);
+  try {
+    localStorage.setItem(NAVIGATION_KEY, event.target.value);
+  } catch {
+    /* private mode: not remembered */
+  }
+};
+try {
+  setNavigation(localStorage.getItem(NAVIGATION_KEY) === 'orbit' ? 'orbit' : 'fly');
+} catch {
+  setNavigation('fly');
+}
+
 // Legend and controls over the 3D view: can be folded to see the whole
 // scene; remembered in this browser.
 const OVERLAY_KEY = 'solstice-web-overlay';

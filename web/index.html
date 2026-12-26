@@ -305,6 +305,14 @@
               >
                 Fit view
               </button>
+              <select
+                id="navigation"
+                aria-label="Navigation in the 3D view"
+                title="Fly: move through the scene. Orbit: turn around a point."
+              >
+                <option value="fly">Fly</option>
+                <option value="orbit">Orbit</option>
+              </select>
               <button
                 id="btn-overlay"
                 class="overlay-toggle"
@@ -316,6 +324,7 @@
               </button>
             </div>
             <div class="overlay-body" id="overlay-body">
+              <p class="navigation-hint" id="navigation-hint"></p>
               <label
                 >Flux map
                 <select id="map-field">

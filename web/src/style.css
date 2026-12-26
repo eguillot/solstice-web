@@ -414,6 +414,16 @@ input.count {
   padding: 2px 8px;
   font-size: 11px;
 }
+@media (pointer: fine) {
+  .overlay-head select {
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+}
+.navigation-hint {
+  margin: 0;
+  color: var(--muted);
+}
 .overlay-body {
   display: flex;
   flex-direction: column;
@@ -965,7 +975,7 @@ table.data tr:hover td {
     grid-template-rows: 45dvh 1fr;
   }
   .viewer-overlay {
-    max-width: 200px;
+    max-width: 240px;
   }
 }
 

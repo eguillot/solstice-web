@@ -6,6 +6,12 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+### Added
+
+- 3D view: a **Fly** mode, the default, to move through the scene with the
+  mouse, the keys or the fingers, e.g. between the concentrator and the
+  focus building of Odeillo; **Orbit** keeps the former view around a point.
+
 ### Fixed
 
 - Phones: the settings of a run could hardly be reached once the 3D view

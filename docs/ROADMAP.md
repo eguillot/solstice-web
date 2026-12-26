@@ -70,7 +70,7 @@ The findings of the [audits](audits/README.md) that are still open are in
 - [ ] SG2 (Blanc & Wald, Mines Paris / Sophia Antipolis) as a second ephemeris,
       faster over long time series
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
-- [ ] 3D view: a fly mode (the default) to move through the scene (keys and
+- [x] 3D view: a fly mode (the default) to move through the scene (keys and
       mouse, touch), as well as the orbit around a point
 - [ ] 3D view: save viewpoints (position and orientation) with the project,
       and go back to one
