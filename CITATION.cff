@@ -18,8 +18,8 @@ authors:
     family-names: Guillot
 repository-code: https://github.com/eguillot/solstice-web
 license: GPL-3.0-or-later
-version: 0.2.0
-date-released: 2026-12-07
+version: 0.3.0
+date-released: 2026-12-26
 keywords:
   - concentrated solar power
   - Monte Carlo

@@ -17,7 +17,7 @@ Report a vulnerability privately with GitHub's *Report a vulnerability*
 button (tab *Security* of the repository). If it is not available, open an
 issue that only asks for a private contact, without the details.
 
-Please include the version shown in the top bar (`solstice-web 0.2.0+…
+Please include the version shown in the top bar (`solstice-web 0.3.0+…
 (commit)`), the browser, and the steps or the file (link, zip) that shows
 the problem.
 

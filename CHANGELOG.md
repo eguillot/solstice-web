@@ -6,6 +6,13 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-26
+
+A scene editor in the app, a flux map reader with regions of interest and
+standard errors, results that carry their provenance, safer runs and saved
+projects, and five new examples, among them two installations of PROMES-CNRS,
+the solar furnace of Odeillo and the Thémis tower.
+
 ### Added
 
 - *Guide*, in the top bar, opens the user guide. The link to Solstice's
@@ -318,6 +325,7 @@ All notable changes to this project. Format:
 - Documentation: architecture, WebAssembly build, output formats, roadmap,
   open questions, ADRs, agent guide and skills.
 
-[Unreleased]: https://github.com/eguillot/solstice-web/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/eguillot/solstice-web/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/eguillot/solstice-web/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eguillot/solstice-web/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eguillot/solstice-web/releases/tag/v0.1.0
