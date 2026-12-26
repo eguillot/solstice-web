@@ -49,7 +49,8 @@ With the keyboard, **Tab** indents in the text editor: press **Escape**,
 then **Tab**, to move on to the next control.
 
 **Scene editor**, **Editor**, **Both** and **3D & results** (top bar)
-choose what is shown; on a phone, one area at a time.
+choose what is shown; on a phone, one area at a time, and **Settings** shows
+or hides the settings of a run described below.
 
 ### Scene editor
 
@@ -184,7 +185,7 @@ one image per sun position, each with a **PNG** button.
 | --- | --- |
 | Chrome, Edge, Chromium (desktop) | checked: the CI runs every example in Chromium |
 | Firefox, Safari (desktop), recent versions | expected to work (they have every feature listed below), not checked |
-| Safari on iPhone / iPad | not checked; the memory of the build may be refused ([Q9](OPEN_QUESTIONS.md)) |
+| Safari on iPhone / iPad | opened on an iPhone with the Odeillo example (December 2026); the memory of the build may be refused on others ([Q9](OPEN_QUESTIONS.md)) |
 
 The app needs WebAssembly with threads and SIMD, `SharedArrayBuffer` (the
 page must be *cross-origin isolated*: the server or the bundled service

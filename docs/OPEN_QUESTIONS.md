@@ -83,11 +83,14 @@ The build creates a shared `WebAssembly.Memory` of 128 MB growing up to 4 GB
 (`-sMAXIMUM_MEMORY=4GB`, needed by pthreads). Some browsers reserve the
 whole maximum up front for a shared memory; iOS gives a page far less address
 space than a computer, so the instantiation might fail there ("Out of
-memory"), whatever the scene. Not checked: no iPhone or iPad in the test
-setup (Chromium only). The app shows a clear message if the browser refuses
-the memory.
+memory"), whatever the scene. The app shows a clear message if the browser
+refuses the memory.
 
-To find out on a real device: open the site, run the tower plant example. If
+**Accepted on one iPhone** (the owner's, version 0.3.0, December 2026): the 3D
+view of the Odeillo example was shown, and Solstice computes its geometry.
+Model and iOS version to be noted; other iPhones and iPads not checked.
+
+To find out on another device: open the site, run the tower plant example. If
 it fails, a lower `MAXIMUM_MEMORY` (2 GB, 1 GB) for a mobile variant of the
 build is the next thing to try (an explicit build change, `docs/WASM_BUILD.md`).
 

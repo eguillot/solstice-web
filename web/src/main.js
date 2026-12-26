@@ -1072,6 +1072,16 @@ function reportError(err) {
 
 $('btn-stop').onclick = () => runs.stop();
 
+// Compact screens: the settings of the run are folded at first and by a run,
+// which leaves the room to the 3D view and the results (style.css). Without
+// effect on the others.
+function foldSettings(folded) {
+  document.querySelector('.run-panel').classList.toggle('folded', folded);
+  $('btn-settings').setAttribute('aria-expanded', String(!folded));
+}
+$('btn-settings').onclick = () =>
+  foldSettings(!document.querySelector('.run-panel').classList.contains('folded'));
+
 $('btn-run').onclick = () => {
   log.textContent = '';
   return runs.start(project, simulate);
@@ -1084,6 +1094,7 @@ async function simulate({ project: ran, commands, solstice, perSun }) {
   const extra = checkedOptions($('extra').value);
   const realisations = checkedRealisations($('realisations').value);
   const paths = pathCount($('paths').value);
+  foldSettings(true); // every setting is valid: on to the results
   const common = {
     threads: $('threads').value,
     receivers: ran.receivers,

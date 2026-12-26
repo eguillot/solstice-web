@@ -158,121 +158,134 @@
         </div>
       </section>
 
-      <section class="panel run-panel">
+      <section class="panel run-panel folded">
         <form class="run-form" id="run-form" onsubmit="return false;">
-          <label
-            title="Give sun directions (-D), or a location and times: the app computes the directions (spa), or Solstice does (psa, meeus)"
-          >
-            Sun
-            <select id="sun-mode">
-              <option value="direction">Directions</option>
-              <option value="time">Location &amp; time</option>
-            </select>
-          </label>
-          <label
-            data-sun="direction"
-            title='One or more sun directions "azimuth,elevation" in degrees, separated by ";". Azimuth 0° = +X, counter-clockwise.'
-          >
-            Directions (az,el)
-            <input id="sun" value="270,55" size="12" />
-          </label>
-          <label
-            data-sun="time"
-            title="Latitude and longitude of the plant in degrees, north and east positive (-L). With a location, +X is east and +Y north."
-          >
-            Location (lat,lon)
-            <input id="sun-location" value="43.605,1.445" size="14" />
-          </label>
-          <label
-            data-sun="time"
-            class="grow"
-            title='One or more times in the time zone below, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";". One computation per time.'
-          >
-            Times
-            <span class="inline">
-              <input id="sun-times" value="2026-06-21T12:00" />
-              <button
-                type="button"
-                id="btn-noon"
-                title="Replace the times by the solar noon of each of their dates (plain dates such as 2026-06-21 are enough; today if none), at this location, in this time zone"
-              >
-                Solar noon
-              </button>
-            </span>
-          </label>
-          <label
-            data-sun="time"
-            title="Time zone of the times: UTC, a fixed offset (UTC+2, -05:30) or a zone with its daylight saving rules (Europe/Paris). Solstice and the ephemeris get UTC."
-          >
-            Time zone
-            <input id="sun-tz" value="UTC" size="14" list="tz-list" autocomplete="off" />
-            <datalist id="tz-list"></datalist>
-          </label>
-          <label
-            data-sun="time"
-            title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction optional), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is off by 0.3-0.7° in Star-CEM 0.1 (sidereal time bug, reported upstream). See docs/sun-position.md."
-          >
-            Algorithm
-            <select id="sun-algo">
-              <option value="spa">spa (app, NREL)</option>
-              <option value="psa">psa (Solstice)</option>
-              <option value="meeus">meeus (Solstice, inaccurate)</option>
-            </select>
-          </label>
-          <label
-            data-sun="time"
-            data-algo="spa"
-            title="UT1 - UTC in seconds, from IERS Bulletin A (|ΔUT1| &lt; 0.9 s). Leave 0 if unknown: up to 0.004° of error in azimuth."
-          >
-            ΔUT1 (s)
-            <input id="sun-dut1" value="0" size="5" />
-          </label>
-          <label
-            data-sun="time"
-            data-algo="spa"
-            title="With refraction (default): the apparent sun, standard atmosphere (1013.25 hPa, 15 °C), about 0.01° higher at 45° of elevation, up to 0.5° at the horizon. Without: the geometric sun, as psa and meeus, for comparisons. Night times are those below the horizon in the chosen case."
-          >
-            Refraction
-            <select id="sun-refraction">
-              <option value="on">standard atmosphere</option>
-              <option value="off">none (geometric)</option>
-            </select>
-          </label>
-          <label title="Number of Monte Carlo realisations (-n)">
-            Realisations
-            <input
-              id="realisations"
-              class="count"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              spellcheck="false"
-              value="100&#8239;000"
-            />
-          </label>
-          <label title="Number of threads (-t)">
-            Threads
-            <input id="threads" type="number" min="1" step="1" value="4" />
-          </label>
-          <label title="Number of radiative paths drawn in the 3D view (-p), 0 for none">
-            Paths
-            <input id="paths" type="number" min="0" step="1" value="100" />
-          </label>
-          <label
-            title="Add a SHA-256 of every project file, with its date when imported, to the provenance of results (export headers)"
-          >
-            Input checksums
-            <select id="input-hashes">
-              <option value="">Off</option>
-              <option value="sha256">SHA-256</option>
-            </select>
-          </label>
-          <label class="grow" title='Extra solstice options, e.g. "-I 950"'>
-            Options
-            <input id="extra" placeholder="-I 950" />
-          </label>
-          <button id="btn-run" class="primary">▶ Simulate</button>
-          <button id="btn-stop" disabled>■ Stop</button>
+          <div class="run-fields" id="run-fields">
+            <label
+              title="Give sun directions (-D), or a location and times: the app computes the directions (spa), or Solstice does (psa, meeus)"
+            >
+              Sun
+              <select id="sun-mode">
+                <option value="direction">Directions</option>
+                <option value="time">Location &amp; time</option>
+              </select>
+            </label>
+            <label
+              data-sun="direction"
+              title='One or more sun directions "azimuth,elevation" in degrees, separated by ";". Azimuth 0° = +X, counter-clockwise.'
+            >
+              Directions (az,el)
+              <input id="sun" value="270,55" size="12" />
+            </label>
+            <label
+              data-sun="time"
+              title="Latitude and longitude of the plant in degrees, north and east positive (-L). With a location, +X is east and +Y north."
+            >
+              Location (lat,lon)
+              <input id="sun-location" value="43.605,1.445" size="14" />
+            </label>
+            <label
+              data-sun="time"
+              class="grow"
+              title='One or more times in the time zone below, "YYYY-MM-DDThh:mm" or "YYYY-MM-DDThh:mm:ss", separated by spaces or ";". One computation per time.'
+            >
+              Times
+              <span class="inline">
+                <input id="sun-times" value="2026-06-21T12:00" />
+                <button
+                  type="button"
+                  id="btn-noon"
+                  title="Replace the times by the solar noon of each of their dates (plain dates such as 2026-06-21 are enough; today if none), at this location, in this time zone"
+                >
+                  Solar noon
+                </button>
+              </span>
+            </label>
+            <label
+              data-sun="time"
+              title="Time zone of the times: UTC, a fixed offset (UTC+2, -05:30) or a zone with its daylight saving rules (Europe/Paris). Solstice and the ephemeris get UTC."
+            >
+              Time zone
+              <input id="sun-tz" value="UTC" size="14" list="tz-list" autocomplete="off" />
+              <datalist id="tz-list"></datalist>
+            </label>
+            <label
+              data-sun="time"
+              title="spa: NREL Solar Position Algorithm computed in the app (Reda &amp; Andreas, ±0.0003° with ΔUT1, refraction optional), passed to Solstice as -D. psa, meeus: computed by Solstice (-A), without refraction; meeus is off by 0.3-0.7° in Star-CEM 0.1 (sidereal time bug, reported upstream). See docs/sun-position.md."
+            >
+              Algorithm
+              <select id="sun-algo">
+                <option value="spa">spa (app, NREL)</option>
+                <option value="psa">psa (Solstice)</option>
+                <option value="meeus">meeus (Solstice, inaccurate)</option>
+              </select>
+            </label>
+            <label
+              data-sun="time"
+              data-algo="spa"
+              title="UT1 - UTC in seconds, from IERS Bulletin A (|ΔUT1| &lt; 0.9 s). Leave 0 if unknown: up to 0.004° of error in azimuth."
+            >
+              ΔUT1 (s)
+              <input id="sun-dut1" value="0" size="5" />
+            </label>
+            <label
+              data-sun="time"
+              data-algo="spa"
+              title="With refraction (default): the apparent sun, standard atmosphere (1013.25 hPa, 15 °C), about 0.01° higher at 45° of elevation, up to 0.5° at the horizon. Without: the geometric sun, as psa and meeus, for comparisons. Night times are those below the horizon in the chosen case."
+            >
+              Refraction
+              <select id="sun-refraction">
+                <option value="on">standard atmosphere</option>
+                <option value="off">none (geometric)</option>
+              </select>
+            </label>
+            <label title="Number of Monte Carlo realisations (-n)">
+              Realisations
+              <input
+                id="realisations"
+                class="count"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                value="100&#8239;000"
+              />
+            </label>
+            <label title="Number of threads (-t)">
+              Threads
+              <input id="threads" type="number" min="1" step="1" value="4" />
+            </label>
+            <label title="Number of radiative paths drawn in the 3D view (-p), 0 for none">
+              Paths
+              <input id="paths" type="number" min="0" step="1" value="100" />
+            </label>
+            <label
+              title="Add a SHA-256 of every project file, with its date when imported, to the provenance of results (export headers)"
+            >
+              Input checksums
+              <select id="input-hashes">
+                <option value="">Off</option>
+                <option value="sha256">SHA-256</option>
+              </select>
+            </label>
+            <label class="grow" title='Extra solstice options, e.g. "-I 950"'>
+              Options
+              <input id="extra" placeholder="-I 950" />
+            </label>
+          </div>
+          <div class="run-actions">
+            <button
+              type="button"
+              id="btn-settings"
+              aria-expanded="false"
+              aria-controls="run-fields"
+              title="Show or hide the settings of the run"
+            >
+              Settings
+            </button>
+            <button id="btn-run" class="primary">▶ Simulate</button>
+            <button id="btn-stop" disabled>■ Stop</button>
+          </div>
         </form>
 
         <div class="tabs result-tabs" id="result-tabs">

@@ -340,6 +340,14 @@ input.count {
   border-bottom: 1px solid var(--border);
   background: var(--panel);
 }
+/* Compact screens lay them out (below); elsewhere they are one row of items. */
+.run-fields,
+.run-actions {
+  display: contents;
+}
+#btn-settings {
+  display: none;
+}
 .run-form label {
   display: flex;
   flex-direction: column;
@@ -814,13 +822,48 @@ table.data tr:hover td {
   #version {
     display: none;
   }
-  /* Short screens: the run panel scrolls, the 3D view keeps a usable size. */
-  .run-panel {
-    overflow-y: auto;
+  /* The run panel does not scroll: the 3D view takes every touch, so nothing
+     would scroll back to the settings once it fills the panel. The settings
+     fold instead (main.js), under a bar with Settings, Simulate and Stop; the
+     3D view and the results get all the room left. */
+  .run-form {
+    display: contents;
   }
-  .run-panel .tab-content {
-    flex: none;
-    height: max(280px, 70dvh);
+  .run-actions {
+    display: flex;
+    gap: 10px;
+    order: -2;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .run-actions .primary {
+    flex: 1;
+  }
+  #btn-settings {
+    display: block;
+  }
+  #btn-settings::after {
+    content: ' ▾';
+  }
+  #btn-settings[aria-expanded='true']::after {
+    content: ' ▴';
+  }
+  .run-fields {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    order: -1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .run-panel.folded .run-fields {
+    display: none;
   }
   .editor-panel {
     overflow-y: auto;
@@ -828,6 +871,35 @@ table.data tr:hover td {
   .editor-panel .editor-wrap {
     flex: none;
     height: max(240px, 60dvh);
+  }
+}
+
+/* A phone in landscape: one line for the top bar (its links are there in
+   portrait), one for the run bar and the tabs. */
+@media (min-width: 601px) and (max-height: 500px) and (pointer: coarse) {
+  .topbar nav,
+  .topbar .env {
+    display: none;
+  }
+  .run-panel {
+    display: grid;
+    grid-template: auto fit-content(60%) minmax(0, 1fr) auto / auto 1fr;
+  }
+  .run-actions {
+    grid-area: 1 / 1;
+  }
+  .result-tabs {
+    grid-area: 1 / 2;
+    align-items: flex-end;
+  }
+  .run-fields {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .run-panel .tab-content {
+    grid-area: 3 / 1 / auto / span 2;
+  }
+  .statusbar {
+    grid-area: 4 / 1 / auto / span 2;
   }
 }
 

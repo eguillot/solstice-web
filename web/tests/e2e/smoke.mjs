@@ -450,6 +450,28 @@ try {
   await phone.touchscreen.tap(cx, cy);
   await phone.waitForTimeout(1000);
   assert.equal(await shot(), fitted, 'a double tap fits the view');
+  // The view takes the touches, so nothing has to scroll: the settings fold,
+  // at first and by a run, in portrait and in landscape.
+  for (const [width, height, least] of [
+    [375, 812, 400],
+    [750, 340, 170],
+  ]) {
+    await phone.setViewportSize({ width, height });
+    assert.equal(await phone.locator('#sun').isVisible(), false, 'settings folded');
+    await phone.tap('#btn-settings');
+    await phone.fill('#realisations', '1000');
+    await phone.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await phone.tap('#btn-run');
+    await waitStatus(phone, /Simulation done|Error/);
+    assert.equal(await phone.locator('#sun').isVisible(), false, 'settings folded by a run');
+    const room = await phone.evaluate(() => {
+      const { scrollHeight, clientHeight } = document.querySelector('.run-panel');
+      return { scrollHeight, clientHeight, view: document.querySelector('#viewer').clientHeight };
+    });
+    assert.equal(room.scrollHeight, room.clientHeight, 'nothing to scroll');
+    assert.ok(room.view > least, `${width} × ${height}: ${JSON.stringify(room)}`);
+  }
+  await phone.setViewportSize({ width: 375, height: 812 });
   await phone.tap('.layout-switch [data-focus="editor"]');
   assert.equal(await phone.locator('#editor').isVisible(), true);
   assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
