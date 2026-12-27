@@ -123,6 +123,16 @@ try {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
     await chooseExample(page, id);
     await waitStatus(page, /Geometry loaded|Error/);
+    // The same form for every title, with the number of mirrors in the scene.
+    const { title, mirrors } = await page.evaluate((value) => {
+      const objects = window.solsticeWeb.viewer.geometryGroup.children;
+      return {
+        title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
+        mirrors: objects.filter((o) => o.userData.material === 'mirror').length,
+      };
+    }, id);
+    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats|modules), [\d,]+ mirrors$/);
+    assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.

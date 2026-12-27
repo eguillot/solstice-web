@@ -4,7 +4,7 @@ import { createSceneEditor } from './sceneeditor.js';
 import { progressLabel } from './progress.js';
 import { createRuns } from './runs.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
-import { EXAMPLES, loadExample } from './examples/index.js';
+import { EXAMPLES, FIRST_EXAMPLE, loadExample } from './examples/index.js';
 import {
   createFile,
   editFile,
@@ -1615,6 +1615,7 @@ async function start() {
     runGeometryPreview();
     return;
   }
+  const first = EXAMPLES.find((example) => example.id === FIRST_EXAMPLE);
   let restored = false;
   let readError = null;
   try {
@@ -1634,10 +1635,10 @@ async function start() {
     const mark = $('save-state');
     mark.hidden = false;
     mark.title = `The project saved in this browser could not be read (${reason}): saving is paused until you open a project.`;
-    await openExample(EXAMPLES[0], await loadExample(EXAMPLES[0]));
+    await openExample(first, await loadExample(first));
   } else {
     enableAutosave();
-    await openExample(EXAMPLES[0], await loadExample(EXAMPLES[0]));
+    await openExample(first, await loadExample(first));
   }
 }
 start();
