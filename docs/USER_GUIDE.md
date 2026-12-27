@@ -142,6 +142,13 @@ outputs are byte for byte those of a single invocation.
 
   On a touch screen, the button with four arrows shows a pad: a stick to
   move, two buttons to go up and down, while another finger looks around.
+
+  **+ Viewpoint** keeps the current view under a name; a click on the name
+  goes back to it, its cross removes it, and the same name again replaces
+  it. The viewpoints are a file of the project, `viewpoints.json`: saved,
+  shared and exported with it. To take them to another project, open the
+  file in the editor, **Download** it, and **Import** it there. Solstice does
+  not read it. The Odeillo example comes with three.
 - **Results**: for each sun position (selector), the global results, the
   receivers, the flux maps and the primaries, each estimate with its
   standard error, as defined in

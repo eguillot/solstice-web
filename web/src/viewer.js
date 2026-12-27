@@ -185,6 +185,17 @@ export class PlantViewer {
     return direction.multiplyScalar(distance).add(this.camera.position);
   }
 
+  /** The camera as { position, target }, for viewpoints.js. */
+  viewpoint() {
+    const target = this.navigation === 'fly' ? this.sight() : this.orbit.target;
+    return { position: this.camera.position.toArray(), target: target.toArray() };
+  }
+
+  /** Go to a viewpoint(). */
+  goTo({ position, target }) {
+    this.place(new THREE.Vector3(...position), new THREE.Vector3(...target));
+  }
+
   /** Put the camera at `position`, looking at `target`. */
   place(position, target) {
     // Drop the inertia of a drag still damping out (a flick on a touch

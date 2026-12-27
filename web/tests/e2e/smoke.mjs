@@ -393,6 +393,37 @@ try {
   assert.equal(await page.locator('#map-field').isVisible(), true);
   console.log('ok legend toggle');
 
+  // Viewpoints: kept in a file of the project, found again after a reload;
+  // the results shown stay those of the project.
+  const cameraAt = () =>
+    page.evaluate(() =>
+      window.solsticeWeb.viewer.camera.position.toArray().map((v) => v.toPrecision(5)),
+    );
+  await page.evaluate(() => window.solsticeWeb.viewer.fly.slide(20, 5, 30));
+  const kept = await cameraAt();
+  page.once('dialog', (dialog) => dialog.accept('Near <b>'));
+  await page.click('#btn-viewpoint');
+  assert.equal(await page.textContent('#results-note .warning'), '', 'no result changed');
+  await page.click('#btn-home');
+  assert.notDeepEqual(await cameraAt(), kept);
+  await page.click('.viewpoint >> text=Near <b>');
+  assert.deepEqual(await cameraAt(), kept);
+  await page.waitForFunction(() =>
+    window.solsticeWeb.store.load().then((p) => p?.files['viewpoints.json']),
+  );
+  await page.reload();
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.click('.viewpoint >> text=Near <b>');
+  assert.deepEqual(await cameraAt(), kept, 'the viewpoint is found after a reload');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('.viewpoint button[aria-label^="Remove"]');
+  assert.equal(await page.locator('.viewpoint').count(), 0);
+  assert.equal(
+    await page.evaluate(() => Object.hasOwn(window.solsticeWeb.project.files, 'viewpoints.json')),
+    false,
+  );
+  console.log('ok viewpoints: kept, reached, reloaded, removed');
+
   // Phone (iPhone, 375 px, touch): nothing overflows sideways, one area at a
   // time ("Both" shows the 3D view and is not offered, the remembered choice
   // is kept), legend folded, fields at 16 px (no zoom on focus in Safari iOS),
@@ -481,11 +512,18 @@ try {
   await touch('touchStart', [thumb, eye(150)]);
   await touch('touchMove', [thumb, eye(220)]);
   assert.notDeepEqual((await camera()).split(' ').slice(3), turned0, 'look while moving');
+  // One finger after the other: Chromium drops a tap that comes within some
+  // 0.4 s of two fingers lifted at the very same time.
+  await touch('touchEnd', [thumb]);
+  await phone.waitForTimeout(50);
   await touch('touchEnd', []);
   const still = await camera();
   await phone.waitForTimeout(200);
   assert.equal(await camera(), still, 'the pad let go stops');
-  await phone.tap('#btn-pad');
+  // The legend, once open, would cover the stick: the pad gives way.
+  await phone.tap('#btn-overlay');
+  await phone.locator('#fly-pad').waitFor({ state: 'hidden', timeout: 5000 });
+  await phone.tap('#btn-overlay');
   await phone.tap('#btn-home');
   // The view takes the touches, so nothing has to scroll: the settings fold,
   // at first and by a run, in portrait and in landscape.
@@ -508,6 +546,20 @@ try {
     assert.equal(room.scrollHeight, room.clientHeight, 'nothing to scroll');
     assert.ok(room.view > least, `${width} × ${height}: ${JSON.stringify(room)}`);
   }
+  await phone.setViewportSize({ width: 375, height: 812 });
+  // The open legend stays inside the view, in landscape too, and scrolls.
+  await phone.setViewportSize({ width: 750, height: 340 });
+  await phone.tap('#btn-overlay');
+  const legend = await phone.evaluate(() => {
+    const bottom = (sel) => document.querySelector(sel).getBoundingClientRect().bottom;
+    const { scrollHeight, clientHeight } = document.querySelector('#overlay-body');
+    return {
+      inside: bottom('#viewer-overlay') <= bottom('#viewer'),
+      scrolls: scrollHeight > clientHeight && clientHeight > 60,
+    };
+  });
+  assert.deepEqual(legend, { inside: true, scrolls: true });
+  await phone.tap('#btn-overlay');
   await phone.setViewportSize({ width: 375, height: 812 });
   // A refused setting: shown again, and its message is not covered.
   await phone.tap('#btn-settings');

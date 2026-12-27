@@ -44,6 +44,14 @@ import {
   sunSlug,
 } from './parsers.js';
 import { bindFlyPad } from './flypad.js';
+import {
+  VIEWPOINTS,
+  nextName,
+  readViewpoints,
+  resultFiles,
+  viewpointsFile,
+  withViewpoint,
+} from './viewpoints.js';
 import { PlantViewer } from './viewer.js';
 import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
 import { openMapReader } from './mapreader.js';
@@ -400,6 +408,7 @@ const store = createProjectStore({
 
 function saveProject() {
   markResults();
+  showViewpoints();
   clearTimeout(saveTimer);
   saveTimer = 0;
   if (!autosave) return;
@@ -433,6 +442,8 @@ function setFiles(opened) {
   refreshFileUi();
   saveProject();
 }
+
+let viewpointsShown; // the bytes of the viewpoints listed (showViewpoints)
 
 function refreshFileUi() {
   projectShown = true;
@@ -512,6 +523,7 @@ function refreshFileUi() {
     note.textContent = `${project.active}: binary file (${bytes.length} bytes), usable by the scene through its relative path.`;
   }
   showEncoding();
+  showViewpoints();
   if (document.querySelector('.layout').dataset.focus === 'scene') {
     sceneEditor.sync(project, formSun());
   }
@@ -854,10 +866,13 @@ function showRun(tab, shown) {
 
 /** Say of results that the project or the run options changed since. */
 function markResults() {
+  // The viewpoints change no result.
+  const inputs = (from) => ({ ...from, files: resultFiles(from.files) });
   for (const [tab, shown] of Object.entries(shownRuns)) {
     const changed =
       shown &&
-      (!holdsOnly(project, shown.project) || resultsOptions(tab === 'render') !== shown.options);
+      (!holdsOnly(inputs(project), inputs(shown.project)) ||
+        resultsOptions(tab === 'render') !== shown.options);
     const text = changed ? 'The project or the run options have changed since this run.' : '';
     const mark = $(`${tab}-note`).querySelector('.warning');
     if (mark.textContent !== text) mark.textContent = text;
@@ -974,7 +989,7 @@ function annotate(blocks, sun) {
 /** SHA-256 of the files of an action's project, when the option asks for it. */
 async function runInputs({ files, modified }) {
   if (!$('input-hashes').value) return undefined;
-  return inputChecksums(files, modified);
+  return inputChecksums(resultFiles(files), modified);
 }
 
 // The actions that run Solstice, one at a time, each on the project as it was
@@ -1388,15 +1403,19 @@ function showPad() {
   $('btn-pad').setAttribute('aria-pressed', String(padWanted));
   $('fly-pad').hidden = !fly || !padWanted;
 }
-$('btn-pad').onclick = () => {
-  padWanted = !padWanted;
-  if (padWanted) setOverlay(false); // the legend may cover the stick
+function setPad(shown) {
+  padWanted = shown;
   showPad();
   try {
     localStorage.setItem(PAD_KEY, padWanted ? 'shown' : 'hidden');
   } catch {
     /* private mode: not remembered */
   }
+}
+// The open legend may cover the stick: one or the other.
+$('btn-pad').onclick = () => {
+  setPad(!padWanted);
+  if (padWanted) setOverlay(false);
 };
 function setNavigation(mode) {
   $('navigation').value = mode;
@@ -1418,6 +1437,71 @@ try {
   setNavigation('fly');
 }
 
+// Viewpoints (viewpoints.js): kept in a file of the project.
+function showViewpoints() {
+  const bytes = project.files[VIEWPOINTS];
+  if (bytes === viewpointsShown) return;
+  viewpointsShown = bytes;
+  let viewpoints;
+  try {
+    viewpoints = readViewpoints(project.files);
+  } catch (error) {
+    $('viewpoints').textContent = error.message;
+    return;
+  }
+  $('viewpoints').replaceChildren(
+    ...viewpoints.map((viewpoint) => {
+      const { name } = viewpoint;
+      const item = document.createElement('span');
+      item.className = 'viewpoint';
+      const go = document.createElement('button');
+      go.textContent = name;
+      go.title = `Go to ${name}`;
+      go.onclick = () => viewer.goTo(viewpoint);
+      const remove = document.createElement('button');
+      remove.textContent = '×';
+      remove.title = `Remove ${name}`;
+      remove.setAttribute('aria-label', remove.title);
+      remove.onclick = () => {
+        if (!confirm(`Remove the viewpoint ${name}?`)) return;
+        keepViewpoints(viewpoints.filter((other) => other !== viewpoint));
+      };
+      item.append(go, remove);
+      return item;
+    }),
+  );
+}
+
+/** Write the file of the viewpoints, removed with the last one. */
+function keepViewpoints(viewpoints) {
+  if (viewpoints.length) {
+    project.files[VIEWPOINTS] = viewpointsFile(viewpoints);
+    delete project.modified[VIEWPOINTS];
+  } else {
+    removeFile(project, VIEWPOINTS);
+  }
+  editor.forget(VIEWPOINTS);
+  refreshFileUi();
+  saveProject();
+}
+
+$('btn-viewpoint').onclick = () => {
+  const view = viewer.viewpoint(); // before the dialog
+  let viewpoints;
+  try {
+    viewpoints = readViewpoints(project.files);
+  } catch (error) {
+    status(`Viewpoint not kept, fix the file first. ${error.message}`, 'error');
+    return;
+  }
+  const name = prompt('Name of this viewpoint:', nextName(viewpoints))?.trim();
+  if (!name) return;
+  const exists = viewpoints.some((other) => other.name === name);
+  if (exists && !confirm(`Replace the viewpoint ${name}?`)) return;
+  keepViewpoints(withViewpoint(viewpoints, { name, ...view }));
+  status(`Viewpoint ${name} kept with the project (${VIEWPOINTS}).`);
+};
+
 // Legend and controls over the 3D view: can be folded to see the whole
 // scene; remembered in this browser.
 const OVERLAY_KEY = 'solstice-web-overlay';
@@ -1434,7 +1518,11 @@ function setOverlay(open) {
     /* private mode: not remembered */
   }
 }
-$('btn-overlay').onclick = () => setOverlay($('viewer-overlay').classList.contains('collapsed'));
+$('btn-overlay').onclick = () => {
+  const open = $('viewer-overlay').classList.contains('collapsed');
+  setOverlay(open);
+  if (open && padWanted) setPad(false);
+};
 // Folded by default on compact screens, where it would hide most of the view.
 try {
   const stored = localStorage.getItem(OVERLAY_KEY);

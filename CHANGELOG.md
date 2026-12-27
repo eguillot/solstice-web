@@ -13,6 +13,9 @@ All notable changes to this project. Format:
   focus building of Odeillo; **Orbit** keeps the former view around a point.
 - 3D view, touch screens: a pad for the fly mode (a stick to move, buttons to
   go up and down), shown by its button.
+- 3D view: named viewpoints, kept with the project in `viewpoints.json`
+  (saved in the browser, in the `.zip` and in share links). The Odeillo
+  example comes with three, the front of its focus building included.
 
 ### Changed
 

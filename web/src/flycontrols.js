@@ -41,7 +41,7 @@ export class FlyControls {
     this.fast = false;
     /** Moves of a pad: [right, up, forward], in -1..1 (flypad.js). */
     this.push = [0, 0, 0];
-    this.measured = { time: -Infinity, distance: 0 };
+    this.measured = { time: -Infinity, distance: 0, cost: 0 };
     this.lastUpdate = 0;
 
     const on = (target, type, handler, options) =>
@@ -71,12 +71,14 @@ export class FlyControls {
 
   /** Distance that sets the speeds, at a point of the view. */
   distance(x = 0, y = 0) {
-    // Measured a few times a second at most: it looks at every object.
+    // It looks at every object: measured a few times a second at most, and for
+    // a tenth of the time at most (large scene, slow device).
     const now = performance.now();
-    if (now - this.measured.time > 200) {
+    if (now - this.measured.time > Math.max(200, 10 * this.measured.cost)) {
       const seen = this.distanceAt(x, y) ?? this.size / 3;
       const distance = Math.min(this.size, Math.max(this.size / 200, seen));
-      this.measured = { time: performance.now(), distance };
+      const time = performance.now();
+      this.measured = { time, distance, cost: time - now };
     }
     return this.measured.distance;
   }

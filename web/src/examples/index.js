@@ -1,6 +1,8 @@
+import { VIEWPOINTS } from '../viewpoints.js';
+
 // Example projects. Files are bundled as URLs and fetched as bytes so that
 // binary assets (e.g. binary STL) work as well as text ones.
-const urls = import.meta.glob('./**/*.{yaml,stl}', { query: '?url', import: 'default', eager: true });
+const urls = import.meta.glob('./**/*.{yaml,stl,json}', { query: '?url', import: 'default', eager: true });
 
 export const EXAMPLES = [
   {
@@ -72,6 +74,7 @@ export const EXAMPLES = [
     scene: 'odeillo.yaml',
     receivers: 'odeillo_receiver.yaml',
     files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
+    viewpoints: 'odeillo_viewpoints.json',
     sun: '270,45',
     realisations: 100000,
   },
@@ -88,9 +91,12 @@ export const EXAMPLES = [
 
 export async function loadExample(example) {
   const files = {};
-  await Promise.all(example.files.map(async (name) => {
-    const url = urls[`./${name}`];
-    if (!url) throw new Error(`Missing example file: ${name}`);
+  // [name in the project, bundled file]
+  const sources = example.files.map((name) => [name, name]);
+  if (example.viewpoints) sources.push([VIEWPOINTS, example.viewpoints]);
+  await Promise.all(sources.map(async ([name, source]) => {
+    const url = urls[`./${source}`];
+    if (!url) throw new Error(`Missing example file: ${source}`);
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
     files[name] = bytes;
   }));

@@ -170,6 +170,11 @@ itself and moves it at a speed set by the distance to what is in sight;
 *orbit* is three.js's `OrbitControls`. Changing mode keeps the view; `place()`
 puts the camera for both.
 
+Viewpoints (`viewpoints.js`) are a file of the project, `viewpoints.json`:
+the browser storage, the zip and the share links keep it without a format of
+its own. It changes no result: it is left out of the comparison that marks
+results as outdated, and of the input checksums.
+
 The *Results* tab lists the flux maps before the primaries table
 (`renderMapCards()` in `results.js`), one card per map holding the selected
 field: a thumbnail of the plant framed on the receiver (`viewer.thumbnails()`:
@@ -411,6 +416,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
+| `web/src/viewpoints.js` | viewpoints of the 3D view, read and written in `viewpoints.json` (no DOM) |
 | `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
