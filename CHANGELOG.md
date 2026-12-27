@@ -17,6 +17,8 @@ All notable changes to this project. Format:
 ### Changed
 
 - 3D view: *Fit view* is now a *home* icon.
+- *Scene editor*: solstice-gui 0.5.1. Large scenes (Odeillo) turn more
+  smoothly.
 
 ### Fixed
 
