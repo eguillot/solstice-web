@@ -20,6 +20,8 @@ All notable changes to this project. Format:
 ### Changed
 
 - 3D view: *Fit view* is now a *home* icon.
+- *Example*: the names follow one order, that of solstice-gui: kind of plant,
+  name, size, number of mirrors.
 - *Scene editor*: solstice-gui 0.5.1. Large scenes (Odeillo) turn more
   smoothly.
 

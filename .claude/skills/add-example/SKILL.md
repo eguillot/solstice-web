@@ -23,8 +23,10 @@ description: Add a bundled example project to the web app (scene, receivers and 
    the map is what a user looks for first in the 3D view.
 4. Register it in `web/src/examples/index.js` (`id`, `title`, `scene`,
    `receivers`, `files`, `sun`, `realisations`). Files matching
-   `*.{yaml,stl}` are bundled automatically; add the extension to the glob
-   for other file types.
+   `*.{yaml,stl,json}` are bundled automatically; add the extension to the
+   glob for other file types. The title follows the order of the others:
+   kind of plant, name, size, number of mirrors (checked by the e2e test);
+   put it with the plants of the same kind.
 5. Add its `id` to the loop in `web/tests/e2e/smoke.mjs`.
 6. Mention it in the README *Features* section if it shows something new.
 7. Third-party scenes: check the license and credit the source in the header.

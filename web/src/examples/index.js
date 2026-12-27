@@ -4,19 +4,19 @@ import { VIEWPOINTS } from '../viewpoints.js';
 // binary assets (e.g. binary STL) work as well as text ones.
 const urls = import.meta.glob('./**/*.{yaml,stl,json}', { query: '?url', import: 'default', eager: true });
 
+/** Opened at the first visit: small, with a flux map. */
+export const FIRST_EXAMPLE = 'tower-plant';
+
+/**
+ * Titles, those of solstice-gui for the examples it has: the kind of plant,
+ * its name or what it is, its size, its mirrors (the objects with a mirror
+ * side); the same kinds together. Origin and authors are in the header of
+ * each file.
+ */
 export const EXAMPLES = [
   {
-    id: 'tower-plant',
-    title: 'Small tower plant (12 heliostats, flux map)',
-    scene: 'tower-plant.yaml',
-    receivers: 'tower-plant_receiver.yaml',
-    files: ['tower-plant.yaml', 'tower-plant_receiver.yaml'],
-    sun: '270,55',
-    realisations: 100000,
-  },
-  {
     id: 'heliostat-field',
-    title: 'Heliostat field + STL (solstice-gui)',
+    title: 'Solar tower: small demo, 2 heliostats, 2 mirrors',
     scene: 'heliostat-field.yaml',
     receivers: 'heliostat-field_receiver.yaml',
     files: ['heliostat-field.yaml', 'heliostat-field_receiver.yaml', 'assets/control-room.stl'],
@@ -24,8 +24,35 @@ export const EXAMPLES = [
     realisations: 50000,
   },
   {
+    id: 'tower-plant',
+    title: 'Solar tower: flux map demo, 12 heliostats, 12 mirrors',
+    scene: 'tower-plant.yaml',
+    receivers: 'tower-plant_receiver.yaml',
+    files: ['tower-plant.yaml', 'tower-plant_receiver.yaml'],
+    sun: '270,55',
+    realisations: 100000,
+  },
+  {
+    id: 'solar-tower',
+    title: 'Solar tower: phyllotaxis field, 393 heliostats, 393 mirrors',
+    scene: 'solar-tower.yaml',
+    receivers: 'solar-tower_receiver.yaml',
+    files: ['solar-tower.yaml', 'solar-tower_receiver.yaml'],
+    sun: '270,60',
+    realisations: 100000,
+  },
+  {
+    id: 'themis',
+    title: 'Solar tower: Thémis, 107 heliostats, 5,564 mirrors',
+    scene: 'themis.yaml',
+    receivers: 'themis_receiver.yaml',
+    files: ['themis.yaml', 'themis_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
     id: 'beam-down',
-    title: 'Beam down (Solstice reference case)',
+    title: 'Beam down: Solstice reference case, 5 heliostats, 6 mirrors',
     scene: 'beam_down.yaml',
     receivers: 'beam_down_receiver.yaml',
     files: ['beam_down.yaml', 'beam_down_receiver.yaml'],
@@ -33,8 +60,18 @@ export const EXAMPLES = [
     realisations: 10000,
   },
   {
+    id: 'odeillo',
+    title: 'Solar furnace: Odeillo, 63 heliostats, 20,666 mirrors',
+    scene: 'odeillo.yaml',
+    receivers: 'odeillo_receiver.yaml',
+    files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
+    viewpoints: 'odeillo_viewpoints.json',
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
     id: 'microsolr',
-    title: 'Parabolic troughs MICROSOL-R (LABEX SOLSTICE tutorial)',
+    title: 'Parabolic troughs: MICROSOL-R, 3 modules, 3 mirrors',
     scene: 'microsolr.yaml',
     receivers: 'microsolr_receiver.yaml',
     files: [
@@ -48,7 +85,7 @@ export const EXAMPLES = [
   },
   {
     id: 'linear-fresnel',
-    title: 'Linear Fresnel with secondary concentrators (LABEX SOLSTICE tutorial)',
+    title: 'Linear Fresnel: one line, 4 modules, 408 mirrors',
     scene: 'linear-fresnel.yaml',
     receivers: 'linear-fresnel_receiver.yaml',
     files: [
@@ -57,34 +94,6 @@ export const EXAMPLES = [
       'assets/linear-fresnel/dampers.stl',
     ],
     sun: '270,40',
-    realisations: 100000,
-  },
-  {
-    id: 'solar-tower',
-    title: 'Solar tower, 393 heliostats in a phyllotaxis layout (LABEX SOLSTICE tutorial)',
-    scene: 'solar-tower.yaml',
-    receivers: 'solar-tower_receiver.yaml',
-    files: ['solar-tower.yaml', 'solar-tower_receiver.yaml'],
-    sun: '270,60',
-    realisations: 100000,
-  },
-  {
-    id: 'odeillo',
-    title: 'Odeillo solar furnace, 20,666 mirrors',
-    scene: 'odeillo.yaml',
-    receivers: 'odeillo_receiver.yaml',
-    files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
-    viewpoints: 'odeillo_viewpoints.json',
-    sun: '270,45',
-    realisations: 100000,
-  },
-  {
-    id: 'themis',
-    title: 'Thémis solar tower, 107 heliostats',
-    scene: 'themis.yaml',
-    receivers: 'themis_receiver.yaml',
-    files: ['themis.yaml', 'themis_receiver.yaml'],
-    sun: '270,45',
     realisations: 100000,
   },
 ];
