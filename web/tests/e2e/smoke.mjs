@@ -125,10 +125,10 @@ try {
     await waitStatus(page, /Geometry loaded|Error/);
     // The same form for every title, with the number of mirrors in the scene.
     const { title, mirrors } = await page.evaluate((value) => {
-      const objects = window.solsticeWeb.viewer.geometryGroup.children;
+      const { objects } = window.solsticeWeb.viewer;
       return {
         title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
-        mirrors: objects.filter((o) => o.userData.material === 'mirror').length,
+        mirrors: objects.filter((o) => o.material === 'mirror').length,
       };
     }, id);
     assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats|modules), [\d,]+ mirrors$/);

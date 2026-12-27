@@ -24,6 +24,8 @@ All notable changes to this project. Format:
   name, size, number of mirrors.
 - *Scene editor*: solstice-gui 0.5.1. Large scenes (Odeillo) turn more
   smoothly.
+- 3D view: the objects of a plant are drawn together, by material (Odeillo:
+  7 draws instead of 20,576). Large plants turn more smoothly.
 
 ### Fixed
 

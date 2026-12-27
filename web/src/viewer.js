@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { FlyControls } from './flycontrols.js';
 import { colormap } from './colormap.js';
 import { mapPlane } from './fluxmap.js';
+import { MergedMesh } from './mergedmesh.js';
 
 const MATERIAL_COLORS = {
   mirror: 0x9fc7e8,
@@ -14,29 +15,6 @@ const MATERIAL_COLORS = {
   virtual: 0x6fdc8c,
   default: 0xb0b0b0,
 };
-
-/**
- * The vertices a group of triangles uses, and its faces re-indexed on them.
- * `remap` (one entry per vertex of `vertices`, all -1) is restored on return.
- */
-function compactGroup(vertices, faces, remap) {
-  const used = [];
-  const index = new Uint32Array(faces.length);
-  for (let k = 0; k < faces.length; k += 1) {
-    const v = faces[k];
-    if (remap[v] < 0) {
-      remap[v] = used.length;
-      used.push(v);
-    }
-    index[k] = remap[v];
-  }
-  const positions = new Float32Array(used.length * 3);
-  used.forEach((v, i) => {
-    positions.set(vertices.subarray(v * 3, v * 3 + 3), i * 3);
-    remap[v] = -1;
-  });
-  return { positions, index: used.length <= 65536 ? Uint16Array.from(index) : index };
-}
 
 export class PlantViewer {
   constructor(container) {
@@ -118,34 +96,40 @@ export class PlantViewer {
   setGeometry(mesh, { fit = true } = {}) {
     PlantViewer.clear(this.geometryGroup);
     this.thumbnailCache = new WeakMap();
-    // The OBJ holds one vertex array for all groups: give each group only the
-    // vertices it uses. Sharing the whole array made every group compute
-    // normals over, and upload, all the vertices (gigabytes for a field of a
-    // few hundred heliostats).
-    const remap = new Int32Array(mesh.vertices.length / 3).fill(-1);
-    for (const g of mesh.groups) {
-      const { positions, index } = compactGroup(mesh.vertices, g.faces, remap);
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      geometry.setIndex(new THREE.BufferAttribute(index, 1));
-      geometry.computeVertexNormals();
-      const isVirtual = g.material === 'virtual';
+    // One draw per material. Virtual surfaces, transparent, stay alone: the
+    // farthest are to be drawn first.
+    const batches = new Map();
+    for (const group of mesh.groups) {
+      const key = group.material === 'virtual' ? group : group.material;
+      if (!batches.has(key)) batches.set(key, []);
+      batches.get(key).push(group);
+    }
+    for (const groups of batches.values()) {
+      const kind = groups[0].material;
+      const isVirtual = kind === 'virtual';
       const material = new THREE.MeshStandardMaterial({
-        color: MATERIAL_COLORS[g.material] ?? MATERIAL_COLORS.default,
-        metalness: g.material === 'mirror' ? 0.3 : 0.0,
-        roughness: g.material === 'mirror' ? 0.35 : 0.85,
+        color: MATERIAL_COLORS[kind] ?? MATERIAL_COLORS.default,
+        metalness: kind === 'mirror' ? 0.3 : 0.0,
+        roughness: kind === 'mirror' ? 0.35 : 0.85,
         side: THREE.DoubleSide,
         transparent: isVirtual,
         opacity: isVirtual ? 0.35 : 1,
         depthWrite: !isVirtual,
       });
-      const object = new THREE.Mesh(geometry, material);
-      object.name = g.name;
-      object.userData.material = g.material;
-      object.visible = !this.hiddenByMaps.has(g.name);
-      this.geometryGroup.add(object);
+      this.geometryGroup.add(new MergedMesh(mesh.vertices, groups, material));
     }
+    this.showObjects();
     if (fit) this.fit();
+  }
+
+  /** The objects of the plant: { name, material, visible… } (MergedMesh). */
+  get objects() {
+    return this.geometryGroup.children.flatMap((o) => o.objects);
+  }
+
+  /** Show the objects by name: by default, all but the receivers under a map. */
+  showObjects(isVisible = (name) => !this.hiddenByMaps.has(name)) {
+    for (const batch of this.geometryGroup.children) batch.show(isVisible);
   }
 
   /** 'fly' (through the scene) or 'orbit' (around a point): the same view. */
@@ -160,7 +144,7 @@ export class PlantViewer {
   /** Distance to the geometry at a point of the view (NDC), null for none. */
   distanceAt(x, y) {
     this.raycaster.setFromCamera(new THREE.Vector2(x, y), this.camera);
-    const [hit] = this.raycaster.intersectObject(this.geometryGroup);
+    const [hit] = this.raycaster.intersectObjects([this.geometryGroup, this.mapsGroup]);
     return hit ? hit.distance : null;
   }
 
@@ -260,9 +244,7 @@ export class PlantViewer {
       }
     }
     if (!selected.length) {
-      this.geometryGroup.children.forEach((o) => {
-        o.visible = true;
-      });
+      this.showObjects();
       return null;
     }
     const range = max > min ? max - min : 1;
@@ -288,9 +270,7 @@ export class PlantViewer {
       this.mapsGroup.add(object);
       this.hiddenByMaps.add(map.title);
     }
-    this.geometryGroup.children.forEach((o) => {
-      o.visible = !this.hiddenByMaps.has(o.name);
-    });
+    this.showObjects();
     return [min, max];
   }
 
@@ -426,23 +406,15 @@ export class PlantViewer {
           ),
           new THREE.Box3Helper(new THREE.Box3().setFromArray(map.points), 0xffd34d),
         );
-        // The other receivers' own meshes, hidden while their maps are shown.
-        const others = this.geometryGroup.children.filter(
-          (o) => this.hiddenByMaps.has(o.name) && o.name !== map.title,
-        );
         let url;
         this.scene.add(marker);
-        others.forEach((o) => {
-          o.visible = true;
-        });
+        // The other receivers' own meshes, hidden while their maps are shown.
+        this.showObjects((name) => name !== map.title || !this.hiddenByMaps.has(name));
         try {
           this.renderer.render(this.scene, camera);
           url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
         } finally {
           // Even if rendering throws (#42): no marker left in the 3D view.
-          others.forEach((o) => {
-            o.visible = false;
-          });
           this.scene.remove(marker);
           PlantViewer.clear(marker);
         }
@@ -453,6 +425,7 @@ export class PlantViewer {
       hidden.forEach((o) => {
         o.visible = true;
       });
+      this.showObjects();
       this.renderer.setSize(previous.x, previous.y, false);
       if (this.visible) this.renderer.render(this.scene, this.camera);
     }
