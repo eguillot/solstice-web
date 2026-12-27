@@ -37,14 +37,14 @@ export function mergeGroups(vertices, groups) {
   return { positions, index, ranges };
 }
 
-/** Bounding sphere of the vertices of a range of `index`. */
-function rangeSphere(positions, index, { start, count }) {
+/** Bounding box of the vertices of a range of `index`. */
+function rangeBox(positions, index, { start, count }) {
   const box = new THREE.Box3();
   const point = new THREE.Vector3();
   for (let k = start; k < start + count; k += 1) {
     box.expandByPoint(point.fromArray(positions, 3 * index[k]));
   }
-  return box.getBoundingSphere(new THREE.Sphere());
+  return box;
 }
 
 /** Objects drawn in one call, that can be hidden one by one. */
@@ -62,7 +62,7 @@ export class MergedMesh extends THREE.Mesh {
       material: g.material,
       visible: true,
       ...ranges[i],
-      sphere: rangeSphere(positions, index, ranges[i]),
+      box: rangeBox(positions, index, ranges[i]),
     }));
   }
 
@@ -89,12 +89,15 @@ export class MergedMesh extends THREE.Mesh {
     }
   }
 
-  /** Only the triangles of the objects the ray comes near; none if hidden. */
+  /**
+   * Only the triangles of the objects whose box the ray crosses (a sphere
+   * would be far too large for a trough or a tube); none if hidden.
+   */
   raycast(raycaster, hits) {
     const { geometry } = this;
     const { start, count } = geometry.drawRange;
     for (const object of this.objects) {
-      if (!object.visible || !raycaster.ray.intersectsSphere(object.sphere)) continue;
+      if (!object.visible || !raycaster.ray.intersectsBox(object.box)) continue;
       geometry.setDrawRange(object.start, object.count);
       super.raycast(raycaster, hits);
     }

@@ -64,3 +64,23 @@ test('a ray meets the objects on its way, and leaves the whole to draw', () => {
   assert.equal(hits(merged, 5).length, 0);
   assert.deepEqual(merged.geometry.drawRange, { start: 0, count: Infinity });
 });
+
+test('a ray that passes by a long, thin object does not try its triangles', () => {
+  const bar = new Float32Array([-50, 0, 0, 50, 0, 0, 50, 1, 0]);
+  const groups = [{ name: 'bar', material: 'matte', faces: [0, 1, 2] }];
+  const merged = new MergedMesh(bar, groups, new THREE.MeshBasicMaterial());
+  const tried = [];
+  const { geometry } = merged;
+  const setDrawRange = geometry.setDrawRange.bind(geometry);
+  geometry.setDrawRange = (start, count) => {
+    if (count !== Infinity) tried.push(start);
+    setDrawRange(start, count);
+  };
+  const down = new THREE.Vector3(0, 0, -1);
+  const cast = (y) =>
+    new THREE.Raycaster(new THREE.Vector3(40, y, 5), down).intersectObject(merged).length;
+  assert.equal(cast(20), 0); // in the sphere around the bar, not in its box
+  assert.deepEqual(tried, []);
+  assert.equal(cast(0.5), 1);
+  assert.deepEqual(tried, [0]);
+});
