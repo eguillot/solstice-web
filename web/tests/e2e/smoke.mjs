@@ -393,6 +393,37 @@ try {
   assert.equal(await page.locator('#map-field').isVisible(), true);
   console.log('ok legend toggle');
 
+  // Viewpoints: kept in a file of the project, found again after a reload;
+  // the results shown stay those of the project.
+  const cameraAt = () =>
+    page.evaluate(() =>
+      window.solsticeWeb.viewer.camera.position.toArray().map((v) => v.toPrecision(5)),
+    );
+  await page.evaluate(() => window.solsticeWeb.viewer.fly.slide(20, 5, 30));
+  const kept = await cameraAt();
+  page.once('dialog', (dialog) => dialog.accept('Near <b>'));
+  await page.click('#btn-viewpoint');
+  assert.equal(await page.textContent('#results-note .warning'), '', 'no result changed');
+  await page.click('#btn-home');
+  assert.notDeepEqual(await cameraAt(), kept);
+  await page.click('.viewpoint >> text=Near <b>');
+  assert.deepEqual(await cameraAt(), kept);
+  await page.waitForFunction(() =>
+    window.solsticeWeb.store.load().then((p) => p?.files['viewpoints.json']),
+  );
+  await page.reload();
+  await waitStatus(page, /Geometry loaded|Error/);
+  await page.click('.viewpoint >> text=Near <b>');
+  assert.deepEqual(await cameraAt(), kept, 'the viewpoint is found after a reload');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.click('.viewpoint button[aria-label^="Remove"]');
+  assert.equal(await page.locator('.viewpoint').count(), 0);
+  assert.equal(
+    await page.evaluate(() => Object.hasOwn(window.solsticeWeb.project.files, 'viewpoints.json')),
+    false,
+  );
+  console.log('ok viewpoints: kept, reached, reloaded, removed');
+
   // Phone (iPhone, 375 px, touch): nothing overflows sideways, one area at a
   // time ("Both" shows the 3D view and is not offered, the remembered choice
   // is kept), legend folded, fields at 16 px (no zoom on focus in Safari iOS),

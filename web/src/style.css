@@ -437,6 +437,38 @@ input.count {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Viewpoints: one button each, to go there, and its cross. */
+.viewpoints,
+.viewpoint-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.viewpoint-list {
+  max-height: 128px;
+  overflow-y: auto;
+}
+.viewpoint-list:empty {
+  display: none;
+}
+.viewpoints button {
+  max-width: 200px;
+  padding: 2px 8px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.viewpoint {
+  display: flex;
+}
+.viewpoint button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.viewpoint button:last-child {
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
 /* Pad of the fly mode (flypad.js), offered where there is a touch screen; the
    view between the stick and the buttons still takes the touches. */
 @media not (any-pointer: coarse) {

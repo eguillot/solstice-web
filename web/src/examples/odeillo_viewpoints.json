@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "viewpoints": [
+    { "name": "Front of the focus", "position": [3, -13, 1], "target": [0, 0, 0] },
+    { "name": "Concentrator", "position": [30, 30, 25], "target": [0, -18, 3] },
+    { "name": "Heliostats", "position": [0, -60, 60], "target": [0, 60, 0] }
+  ]
+}

@@ -72,7 +72,7 @@ The findings of the [audits](audits/README.md) that are still open are in
 - [ ] Per-primary contribution coloured in the 3D view (efficiency, cosine…)
 - [x] 3D view: a fly mode (the default) to move through the scene (keys and
       mouse, touch), as well as the orbit around a point
-- [ ] 3D view: save viewpoints (position and orientation) with the project,
+- [x] 3D view: save viewpoints (position and orientation) with the project,
       and go back to one
 - [ ] 3D view, later: a guided visit through the saved viewpoints, played in
       a loop, exported as a video and as a script (JSON: viewpoints, times)
