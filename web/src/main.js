@@ -1458,14 +1458,14 @@ $('btn-render').onclick = () => runs.start(project, render);
 /** One image per sun position; every input is read first. */
 async function render({ project: ran, commands, perSun }) {
   const ranOptions = resultsOptions(true);
-  foldSettings(false); // in sight if one is refused below
-  const sun = readSun();
   const options = renderOptions({
     size: $('img-size').value,
     spp: $('img-spp').value,
     mode: $('img-mode').value,
     camera: $('img-camera').value,
   });
+  foldSettings(false); // in sight if one is refused below
+  const sun = readSun();
   const threads = $('threads').value;
   const extra = checkedOptions($('extra').value);
   foldSettings(true);
