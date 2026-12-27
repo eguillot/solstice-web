@@ -154,7 +154,7 @@ unit tested on real outputs (`web/tests/fixtures/`).
 
 `viewer.js` (three.js, Z up) shows:
 
-- the OBJ geometry, one mesh per group, coloured by material type
+- the OBJ geometry, one mesh per material type, each with its colour
   (`mirror`, `matte`, `dielectric`, `virtual`…);
 - receiver maps: each VTK triangle coloured by the selected cell array
   (colour palette of `colormap.js`, inferno by default, chosen by the user
@@ -163,6 +163,15 @@ unit tested on real outputs (`web/tests/fixtures/`).
 - radiative paths: line segments coloured by the path type lookup table written
   by Solstice;
 - the sun direction as an arrow.
+
+The objects of a plant are drawn in one call per material (`mergedmesh.js`),
+since the number of draws, not that of triangles, slows a large plant down:
+Odeillo has some 20,600 objects. The principle is that of solstice-gui (its
+ADR 0009), with a plain `THREE.Mesh`: `solstice -g` gives the vertices in
+place, and nothing is edited. A receiver whose map is shown is hidden by
+collapsing its triangles in the index, still in one call; a ray only tests
+the objects it comes near. Virtual surfaces, transparent, are drawn one by
+one, from the farthest.
 
 The camera moves in one of two modes (`setNavigation()`, kept in
 `localStorage`): *fly* (`flycontrols.js`, the default) turns the camera on
@@ -415,6 +424,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
+| `web/src/mergedmesh.js` | objects of one material drawn in one call, hidden one by one (three.js only) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
 | `web/src/viewpoints.js` | viewpoints of the 3D view, read and written in `viewpoints.json` (no DOM) |
 | `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
