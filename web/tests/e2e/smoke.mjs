@@ -547,6 +547,20 @@ try {
     assert.ok(room.view > least, `${width} × ${height}: ${JSON.stringify(room)}`);
   }
   await phone.setViewportSize({ width: 375, height: 812 });
+  // The open legend stays inside the view, in landscape too, and scrolls.
+  await phone.setViewportSize({ width: 750, height: 340 });
+  await phone.tap('#btn-overlay');
+  const legend = await phone.evaluate(() => {
+    const bottom = (sel) => document.querySelector(sel).getBoundingClientRect().bottom;
+    const { scrollHeight, clientHeight } = document.querySelector('#overlay-body');
+    return {
+      inside: bottom('#viewer-overlay') <= bottom('#viewer'),
+      scrolls: scrollHeight > clientHeight && clientHeight > 60,
+    };
+  });
+  assert.deepEqual(legend, { inside: true, scrolls: true });
+  await phone.tap('#btn-overlay');
+  await phone.setViewportSize({ width: 375, height: 812 });
   // A refused setting: shown again, and its message is not covered.
   await phone.tap('#btn-settings');
   await phone.selectOption('#sun-mode', 'time');

@@ -444,10 +444,6 @@ input.count {
   flex-wrap: wrap;
   gap: 4px;
 }
-.viewpoint-list {
-  max-height: 128px;
-  overflow-y: auto;
-}
 .viewpoint-list:empty {
   display: none;
 }
@@ -531,6 +527,21 @@ input.count {
   gap: 8px;
 }
 /* Collapsed: only the toggle stays over the 3D view. */
+/* Never higher than the view, which cuts what sticks out on phones: the
+   first line stays in sight, the rest scrolls. */
+.viewer-overlay {
+  max-height: calc(100% - 20px);
+}
+.overlay-head {
+  flex: none;
+}
+.overlay-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+.overlay-body > * {
+  flex: none;
+}
 .viewer-overlay.collapsed {
   padding: 4px;
 }
