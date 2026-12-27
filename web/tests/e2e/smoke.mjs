@@ -512,6 +512,10 @@ try {
   await touch('touchStart', [thumb, eye(150)]);
   await touch('touchMove', [thumb, eye(220)]);
   assert.notDeepEqual((await camera()).split(' ').slice(3), turned0, 'look while moving');
+  // One finger after the other: Chromium drops a tap that comes within some
+  // 0.4 s of two fingers lifted at the very same time.
+  await touch('touchEnd', [thumb]);
+  await phone.waitForTimeout(50);
   await touch('touchEnd', []);
   const still = await camera();
   await phone.waitForTimeout(200);
