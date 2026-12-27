@@ -6,6 +6,18 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+### Added
+
+- 3D view: a **Fly** mode, the default, to move through the scene with the
+  mouse, the keys or the fingers, e.g. between the concentrator and the
+  focus building of Odeillo; **Orbit** keeps the former view around a point.
+- 3D view, touch screens: a pad for the fly mode (a stick to move, buttons to
+  go up and down), shown by its button.
+
+### Changed
+
+- 3D view: *Fit view* is now a *home* icon.
+
 ### Fixed
 
 - Phones: the settings of a run could hardly be reached once the 3D view

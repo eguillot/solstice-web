@@ -2,6 +2,7 @@
 // maps and sampled radiative paths. Z is up, as in Solstice.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FlyControls } from './flycontrols.js';
 import { colormap } from './colormap.js';
 import { mapPlane } from './fluxmap.js';
 
@@ -51,8 +52,16 @@ export class PlantViewer {
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1e6);
     this.camera.up.set(0, 0, 1);
     this.camera.position.set(-80, -120, 80);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
+    // Two ways to move, one at a time (setNavigation).
+    const canvas = this.renderer.domElement;
+    canvas.tabIndex = 0; // the keys of the fly mode
+    this.orbit = new OrbitControls(this.camera, canvas);
+    this.orbit.enableDamping = true;
+    this.raycaster = new THREE.Raycaster();
+    this.fly = new FlyControls(this.camera, canvas, {
+      distanceAt: (x, y) => this.distanceAt(x, y) ?? this.nearest(),
+    });
+    this.setNavigation('fly');
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.6));
     this.sunLight = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -87,7 +96,7 @@ export class PlantViewer {
 
     const loop = () => {
       if (this.visible) {
-        this.controls.update();
+        (this.navigation === 'fly' ? this.fly : this.orbit).update();
         this.renderer.render(this.scene, this.camera);
       }
       requestAnimationFrame(loop);
@@ -139,20 +148,64 @@ export class PlantViewer {
     if (fit) this.fit();
   }
 
+  /** 'fly' (through the scene) or 'orbit' (around a point): the same view. */
+  setNavigation(mode) {
+    this.navigation = mode;
+    this.fly.enabled = mode === 'fly';
+    this.orbit.enabled = mode === 'orbit';
+    this.fly.release();
+    if (mode === 'orbit') this.place(this.camera.position.clone(), this.sight());
+  }
+
+  /** Distance to the geometry at a point of the view (NDC), null for none. */
+  distanceAt(x, y) {
+    this.raycaster.setFromCamera(new THREE.Vector2(x, y), this.camera);
+    const [hit] = this.raycaster.intersectObject(this.geometryGroup);
+    return hit ? hit.distance : null;
+  }
+
+  /**
+   * Distance to the nearest object seen around the middle of the view; if
+   * there is none, to the middle of the scene.
+   */
+  nearest() {
+    const seen = [];
+    for (const x of [-0.5, 0, 0.5]) {
+      for (const y of [-0.5, 0, 0.5]) seen.push(this.distanceAt(x, y) ?? Infinity);
+    }
+    const distance = Math.min(...seen);
+    if (Number.isFinite(distance)) return distance;
+    return this.sceneCenter ? this.camera.position.distanceTo(this.sceneCenter) : null;
+  }
+
+  /** The point the camera looks at: on the geometry, if there is any there. */
+  sight() {
+    const direction = this.camera.getWorldDirection(new THREE.Vector3());
+    const distance = this.distanceAt(0, 0) ?? (this.sceneSize ?? 100) / 3;
+    return direction.multiplyScalar(distance).add(this.camera.position);
+  }
+
+  /** Put the camera at `position`, looking at `target`. */
+  place(position, target) {
+    // Drop the inertia of a drag still damping out (a flick on a touch
+    // screen), which would keep turning the new view.
+    this.orbit.enableDamping = false;
+    this.orbit.update();
+    this.orbit.enableDamping = true;
+    this.orbit.target.copy(target);
+    this.camera.position.copy(position);
+    this.camera.lookAt(target);
+    this.camera.updateMatrixWorld();
+  }
+
   fit() {
     const box = new THREE.Box3().setFromObject(this.geometryGroup);
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3()).length();
-    // Drop the inertia of a drag still damping out (a flick on a touch
-    // screen), which would keep turning the fitted view.
-    const damping = this.controls.enableDamping;
-    this.controls.enableDamping = false;
-    this.controls.update();
-    this.controls.enableDamping = damping;
-    this.controls.target.copy(center);
     const dir = new THREE.Vector3(-0.55, -0.85, 0.6).normalize();
-    this.camera.position.copy(center).addScaledVector(dir, size * 0.9);
+    this.place(center.clone().addScaledVector(dir, size * 0.9), center);
+    this.fly.size = size;
     this.camera.near = size / 1000;
     this.camera.far = size * 100;
     this.camera.updateProjectionMatrix();
@@ -273,7 +326,7 @@ export class PlantViewer {
     const fov = Math.min(120, Math.max(30, (hfov * 180) / Math.PI));
     return {
       pos: f(this.camera.position),
-      tgt: f(this.controls.target),
+      tgt: f(this.navigation === 'fly' ? this.sight() : this.orbit.target),
       up: f(this.camera.up),
       fov: Number(fov.toFixed(1)),
       aspect: this.camera.aspect,
@@ -398,12 +451,7 @@ export class PlantViewer {
   /** Move the camera to the view of a receiver map (mapView). */
   focusMap(map, side = 'front') {
     const view = this.mapView(map, side, this.camera.fov, this.camera.aspect);
-    const damping = this.controls.enableDamping;
-    this.controls.enableDamping = false;
-    this.controls.update();
-    this.controls.enableDamping = damping;
-    this.controls.target.copy(view.target);
-    this.camera.position.copy(view.position);
+    this.place(view.position, view.target);
   }
 
   screenshot() {

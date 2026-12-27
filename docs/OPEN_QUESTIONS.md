@@ -86,9 +86,9 @@ space than a computer, so the instantiation might fail there ("Out of
 memory"), whatever the scene. The app shows a clear message if the browser
 refuses the memory.
 
-**Accepted on one iPhone** (iPhone 16 Pro, version 0.3.0, December 2026): the 3D
-view of the Odeillo example was shown, and Solstice computes its geometry.
-iOS version to be noted; other iPhones and iPads not checked.
+**Accepted on one iPhone** (iPhone 16 Pro, iOS 27.2, version 0.3.0, December
+2026): the 3D view of the Odeillo example was shown, and Solstice computes
+its geometry. Other iPhones and iPads not checked.
 
 To find out on another device: open the site, run the tower plant example. If
 it fails, a lower `MAXIMUM_MEMORY` (2 GB, 1 GB) for a mobile variant of the

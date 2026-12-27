@@ -164,6 +164,12 @@ unit tested on real outputs (`web/tests/fixtures/`).
   by Solstice;
 - the sun direction as an arrow.
 
+The camera moves in one of two modes (`setNavigation()`, kept in
+`localStorage`): *fly* (`flycontrols.js`, the default) turns the camera on
+itself and moves it at a speed set by the distance to what is in sight;
+*orbit* is three.js's `OrbitControls`. Changing mode keeps the view; `place()`
+puts the camera for both.
+
 The *Results* tab lists the flux maps before the primaries table
 (`renderMapCards()` in `results.js`), one card per map holding the selected
 field: a thumbnail of the plant framed on the receiver (`viewer.thumbnails()`:
@@ -403,7 +409,9 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/spa.js` | NREL Solar Position Algorithm; periodic terms in `spa-tables.js` (no DOM) |
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
-| `web/src/viewer.js` | three.js view: geometry, flux maps, paths |
+| `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
+| `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
+| `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | unit tests of the modules without DOM, `fixtures/` (real Solstice outputs) and the scripts that make them (`make-*`), `e2e/` |

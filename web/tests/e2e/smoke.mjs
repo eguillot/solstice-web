@@ -383,7 +383,7 @@ try {
   // The legend over the 3D view folds down to its toggle, and back.
   await page.click('#btn-overlay');
   assert.equal(await page.locator('#map-field').isVisible(), false);
-  assert.equal(await page.locator('#btn-fit').isVisible(), true); // kept within reach
+  assert.equal(await page.locator('#btn-home').isVisible(), true); // kept within reach
   assert.equal(await page.getAttribute('#btn-overlay', 'aria-expanded'), 'false');
   assert.equal(
     await page.evaluate(() => localStorage.getItem('solstice-web-overlay')),
@@ -427,29 +427,66 @@ try {
   assert.equal(layout.smallFonts, 0, 'fields under 16 px');
   assert.equal(layout.smallTargets, 0, 'controls under 32 px high');
   // Touch: a one-finger flick turns the view, a double tap fits it again
-  // (the inertia of the flick included).
+  // (the inertia of the flick around a point included), in both modes.
+  assert.equal(await phone.inputValue('#navigation'), 'fly');
   const canvas = phone.locator('#viewer canvas');
-  const shot = async () => (await canvas.screenshot()).toString('base64');
+  const camera = () =>
+    phone.evaluate(() => {
+      const { position, quaternion } = window.solsticeWeb.viewer.camera;
+      return [...position.toArray(), ...quaternion.toArray()].map((v) => v.toFixed(3)).join(' ');
+    });
   await phone.waitForTimeout(1000);
-  const fitted = await shot();
+  const fitted = await camera();
   const cdp = await phoneContext.newCDPSession(phone);
   const box = await canvas.boundingBox();
   const finger = (x) => [{ x: box.x + x, y: box.y + box.height / 2 }];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(100) });
-  for (let x = 120; x <= 300; x += 30) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(x) });
+  for (const mode of ['fly', 'orbit']) {
+    await phone.selectOption('#navigation', mode);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(100) });
+    for (let x = 120; x <= 300; x += 30) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(x) });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // A tap right where the flick ended is not a double tap.
+    await phone.touchscreen.tap(box.x + 300, box.y + box.height / 2);
+    await phone.waitForTimeout(1000);
+    assert.notEqual(await camera(), fitted, 'a flick then a tap turns the view, without fitting');
+    const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+    await phone.touchscreen.tap(cx, cy);
+    await phone.waitForTimeout(100);
+    await phone.touchscreen.tap(cx, cy);
+    await phone.waitForTimeout(1000);
+    assert.equal(await camera(), fitted, 'a double tap fits the view');
   }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  // A tap right where the flick ended is not a double tap.
-  await phone.touchscreen.tap(box.x + 300, box.y + box.height / 2);
-  await phone.waitForTimeout(1000);
-  assert.notEqual(await shot(), fitted, 'a flick then a tap turns the view, without fitting');
-  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
-  await phone.touchscreen.tap(cx, cy);
-  await phone.waitForTimeout(100);
-  await phone.touchscreen.tap(cx, cy);
-  await phone.waitForTimeout(1000);
-  assert.equal(await shot(), fitted, 'a double tap fits the view');
+  // The keys of the fly mode.
+  await phone.selectOption('#navigation', 'fly');
+  await canvas.focus();
+  await phone.keyboard.down('w');
+  await phone.waitForTimeout(300);
+  await phone.keyboard.up('w');
+  assert.notEqual(await camera(), fitted, 'W moves the camera');
+  await phone.tap('#btn-home');
+  assert.equal(await camera(), fitted);
+  // The pad: a thumb on the stick moves while another finger looks around.
+  await phone.tap('#btn-pad');
+  const stick = await phone.locator('#pad-stick').boundingBox();
+  const thumb = { x: stick.x + stick.width / 2, y: stick.y + 5, id: 1 };
+  const eye = (x) => ({ x: box.x + x, y: box.y + 200, id: 2 });
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [thumb]);
+  await phone.waitForTimeout(300);
+  const [x0, y0, z0, ...turned0] = (await camera()).split(' ');
+  assert.notEqual([x0, y0, z0].join(' '), fitted.split(' ').slice(0, 3).join(' '), 'stick');
+  assert.deepEqual(turned0, fitted.split(' ').slice(3), 'the stick does not turn the view');
+  await touch('touchStart', [thumb, eye(150)]);
+  await touch('touchMove', [thumb, eye(220)]);
+  assert.notDeepEqual((await camera()).split(' ').slice(3), turned0, 'look while moving');
+  await touch('touchEnd', []);
+  const still = await camera();
+  await phone.waitForTimeout(200);
+  assert.equal(await camera(), still, 'the pad let go stops');
+  await phone.tap('#btn-pad');
+  await phone.tap('#btn-home');
   // The view takes the touches, so nothing has to scroll: the settings fold,
   // at first and by a run, in portrait and in landscape.
   for (const [width, height, least] of [
