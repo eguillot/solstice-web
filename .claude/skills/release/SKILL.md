@@ -34,5 +34,9 @@ Tags and releases are created by the **Release** workflow
 be allowed to push tags. Ask the owner to run it. The workflow refuses an
 existing tag or a `web/package.json` version that differs from the input.
 
+Then ask them to run **Build and deploy** on `main` (*Actions → Build and
+deploy → Run workflow*): the site built by the merge came before the tag,
+and shows `X.Y.Z+?` until then. Check the version that the site shows.
+
 An older version is tagged with its full commit SHA as `ref`; the workflow
 marks a release *Latest* only when it is the highest version.
