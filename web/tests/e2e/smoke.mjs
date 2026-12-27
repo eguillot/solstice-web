@@ -516,7 +516,10 @@ try {
   const still = await camera();
   await phone.waitForTimeout(200);
   assert.equal(await camera(), still, 'the pad let go stops');
-  await phone.tap('#btn-pad');
+  // The legend, once open, would cover the stick: the pad gives way.
+  await phone.tap('#btn-overlay');
+  await phone.locator('#fly-pad').waitFor({ state: 'hidden', timeout: 5000 });
+  await phone.tap('#btn-overlay');
   await phone.tap('#btn-home');
   // The view takes the touches, so nothing has to scroll: the settings fold,
   // at first and by a run, in portrait and in landscape.

@@ -1403,15 +1403,19 @@ function showPad() {
   $('btn-pad').setAttribute('aria-pressed', String(padWanted));
   $('fly-pad').hidden = !fly || !padWanted;
 }
-$('btn-pad').onclick = () => {
-  padWanted = !padWanted;
-  if (padWanted) setOverlay(false); // the legend may cover the stick
+function setPad(shown) {
+  padWanted = shown;
   showPad();
   try {
     localStorage.setItem(PAD_KEY, padWanted ? 'shown' : 'hidden');
   } catch {
     /* private mode: not remembered */
   }
+}
+// The open legend may cover the stick: one or the other.
+$('btn-pad').onclick = () => {
+  setPad(!padWanted);
+  if (padWanted) setOverlay(false);
 };
 function setNavigation(mode) {
   $('navigation').value = mode;
@@ -1514,7 +1518,11 @@ function setOverlay(open) {
     /* private mode: not remembered */
   }
 }
-$('btn-overlay').onclick = () => setOverlay($('viewer-overlay').classList.contains('collapsed'));
+$('btn-overlay').onclick = () => {
+  const open = $('viewer-overlay').classList.contains('collapsed');
+  setOverlay(open);
+  if (open && padWanted) setPad(false);
+};
 // Folded by default on compact screens, where it would hide most of the view.
 try {
   const stored = localStorage.getItem(OVERLAY_KEY);
