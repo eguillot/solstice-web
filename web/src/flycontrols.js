@@ -3,6 +3,7 @@
 //   drag, one finger          look around (the scene follows the pointer)
 //   wheel, pinch              forward and back, towards the pointer
 //   right drag, two fingers   slide sideways, up and down
+//   the pad (flypad.js)       move, up / down, with a finger looking around
 //   W A S D or arrows, E / Q  move, up / down, with the focus; Shift: faster
 // Speeds follow the distance to what is in sight: fast from afar, slow close
 // to an object, never so slow that one could not go through it.
@@ -38,6 +39,8 @@ export class FlyControls {
     this.pointers = new Map();
     this.keys = new Set();
     this.fast = false;
+    /** Moves of a pad: [right, up, forward], in -1..1 (flypad.js). */
+    this.push = [0, 0, 0];
     this.measured = { time: -Infinity, distance: 0 };
     this.lastUpdate = 0;
 
@@ -107,13 +110,13 @@ export class FlyControls {
     this.camera.updateMatrixWorld();
   }
 
-  /** Move with the keys held down; to be called before each image. */
+  /** Move with the keys or the pad held; to be called before each image. */
   update(now = performance.now()) {
     const seconds = Math.min(0.1, (now - this.lastUpdate) / 1000);
     this.lastUpdate = now;
-    if (!this.enabled || !this.keys.size) return;
+    if (!this.enabled || (!this.keys.size && !this.push.some(Boolean))) return;
     const step = this.distance() * seconds * (this.fast ? 3 : 0.8);
-    const move = [0, 0, 0];
+    const move = this.push.map((v) => v * step);
     for (const code of this.keys) KEYS[code].forEach((v, i) => (move[i] += v * step));
     this.slide(...move);
   }

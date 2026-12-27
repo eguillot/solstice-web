@@ -96,6 +96,14 @@ test('keys move while they are held, faster with Shift, not with Ctrl', () => {
   near(camera.position, [0, 3.8, 3]);
 });
 
+test('a pad moves in proportion of its push', () => {
+  const { camera, controls } = setup();
+  controls.update(1000);
+  controls.push[2] = 0.5;
+  controls.update(1100);
+  near(camera.position, [0, 0.4, 0]);
+});
+
 test('an obstacle does not stop the way through, and nothing moves once off', () => {
   const { camera, controls, send } = setup({ distance: 0.001 });
   send('wheel', { deltaY: -100, clientX: 50, clientY: 50 });

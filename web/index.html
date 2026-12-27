@@ -297,13 +297,24 @@
 
         <div class="tab-content" data-tab="view">
           <div id="viewer" class="viewer"></div>
+          <div class="fly-pad" id="fly-pad" hidden>
+            <div class="stick" id="pad-stick"><span id="pad-knob"></span></div>
+            <div class="lifts">
+              <button id="pad-up" aria-label="Up">▲</button>
+              <button id="pad-down" aria-label="Down">▼</button>
+            </div>
+          </div>
           <div class="viewer-overlay" id="viewer-overlay">
             <div class="overlay-head">
               <button
-                id="btn-fit"
-                title="Fit the view to the scene (or double-click or double-tap the view)"
+                id="btn-home"
+                class="icon"
+                aria-label="Home view"
+                title="Home view: the whole scene, as at first (or double-click or double-tap the view)"
               >
-                Fit view
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M2 8l6-5.5L14 8M4 6.8V13h3v-3.5h2V13h3V6.8" />
+                </svg>
               </button>
               <select
                 id="navigation"
@@ -313,6 +324,20 @@
                 <option value="fly">Fly</option>
                 <option value="orbit">Orbit</option>
               </select>
+              <button
+                id="btn-pad"
+                class="icon"
+                aria-label="Fly pad"
+                aria-pressed="false"
+                aria-controls="fly-pad"
+                title="Show or hide the pad: a stick to move, buttons to go up and down"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"
+                  />
+                </svg>
+              </button>
               <button
                 id="btn-overlay"
                 class="overlay-toggle"

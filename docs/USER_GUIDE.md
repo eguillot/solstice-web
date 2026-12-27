@@ -126,7 +126,7 @@ outputs are byte for byte those of a single invocation.
   PNG with rulers in metres, the CSV with one row per triangle (centroid,
   area, estimate, standard error).
 
-  Two ways to move, next to *Fit view*:
+  Two ways to move, next to the *home* button:
 
   | | Fly (default): through the scene | Orbit: around a point |
   | --- | --- | --- |
@@ -137,8 +137,11 @@ outputs are byte for byte those of a single invocation.
 
   The keys are those of a QWERTY keyboard, by their place: Z Q S D and E / A
   on an AZERTY one. The nearer the objects, the slower the moves; the camera
-  goes through them. *Fit view*, a double click or a double tap shows the
-  whole scene again.
+  goes through them. The *home* button, a double click or a double tap goes
+  back to the first view, of the whole scene.
+
+  On a touch screen, the button with four arrows shows a pad: a stick to
+  move, two buttons to go up and down, while another finger looks around.
 - **Results**: for each sun position (selector), the global results, the
   receivers, the flux maps and the primaries, each estimate with its
   standard error, as defined in

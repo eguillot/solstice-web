@@ -411,6 +411,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
+| `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
 | `web/src/examples/` | bundled example projects + `index.js` registry |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | unit tests of the modules without DOM, `fixtures/` (real Solstice outputs) and the scripts that make them (`make-*`), `e2e/` |

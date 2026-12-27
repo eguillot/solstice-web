@@ -383,7 +383,7 @@ try {
   // The legend over the 3D view folds down to its toggle, and back.
   await page.click('#btn-overlay');
   assert.equal(await page.locator('#map-field').isVisible(), false);
-  assert.equal(await page.locator('#btn-fit').isVisible(), true); // kept within reach
+  assert.equal(await page.locator('#btn-home').isVisible(), true); // kept within reach
   assert.equal(await page.getAttribute('#btn-overlay', 'aria-expanded'), 'false');
   assert.equal(
     await page.evaluate(() => localStorage.getItem('solstice-web-overlay')),
@@ -465,8 +465,28 @@ try {
   await phone.waitForTimeout(300);
   await phone.keyboard.up('w');
   assert.notEqual(await camera(), fitted, 'W moves the camera');
-  await phone.tap('#btn-fit');
+  await phone.tap('#btn-home');
   assert.equal(await camera(), fitted);
+  // The pad: a thumb on the stick moves while another finger looks around.
+  await phone.tap('#btn-pad');
+  const stick = await phone.locator('#pad-stick').boundingBox();
+  const thumb = { x: stick.x + stick.width / 2, y: stick.y + 5, id: 1 };
+  const eye = (x) => ({ x: box.x + x, y: box.y + 200, id: 2 });
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [thumb]);
+  await phone.waitForTimeout(300);
+  const [x0, y0, z0, ...turned0] = (await camera()).split(' ');
+  assert.notEqual([x0, y0, z0].join(' '), fitted.split(' ').slice(0, 3).join(' '), 'stick');
+  assert.deepEqual(turned0, fitted.split(' ').slice(3), 'the stick does not turn the view');
+  await touch('touchStart', [thumb, eye(150)]);
+  await touch('touchMove', [thumb, eye(220)]);
+  assert.notDeepEqual((await camera()).split(' ').slice(3), turned0, 'look while moving');
+  await touch('touchEnd', []);
+  const still = await camera();
+  await phone.waitForTimeout(200);
+  assert.equal(await camera(), still, 'the pad let go stops');
+  await phone.tap('#btn-pad');
+  await phone.tap('#btn-home');
   // The view takes the touches, so nothing has to scroll: the settings fold,
   // at first and by a run, in portrait and in landscape.
   for (const [width, height, least] of [

@@ -43,6 +43,7 @@ import {
   sunLabel,
   sunSlug,
 } from './parsers.js';
+import { bindFlyPad } from './flypad.js';
 import { PlantViewer } from './viewer.js';
 import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
 import { openMapReader } from './mapreader.js';
@@ -1322,7 +1323,7 @@ async function saveMapsPng(result, field, range, { map, orient, roi } = {}) {
 $('version').textContent = versionLabel();
 $('version').title = provenanceLines(buildEntries()).join('\n');
 
-$('btn-fit').onclick = () => viewer.fit();
+$('btn-home').onclick = () => viewer.fit();
 $('viewer').addEventListener('dblclick', () => viewer.fit());
 // Double tap on touch screens (no dblclick there): two quick taps close by.
 // A tap is a short touch that hardly moved: the end of a drag or a flick is
@@ -1361,17 +1362,47 @@ const TOUCH = window.matchMedia('(pointer: coarse)');
 const NAVIGATION_HINTS = {
   fly: [
     'Drag: look around. Wheel: forward, back. Right drag: slide. After a click: W A S D (Z Q S D on AZERTY) or arrows; E and Q (A on AZERTY) up and down; Shift faster.',
-    'One finger: look around. Pinch: forward, back. Two fingers: slide.',
+    'One finger: look around. Pinch: forward, back. Two fingers: slide. The button with four arrows shows a pad to move with one thumb and look with the other.',
   ],
   orbit: [
     'Drag: turn. Wheel: zoom. Right drag: slide.',
     'One finger: turn. Pinch: zoom. Two fingers: slide.',
   ],
 };
+// The pad of the fly mode, for touch screens: shown on demand, remembered.
+const PAD_KEY = 'solstice-web-fly-pad';
+const releasePad = bindFlyPad(
+  { stick: $('pad-stick'), knob: $('pad-knob'), up: $('pad-up'), down: $('pad-down') },
+  viewer.fly.push,
+);
+let padWanted = false;
+try {
+  padWanted = localStorage.getItem(PAD_KEY) === 'shown';
+} catch {
+  /* private mode: hidden */
+}
+function showPad() {
+  const fly = $('navigation').value === 'fly';
+  releasePad();
+  $('btn-pad').hidden = !fly;
+  $('btn-pad').setAttribute('aria-pressed', String(padWanted));
+  $('fly-pad').hidden = !fly || !padWanted;
+}
+$('btn-pad').onclick = () => {
+  padWanted = !padWanted;
+  if (padWanted) setOverlay(false); // the legend may cover the stick
+  showPad();
+  try {
+    localStorage.setItem(PAD_KEY, padWanted ? 'shown' : 'hidden');
+  } catch {
+    /* private mode: not remembered */
+  }
+};
 function setNavigation(mode) {
   $('navigation').value = mode;
   $('navigation-hint').textContent = NAVIGATION_HINTS[mode][TOUCH.matches ? 1 : 0];
   viewer.setNavigation(mode);
+  showPad();
 }
 $('navigation').onchange = (event) => {
   setNavigation(event.target.value);
@@ -1395,7 +1426,7 @@ function setOverlay(open) {
   $('btn-overlay').textContent = open ? 'Hide' : 'Legend';
   $('btn-overlay').title = open
     ? 'Hide the legend and controls over the 3D view'
-    : 'Show the legend and controls (flux map, paths, fit view)';
+    : 'Show the legend and controls (flux map, paths, navigation)';
   $('btn-overlay').setAttribute('aria-expanded', String(open));
   try {
     localStorage.setItem(OVERLAY_KEY, open ? 'open' : 'collapsed');
