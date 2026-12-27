@@ -862,8 +862,22 @@ table.data tr:hover td {
     border-bottom: 1px solid var(--border);
     background: var(--panel);
   }
+  /* The times and their Solar noon button: a line of their own, else the next
+     field covers the button. */
+  .run-fields label:has(#btn-noon) {
+    flex: 1 1 100%;
+  }
+  .run-fields label:has(#btn-noon) input {
+    flex: 1;
+    min-width: 0;
+  }
   .run-panel.folded .run-fields {
     display: none;
+  }
+  /* The settings may take all the room: what lies over the 3D view goes with
+     it, instead of covering the status line. */
+  .run-panel .tab-content:not(.scroll) {
+    overflow: hidden;
   }
   .editor-panel {
     overflow-y: auto;

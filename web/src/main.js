@@ -1089,6 +1089,7 @@ $('btn-run').onclick = () => {
 
 /** Geometry, simulation, then radiative paths; every input is read first. */
 async function simulate({ project: ran, commands, solstice, perSun }) {
+  foldSettings(false); // in sight if one is refused below
   const options = resultsOptions(false);
   const sun = readSun();
   const extra = checkedOptions($('extra').value);
@@ -1394,6 +1395,7 @@ $('btn-render').onclick = () => runs.start(project, render);
 /** One image per sun position; every input is read first. */
 async function render({ project: ran, commands, perSun }) {
   const ranOptions = resultsOptions(true);
+  foldSettings(false); // in sight if one is refused below
   const sun = readSun();
   const options = renderOptions({
     size: $('img-size').value,
@@ -1403,6 +1405,7 @@ async function render({ project: ran, commands, perSun }) {
   });
   const threads = $('threads').value;
   const extra = checkedOptions($('extra').value);
+  foldSettings(true);
   const inputs = await runInputs(ran);
   const t0 = performance.now();
   const ppm = await perSun(
