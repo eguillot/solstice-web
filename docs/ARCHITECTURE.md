@@ -154,7 +154,7 @@ unit tested on real outputs (`web/tests/fixtures/`).
 
 `viewer.js` (three.js, Z up) shows:
 
-- the OBJ geometry, one mesh per group, coloured by material type
+- the OBJ geometry, one mesh per material type, each with its colour
   (`mirror`, `matte`, `dielectric`, `virtual`…);
 - receiver maps: each VTK triangle coloured by the selected cell array
   (colour palette of `colormap.js`, inferno by default, chosen by the user
