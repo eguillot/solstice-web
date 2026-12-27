@@ -450,6 +450,62 @@ try {
   await phone.touchscreen.tap(cx, cy);
   await phone.waitForTimeout(1000);
   assert.equal(await shot(), fitted, 'a double tap fits the view');
+  // The view takes the touches, so nothing has to scroll: the settings fold,
+  // at first and by a run, in portrait and in landscape.
+  for (const [width, height, least] of [
+    [375, 812, 400],
+    [750, 340, 170],
+  ]) {
+    await phone.setViewportSize({ width, height });
+    assert.equal(await phone.locator('#sun').isVisible(), false, 'settings folded');
+    await phone.tap('#btn-settings');
+    await phone.fill('#realisations', '1000');
+    await phone.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await phone.tap('#btn-run');
+    await waitStatus(phone, /Simulation done|Error/);
+    assert.equal(await phone.locator('#sun').isVisible(), false, 'settings folded by a run');
+    const room = await phone.evaluate(() => {
+      const { scrollHeight, clientHeight } = document.querySelector('.run-panel');
+      return { scrollHeight, clientHeight, view: document.querySelector('#viewer').clientHeight };
+    });
+    assert.equal(room.scrollHeight, room.clientHeight, 'nothing to scroll');
+    assert.ok(room.view > least, `${width} × ${height}: ${JSON.stringify(room)}`);
+  }
+  await phone.setViewportSize({ width: 375, height: 812 });
+  // A refused setting: shown again, and its message is not covered.
+  await phone.tap('#btn-settings');
+  await phone.selectOption('#sun-mode', 'time');
+  await phone.tap('#btn-noon'); // not covered by the next field
+  await phone.fill('#sun-times', 'nonsense');
+  await phone.tap('#btn-settings');
+  for (const [width, height] of [
+    [375, 812],
+    [402, 681],
+    [874, 330],
+  ]) {
+    await phone.setViewportSize({ width, height });
+    await phone.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await phone.tap('#btn-run');
+    await phone.waitForFunction(
+      (sel) => document.querySelector(sel).textContent.includes('nonsense'),
+      STATUS,
+    );
+    assert.equal(await phone.locator('#sun-times').isVisible(), true, 'settings shown again');
+    const seen = await phone.evaluate((sel) => {
+      const { left, top, height: h } = document.querySelector(sel).getBoundingClientRect();
+      const page = document.scrollingElement;
+      return {
+        onTop: Boolean(document.elementFromPoint(left + 8, top + h / 2)?.closest('.statusbar')),
+        scrolls: page.scrollHeight > page.clientHeight,
+      };
+    }, STATUS);
+    assert.deepEqual(seen, { onTop: true, scrolls: false }, `${width} × ${height}`);
+    await phone.tap('#btn-settings');
+  }
+  await phone.setViewportSize({ width: 375, height: 812 });
+  await phone.tap('#btn-settings');
+  await phone.selectOption('#sun-mode', { index: 0 });
+  await phone.tap('#btn-settings');
   await phone.tap('.layout-switch [data-focus="editor"]');
   assert.equal(await phone.locator('#editor').isVisible(), true);
   assert.equal(await phone.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');

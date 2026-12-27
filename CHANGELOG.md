@@ -6,6 +6,15 @@ All notable changes to this project. Format:
 
 ## [Unreleased]
 
+### Fixed
+
+- Phones: the settings of a run could hardly be reached once the 3D view
+  filled the screen, as it takes every touch. They now fold under a bar with
+  *Settings*, *Simulate* and *Stop*, always in sight; a run folds them again.
+  A refused setting shows them again. *Solar noon* is no longer covered by the
+  next field.
+  In landscape, the top bar and the tabs take less room.
+
 ## [0.3.0] — 2026-12-26
 
 A scene editor in the app, a flux map reader with regions of interest and
