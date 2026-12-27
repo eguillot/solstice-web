@@ -52,6 +52,9 @@ Release workflow refuses a pre-release); the CHANGELOG follows
    section (`scripts/release-notes.sh`). An older version can be tagged
    afterwards by giving its full commit SHA as the ref; it does not become
    *Latest*.
+3. Run **Build and deploy** again on `main` (*Actions → Build and deploy →
+   Run workflow*): the site built by the merge came before the tag, and
+   shows `X.Y.Z+?` until then.
 
 Without GitHub: `git tag -a vX.Y.Z && git push origin vX.Y.Z`, and
 `scripts/release-notes.sh X.Y.Z` prints the notes.
