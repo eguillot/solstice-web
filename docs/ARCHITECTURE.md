@@ -183,6 +183,13 @@ The 3D view can fill the page (`setViewOnly()`): a class on `body` hides the
 rest by style, without the browser's full screen. A warning or an error
 brings the rest back, since the status line is hidden with it.
 
+What opens a project, an example or its geometry runs in `whileLoading()`
+(`loading.js`), which puts a waiting wheel on the page. Reading a large scene
+blocks the page, so no script could show or turn it: its delay of 1 second
+and its turning are CSS animations of `opacity` and `transform`, which
+browsers run apart. Same principle as solstice-gui. Runs keep their own
+progress, in the status bar.
+
 Viewpoints (`viewpoints.js`) are a file of the project, `viewpoints.json`:
 the browser storage, the zip and the share links keep it without a format of
 its own. It changes no result: it is left out of the comparison that marks
@@ -428,6 +435,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
+| `web/src/loading.js` | the waiting wheel of what takes more than 1 s to load |
 | `web/src/mergedmesh.js` | objects of one material drawn in one call, hidden one by one (three.js only) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
 | `web/src/viewpoints.js` | viewpoints of the 3D view, read and written in `viewpoints.json` (no DOM) |

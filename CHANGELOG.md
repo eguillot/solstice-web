@@ -18,6 +18,8 @@ All notable changes to this project. Format:
   example comes with three, the front of its focus building included.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
+- A waiting wheel when opening a project or an example, or its geometry, takes
+  more than 1 second.
 
 ### Changed
 

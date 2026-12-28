@@ -158,6 +158,53 @@ input.count {
   display: grid;
   grid-template-columns: minmax(320px, 38%) 1fr;
 }
+/* The waiting wheel (loading.js): seen after 1 s, clicks go through. Animations
+   of opacity and transform only: they go on while the page is blocked. */
+.layout {
+  position: relative;
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.loading-box {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  opacity: 0;
+  animation: loading-appear 0.2s 1s forwards;
+}
+.loading-wheel {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: loading-turn 1s linear infinite;
+}
+@keyframes loading-appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes loading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-wheel {
+    animation: none;
+  }
+}
 /* Focus on one area: the others are hidden (layout switch of the top bar). */
 .layout[data-focus='editor'],
 .layout[data-focus='scene'],

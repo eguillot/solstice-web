@@ -1,6 +1,7 @@
 import './style.css';
 import { createEditor } from './editor.js';
-import { createSceneEditor } from './sceneeditor.js';
+import { createLoading } from './loading.js';
+import { createSceneEditor, loadSolsticeGui } from './sceneeditor.js';
 import { progressLabel } from './progress.js';
 import { createRuns } from './runs.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
@@ -291,12 +292,16 @@ $('btn-noon').onclick = () => {
   }
 };
 
+/** Runs what opens or reads files, with the waiting wheel after 1 s. */
+const whileLoading = createLoading($('loading'));
+
 /*
  * Scene editor (sceneeditor.js, ADR 0012), a layout mode of its own: loaded
  * when first shown, given the project when shown; its edits go to the project
  * as those of the text editor do.
  */
 const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
+  load: () => whileLoading(loadSolsticeGui),
   onEdit(path, text) {
     // Not the scene any more: the project was replaced while it was edited.
     if (path !== project.scene) return;
@@ -594,7 +599,9 @@ exampleSelect.onchange = async () => {
   if (!ex) return;
   // Files first, question next: what is typed meanwhile counts.
   try {
-    const [files, current] = await Promise.all([loadExample(ex), currentExample()]);
+    const [files, current] = await whileLoading(() =>
+      Promise.all([loadExample(ex), currentExample()]),
+    );
     if (
       !isUntouched(current) &&
       !confirm(`Open the example "${ex.title}"? The current files will be lost.`)
@@ -711,7 +718,7 @@ async function openSharedProject() {
   if (data === null) return false;
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   try {
-    const shared = deserializeProject(await decodeShare(data));
+    const shared = await whileLoading(async () => deserializeProject(await decodeShare(data)));
     const hasProject = await store.has().catch(() => true); // unreadable: ask
     if (hasProject && !confirm('Open the shared project? It replaces the current project.')) {
       return false;
@@ -768,7 +775,9 @@ $('file-input').onchange = async (event) => {
 /** Open a project saved as a zip (or any zip of Solstice files), replacing the current one. */
 async function openProjectZip(file) {
   try {
-    const opened = await projectFromZip(new Uint8Array(await file.arrayBuffer()));
+    const opened = await whileLoading(async () =>
+      projectFromZip(new Uint8Array(await file.arrayBuffer())),
+    );
     if (
       Object.keys(project.files).length &&
       !confirm(`Open ${file.name}? It replaces the current project.`)
@@ -1051,22 +1060,24 @@ function showError(error) {
 }
 
 function runGeometryPreview() {
-  return runs.start(
-    project,
-    async ({ project: { scene }, solstice }) => {
-      const args = geometryArgs({ sun: readSun().args, scene });
-      const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
-      const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
-      viewer.setGeometry(first.mesh);
-      viewFitted = true;
-      viewer.setSun(first.sun?.vector);
-      viewer.setPaths(null);
-      viewer.setReceiverMaps([], '');
-      updateMapFields(null);
-      status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
-      pendingNotice = '';
-    },
-    { stoppable: false },
+  return whileLoading(() =>
+    runs.start(
+      project,
+      async ({ project: { scene }, solstice }) => {
+        const args = geometryArgs({ sun: readSun().args, scene });
+        const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
+        const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
+        viewer.setGeometry(first.mesh);
+        viewFitted = true;
+        viewer.setSun(first.sun?.vector);
+        viewer.setPaths(null);
+        viewer.setReceiverMaps([], '');
+        updateMapFields(null);
+        status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+        pendingNotice = '';
+      },
+      { stoppable: false },
+    ),
   );
 }
 
@@ -1634,7 +1645,7 @@ async function start() {
   let restored = false;
   let readError = null;
   try {
-    restored = await restoreProject();
+    restored = await whileLoading(restoreProject);
   } catch (error) {
     readError = error;
   }
@@ -1650,10 +1661,10 @@ async function start() {
     const mark = $('save-state');
     mark.hidden = false;
     mark.title = `The project saved in this browser could not be read (${reason}): saving is paused until you open a project.`;
-    await openExample(first, await loadExample(first));
+    await openExample(first, await whileLoading(() => loadExample(first)));
   } else {
     enableAutosave();
-    await openExample(first, await loadExample(first));
+    await openExample(first, await whileLoading(() => loadExample(first)));
   }
 }
 start();
