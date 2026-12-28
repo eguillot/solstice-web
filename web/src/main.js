@@ -88,7 +88,8 @@ import {
 } from './share.js';
 import {
   BUILD_INFO,
-  buildEntries,
+  aboutEntries,
+  appVersion,
   inputChecksums,
   manifestProvenance,
   pngProvenance,
@@ -1347,9 +1348,36 @@ async function saveMapsPng(result, field, range, { map, orient, roi } = {}) {
   download(png, mapFileName(result, name, 'png'), 'image/png');
 }
 
-// The build (AUD-03): version and commit in the top bar, the rest on hover.
-$('version').textContent = versionLabel();
-$('version').title = provenanceLines(buildEntries()).join('\n');
+// The build (AUD-03): in the top bar, version and commit, or the version alone
+// where there is little room; the rest in the About window.
+$('version').querySelector('.version-full').textContent = versionLabel();
+$('version').querySelector('.version-short').textContent = appVersion();
+const aboutLines = () =>
+  aboutEntries({
+    cores: $('env').textContent.replace('●', '').trim(),
+    browser: navigator.userAgent,
+  });
+$('version').onclick = () => {
+  $('about-entries').replaceChildren(
+    ...aboutLines().flatMap(([key, value]) =>
+      [
+        ['dt', key],
+        ['dd', value],
+      ].map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })),
+    ),
+  );
+  $('about-copy').textContent = 'Copy';
+  $('about').showModal();
+};
+$('about-copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(provenanceLines(aboutLines()).join('\n'));
+    $('about-copy').textContent = 'Copied';
+  } catch {
+    getSelection().selectAllChildren($('about-entries')); // refused: to copy by hand
+    $('about-copy').textContent = 'Selected';
+  }
+};
 
 $('btn-home').onclick = () => viewer.fit();
 $('viewer').addEventListener('dblclick', () => viewer.fit());

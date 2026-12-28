@@ -45,7 +45,9 @@
       <div class="brand">
         <span class="logo">☀</span>
         <strong>Solstice Web</strong>
-        <span class="muted" id="version">Solstice · WebAssembly</span>
+        <button id="version" class="muted" title="Versions of the app and of Solstice">
+          <span class="version-full"></span><span class="version-short"></span>
+        </button>
       </div>
       <div class="env" id="env"></div>
       <div class="layout-switch" role="group" aria-label="Layout">
@@ -461,6 +463,17 @@
         </div>
       </div>
     </main>
+
+    <dialog id="about" class="about" aria-labelledby="about-title">
+      <h2 id="about-title">Solstice Web</h2>
+      <dl id="about-entries"></dl>
+      <form method="dialog">
+        <button type="button" id="about-copy" title="Copy these lines, e.g. for a bug report">
+          Copy
+        </button>
+        <button class="primary">Close</button>
+      </form>
+    </dialog>
 
     <script type="module" src="./src/main.js"></script>
   </body>

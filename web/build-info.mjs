@@ -27,6 +27,7 @@ const git = (...args) => {
 
 export function buildInfo({ date = new Date() } = {}) {
   const app = JSON.parse(read('web/package.json')).version;
+  const sceneEditor = read('web/node_modules/solstice-gui/package.json');
   const commit = git('rev-parse', 'HEAD');
   // Tracked files changed since the commit: the build is not that commit.
   const dirty = commit !== null && git('status', '--porcelain', '--untracked-files=no') !== '';
@@ -56,5 +57,6 @@ export function buildInfo({ date = new Date() } = {}) {
     date: date.toISOString().replace(/\.\d+Z$/, 'Z'),
     solstice: { version: solsticeVersion, commit: solsticeCommit },
     emsdk,
+    gui: sceneEditor && JSON.parse(sceneEditor).version,
   };
 }

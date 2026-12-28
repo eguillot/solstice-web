@@ -23,6 +23,8 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- The version of the app shows at every screen width, phones included; a
+  click opens a window with every version, to copy into a bug report.
 - 3D view: *Fit view* is now a *home* icon.
 - *Example*: the names follow one order, that of solstice-gui: kind of plant,
   name, size, number of mirrors.
