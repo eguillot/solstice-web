@@ -908,6 +908,8 @@ const STATUS_LEVELS = ['info', 'warning', 'error'];
 function status(text, level = 'info') {
   $('status').textContent = text;
   $('status').dataset.level = level;
+  // A problem has to be seen: back from the 3D view only.
+  if (level !== 'info') setViewOnly(false);
   // In both editor layouts the status bar is hidden: flag the other area.
   if (['editor', 'scene'].includes(document.querySelector('.layout').dataset.focus)) {
     const button = document.querySelector('.layout-switch button[data-focus="run"]');
@@ -1501,6 +1503,19 @@ $('btn-viewpoint').onclick = () => {
   keepViewpoints(withViewpoint(viewpoints, { name, ...view }));
   status(`Viewpoint ${name} kept with the project (${VIEWPOINTS}).`);
 };
+
+// 3D view only: everything else hidden, by style rather than with the
+// browser's full screen, which iPhones may not give to a page. Not remembered.
+function setViewOnly(only) {
+  document.body.classList.toggle('view-only', only);
+  $('btn-view-only').setAttribute('aria-pressed', String(only));
+  $('btn-view-only').title = only ? 'Show everything again (Esc)' : 'Show the 3D view only';
+}
+$('btn-view-only').onclick = () => setViewOnly(!document.body.classList.contains('view-only'));
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setViewOnly(false);
+});
+setViewOnly(false);
 
 // Legend and controls over the 3D view: can be folded to see the whole
 // scene; remembered in this browser.

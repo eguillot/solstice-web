@@ -179,6 +179,10 @@ itself and moves it at a speed set by the distance to what is in sight;
 *orbit* is three.js's `OrbitControls`. Changing mode keeps the view; `place()`
 puts the camera for both.
 
+The 3D view can fill the page (`setViewOnly()`): a class on `body` hides the
+rest by style, without the browser's full screen. A warning or an error
+brings the rest back, since the status line is hidden with it.
+
 Viewpoints (`viewpoints.js`) are a file of the project, `viewpoints.json`:
 the browser storage, the zip and the share links keep it without a format of
 its own. It changes no result: it is left out of the comparison that marks

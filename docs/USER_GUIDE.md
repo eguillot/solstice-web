@@ -143,6 +143,10 @@ outputs are byte for byte those of a single invocation.
   On a touch screen, the button with four arrows shows a pad: a stick to
   move, two buttons to go up and down, while another finger looks around.
 
+  The button at the top right of the view hides everything but the 3D view,
+  which then fills the page; the same button, or Esc, brings the rest back.
+  So does a warning or an error, to be read in the status line.
+
   **+ Viewpoint** keeps the current view under a name; a click on the name
   goes back to it, its cross removes it, and the same name again replaces
   it. The viewpoints are a file of the project, `viewpoints.json`: saved,
