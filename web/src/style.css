@@ -437,6 +437,32 @@ input.count {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* 3D view only (main.js): the view and what lies over it fill the page. */
+#btn-view-only {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: rgba(18, 22, 30, 0.82);
+}
+#btn-view-only[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#btn-view-only[aria-pressed='false'] .leave,
+#btn-view-only[aria-pressed='true'] .enter {
+  display: none;
+}
+body.view-only :is(.topbar, .editor-panel, .run-form, .result-tabs, .statusbar) {
+  display: none;
+}
+body.view-only .layout {
+  grid-template: 1fr / 1fr;
+}
 /* Viewpoints: one button each, to go there, and its cross. */
 .viewpoints,
 .viewpoint-list {
@@ -1066,6 +1092,10 @@ table.data tr:hover td {
   .viewer-overlay button,
   .viewer-overlay select {
     min-height: 36px;
+  }
+  #btn-view-only {
+    width: 40px;
+    height: 40px;
   }
 }
 

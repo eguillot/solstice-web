@@ -16,6 +16,8 @@ All notable changes to this project. Format:
 - 3D view: named viewpoints, kept with the project in `viewpoints.json`
   (saved in the browser, in the `.zip` and in share links). The Odeillo
   example comes with three, the front of its focus building included.
+- 3D view: a button to hide everything else, for phones first; the same
+  button, or Esc, brings it back.
 
 ### Changed
 

@@ -557,6 +557,35 @@ try {
     assert.ok(room.view > least, `${width} × ${height}: ${JSON.stringify(room)}`);
   }
   await phone.setViewportSize({ width: 375, height: 812 });
+  // The 3D view only, then everything again; a problem brings everything back.
+  const viewFills = () =>
+    phone.evaluate(() => {
+      const { width, height } = document.querySelector('#viewer canvas').getBoundingClientRect();
+      return width === innerWidth && height === innerHeight;
+    });
+  for (const [width, height] of [
+    [375, 812],
+    [750, 340],
+  ]) {
+    await phone.setViewportSize({ width, height });
+    await phone.tap('#btn-view-only');
+    await phone.waitForTimeout(100);
+    assert.equal(await viewFills(), true, `${width} × ${height}: the 3D view fills the page`);
+    await phone.locator('#btn-home').waitFor({ timeout: 5000 });
+    await phone.tap('#btn-view-only');
+    assert.equal(await viewFills(), false);
+    assert.equal(await phone.locator('#btn-run').isVisible(), true);
+  }
+  await phone.tap('#btn-view-only');
+  await phone.evaluate(() => {
+    document.querySelector('#realisations').value = 'nonsense';
+    document.querySelector('#btn-run').click();
+  });
+  await phone.locator('#status').waitFor({ timeout: 5000 });
+  assert.notEqual(await phone.getAttribute('#status', 'data-level'), 'info');
+  await phone.fill('#realisations', '1000');
+  await phone.tap('#btn-settings');
+  await phone.setViewportSize({ width: 375, height: 812 });
   // The open legend stays inside the view, in landscape too, and scrolls.
   await phone.setViewportSize({ width: 750, height: 340 });
   await phone.tap('#btn-overlay');
