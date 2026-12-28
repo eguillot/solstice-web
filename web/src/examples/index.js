@@ -170,10 +170,10 @@ export const EXAMPLES = [
   },
   {
     id: 'ello',
-    title: 'Linear Fresnel: eLLO, 170 modules, 2,550 mirrors',
+    title: 'Linear Fresnel: eLLO, 170 modules, 5,780 mirrors',
     scene: 'ello.yaml',
     receivers: 'ello_receiver.yaml',
-    files: ['ello.yaml', 'ello_receiver.yaml', 'assets/ello/secondary.stl'],
+    files: ['ello.yaml', 'ello_receiver.yaml'],
     sun: '270,47.53',
     realisations: 100000,
   },

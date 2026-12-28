@@ -186,7 +186,7 @@ try {
       'noor3-like': { power: 836e6 },
       'dunhuang-like': { power: 869e6 },
       'andasol1-like': { power: 332.7e6, absorbed: true },
-      ello: { power: 91.4e6, absorbed: true },
+      ello: { power: 92.5e6, absorbed: true },
     }[id];
     if (expected) {
       // Through the transparent target, or absorbed by all the tubes.
