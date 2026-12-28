@@ -496,6 +496,53 @@ input.count {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* No WebGL (main.js): a note in place of the 3D view, and of the controls only
+   what the results use, the flux map and its exports. */
+.no-3d-note {
+  display: none;
+}
+.no-3d .no-3d-note {
+  display: block;
+  max-width: 640px;
+  padding: 16px 20px;
+  line-height: 1.5;
+}
+.no-3d-note h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.no-3d-note figure {
+  margin: 16px 0 0;
+}
+.no-3d-note img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.no-3d-note figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.no-3d .tab-content[data-tab='view'] {
+  overflow: auto;
+}
+.no-3d
+  :is(.viewer, .fly-pad, .overlay-head, .viewpoints, .navigation-hint, .path-legend, #btn-camera),
+.no-3d #btn-view-only,
+.no-3d #viewer-overlay:not(:has(#map-field option + option)) {
+  display: none;
+}
+.no-3d #viewer-overlay {
+  position: static;
+  padding: 8px 10px;
+  margin: 10px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+}
+.no-3d #viewer-overlay .overlay-body {
+  display: flex;
+}
 /* 3D view only (main.js): the view and what lies over it fill the page. */
 #btn-view-only {
   position: absolute;

@@ -34,12 +34,13 @@ const sameSun = (a, b) => a?.azimuth === b?.azimuth && a?.elevation === b?.eleva
  * nothing to edit. `onEdit(path, text)` is called after every edit, undo or
  * redo; `onSun(sun)` when the user sets the sun direction in the editor (null:
  * unset), returning whether the run form took it. `load` returns
- * solstice-gui's `mount` (replaced in tests).
+ * solstice-gui's `mount` (replaced in tests). `unavailable()` says why the
+ * editor cannot be used here, null if it can.
  */
 export function createSceneEditor(
   host,
   note,
-  { onEdit, onSun = () => false, load = loadSolsticeGui },
+  { onEdit, onSun = () => false, load = loadSolsticeGui, unavailable = () => null },
 ) {
   let gui = null; // solstice-gui's handle, once mounted
   let wanted = null; // the project given by the last sync
@@ -137,6 +138,11 @@ export function createSceneEditor(
    * shown, and when the project is replaced while it is.
    */
   async function sync({ files, scene }, sun = null) {
+    const reason = unavailable();
+    if (reason) {
+      show(reason);
+      return;
+    }
     const bytes = scene ? files[scene] : undefined;
     if (!bytes) {
       wanted = null;

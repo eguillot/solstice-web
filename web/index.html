@@ -38,6 +38,20 @@
         }, resolve);
       });
       if (window.crossOriginIsolated) sessionStorage.removeItem('solstice-coi-reload');
+
+      // What stops the app while it starts (an error, a script not received)
+      // is said in the status bar: main.js, which does it later, may not run.
+      window.addEventListener(
+        'error',
+        function (event) {
+          var status = document.getElementById('status');
+          if (!status || status.textContent !== 'Starting…') return;
+          status.dataset.level = 'error';
+          status.textContent =
+            'Error: the app could not start (' + (event.message || 'a file is missing') + ').';
+        },
+        true, // a script that fails to load does not bubble
+      );
     </script>
   </head>
   <body>
@@ -405,6 +419,40 @@
               </div>
             </div>
           </div>
+          <div class="no-3d-note" id="no-3d">
+            <div data-state="none" hidden>
+              <h2>No 3D view in this browser</h2>
+              <p>
+                It needs WebGL 2, which this browser does not have or has turned off. Try another
+                browser, or turn on hardware (graphics) acceleration in the settings of this one,
+                then reload the page. See
+                <a
+                  href="https://github.com/eguillot/solstice-web/blob/main/docs/USER_GUIDE.md#browsers-and-hardware"
+                  target="_blank"
+                  rel="noopener"
+                  >Browsers and hardware</a
+                >
+                in the guide.
+              </p>
+              <p>
+                The scene editor needs it too. All the rest works: the text editor, simulations,
+                results, image renderings.
+              </p>
+              <figure>
+                <img alt="A small tower plant: mirrors, light paths, flux map on the receiver" />
+                <figcaption>
+                  What the 3D view shows elsewhere. This is an example, not your scene.
+                </figcaption>
+              </figure>
+            </div>
+            <div data-state="lost" hidden>
+              <h2>The 3D view has stopped</h2>
+              <p>
+                The browser took back its graphics resources, often because memory is short. The
+                view returns by itself if the browser allows it; otherwise, reload the page.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div class="tab-content scroll" data-tab="results" hidden>
@@ -448,7 +496,7 @@
         </div>
 
         <div class="statusbar">
-          <span id="status">Ready.</span>
+          <span id="status">Starting…</span>
           <span id="progress" class="progress" hidden>
             <progress id="progress-bar"></progress>
             <span id="progress-text"></span>
@@ -465,7 +513,7 @@
     </main>
 
     <dialog id="about" class="about" aria-labelledby="about-title">
-      <h2 id="about-title">Solstice Web</h2>
+      <h2 id="about-title" tabindex="-1" autofocus>Solstice Web</h2>
       <dl id="about-entries"></dl>
       <form method="dialog">
         <button type="button" id="about-copy" title="Copy these lines, e.g. for a bug report">
