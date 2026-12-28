@@ -5,7 +5,8 @@ import { createSceneEditor, loadSolsticeGui } from './sceneeditor.js';
 import { progressLabel } from './progress.js';
 import { createRuns } from './runs.js';
 import { MANIFEST, projectFromZip, projectToZip } from './projectzip.js';
-import { EXAMPLES, FIRST_EXAMPLE, loadExample } from './examples/index.js';
+import { EXAMPLES, FIRST_EXAMPLE, exampleScene, loadExample } from './examples/index.js';
+import { ABOUT, sceneHeader } from './examples/about.js';
 import {
   createFile,
   editFile,
@@ -599,10 +600,14 @@ addEventListener('pagehide', flushEditorSave);
 const exampleSelect = $('example-select');
 exampleSelect.add(new Option('— choose —', ''));
 for (const ex of EXAMPLES) exampleSelect.add(new Option(ex.title, ex.id));
-exampleSelect.onchange = async () => {
+exampleSelect.onchange = () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);
   exampleSelect.value = '';
-  if (!ex) return;
+  if (ex) chooseExample(ex);
+};
+
+/** Open an example, after a question if the project was changed. */
+async function chooseExample(ex) {
   // Files first, question next: what is typed meanwhile counts.
   try {
     const [files, current] = await whileLoading(() =>
@@ -619,6 +624,58 @@ exampleSelect.onchange = async () => {
   } catch (error) {
     status(`Cannot open the example: ${error.message}`, 'error');
   }
+}
+
+/* About the examples: a window on that of the project, or on any other. */
+for (const ex of EXAMPLES) $('info-select').add(new Option(ex.title, ex.id));
+const shownInfo = () => EXAMPLES.find((ex) => ex.id === $('info-select').value);
+
+function showExampleInfo() {
+  const { summary, simplified, tries, sources, license } = ABOUT[shownInfo().id] ?? {};
+  const make = (tag, ...children) => {
+    const element = document.createElement(tag);
+    element.append(...children);
+    return element;
+  };
+  const link = ({ label, url }) =>
+    url ? Object.assign(make('a', label), { href: url, target: '_blank', rel: 'noopener' }) : label;
+  const list = (items) => make('ul', ...items.map((item) => make('li', item)));
+  const card = [];
+  if (summary) card.push(make('p', summary));
+  if (simplified) card.push(make('h3', 'Simplified'), make('p', simplified));
+  if (tries) card.push(make('h3', 'To try'), list(tries));
+  if (license) card.push(make('h3', 'Origin'), list([...sources.map(link), license]));
+  $('info-card').replaceChildren(...card);
+  $('info-header').open = !card.length; // an example without a text here
+  showExampleHeader();
+}
+
+/** The header, read once unfolded: the largest scene has 1.6 MB. */
+async function showExampleHeader() {
+  const ex = shownInfo();
+  const box = $('info-header-text');
+  box.textContent = '';
+  if (!$('info-header').open) return;
+  let text;
+  try {
+    text = sceneHeader(await exampleScene(ex));
+  } catch (error) {
+    text = `Cannot read the scene: ${error.message}`;
+  }
+  if (ex === shownInfo()) box.textContent = text;
+}
+
+$('btn-example-info').onclick = () => {
+  const own = EXAMPLES.find((ex) => ex.scene === project.scene);
+  $('info-select').value = own?.id ?? FIRST_EXAMPLE;
+  showExampleInfo();
+  $('example-info').showModal();
+};
+$('info-select').onchange = showExampleInfo;
+$('info-header').ontoggle = showExampleHeader;
+$('info-open').onclick = () => {
+  $('example-info').close();
+  chooseExample(shownInfo());
 };
 
 const newProject = () => ({
@@ -857,6 +914,7 @@ const viewer = new PlantViewer($('viewer'), {
       part.hidden = part.dataset.state !== state;
     if (state === 'none') $('no-3d').querySelector('img').src = exampleView;
     else if (state === 'lost') setViewOnly(false);
+    else if (mapResult) applyMap(mapResult); // the pictures not drawn meanwhile
   },
 });
 const log = $('log');
