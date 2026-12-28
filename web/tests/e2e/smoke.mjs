@@ -438,6 +438,32 @@ try {
   // time ("Both" shows the 3D view and is not offered, the remembered choice
   // is kept), legend folded, fields at 16 px (no zoom on focus in Safari iOS),
   // finger-sized controls.
+  // The waiting wheel: an example held on the network, for more than 1 s.
+  const waiting = await browser.newPage();
+  await waiting.goto(url);
+  await waitStatus(waiting, /Geometry loaded|Error/);
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await waiting.route(/themis-.*\.yaml/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await waiting.locator('#loading').waitFor({ state: 'hidden', timeout: 5000 });
+  await waiting.selectOption('#example-select', 'themis');
+  const wheel = () =>
+    waiting.evaluate(() => Number(getComputedStyle(document.querySelector('#loading')).opacity));
+  assert.ok((await wheel()) < 1, 'not seen at once');
+  await waiting.waitForFunction(
+    () => getComputedStyle(document.querySelector('#loading')).opacity === '1',
+    null,
+    { timeout: 5000 },
+  );
+  release();
+  await waitStatus(waiting, /Geometry loaded|Error/);
+  await waiting.locator('#loading').waitFor({ state: 'hidden', timeout: 10000 });
+  await waiting.close();
+  console.log('ok waiting wheel: shown after 1 s, gone with the example loaded');
+
   const phoneContext = await browser.newContext({
     viewport: { width: 375, height: 812 },
     isMobile: true,

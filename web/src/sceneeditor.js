@@ -8,7 +8,7 @@ import { isYamlName } from './project.js';
 const decoder = new TextDecoder();
 
 /** Load solstice-gui (its own chunks: only when the mode is first shown). */
-async function loadSolsticeGui() {
+export async function loadSolsticeGui() {
   const [{ mount }] = await Promise.all([import('solstice-gui'), import('solstice-gui/style.css')]);
   return mount;
 }

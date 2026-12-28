@@ -27,7 +27,8 @@ remain the reference for the scene format.
   included. Its geometry is shown at once. Odeillo is by far the largest: it
   takes some seconds to open in the **Scene editor**, and several hundred
   megabytes of memory there. An example replaces the current project, after
-  a question if its files were changed.
+  a question if its files were changed. A wheel turns when loading takes
+  more than 1 second.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.
