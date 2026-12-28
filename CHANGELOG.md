@@ -18,10 +18,12 @@ All notable changes to this project. Format:
   example comes with three, the front of its focus building included.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
-- Seven examples rebuilt from published figures: the solar furnaces **PSA
+- Nine examples rebuilt from published figures: the solar furnaces **PSA
   SF60** (463 facets), **PSI** and one **like the DLR's**, and solar towers
-  **like PS10, PS20, Noor III and Dunhuang** (624 to 11,935 heliostats; the
-  layouts are not the real ones). The header of each file says what is
+  **like PS10, PS20, Noor III and Dunhuang** (624 to 11,935 heliostats),
+  parabolic troughs **like Andasol 1** (624 collectors), whose layouts are not
+  the real ones, and the linear Fresnel plant **eLLO** (170 modules on their
+  slope). The header of each file says what is
   published, fitted or assumed.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.

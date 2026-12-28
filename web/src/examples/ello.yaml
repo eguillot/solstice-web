@@ -1,0 +1,241 @@
+# =============================================================================
+# ello.yaml - the linear Fresnel plant eLLO (Llo, France, 9 MW), on its slope: 27
+# lines, 170 modules of 14 rows of mirrors, with a secondary reflector (CPC).
+#   solstice -D 270,47.53 -n 100000 -R ello_receiver.yaml ello.yaml
+# (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up.
+#
+# Sources
+# - [M23] E. Montanet, S. Rodat, Q. Falcoz, F. Roget, Influence of topography on the
+#   optical performances of a Fresnel linear asymmetrical concentrator array: the
+#   case of the eLLO solar power plant, Energy 274, 127310, 2023,
+#   https://doi.org/10.1016/j.energy.2023.127310, https://hal.science/hal-04061315
+#   Module: 14 rows every 1.35 m, 10 mirrors of 6.444 x 1 m in each; focal lengths
+#   of each row, not symmetrical (figure 2); receiver; reflectivities, slope and
+#   specularity errors; axis at 50.9 degrees from the north, to the west; tilts.
+# - [G26] V. Grange et al., Data in Brief 69, 113278, 2026,
+#   https://doi.org/10.1016/j.dib.2026.113278: 54 modules in 10 lines (east) and 116
+#   in 17 lines (west), 4 to 8 modules in each.
+# Rebuilt
+# - Places of the lines: read on the map of [M23], figure 1b, by the access tracks,
+#   one for two lines: every 24.1 m (east) and 23.0 m (west). A few metres of error.
+#   Numbers of modules: the only whole ones that fit both the map and [G26]. The
+#   numbers of the lines are assumed.
+# - Secondary: a CPC computed for the published tube (radius 4.445 cm), gap (1 cm) and
+#   acceptance angle (50.4 degrees), cut at the glass: 35 cm wide. In 80 flat
+#   strips (assets/ello/secondary.stl).
+# - Each row of 10 mirrors is one mirror with the gaps cut out.
+# Simplified or assumed
+# - Tilts: 4.05 degrees across for all the modules (the average); along, the profile of
+#   the one line published, from 3.88 (north-west) to 1.19 degrees, stretched to 8
+#   modules and used for all the lines. The altitudes follow from the tilts.
+# - Slope error: 3 mrad and half of the specularity error of 1.5 mrad, added in
+#   quadrature (secondary: 2 mrad).
+# - No glass: its transmission at normal incidence, 0.952, is in the reflectivity of the
+#   mirrors, 0.94 x 0.952. Its loss at grazing angles is left out.
+# - No masts, no enclosure, no ground, no horizon (mountains).
+# Check: a separate ray tracer gives 70.8 % for a module under a sun at its zenith;
+# 69.5 % in https://doi.org/10.3390/en16237912.
+# =============================================================================
+
+- sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.8949, slope_error: 0.00309}}
+    back: {matte: {reflectivity: 0}}
+- material: &secondary {mirror: {reflectivity: 0.89, slope_error: 0.00214}}
+- material: &absorber {matte: {reflectivity: 0.055}}
+
+# --- Module: X along the line, Y across (east side), origin on the axes of the mirrors
+- template: &module
+    name: module
+    anchors: [{name: focus, position: [0, 0, 8.469]}] # middle of the glass
+    children:
+    - {name: tube, primary: 0, transform: {translation: [0, 0, 8.568], rotation: [0, 90, 0]}, geometry: [{material: *absorber, cylinder: {radius: 0.04445, height: 67, slices: 24, stacks: 10}}]}
+    - {name: cpc, primary: 0, transform: {translation: [0, 0, 8.568]}, geometry: [{material: *secondary, stl: {path: assets/ello/secondary.stl}}]}
+    # Rows from west to east
+    - {name: r1, transform: {translation: [0, -8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 15.3, slices: 4, clip: &row [{operation: AND, vertices: [[-33.37, -33.37], [-33.37, 33.37], [33.37, 33.37], [33.37, -33.37]]}, {operation: AND, vertices: [[-33.37, -0.5], [-33.37, 0.5], [33.37, 0.5], [33.37, -0.5]]}, {operation: SUB, vertices: [[-26.9260, -1], [-26.9260, 1], [-26.6704, 1], [-26.6704, -1]]}, {operation: SUB, vertices: [[-20.2264, -1], [-20.2264, 1], [-19.9708, 1], [-19.9708, -1]]}, {operation: SUB, vertices: [[-13.5268, -1], [-13.5268, 1], [-13.2712, 1], [-13.2712, -1]]}, {operation: SUB, vertices: [[-6.8272, -1], [-6.8272, 1], [-6.5716, 1], [-6.5716, -1]]}, {operation: SUB, vertices: [[-0.1276, -1], [-0.1276, 1], [0.1280, 1], [0.1280, -1]]}, {operation: SUB, vertices: [[6.5720, -1], [6.5720, 1], [6.8276, 1], [6.8276, -1]]}, {operation: SUB, vertices: [[13.2716, -1], [13.2716, 1], [13.5272, 1], [13.5272, -1]]}, {operation: SUB, vertices: [[19.9712, -1], [19.9712, 1], [20.2268, 1], [20.2268, -1]]}, {operation: SUB, vertices: [[26.6708, -1], [26.6708, 1], [26.9264, 1], [26.9264, -1]]}]}}]}]}
+    - {name: r2, transform: {translation: [0, -7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 15.3, slices: 4, clip: *row}}]}]}
+    - {name: r3, transform: {translation: [0, -6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 12.45, slices: 4, clip: *row}}]}]}
+    - {name: r4, transform: {translation: [0, -4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 11.31, slices: 4, clip: *row}}]}]}
+    - {name: r5, transform: {translation: [0, -3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.12, slices: 4, clip: *row}}]}]}
+    - {name: r6, transform: {translation: [0, -2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.46, slices: 4, clip: *row}}]}]}
+    - {name: r7, transform: {translation: [0, -0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.03, slices: 4, clip: *row}}]}]}
+    - {name: r8, transform: {translation: [0, 0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.03, slices: 4, clip: *row}}]}]}
+    - {name: r9, transform: {translation: [0, 2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.46, slices: 4, clip: *row}}]}]}
+    - {name: r10, transform: {translation: [0, 3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.12, slices: 4, clip: *row}}]}]}
+    - {name: r11, transform: {translation: [0, 4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.88, slices: 4, clip: *row}}]}]}
+    - {name: r12, transform: {translation: [0, 6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.88, slices: 4, clip: *row}}]}]}
+    - {name: r13, transform: {translation: [0, 7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 11.31, slices: 4, clip: *row}}]}]}
+    - {name: r14, transform: {translation: [0, 8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 12.45, slices: 4, clip: *row}}]}]}
+
+# --- Modules -----------------------------------------------------------------------
+- entity: {name: L1M1, transform: {translation: [466.61, -181.15, 25.08], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L1M2, transform: {translation: [518.51, -223.33, 29.04], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L1M3, transform: {translation: [570.44, -265.54, 32.39], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L1M4, transform: {translation: [622.38, -307.74, 35.53], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L2M1, transform: {translation: [451.39, -199.89, 23.37], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L2M2, transform: {translation: [503.29, -242.07, 27.33], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L2M3, transform: {translation: [555.22, -284.27, 30.68], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L2M4, transform: {translation: [607.16, -326.48, 33.82], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L3M1, transform: {translation: [436.17, -218.62, 21.66], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L3M2, transform: {translation: [488.07, -260.80, 25.63], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L3M3, transform: {translation: [540.00, -303.00, 28.97], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L3M4, transform: {translation: [591.94, -345.21, 32.11], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L4M1, transform: {translation: [424.31, -240.09, 20.04], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L4M2, transform: {translation: [476.21, -282.26, 24.01], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L4M3, transform: {translation: [528.14, -324.47, 27.35], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L4M4, transform: {translation: [580.08, -366.68, 30.49], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L4M5, transform: {translation: [632.04, -408.90, 32.91], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L4M6, transform: {translation: [684.02, -451.14, 34.53], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L5M1, transform: {translation: [409.09, -258.82, 18.34], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L5M2, transform: {translation: [460.99, -301.00, 22.30], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L5M3, transform: {translation: [512.92, -343.20, 25.64], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L5M4, transform: {translation: [564.86, -385.41, 28.79], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L5M5, transform: {translation: [616.81, -427.63, 31.20], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L5M6, transform: {translation: [668.79, -469.88, 32.82], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L6M1, transform: {translation: [393.86, -277.55, 16.63], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L6M2, transform: {translation: [445.76, -319.73, 20.59], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L6M3, transform: {translation: [497.70, -361.93, 23.93], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L6M4, transform: {translation: [549.63, -404.14, 27.08], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L6M5, transform: {translation: [601.59, -446.37, 29.50], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L6M6, transform: {translation: [653.57, -488.61, 31.12], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L7M1, transform: {translation: [378.64, -296.28, 14.92], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L7M2, transform: {translation: [430.54, -338.46, 18.88], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L7M3, transform: {translation: [482.47, -380.66, 22.22], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L7M4, transform: {translation: [534.41, -422.87, 25.37], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L7M5, transform: {translation: [586.37, -465.10, 27.79], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L7M6, transform: {translation: [638.35, -507.34, 29.41], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L8M1, transform: {translation: [363.42, -315.01, 13.21], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L8M2, transform: {translation: [415.32, -357.19, 17.17], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L8M3, transform: {translation: [467.25, -399.40, 20.51], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L8M4, transform: {translation: [519.19, -441.60, 23.66], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L8M5, transform: {translation: [571.15, -483.83, 26.08], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L8M6, transform: {translation: [623.13, -526.07, 27.70], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L9M1, transform: {translation: [348.19, -333.74, 11.50], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L9M2, transform: {translation: [400.10, -375.92, 15.46], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L9M3, transform: {translation: [452.03, -418.13, 18.80], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L9M4, transform: {translation: [503.96, -460.34, 21.95], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L9M5, transform: {translation: [555.92, -502.56, 24.37], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L9M6, transform: {translation: [607.90, -544.80, 25.99], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L10M1, transform: {translation: [332.97, -352.48, 9.79], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L10M2, transform: {translation: [384.87, -394.66, 13.75], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L10M3, transform: {translation: [436.80, -436.86, 17.10], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L10M4, transform: {translation: [488.74, -479.07, 20.24], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L10M5, transform: {translation: [540.70, -521.29, 22.66], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L10M6, transform: {translation: [592.68, -563.54, 24.28], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L11M1, transform: {translation: [-60.86, 301.52, 1.00], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L11M2, transform: {translation: [-8.97, 259.35, 5.18], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L11M3, transform: {translation: [42.96, 217.16, 8.77], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L11M4, transform: {translation: [94.89, 174.95, 12.07], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L11M5, transform: {translation: [146.82, 132.75, 15.22], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L11M6, transform: {translation: [198.78, 90.52, 17.87], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L11M7, transform: {translation: [250.75, 48.29, 19.85], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L11M8, transform: {translation: [302.73, 6.04, 21.38], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L12M1, transform: {translation: [-75.37, 283.67, -0.62], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L12M2, transform: {translation: [-23.48, 241.49, 3.55], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L12M3, transform: {translation: [28.44, 199.30, 7.14], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L12M4, transform: {translation: [80.37, 157.09, 10.44], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L12M5, transform: {translation: [132.31, 114.89, 13.59], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L12M6, transform: {translation: [184.26, 72.66, 16.24], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L12M7, transform: {translation: [236.24, 30.43, 18.22], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L12M8, transform: {translation: [288.22, -11.82, 19.75], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L13M1, transform: {translation: [-89.89, 265.81, -2.25], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L13M2, transform: {translation: [-37.99, 223.63, 1.92], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L13M3, transform: {translation: [13.93, 181.44, 5.51], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L13M4, transform: {translation: [65.86, 139.23, 8.82], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L13M5, transform: {translation: [117.80, 97.03, 11.96], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L13M6, transform: {translation: [169.75, 54.80, 14.61], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L13M7, transform: {translation: [221.72, 12.57, 16.59], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L13M8, transform: {translation: [273.70, -29.68, 18.12], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L14M1, transform: {translation: [-104.40, 247.95, -3.88], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L14M2, transform: {translation: [-52.51, 205.77, 0.29], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L14M3, transform: {translation: [-0.59, 163.58, 3.88], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L14M4, transform: {translation: [51.34, 121.38, 7.19], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L14M5, transform: {translation: [103.28, 79.17, 10.33], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L14M6, transform: {translation: [155.24, 36.95, 12.98], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L14M7, transform: {translation: [207.21, -5.29, 14.96], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L14M8, transform: {translation: [259.19, -47.54, 16.49], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L15M1, transform: {translation: [-118.91, 230.09, -5.51], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L15M2, transform: {translation: [-67.02, 187.91, -1.34], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L15M3, transform: {translation: [-15.10, 145.72, 2.25], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L15M4, transform: {translation: [36.83, 103.52, 5.56], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L15M5, transform: {translation: [88.77, 61.31, 8.70], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L15M6, transform: {translation: [140.72, 19.09, 11.35], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L15M7, transform: {translation: [192.69, -23.15, 13.33], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L15M8, transform: {translation: [244.67, -65.40, 14.87], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L16M1, transform: {translation: [-133.43, 212.23, -7.14], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L16M2, transform: {translation: [-81.54, 170.05, -2.97], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L16M3, transform: {translation: [-29.62, 127.86, 0.62], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L16M4, transform: {translation: [22.32, 85.66, 3.93], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L16M5, transform: {translation: [74.25, 43.45, 7.07], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L16M6, transform: {translation: [126.21, 1.23, 9.73], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L16M7, transform: {translation: [178.18, -41.01, 11.70], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L16M8, transform: {translation: [230.16, -83.25, 13.24], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L17M1, transform: {translation: [-147.94, 194.37, -8.77], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L17M2, transform: {translation: [-96.05, 152.19, -4.60], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
+- entity: {name: L17M3, transform: {translation: [-44.13, 110.00, -1.01], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
+- entity: {name: L17M4, transform: {translation: [7.80, 67.80, 2.30], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
+- entity: {name: L17M5, transform: {translation: [59.74, 25.59, 5.44], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
+- entity: {name: L17M6, transform: {translation: [111.69, -16.63, 8.10], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
+- entity: {name: L17M7, transform: {translation: [163.67, -58.87, 10.07], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
+- entity: {name: L17M8, transform: {translation: [215.65, -101.11, 11.61], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L18M1, transform: {translation: [-108.11, 132.34, -5.69], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L18M2, transform: {translation: [-56.21, 90.16, -1.72], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L18M3, transform: {translation: [-4.28, 47.96, 1.62], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L18M4, transform: {translation: [47.66, 5.75, 4.76], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L18M5, transform: {translation: [99.62, -36.48, 7.18], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L18M6, transform: {translation: [151.60, -78.72, 8.80], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L19M1, transform: {translation: [-122.62, 114.48, -7.32], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L19M2, transform: {translation: [-70.72, 72.30, -3.35], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L19M3, transform: {translation: [-18.79, 30.10, -0.01], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L19M4, transform: {translation: [33.15, -12.11, 3.13], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L19M5, transform: {translation: [85.11, -54.34, 5.55], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L19M6, transform: {translation: [137.08, -96.58, 7.17], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L20M1, transform: {translation: [-137.14, 96.62, -8.94], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L20M2, transform: {translation: [-85.24, 54.44, -4.98], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L20M3, transform: {translation: [-33.31, 12.24, -1.64], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L20M4, transform: {translation: [18.63, -29.97, 1.50], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L20M5, transform: {translation: [70.59, -72.20, 3.92], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L20M6, transform: {translation: [122.57, -114.44, 5.54], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L21M1, transform: {translation: [-151.65, 78.76, -10.57], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L21M2, transform: {translation: [-99.75, 36.58, -6.61], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L21M3, transform: {translation: [-47.82, -5.62, -3.27], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L21M4, transform: {translation: [4.12, -47.83, -0.13], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L21M5, transform: {translation: [56.08, -90.05, 2.29], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L21M6, transform: {translation: [108.06, -132.30, 3.91], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L22M1, transform: {translation: [-166.17, 60.90, -12.20], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L22M2, transform: {translation: [-114.26, 18.72, -8.24], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L22M3, transform: {translation: [-62.33, -23.48, -4.90], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L22M4, transform: {translation: [-10.40, -65.69, -1.75], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L22M5, transform: {translation: [41.56, -107.91, 0.67], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L22M6, transform: {translation: [93.54, -150.16, 2.28], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L23M1, transform: {translation: [-180.68, 43.04, -13.83], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L23M2, transform: {translation: [-128.78, 0.86, -9.87], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L23M3, transform: {translation: [-76.85, -41.34, -6.53], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L23M4, transform: {translation: [-24.91, -83.55, -3.38], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L23M5, transform: {translation: [27.05, -125.77, -0.96], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L23M6, transform: {translation: [79.03, -168.02, 0.66], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L24M1, transform: {translation: [-195.20, 25.18, -15.46], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L24M2, transform: {translation: [-143.29, -17.00, -11.50], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L24M3, transform: {translation: [-91.36, -59.20, -8.16], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L24M4, transform: {translation: [-39.42, -101.41, -5.01], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L24M5, transform: {translation: [12.53, -143.63, -2.59], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L24M6, transform: {translation: [64.51, -185.88, -0.97], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L25M1, transform: {translation: [-209.71, 7.32, -17.09], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L25M2, transform: {translation: [-157.81, -34.86, -13.13], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L25M3, transform: {translation: [-105.88, -77.06, -9.79], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L25M4, transform: {translation: [-53.94, -119.27, -6.64], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L25M5, transform: {translation: [-1.98, -161.49, -4.22], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L25M6, transform: {translation: [50.00, -203.74, -2.60], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L26M1, transform: {translation: [-224.22, -10.54, -18.72], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L26M2, transform: {translation: [-172.32, -52.72, -14.76], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L26M3, transform: {translation: [-120.39, -94.92, -11.42], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L26M4, transform: {translation: [-68.45, -137.13, -8.27], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L26M5, transform: {translation: [-16.49, -179.35, -5.85], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L26M6, transform: {translation: [35.49, -221.60, -4.23], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L27M1, transform: {translation: [-238.74, -28.40, -20.35], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
+- entity: {name: L27M2, transform: {translation: [-186.84, -70.57, -16.39], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
+- entity: {name: L27M3, transform: {translation: [-134.90, -112.78, -13.05], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
+- entity: {name: L27M4, transform: {translation: [-82.97, -154.99, -9.90], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
+- entity: {name: L27M5, transform: {translation: [-31.01, -197.21, -7.48], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
+- entity: {name: L27M6, transform: {translation: [20.97, -239.45, -5.86], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}

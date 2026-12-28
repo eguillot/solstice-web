@@ -144,6 +144,8 @@ try {
     'ps20-like',
     'noor3-like',
     'dunhuang-like',
+    'andasol1-like',
+    'ello',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -172,7 +174,7 @@ try {
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
-    // Scenes rebuilt from published figures: the power (W) through the target and
+    // Scenes rebuilt from published figures: the power (W) at the receivers and
     // the share of it within 5 cm of the focus, computed by a separate tracer
     // (which leaves out the shadows between the facets of a furnace).
     const expected = {
@@ -183,9 +185,14 @@ try {
       'ps20-like': { power: 113.3e6 },
       'noor3-like': { power: 836e6 },
       'dunhuang-like': { power: 869e6 },
+      'andasol1-like': { power: 332.7e6, absorbed: true },
+      ello: { power: 91.4e6, absorbed: true },
     }[id];
     if (expected) {
-      const { E: power } = sim.receivers[0].front.incomingFlux;
+      // Through the transparent target, or absorbed by all the tubes.
+      const power = expected.absorbed
+        ? sim.receivers.reduce((sum, { front }) => sum + front.absorbedFlux.E, 0)
+        : sim.receivers[0].front.incomingFlux.E;
       const share = shareNearOrigin(sim.maps[0], 0.05);
       console.log(`${id}: ${power.toFixed(0)} W, ${share.toFixed(3)} within 5 cm`);
       const close = (a, b, tolerance) => Math.abs(a / b - 1) < tolerance;

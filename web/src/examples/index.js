@@ -147,6 +147,15 @@ export const EXAMPLES = [
     realisations: 100000,
   },
   {
+    id: 'andasol1-like',
+    title: 'Parabolic troughs: Andasol 1-like, 7,488 modules, 624 mirrors',
+    scene: 'andasol1-like.yaml',
+    receivers: 'andasol1-like_receiver.yaml',
+    files: ['andasol1-like.yaml', 'andasol1-like_receiver.yaml'],
+    sun: '270,52.77',
+    realisations: 100000,
+  },
+  {
     id: 'linear-fresnel',
     title: 'Linear Fresnel: one line, 4 modules, 408 mirrors',
     scene: 'linear-fresnel.yaml',
@@ -157,6 +166,15 @@ export const EXAMPLES = [
       'assets/linear-fresnel/dampers.stl',
     ],
     sun: '270,40',
+    realisations: 100000,
+  },
+  {
+    id: 'ello',
+    title: 'Linear Fresnel: eLLO, 170 modules, 2,550 mirrors',
+    scene: 'ello.yaml',
+    receivers: 'ello_receiver.yaml',
+    files: ['ello.yaml', 'ello_receiver.yaml', 'assets/ello/secondary.stl'],
+    sun: '270,47.53',
     realisations: 100000,
   },
 ];
