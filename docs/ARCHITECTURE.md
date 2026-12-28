@@ -293,16 +293,18 @@ one map as shown there: `orient` (its directions named in the captions,
 `build-info.mjs` reads, at build time, the app version (`package.json`), the
 git commit, the commits since the version's tag, uncommitted changes, and
 the Solstice commit and emsdk version pinned in `wasm/build.sh` (plus the
-Solstice version of the fetched sources, `config.mk`); `vite.config.js`
-injects them as `__BUILD_INFO__`. `provenance.js` (pure, unit tested) turns
-them, with the command lines of a run (every invocation of the action, each
-with its `-t`) and its date, and optionally the SHA-256 of every project
-file, into:
+Solstice version of the fetched sources, `config.mk`) and the version of the
+installed solstice-gui; `vite.config.js` injects them as `__BUILD_INFO__`.
+`provenance.js` (pure, unit tested) turns them, with the command lines of a
+run (every invocation of the action, each with its `-t`) and its date, and
+optionally the SHA-256 of every project file, into:
 
 - the top bar label, `solstice-web 0.3.0+11 (b103f23) · Solstice 0.11.0`
   (`+11`: commits after the tag `v0.3.0`; `+?`: tag not found, e.g. a
   shallow clone, so maybe not the release; `-dirty`: uncommitted changes),
-  the rest in its tooltip;
+  or `0.3.0+11` alone below 1270 px wide. A click opens the *About* window:
+  the whole build, solstice-gui's version, the threads and the browser, to
+  copy into a bug report (`aboutEntries()`);
 - `# key: value` header lines of the CSV exports (flux maps, results);
 - PNG `iTXt` chunks (`Software`, `Comment`; UTF-8, uncompressed) of the
   flux map and rendering images, pixels unchanged;

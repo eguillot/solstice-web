@@ -15,6 +15,7 @@ remain the reference for the scene format.
 - [Keep and share a project](#keep-and-share-a-project)
 - [Browsers and hardware](#browsers-and-hardware)
 - [Privacy: what leaves the browser](#privacy-what-leaves-the-browser)
+- [Versions](#versions)
 - [Cite](#cite)
 
 ![Tower plant example after Simulate: the scene in the editor, the plant, its radiative paths and the receiver flux map in the 3D view](images/guide-simulate.png)
@@ -250,6 +251,13 @@ storage in the browser, [ADR 0011](decisions/0011-project-in-indexeddb.md)):
   them.
 - The *Guide*, *Solstice*, *Solstice manual* and *Source code* links open
   other sites.
+
+## Versions
+
+The version of the app is next to its name, at the top of the page. A click
+on it opens a window with the details: commit and date of the build, versions
+of Solstice and of the scene editor, threads, browser. **Copy** takes them
+all, e.g. for a bug report.
 
 ## Cite
 

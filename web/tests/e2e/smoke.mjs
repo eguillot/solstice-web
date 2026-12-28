@@ -356,9 +356,16 @@ try {
   await page.click('[data-tab=view]');
   // The top bar shows the version and commit of this build.
   assert.match(
-    await page.textContent('#version'),
+    await page.innerText('#version'),
     /^solstice-web \d+\.\d+\.\d+\S* \([0-9a-f]{7}\) · Solstice \d+\.\d+\.\d+$/,
   );
+  // The rest is in the About window.
+  await page.click('#version');
+  const about = await page.innerText('#about-entries');
+  for (const line of [/solstice-web commit\s+[0-9a-f]{40}/, /solstice-gui[^\n]*\s+\d+\.\d+\.\d+/])
+    assert.match(about, line);
+  await page.keyboard.press('Escape');
+  await page.locator('#about').waitFor({ state: 'hidden', timeout: 5000 });
   if (process.env.SAVE_MAP_PNG) await writeFile(process.env.SAVE_MAP_PNG, png.bytes);
   console.log(`ok flux map export: ${csv.name}, ${png.name} (${png.bytes.length} bytes)`);
 
@@ -473,6 +480,12 @@ try {
   const phone = await phoneContext.newPage();
   await phone.goto(url);
   await waitStatus(phone, /Geometry loaded|Error/);
+  // The version is in sight, and the About window fits.
+  assert.match(await phone.innerText('#version'), /^\d+\.\d+\.\d+/);
+  await phone.tap('#version');
+  const { x, width } = await phone.locator('#about').boundingBox();
+  assert.ok(x >= 0 && x + width <= 375, 'the About window fits');
+  await phone.tap('#about .primary');
   const layout = await phone.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,

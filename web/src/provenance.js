@@ -21,6 +21,7 @@ export const BUILD_INFO =
         date: null,
         solstice: { version: null, commit: null },
         emsdk: null,
+        gui: null,
       };
 
 const short = (sha) => (sha ? sha.slice(0, 7) : null);
@@ -45,7 +46,20 @@ export function versionLabel(info = BUILD_INFO) {
   return `${app} · Solstice ${info.solstice?.version ?? ''}`.trim();
 }
 
-/** The build, as [key, value] pairs (top bar tooltip, export headers). */
+/**
+ * The build and what runs it, as [key, value] pairs, for the About window:
+ * `cores` and `browser` (its user agent) serve bug reports, not results.
+ */
+export function aboutEntries({ cores, browser }, info = BUILD_INFO) {
+  return [
+    ...buildEntries(info),
+    ['solstice-gui (scene editor)', info.gui ?? 'unknown'],
+    ['threads', cores],
+    ['browser', browser],
+  ];
+}
+
+/** The build, as [key, value] pairs (About window, export headers). */
 export function buildEntries(info = BUILD_INFO) {
   return [
     ['solstice-web', appVersion(info)],

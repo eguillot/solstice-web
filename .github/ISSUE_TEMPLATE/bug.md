@@ -27,6 +27,4 @@ labels: bug
 
 ## Environment
 
-- Browser, version and OS:
-- Header status (multi-threaded / cores):
-- solstice-web commit:
+<!-- Click the version at the top of the page, then Copy, and paste here. -->

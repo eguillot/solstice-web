@@ -12,6 +12,7 @@ import {
   provenanceEntries,
   provenanceLines,
   versionLabel,
+  aboutEntries,
   withCsvHeader,
 } from '../src/provenance.js';
 import { buildInfo } from '../build-info.mjs';
@@ -44,6 +45,7 @@ test('provenance: build information read from the repository', () => {
   assert.equal(b.date, '2026-12-08T10:00:00Z');
   assert.match(b.solstice.commit, /^[0-9a-f]{40}$/); // pinned in wasm/build.sh
   assert.match(b.emsdk, /^\d+\.\d+\.\d+$/);
+  assert.match(b.gui, /^\d+\.\d+\.\d+/); // the installed package
   if (b.commit !== null) assert.match(b.commit, /^[0-9a-f]{40}$/);
 });
 
@@ -180,5 +182,15 @@ test('provenance: input checksums, with the import dates', async () => {
   assert.deepEqual(lines, [
     'input: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  a.stl  modified unknown',
     'input: ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  b.yaml  modified 2026-12-01T08:30:00Z',
+  ]);
+});
+
+test('provenance: the About window adds the scene editor and what runs the app', () => {
+  const about = aboutEntries({ cores: 'multi-threaded 4 cores', browser: 'Safari' }, info);
+  assert.deepEqual(about.slice(0, -3), provenanceEntries(null, info));
+  assert.deepEqual(about.slice(-3), [
+    ['solstice-gui (scene editor)', 'unknown'],
+    ['threads', 'multi-threaded 4 cores'],
+    ['browser', 'Safari'],
   ]);
 });

@@ -116,10 +116,22 @@ input.count {
   gap: 10px;
   min-width: 0;
 }
-/* The first to give way on a narrow top bar (its tooltip says it all). */
+/* Opens the About window. The first to give way on a narrow top bar. */
 #version {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+#version:hover {
+  color: var(--text);
+}
+.version-short {
+  display: none;
 }
 .brand strong,
 #version,
@@ -803,6 +815,51 @@ table.data tr:hover td {
   max-height: 200px;
 }
 
+/* About window: the versions, for a bug report too. */
+.about {
+  width: min(560px, 94vw);
+  max-height: 94dvh;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+}
+.about::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+.about h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.about dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+}
+.about dt {
+  color: var(--muted);
+}
+.about dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.about form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .about dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .about dd {
+    margin-bottom: 8px;
+  }
+}
+
 /* Flux map reader (mapreader.js). */
 .map-reader {
   width: min(1100px, 96vw);
@@ -987,9 +1044,6 @@ table.data tr:hover td {
     gap: 6px 12px;
     padding: 6px 10px;
   }
-  #version {
-    display: none;
-  }
   .topbar .env {
     flex: 1 1 auto;
     font-size: 12px;
@@ -1012,9 +1066,6 @@ table.data tr:hover td {
    shows the 3D view and results for "Both"), so "Both" is not offered. */
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   .layout-switch button[data-focus='both'] {
-    display: none;
-  }
-  #version {
     display: none;
   }
   /* The run panel does not scroll: the 3D view takes every touch, so nothing
@@ -1140,6 +1191,9 @@ table.data tr:hover td {
   .viewer-overlay select {
     min-height: 36px;
   }
+  #version {
+    margin-block: -8px; /* finger-sized, without a taller top bar */
+  }
   #btn-view-only {
     width: 40px;
     height: 40px;
@@ -1153,8 +1207,11 @@ table.data tr:hover td {
     flex-wrap: wrap;
     row-gap: 6px;
   }
-  #version {
+  .version-full {
     display: none;
+  }
+  .version-short {
+    display: inline;
   }
 }
 
