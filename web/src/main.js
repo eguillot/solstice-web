@@ -292,14 +292,14 @@ $('btn-noon').onclick = () => {
   }
 };
 
+/** Runs what opens or reads files, with the waiting wheel after 1 s. */
+const whileLoading = createLoading($('loading'));
+
 /*
  * Scene editor (sceneeditor.js, ADR 0012), a layout mode of its own: loaded
  * when first shown, given the project when shown; its edits go to the project
  * as those of the text editor do.
  */
-/** Runs what opens or reads files, with the waiting wheel after 1 s. */
-const whileLoading = createLoading($('loading'));
-
 const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
   load: () => whileLoading(loadSolsticeGui),
   onEdit(path, text) {
