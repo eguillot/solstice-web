@@ -17,6 +17,9 @@
 #   gives 11.42 x 9.93 m, against 11.40 x 9.91 m in the paper.
 # - Each facet is turned to send the axis of the furnace to the focus; the groups
 #   follow the distance to the focus, the nearest first.
+# - The square around each hexagon removes nothing: it widens the disc from which
+#   Solstice cuts the facet. With the hexagon alone and automatic slices, that
+#   disc is a pentagon, and the facet loses 11 % of its area.
 # - Heliostat: not described in the paper. One plane of 11.9 x 10.92 m (130 m2),
 #   25 m north of the focus.
 # - Reflectivity 0.892 of both mirrors: fitted to the measured power (the paper uses
@@ -61,7 +64,7 @@
     primary: 0
     transform: {translation: [0, -7.8, 0], rotation: [-90, 0, 0]}
     geometry:
-    - {material: *concentrator_mirror, hemisphere: &hc {radius: 17.0, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-5.1971, 4.7043, 1.5126], rotation: [16.676, 17.590, 0]}}
+    - {material: *concentrator_mirror, hemisphere: &hc {radius: 17.0, clip: [&around {operation: AND, vertices: [[-0.3, -0.3], [-0.3, 0.3], [0.3, 0.3], [0.3, -0.3]]}, {operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-5.1971, 4.7043, 1.5126], rotation: [16.676, 17.590, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2412, 4.1932, 1.3812], rotation: [14.948, 17.870, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2802, 3.6780, 1.2649], rotation: [13.179, 18.124, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3141, 3.1592, 1.1640], rotation: [11.373, 18.351, 0]}}
@@ -85,7 +88,7 @@
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8699, 3.4190, 1.0754], rotation: [12.283, 16.857, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8987, 2.8987, 0.9813], rotation: [10.460, 17.057, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.9228, 2.3755, 0.9027], rotation: [8.605, 17.227, 0]}}
-    - {material: *concentrator_mirror, hemisphere: &hb {radius: 17.0, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-4.9420, 1.8500, 0.8397], rotation: [6.723, 17.365, 0]}}
+    - {material: *concentrator_mirror, hemisphere: &hb {radius: 17.0, clip: [*around, {operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-4.9420, 1.8500, 0.8397], rotation: [6.723, 17.365, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9565, 1.3227, 0.7925], rotation: [4.818, 17.471, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9661, 0.7941, 0.7609], rotation: [2.897, 17.542, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9709, 0.2648, 0.7452], rotation: [0.967, 17.578, 0]}}
@@ -144,7 +147,7 @@
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6250, 1.5865, 0.4669], rotation: [5.783, 12.965, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6338, 1.0585, 0.4267], rotation: [3.867, 13.034, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6391, 0.5295, 0.4025], rotation: [1.937, 13.076, 0]}}
-    - {material: *concentrator_mirror, hemisphere: &ha {radius: 15.76, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-3.6409, -0.0000, 0.3945], rotation: [0.000, 13.090, 0]}}
+    - {material: *concentrator_mirror, hemisphere: &ha {radius: 15.76, clip: [*around, {operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-3.6409, -0.0000, 0.3945], rotation: [0.000, 13.090, 0]}}
     - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.6391, -0.5295, 0.4025], rotation: [-1.937, 13.076, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6338, -1.0585, 0.4267], rotation: [-3.867, 13.034, 0]}}
     - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6250, -1.5865, 0.4669], rotation: [-5.783, 12.965, 0]}}
