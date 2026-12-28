@@ -54,6 +54,7 @@ import {
   withViewpoint,
 } from './viewpoints.js';
 import { PlantViewer } from './viewer.js';
+import exampleView from './assets/3d-view.webp';
 import { DEFAULT_PALETTE, PALETTES, colormapCss } from './colormap.js';
 import { openMapReader } from './mapreader.js';
 import { DEFAULT_FLUX_UNIT, FLUX_UNITS, fluxUnit } from './units.js';
@@ -303,6 +304,10 @@ const whileLoading = createLoading($('loading'));
  */
 const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
   load: () => whileLoading(loadSolsticeGui),
+  unavailable: () =>
+    viewer.hasWebGL
+      ? null
+      : 'The scene editor needs WebGL 2, which this browser does not have or has turned off. The Editor works without it.',
   onEdit(path, text) {
     // Not the scene any more: the project was replaced while it was edited.
     if (path !== project.scene) return;
@@ -844,7 +849,16 @@ for (const b of $('result-tabs').querySelectorAll('button'))
 /* ------------------------------------------------------------------------ */
 /* Running                                                                  */
 /* ------------------------------------------------------------------------ */
-const viewer = new PlantViewer($('viewer'));
+const viewer = new PlantViewer($('viewer'), {
+  onDrawing(state) {
+    // The rest of the app goes on: say so in place of the view.
+    document.body.classList.toggle('no-3d', state !== 'restored');
+    for (const part of $('no-3d').querySelectorAll('[data-state]'))
+      part.hidden = part.dataset.state !== state;
+    if (state === 'none') $('no-3d').querySelector('img').src = exampleView;
+    else if (state === 'lost') setViewOnly(false);
+  },
+});
 const log = $('log');
 let lastSimulation = null;
 // Whether the 3D view was framed on the project: its first geometry is, that
@@ -1655,6 +1669,7 @@ async function render({ project: ran, commands, perSun }) {
 /* Start                                                                    */
 /* ------------------------------------------------------------------------ */
 async function start() {
+  status('Ready.'); // "Starting…" until here (index.html)
   // On a static host the page may reload once to become cross-origin isolated
   // (index.html): leave a share link to the reloaded page. The timeout only
   // guards against a service worker that never takes control.

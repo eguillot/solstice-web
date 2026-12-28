@@ -514,6 +514,57 @@ try {
   await waiting.close();
   console.log('ok waiting wheel: shown after 1 s, gone with the example loaded');
 
+  // A file of the app that does not arrive: said, not "Ready.".
+  const broken = await browser.newPage();
+  await broken.route(/assets\/index-.*\.js/, (route) => route.abort());
+  await broken.goto(url);
+  assert.match(await broken.textContent(STATUS), /^Error: the app could not start/);
+  await broken.close();
+
+  // The WebGL context taken by the browser, then given back.
+  const lost = await browser.newPage();
+  await lost.goto(url);
+  await waitStatus(lost, /Geometry loaded|Error/);
+  const lostNote = lost.locator('#no-3d [data-state="lost"]');
+  assert.equal(await lostNote.isVisible(), false);
+  await lost.evaluate(() => {
+    const gl = window.solsticeWeb.viewer.renderer.getContext();
+    window.lose = gl.getExtension('WEBGL_lose_context');
+    window.lose.loseContext();
+  });
+  await lostNote.waitFor({ timeout: 5000 });
+  await lost.evaluate(() => window.lose.restoreContext());
+  await lostNote.waitFor({ state: 'hidden', timeout: 5000 });
+  assert.equal(await lost.locator('#viewer canvas').isVisible(), true);
+  await lost.close();
+
+  // Without WebGL: a note in place of the 3D view, and the rest works.
+  const flatBrowser = await chromium.launch({
+    ...(process.env.CHROMIUM_PATH && { executablePath: process.env.CHROMIUM_PATH }),
+    args: ['--disable-3d-apis'],
+  });
+  try {
+    const flat = await flatBrowser.newPage({ viewport: { width: 375, height: 700 } });
+    flat.on('pageerror', (e) => errors.push(String(e)));
+    await flat.goto(url);
+    await waitStatus(flat, /Geometry loaded|Error/);
+    await flat.getByRole('heading', { name: 'No 3D view in this browser' }).waitFor();
+    await flat.waitForFunction(() => document.querySelector('#no-3d img').naturalWidth > 0);
+    assert.equal(await flat.locator('#viewer-overlay').isVisible(), false);
+    await flat.click('#btn-run');
+    await waitStatus(flat, /Simulation done|Error/);
+    await flat.click('[data-tab=view]');
+    assert.equal(await flat.locator('#btn-map-csv').isVisible(), true, 'flux map exports');
+    await flat.click('[data-tab=results]');
+    assert.equal(await flat.locator('.map-card .map-2d').first().isVisible(), true);
+    assert.equal(await flat.locator('.map-card .map-scene').first().isVisible(), false);
+    await flat.click('.layout-switch button[data-focus="scene"]');
+    assert.match(await flat.innerText('#scene-note'), /needs WebGL 2/);
+  } finally {
+    await flatBrowser.close();
+  }
+  console.log('ok start failure, WebGL lost and absent: said, and the rest works');
+
   // Phone (iPhone, 375 px, touch): nothing overflows sideways, one area at a
   // time ("Both" shows the 3D view and is not offered, the remembered choice
   // is kept), legend folded, fields at 16 px (no zoom on focus in Safari iOS),

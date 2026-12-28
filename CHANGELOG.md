@@ -28,6 +28,9 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- Without WebGL 2, the app starts: a note takes the place of the 3D view and
+  of the scene editor, and the rest works. Another failure at the start is
+  said in the status bar, instead of *Ready.*
 - The version of the app shows at every screen width, phones included; a
   click opens a window with every version, to copy into a bug report.
 - 3D view: *Fit view* is now a *home* icon.

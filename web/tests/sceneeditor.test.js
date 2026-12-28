@@ -5,7 +5,7 @@ import { createSceneEditor, sceneAssets } from '../src/sceneeditor.js';
 const bytes = (text) => new TextEncoder().encode(text);
 
 /** A scene editor on a fake solstice-gui, which records the calls it gets. */
-function setup({ load, onSun } = {}) {
+function setup({ load, onSun, unavailable } = {}) {
   const calls = [];
   const edits = [];
   const host = { hidden: false, inert: false };
@@ -47,6 +47,7 @@ function setup({ load, onSun } = {}) {
   const scene = createSceneEditor(host, note, {
     onEdit: (path, text) => edits.push([path, text]),
     onSun,
+    unavailable,
     load: load ?? (async () => mount),
   });
   const take = () => calls.splice(0);
@@ -313,4 +314,12 @@ test('what is typed and waits for a pause is handed over on leaving, once', asyn
   assert.equal(edits.length, 1);
   await opened();
   await syncing;
+});
+
+test('scene editor: not loaded where it cannot be used, the reason shown', async () => {
+  const { scene, host, note, take } = setup({ unavailable: () => 'No WebGL 2.' });
+  await scene.sync(project());
+  assert.deepEqual(take(), []);
+  assert.equal(note.textContent, 'No WebGL 2.');
+  assert.deepEqual([note.hidden, host.hidden], [false, true]);
 });
