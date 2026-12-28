@@ -190,6 +190,14 @@ and its turning are CSS animations of `opacity` and `transform`, which
 browsers run apart. Same principle as solstice-gui. Runs keep their own
 progress, in the status bar.
 
+Without WebGL 2, `PlantViewer` gets a renderer that draws nothing: the scene,
+the camera and the flux map ranges are still computed, so `main.js` calls it
+as usual. `onDrawing` says that the view cannot draw, or that the browser took
+its context back: `main.js` sets the class `no-3d` on `body` and shows
+`#no-3d`; `thumbnails()` gives null. solstice-gui, which needs WebGL 2, is not
+loaded then. The status bar says *Starting…* until `start()`: a small script
+of `index.html` writes there any error met before.
+
 Viewpoints (`viewpoints.js`) are a file of the project, `viewpoints.json`:
 the browser storage, the zip and the share links keep it without a format of
 its own. It changes no result: it is left out of the comparison that marks
@@ -437,6 +445,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/localtime.js` | time zones (UTC, offsets, IANA via `Intl`) to UTC, solar noon (no DOM) |
 | `web/src/progress.js` | sun positions grouped into invocations, progress, time left (no DOM) |
 | `web/src/viewer.js` | three.js view: geometry, flux maps, paths, navigation (fly or orbit) |
+| `web/src/assets/3d-view.webp` | example of the 3D view, shown where there is no WebGL |
 | `web/src/loading.js` | the waiting wheel of what takes more than 1 s to load |
 | `web/src/mergedmesh.js` | objects of one material drawn in one call, hidden one by one (three.js only) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |

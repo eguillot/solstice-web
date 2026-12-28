@@ -16,10 +16,44 @@ const MATERIAL_COLORS = {
   default: 0xb0b0b0,
 };
 
+/** Stands for the WebGL renderer where there is none: draws nothing. */
+class NoRenderer {
+  domElement = document.createElement('canvas');
+  setPixelRatio() {}
+  setSize() {}
+  render() {}
+}
+
+function createRenderer() {
+  try {
+    return new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  } catch (error) {
+    console.warn(`No 3D view: ${error.message}`);
+    return new NoRenderer();
+  }
+}
+
 export class PlantViewer {
-  constructor(container) {
+  /**
+   * Without WebGL 2, everything but the drawing works (the scene, the camera
+   * of image renderings). `onDrawing('none' | 'lost' | 'restored')` is told
+   * when the view cannot draw: no WebGL, or its context taken by the browser.
+   */
+  constructor(container, { onDrawing = () => {} } = {}) {
     this.container = container;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    this.renderer = createRenderer();
+    this.hasWebGL = !(this.renderer instanceof NoRenderer);
+    this.canDraw = this.hasWebGL; // not while the context is lost
+    if (!this.hasWebGL) onDrawing('none');
+    // The renderer itself draws again once the context is back.
+    this.renderer.domElement.addEventListener('webglcontextlost', () => {
+      this.canDraw = false;
+      onDrawing('lost');
+    });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this.canDraw = true;
+      onDrawing('restored');
+    });
     this.renderer.setPixelRatio(window.devicePixelRatio);
     container.appendChild(this.renderer.domElement);
 
@@ -367,13 +401,15 @@ export class PlantViewer {
    * their side `side`: the receiver in solid yellow and outlined, the flux
    * colours, paths, sun arrow and axes left out, so that an image depends on
    * the map and the side only and is kept until the next geometry. Rendered
-   * with the view's own renderer, resized once for all of them.
+   * with the view's own renderer, resized once for all of them. Null for
+   * each map when the view cannot draw.
    */
   thumbnails(maps, { side = 'front', width = 320, height = 200 } = {}) {
     const key = `${side}:${width}x${height}`;
     const urls = maps.map((map) => this.thumbnailCache.get(map)?.get(key));
     const missing = maps.filter((_, i) => !urls[i]);
     if (!missing.length) return urls;
+    if (!this.canDraw) return maps.map(() => null);
     const fov = 40;
     const hidden = [this.pathsGroup, this.sunGroup, this.axes, this.mapsGroup].filter(
       (o) => o.visible,

@@ -224,6 +224,10 @@ that), module Web Workers, WebGL 2, IndexedDB and `CompressionStream`. The
 top bar shows *multi-threaded* and the number of cores when the page is
 isolated; otherwise reload it.
 
+Without WebGL 2 (an old browser, or hardware acceleration turned off in its
+settings), the 3D view and the scene editor are replaced by a note. The rest
+works: the text editor, simulations, results, image renderings.
+
 Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
