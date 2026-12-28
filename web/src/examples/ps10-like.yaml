@@ -1,0 +1,698 @@
+# =============================================================================
+# ps10-like.yaml - a solar tower like PS10 (Sanlucar la Mayor, Spain, 11 MW): 624
+# heliostats north of a cavity receiver.
+# THE LAYOUT IS NOT THE REAL ONE: no source with the coordinates was found.
+#   solstice -D 270,52.56 -n 100000 -R ps10-like_receiver.yaml ps10-like.yaml
+# (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up,
+# origin at the foot of the tower.
+#
+# Sources
+# - Heliostats 12.84 x 9.45 m, reflectivity 0.88, optical error 2.9 mrad, tower of
+#   115 m, aperture 13.78 x 12 m of normal (0, 0.9763, -0.2165): C. J. Noone,
+#   thesis, MIT, https://core.ac.uk/download/4434144.pdf; see also Noone et al.,
+#   Solar Energy 86, 2012, https://doi.org/10.1016/j.solener.2011.12.007
+# - Height of the pedestals, 5.17 m: D. Fischer, thesis, RWTH Aachen, 2021,
+#   https://www.energy.rwth-aachen.de/theses/fischer2021multistep.pdf
+# Rebuilt or assumed
+# - Layout: radial staggered rows, the 624 best places of about a half disc by
+#   annual efficiency. Row spacing: 1.6 times the one without blocking.
+# - Centre of the aperture at 115 m, the "tower height" of the thesis. To check:
+#   the optical height of the real plant may be lower.
+# - One mirror per heliostat instead of 28 facets: a paraboloid focused at its
+#   distance from the aperture, rounded to 10 m. All aim at the centre.
+# - Slope error 1.45 mrad: half of the optical error (a slope counts twice).
+# - Extinction 1.2e-4 per metre. No tower, no cavity behind the aperture.
+# =============================================================================
+
+- sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
+- atmosphere: {extinction: 1.2e-4}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.88, slope_error: 0.00145}}
+    back: {matte: {reflectivity: 0}}
+
+# --- Aperture of the receiver, transparent, facing the field --------------------
+- entity:
+    name: aperture
+    primary: 0
+    transform: {translation: [0, 0, 115], rotation: [-102.503, 0, 0]}
+    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-6.89, -6], [-6.89, 6], [6.89, 6], [6.89, -6]]}], slices: 24}}]
+
+# --- Mirrors, one geometry per focal length --------------------------------------
+- geometry: &f130 [{material: *mirror, parabol: {focal: 130, clip: [&hel {operation: AND, vertices: [[-6.42, -4.725], [-6.42, 4.725], [6.42, 4.725], [6.42, -4.725]]}]}}]
+- geometry: &f140 [{material: *mirror, parabol: {focal: 140, clip: [*hel]}}]
+- geometry: &f150 [{material: *mirror, parabol: {focal: 150, clip: [*hel]}}]
+- geometry: &f170 [{material: *mirror, parabol: {focal: 170, clip: [*hel]}}]
+- geometry: &f190 [{material: *mirror, parabol: {focal: 190, clip: [*hel]}}]
+- geometry: &f210 [{material: *mirror, parabol: {focal: 210, clip: [*hel]}}]
+- geometry: &f230 [{material: *mirror, parabol: {focal: 230, clip: [*hel]}}]
+- geometry: &f250 [{material: *mirror, parabol: {focal: 250, clip: [*hel]}}]
+- geometry: &f270 [{material: *mirror, parabol: {focal: 270, clip: [*hel]}}]
+- geometry: &f290 [{material: *mirror, parabol: {focal: 290, clip: [*hel]}}]
+- geometry: &f310 [{material: *mirror, parabol: {focal: 310, clip: [*hel]}}]
+- geometry: &f330 [{material: *mirror, parabol: {focal: 330, clip: [*hel]}}]
+- geometry: &f350 [{material: *mirror, parabol: {focal: 350, clip: [*hel]}}]
+- geometry: &f370 [{material: *mirror, parabol: {focal: 370, clip: [*hel]}}]
+- geometry: &f400 [{material: *mirror, parabol: {focal: 400, clip: [*hel]}}]
+- geometry: &f420 [{material: *mirror, parabol: {focal: 420, clip: [*hel]}}]
+- geometry: &f450 [{material: *mirror, parabol: {focal: 450, clip: [*hel]}}]
+- geometry: &f480 [{material: *mirror, parabol: {focal: 480, clip: [*hel]}}]
+- geometry: &f510 [{material: *mirror, parabol: {focal: 510, clip: [*hel]}}]
+- geometry: &f550 [{material: *mirror, parabol: {focal: 550, clip: [*hel]}}]
+- geometry: &f580 [{material: *mirror, parabol: {focal: 580, clip: [*hel]}}]
+- geometry: &f620 [{material: *mirror, parabol: {focal: 620, clip: [*hel]}}]
+- geometry: &f670 [{material: *mirror, parabol: {focal: 670, clip: [*hel]}}]
+- geometry: &f710 [{material: *mirror, parabol: {focal: 710, clip: [*hel]}}]
+
+# --- Shared by the heliostats (this template is not instantiated) ----------------
+- template:
+    name: shared
+    zx_pivot: &aim {target: {position: [0, 0, 115]}}
+    children:
+    - {name: upright, transform: &upright {rotation: [-90, 0, 180]}}
+
+# --- Heliostats --------------------------------------------------------------------
+- entity: {name: H001, transform: {translation: [-61.702, 20.441, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H002, transform: {translation: [-54.720, 35.081, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H003, transform: {translation: [-44.332, 47.536, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H004, transform: {translation: [-31.183, 57.032, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H005, transform: {translation: [-16.092, 62.976, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H006, transform: {translation: [0.000, 65.000, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H007, transform: {translation: [16.092, 62.976, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H008, transform: {translation: [31.183, 57.032, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H009, transform: {translation: [44.332, 47.536, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H010, transform: {translation: [54.720, 35.081, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H011, transform: {translation: [61.702, 20.441, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H012, transform: {translation: [-78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H013, transform: {translation: [-66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H014, transform: {translation: [-50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H015, transform: {translation: [-31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H016, transform: {translation: [-10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H017, transform: {translation: [10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H018, transform: {translation: [31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H019, transform: {translation: [50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H020, transform: {translation: [66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H021, transform: {translation: [78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H022, transform: {translation: [-103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H023, transform: {translation: [-91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H024, transform: {translation: [-74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H025, transform: {translation: [-52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H026, transform: {translation: [-27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H027, transform: {translation: [0.000, 109.182, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H028, transform: {translation: [27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H029, transform: {translation: [52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H030, transform: {translation: [74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H031, transform: {translation: [91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H032, transform: {translation: [103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H033, transform: {translation: [-126.949, 33.413, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H034, transform: {translation: [-121.788, 48.991, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H035, transform: {translation: [-114.724, 63.803, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H036, transform: {translation: [-105.868, 77.617, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H037, transform: {translation: [-95.357, 90.219, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H038, transform: {translation: [-83.356, 101.411, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H039, transform: {translation: [-70.052, 111.019, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H040, transform: {translation: [-55.654, 118.891, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H041, transform: {translation: [-40.386, 124.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H042, transform: {translation: [-24.487, 128.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H043, transform: {translation: [-8.205, 131.016, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H044, transform: {translation: [8.205, 131.016, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H045, transform: {translation: [24.487, 128.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H046, transform: {translation: [40.386, 124.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H047, transform: {translation: [55.654, 118.891, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H048, transform: {translation: [70.052, 111.019, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H049, transform: {translation: [83.356, 101.411, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H050, transform: {translation: [95.357, 90.219, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H051, transform: {translation: [105.868, 77.617, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H052, transform: {translation: [114.724, 63.803, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H053, transform: {translation: [121.788, 48.991, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H054, transform: {translation: [126.949, 33.413, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
+- entity: {name: H055, transform: {translation: [-145.582, 48.230, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H056, transform: {translation: [-138.427, 66.016, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H057, transform: {translation: [-129.109, 82.771, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H058, transform: {translation: [-117.774, 98.232, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H059, transform: {translation: [-104.598, 112.159, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H060, transform: {translation: [-89.787, 124.332, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H061, transform: {translation: [-73.574, 134.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H062, transform: {translation: [-56.211, 142.691, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H063, transform: {translation: [-37.969, 148.589, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H064, transform: {translation: [-19.134, 152.165, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H065, transform: {translation: [0.000, 153.363, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H066, transform: {translation: [19.134, 152.165, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H067, transform: {translation: [37.969, 148.589, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H068, transform: {translation: [56.211, 142.691, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H069, transform: {translation: [73.574, 134.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H070, transform: {translation: [89.787, 124.332, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H071, transform: {translation: [104.598, 112.159, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H072, transform: {translation: [117.774, 98.232, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H073, transform: {translation: [129.109, 82.771, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H074, transform: {translation: [138.427, 66.016, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H075, transform: {translation: [145.582, 48.230, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H076, transform: {translation: [-162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H077, transform: {translation: [-153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H078, transform: {translation: [-141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H079, transform: {translation: [-127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H080, transform: {translation: [-111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H081, transform: {translation: [-93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H082, transform: {translation: [-74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H083, transform: {translation: [-53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H084, transform: {translation: [-32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H085, transform: {translation: [-10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H086, transform: {translation: [10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H087, transform: {translation: [32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H088, transform: {translation: [53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H089, transform: {translation: [74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H090, transform: {translation: [93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H091, transform: {translation: [111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H092, transform: {translation: [127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H093, transform: {translation: [141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H094, transform: {translation: [153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H095, transform: {translation: [162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H096, transform: {translation: [-187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H097, transform: {translation: [-178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H098, transform: {translation: [-166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H099, transform: {translation: [-151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H100, transform: {translation: [-134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H101, transform: {translation: [-115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H102, transform: {translation: [-94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H103, transform: {translation: [-72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H104, transform: {translation: [-48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H105, transform: {translation: [-24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H106, transform: {translation: [0.000, 197.545, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H107, transform: {translation: [24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H108, transform: {translation: [48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H109, transform: {translation: [72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H110, transform: {translation: [94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H111, transform: {translation: [115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H112, transform: {translation: [134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H113, transform: {translation: [151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H114, transform: {translation: [166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H115, transform: {translation: [178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H116, transform: {translation: [187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H117, transform: {translation: [-203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H118, transform: {translation: [-191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H119, transform: {translation: [-177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H120, transform: {translation: [-159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H121, transform: {translation: [-139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H122, transform: {translation: [-117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H123, transform: {translation: [-93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H124, transform: {translation: [-67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H125, transform: {translation: [-40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H126, transform: {translation: [-13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H127, transform: {translation: [13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H128, transform: {translation: [40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H129, transform: {translation: [67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H130, transform: {translation: [93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H131, transform: {translation: [117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H132, transform: {translation: [139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H133, transform: {translation: [159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H134, transform: {translation: [177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H135, transform: {translation: [191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H136, transform: {translation: [203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H137, transform: {translation: [-218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H138, transform: {translation: [-203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H139, transform: {translation: [-185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H140, transform: {translation: [-164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H141, transform: {translation: [-141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H142, transform: {translation: [-115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H143, transform: {translation: [-88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H144, transform: {translation: [-59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H145, transform: {translation: [-30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H146, transform: {translation: [0.000, 241.726, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H147, transform: {translation: [30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H148, transform: {translation: [59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H149, transform: {translation: [88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H150, transform: {translation: [115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H151, transform: {translation: [141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H152, transform: {translation: [164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H153, transform: {translation: [185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H154, transform: {translation: [203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H155, transform: {translation: [218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H156, transform: {translation: [-241.558, 106.061, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H157, transform: {translation: [-234.457, 120.952, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H158, transform: {translation: [-226.439, 135.370, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H159, transform: {translation: [-217.535, 149.258, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H160, transform: {translation: [-207.780, 162.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H161, transform: {translation: [-197.213, 175.232, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H162, transform: {translation: [-185.875, 187.216, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H163, transform: {translation: [-173.810, 198.468, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H164, transform: {translation: [-161.065, 208.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H165, transform: {translation: [-147.690, 218.602, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H166, transform: {translation: [-133.738, 227.406, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H167, transform: {translation: [-119.263, 235.321, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H168, transform: {translation: [-104.322, 242.315, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H169, transform: {translation: [-88.972, 248.361, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H170, transform: {translation: [-73.275, 253.437, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H171, transform: {translation: [-57.291, 257.521, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H172, transform: {translation: [-41.083, 260.599, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H173, transform: {translation: [-24.714, 262.657, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H174, transform: {translation: [-8.249, 263.688, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H175, transform: {translation: [8.249, 263.688, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H176, transform: {translation: [24.714, 262.657, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H177, transform: {translation: [41.083, 260.599, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H178, transform: {translation: [57.291, 257.521, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H179, transform: {translation: [73.275, 253.437, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H180, transform: {translation: [88.972, 248.361, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H181, transform: {translation: [104.322, 242.315, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H182, transform: {translation: [119.263, 235.321, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H183, transform: {translation: [133.738, 227.406, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H184, transform: {translation: [147.690, 218.602, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H185, transform: {translation: [161.065, 208.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H186, transform: {translation: [173.810, 198.468, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H187, transform: {translation: [185.875, 187.216, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H188, transform: {translation: [197.213, 175.232, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H189, transform: {translation: [207.780, 162.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H190, transform: {translation: [217.535, 149.258, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H191, transform: {translation: [226.439, 135.370, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H192, transform: {translation: [234.457, 120.952, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H193, transform: {translation: [241.558, 106.061, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
+- entity: {name: H194, transform: {translation: [-258.063, 123.071, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H195, transform: {translation: [-249.867, 138.960, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H196, transform: {translation: [-240.692, 154.306, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H197, transform: {translation: [-230.577, 169.049, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H198, transform: {translation: [-219.560, 183.130, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H199, transform: {translation: [-207.685, 196.495, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H200, transform: {translation: [-194.997, 209.092, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H201, transform: {translation: [-181.547, 220.871, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H202, transform: {translation: [-167.386, 231.787, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H203, transform: {translation: [-152.572, 241.796, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H204, transform: {translation: [-137.160, 250.859, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H205, transform: {translation: [-121.213, 258.942, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H206, transform: {translation: [-104.791, 266.012, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H207, transform: {translation: [-87.959, 272.041, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H208, transform: {translation: [-70.784, 277.007, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H209, transform: {translation: [-53.331, 280.890, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H210, transform: {translation: [-35.671, 283.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H211, transform: {translation: [-17.870, 285.349, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H212, transform: {translation: [0.000, 285.908, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H213, transform: {translation: [17.870, 285.349, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H214, transform: {translation: [35.671, 283.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H215, transform: {translation: [53.331, 280.890, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H216, transform: {translation: [70.784, 277.007, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H217, transform: {translation: [87.959, 272.041, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H218, transform: {translation: [104.791, 266.012, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H219, transform: {translation: [121.213, 258.942, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H220, transform: {translation: [137.160, 250.859, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H221, transform: {translation: [152.572, 241.796, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H222, transform: {translation: [167.386, 231.787, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H223, transform: {translation: [181.547, 220.871, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H224, transform: {translation: [194.997, 209.092, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H225, transform: {translation: [207.685, 196.495, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H226, transform: {translation: [219.560, 183.130, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H227, transform: {translation: [230.577, 169.049, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H228, transform: {translation: [240.692, 154.306, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H229, transform: {translation: [249.867, 138.960, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H230, transform: {translation: [258.063, 123.071, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f310}]}
+- entity: {name: H231, transform: {translation: [-273.722, 141.208, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H232, transform: {translation: [-264.360, 158.040, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H233, transform: {translation: [-253.965, 174.255, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H234, transform: {translation: [-242.577, 189.788, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H235, transform: {translation: [-230.241, 204.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H236, transform: {translation: [-217.004, 218.569, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H237, transform: {translation: [-202.918, 231.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H238, transform: {translation: [-188.039, 243.936, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H239, transform: {translation: [-172.424, 255.212, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H240, transform: {translation: [-156.135, 265.490, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H241, transform: {translation: [-139.236, 274.730, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H242, transform: {translation: [-121.792, 282.895, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H243, transform: {translation: [-103.872, 289.955, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H244, transform: {translation: [-85.546, 295.880, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H245, transform: {translation: [-66.885, 300.649, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H246, transform: {translation: [-47.963, 304.241, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H247, transform: {translation: [-28.853, 306.644, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H248, transform: {translation: [-9.630, 307.848, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H249, transform: {translation: [9.630, 307.848, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H250, transform: {translation: [28.853, 306.644, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H251, transform: {translation: [47.963, 304.241, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H252, transform: {translation: [66.885, 300.649, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H253, transform: {translation: [85.546, 295.880, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H254, transform: {translation: [103.872, 289.955, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H255, transform: {translation: [121.792, 282.895, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H256, transform: {translation: [139.236, 274.730, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H257, transform: {translation: [156.135, 265.490, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H258, transform: {translation: [172.424, 255.212, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H259, transform: {translation: [188.039, 243.936, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H260, transform: {translation: [202.918, 231.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H261, transform: {translation: [217.004, 218.569, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H262, transform: {translation: [230.241, 204.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H263, transform: {translation: [242.577, 189.788, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H264, transform: {translation: [253.965, 174.255, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H265, transform: {translation: [264.360, 158.040, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H266, transform: {translation: [273.722, 141.208, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f330}]}
+- entity: {name: H267, transform: {translation: [-278.238, 178.377, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H268, transform: {translation: [-266.545, 195.419, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H269, transform: {translation: [-253.810, 211.697, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H270, transform: {translation: [-240.082, 227.147, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H271, transform: {translation: [-225.415, 241.709, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H272, transform: {translation: [-209.866, 255.325, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H273, transform: {translation: [-193.497, 267.943, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H274, transform: {translation: [-176.372, 279.514, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H275, transform: {translation: [-158.556, 289.991, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H276, transform: {translation: [-140.121, 299.334, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H277, transform: {translation: [-121.137, 307.507, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H278, transform: {translation: [-101.680, 314.477, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H279, transform: {translation: [-81.825, 320.218, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H280, transform: {translation: [-61.651, 324.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H281, transform: {translation: [-41.235, 327.925, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H282, transform: {translation: [-20.658, 329.861, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H283, transform: {translation: [0.000, 330.507, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H284, transform: {translation: [20.658, 329.861, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H285, transform: {translation: [41.235, 327.925, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H286, transform: {translation: [61.651, 324.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H287, transform: {translation: [81.825, 320.218, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H288, transform: {translation: [101.680, 314.477, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H289, transform: {translation: [121.137, 307.507, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H290, transform: {translation: [140.121, 299.334, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H291, transform: {translation: [158.556, 289.991, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H292, transform: {translation: [176.372, 279.514, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H293, transform: {translation: [193.497, 267.943, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H294, transform: {translation: [209.866, 255.325, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H295, transform: {translation: [225.415, 241.709, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H296, transform: {translation: [240.082, 227.147, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H297, transform: {translation: [253.810, 211.697, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H298, transform: {translation: [266.545, 195.419, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H299, transform: {translation: [278.238, 178.377, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f350}]}
+- entity: {name: H300, transform: {translation: [-292.292, 200.552, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H301, transform: {translation: [-279.186, 218.430, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H302, transform: {translation: [-264.987, 235.453, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H303, transform: {translation: [-249.753, 251.555, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H304, transform: {translation: [-233.541, 266.673, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H305, transform: {translation: [-216.417, 280.749, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H306, transform: {translation: [-198.446, 293.727, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H307, transform: {translation: [-179.699, 305.556, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H308, transform: {translation: [-160.249, 316.191, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H309, transform: {translation: [-140.173, 325.588, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H310, transform: {translation: [-119.548, 333.713, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H311, transform: {translation: [-98.456, 340.533, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H312, transform: {translation: [-76.979, 346.021, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H313, transform: {translation: [-55.201, 350.156, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H314, transform: {translation: [-33.207, 352.921, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H315, transform: {translation: [-11.084, 354.307, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H316, transform: {translation: [11.084, 354.307, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H317, transform: {translation: [33.207, 352.921, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H318, transform: {translation: [55.201, 350.156, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H319, transform: {translation: [76.979, 346.021, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H320, transform: {translation: [98.456, 340.533, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H321, transform: {translation: [119.548, 333.713, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H322, transform: {translation: [140.173, 325.588, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H323, transform: {translation: [160.249, 316.191, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H324, transform: {translation: [179.699, 305.556, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H325, transform: {translation: [198.446, 293.727, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H326, transform: {translation: [216.417, 280.749, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H327, transform: {translation: [233.541, 266.673, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H328, transform: {translation: [249.753, 251.555, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H329, transform: {translation: [264.987, 235.453, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H330, transform: {translation: [279.186, 218.430, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H331, transform: {translation: [292.292, 200.552, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f370}]}
+- entity: {name: H332, transform: {translation: [-306.480, 224.697, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H333, transform: {translation: [-291.836, 243.414, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H334, transform: {translation: [-276.051, 261.179, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H335, transform: {translation: [-259.187, 277.922, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H336, transform: {translation: [-241.309, 293.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H337, transform: {translation: [-222.488, 308.088, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H338, transform: {translation: [-202.796, 321.391, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H339, transform: {translation: [-182.312, 333.438, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H340, transform: {translation: [-161.114, 344.182, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H341, transform: {translation: [-139.286, 353.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H342, transform: {translation: [-116.914, 361.593, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H343, transform: {translation: [-94.085, 368.194, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H344, transform: {translation: [-70.887, 373.355, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H345, transform: {translation: [-47.413, 377.055, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H346, transform: {translation: [-23.753, 379.282, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H347, transform: {translation: [0.000, 380.025, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H348, transform: {translation: [23.753, 379.282, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H349, transform: {translation: [47.413, 377.055, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H350, transform: {translation: [70.887, 373.355, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H351, transform: {translation: [94.085, 368.194, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H352, transform: {translation: [116.914, 361.593, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H353, transform: {translation: [139.286, 353.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H354, transform: {translation: [161.114, 344.182, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H355, transform: {translation: [182.312, 333.438, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H356, transform: {translation: [202.796, 321.391, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H357, transform: {translation: [222.488, 308.088, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H358, transform: {translation: [241.309, 293.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H359, transform: {translation: [259.187, 277.922, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H360, transform: {translation: [276.051, 261.179, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H361, transform: {translation: [291.836, 243.414, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H362, transform: {translation: [306.480, 224.697, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f400}]}
+- entity: {name: H363, transform: {translation: [-320.750, 250.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H364, transform: {translation: [-304.437, 270.506, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H365, transform: {translation: [-286.935, 289.005, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H366, transform: {translation: [-268.310, 306.375, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H367, transform: {translation: [-248.636, 322.546, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H368, transform: {translation: [-227.989, 337.456, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H369, transform: {translation: [-206.451, 351.046, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H370, transform: {translation: [-184.106, 363.264, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H371, transform: {translation: [-161.041, 374.061, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H372, transform: {translation: [-137.346, 383.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H373, transform: {translation: [-113.114, 391.230, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H374, transform: {translation: [-88.440, 397.535, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H375, transform: {translation: [-63.419, 402.285, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H376, transform: {translation: [-38.151, 405.463, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H377, transform: {translation: [-12.734, 407.055, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H378, transform: {translation: [12.734, 407.055, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H379, transform: {translation: [38.151, 405.463, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H380, transform: {translation: [63.419, 402.285, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H381, transform: {translation: [88.440, 397.535, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H382, transform: {translation: [113.114, 391.230, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H383, transform: {translation: [137.346, 383.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H384, transform: {translation: [161.041, 374.061, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H385, transform: {translation: [184.106, 363.264, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H386, transform: {translation: [206.451, 351.046, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H387, transform: {translation: [227.989, 337.456, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H388, transform: {translation: [248.636, 322.546, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H389, transform: {translation: [268.310, 306.375, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H390, transform: {translation: [286.935, 289.005, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H391, transform: {translation: [304.437, 270.506, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H392, transform: {translation: [320.750, 250.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f420}]}
+- entity: {name: H393, transform: {translation: [-316.921, 299.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H394, transform: {translation: [-297.560, 319.069, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H395, transform: {translation: [-277.035, 337.044, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H396, transform: {translation: [-255.427, 353.700, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H397, transform: {translation: [-232.820, 368.974, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H398, transform: {translation: [-209.303, 382.805, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H399, transform: {translation: [-184.967, 395.138, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H400, transform: {translation: [-159.908, 405.927, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H401, transform: {translation: [-134.224, 415.128, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H402, transform: {translation: [-108.014, 422.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H403, transform: {translation: [-81.382, 428.630, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H404, transform: {translation: [-54.432, 432.879, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H405, transform: {translation: [-27.270, 435.435, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H406, transform: {translation: [0.000, 436.288, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H407, transform: {translation: [27.270, 435.435, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H408, transform: {translation: [54.432, 432.879, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H409, transform: {translation: [81.382, 428.630, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H410, transform: {translation: [108.014, 422.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H411, transform: {translation: [134.224, 415.128, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H412, transform: {translation: [159.908, 405.927, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H413, transform: {translation: [184.967, 395.138, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H414, transform: {translation: [209.303, 382.805, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H415, transform: {translation: [232.820, 368.974, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H416, transform: {translation: [255.427, 353.700, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H417, transform: {translation: [277.035, 337.044, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H418, transform: {translation: [297.560, 319.069, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H419, transform: {translation: [316.921, 299.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f450}]}
+- entity: {name: H420, transform: {translation: [-329.210, 331.586, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H421, transform: {translation: [-307.841, 351.514, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H422, transform: {translation: [-285.268, 370.068, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H423, transform: {translation: [-261.580, 387.175, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H424, transform: {translation: [-236.869, 402.767, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H425, transform: {translation: [-211.231, 416.785, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H426, transform: {translation: [-184.768, 429.173, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H427, transform: {translation: [-157.582, 439.882, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H428, transform: {translation: [-129.779, 448.871, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H429, transform: {translation: [-101.470, 456.106, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H430, transform: {translation: [-72.763, 461.556, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H431, transform: {translation: [-43.772, 465.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H432, transform: {translation: [-14.610, 467.028, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H433, transform: {translation: [14.610, 467.028, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H434, transform: {translation: [43.772, 465.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H435, transform: {translation: [72.763, 461.556, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H436, transform: {translation: [101.470, 456.106, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H437, transform: {translation: [129.779, 448.871, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H438, transform: {translation: [157.582, 439.882, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H439, transform: {translation: [184.768, 429.173, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H440, transform: {translation: [211.231, 416.785, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H441, transform: {translation: [236.869, 402.767, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H442, transform: {translation: [261.580, 387.175, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H443, transform: {translation: [285.268, 370.068, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H444, transform: {translation: [307.841, 351.514, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H445, transform: {translation: [329.210, 331.586, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f480}]}
+- entity: {name: H446, transform: {translation: [-341.215, 365.880, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H447, transform: {translation: [-317.679, 386.491, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H448, transform: {translation: [-292.901, 405.592, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H449, transform: {translation: [-266.978, 423.106, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H450, transform: {translation: [-240.010, 438.966, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H451, transform: {translation: [-212.104, 453.109, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H452, transform: {translation: [-183.368, 465.480, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H453, transform: {translation: [-153.915, 476.031, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H454, transform: {translation: [-123.861, 484.721, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H455, transform: {translation: [-93.322, 491.515, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H456, transform: {translation: [-62.418, 496.387, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H457, transform: {translation: [-31.270, 499.317, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H458, transform: {translation: [0.000, 500.296, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H459, transform: {translation: [31.270, 499.317, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H460, transform: {translation: [62.418, 496.387, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H461, transform: {translation: [93.322, 491.515, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H462, transform: {translation: [123.861, 484.721, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H463, transform: {translation: [153.915, 476.031, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H464, transform: {translation: [183.368, 465.480, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H465, transform: {translation: [212.104, 453.109, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H466, transform: {translation: [240.010, 438.966, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H467, transform: {translation: [266.978, 423.106, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H468, transform: {translation: [292.901, 405.592, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H469, transform: {translation: [317.679, 386.491, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H470, transform: {translation: [341.215, 365.880, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f510}]}
+- entity: {name: H471, transform: {translation: [-333.557, 418.995, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H472, transform: {translation: [-320.293, 429.220, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H473, transform: {translation: [-306.716, 439.024, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H474, transform: {translation: [-292.839, 448.400, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H475, transform: {translation: [-278.676, 457.337, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H476, transform: {translation: [-264.240, 465.826, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H477, transform: {translation: [-249.546, 473.861, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H478, transform: {translation: [-234.607, 481.432, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H479, transform: {translation: [-219.440, 488.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H480, transform: {translation: [-204.057, 495.154, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H481, transform: {translation: [-188.476, 501.292, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H482, transform: {translation: [-172.710, 506.940, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H483, transform: {translation: [-156.775, 512.092, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H484, transform: {translation: [-140.686, 516.744, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H485, transform: {translation: [-124.461, 520.890, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H486, transform: {translation: [-108.113, 524.527, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H487, transform: {translation: [-91.660, 527.651, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H488, transform: {translation: [-75.117, 530.259, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H489, transform: {translation: [-58.501, 532.348, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H490, transform: {translation: [-41.827, 533.917, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H491, transform: {translation: [-25.113, 534.964, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H492, transform: {translation: [-8.374, 535.487, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H493, transform: {translation: [8.374, 535.487, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H494, transform: {translation: [25.113, 534.964, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H495, transform: {translation: [41.827, 533.917, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H496, transform: {translation: [58.501, 532.348, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H497, transform: {translation: [75.117, 530.259, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H498, transform: {translation: [91.660, 527.651, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H499, transform: {translation: [108.113, 524.527, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H500, transform: {translation: [124.461, 520.890, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H501, transform: {translation: [140.686, 516.744, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H502, transform: {translation: [156.775, 512.092, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H503, transform: {translation: [172.710, 506.940, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H504, transform: {translation: [188.476, 501.292, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H505, transform: {translation: [204.057, 495.154, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H506, transform: {translation: [219.440, 488.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H507, transform: {translation: [234.607, 481.432, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H508, transform: {translation: [249.546, 473.861, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H509, transform: {translation: [264.240, 465.826, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H510, transform: {translation: [278.676, 457.337, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H511, transform: {translation: [292.839, 448.400, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H512, transform: {translation: [306.716, 439.024, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H513, transform: {translation: [320.293, 429.220, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H514, transform: {translation: [333.557, 418.995, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f550}]}
+- entity: {name: H515, transform: {translation: [-320.881, 474.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H516, transform: {translation: [-305.874, 484.749, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H517, transform: {translation: [-290.568, 494.076, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H518, transform: {translation: [-274.977, 502.919, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H519, transform: {translation: [-259.118, 511.271, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H520, transform: {translation: [-243.005, 519.123, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H521, transform: {translation: [-226.655, 526.467, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H522, transform: {translation: [-210.083, 533.297, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H523, transform: {translation: [-193.306, 539.604, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H524, transform: {translation: [-176.340, 545.385, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H525, transform: {translation: [-159.201, 550.632, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H526, transform: {translation: [-141.906, 555.340, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H527, transform: {translation: [-124.473, 559.506, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H528, transform: {translation: [-106.918, 563.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H529, transform: {translation: [-89.259, 566.192, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H530, transform: {translation: [-71.512, 568.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H531, transform: {translation: [-53.695, 570.664, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H532, transform: {translation: [-35.826, 572.063, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H533, transform: {translation: [-17.922, 572.904, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H534, transform: {translation: [0.000, 573.184, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H535, transform: {translation: [17.922, 572.904, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H536, transform: {translation: [35.826, 572.063, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H537, transform: {translation: [53.695, 570.664, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H538, transform: {translation: [71.512, 568.706, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H539, transform: {translation: [89.259, 566.192, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H540, transform: {translation: [106.918, 563.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H541, transform: {translation: [124.473, 559.506, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H542, transform: {translation: [141.906, 555.340, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H543, transform: {translation: [159.201, 550.632, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H544, transform: {translation: [176.340, 545.385, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H545, transform: {translation: [193.306, 539.604, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H546, transform: {translation: [210.083, 533.297, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H547, transform: {translation: [226.655, 526.467, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H548, transform: {translation: [243.005, 519.123, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H549, transform: {translation: [259.118, 511.271, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H550, transform: {translation: [274.977, 502.919, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H551, transform: {translation: [290.568, 494.076, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H552, transform: {translation: [305.874, 484.749, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H553, transform: {translation: [320.881, 474.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f580}]}
+- entity: {name: H554, transform: {translation: [-285.799, 542.702, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H555, transform: {translation: [-268.690, 551.372, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H556, transform: {translation: [-251.319, 559.504, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H557, transform: {translation: [-233.702, 567.088, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H558, transform: {translation: [-215.857, 574.118, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H559, transform: {translation: [-197.800, 580.587, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H560, transform: {translation: [-179.550, 586.488, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H561, transform: {translation: [-161.125, 591.815, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H562, transform: {translation: [-142.542, 596.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H563, transform: {translation: [-123.819, 600.728, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H564, transform: {translation: [-104.976, 604.306, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H565, transform: {translation: [-86.030, 607.293, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H566, transform: {translation: [-66.999, 609.686, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H567, transform: {translation: [-47.904, 611.483, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H568, transform: {translation: [-28.761, 612.682, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H569, transform: {translation: [-9.590, 613.281, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H570, transform: {translation: [9.590, 613.281, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H571, transform: {translation: [28.761, 612.682, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H572, transform: {translation: [47.904, 611.483, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H573, transform: {translation: [66.999, 609.686, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H574, transform: {translation: [86.030, 607.293, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H575, transform: {translation: [104.976, 604.306, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H576, transform: {translation: [123.819, 600.728, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H577, transform: {translation: [142.542, 596.563, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H578, transform: {translation: [161.125, 591.815, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H579, transform: {translation: [179.550, 586.488, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H580, transform: {translation: [197.800, 580.587, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H581, transform: {translation: [215.857, 574.118, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H582, transform: {translation: [233.702, 567.088, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H583, transform: {translation: [251.319, 559.504, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H584, transform: {translation: [268.690, 551.372, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H585, transform: {translation: [285.799, 542.702, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f620}]}
+- entity: {name: H586, transform: {translation: [-240.527, 610.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H587, transform: {translation: [-221.319, 617.801, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H588, transform: {translation: [-201.894, 624.419, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H589, transform: {translation: [-182.271, 630.427, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H590, transform: {translation: [-162.471, 635.818, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H591, transform: {translation: [-142.511, 640.587, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H592, transform: {translation: [-122.412, 644.729, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H593, transform: {translation: [-102.194, 648.242, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H594, transform: {translation: [-81.875, 651.120, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H595, transform: {translation: [-61.476, 653.362, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H596, transform: {translation: [-41.018, 654.964, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H597, transform: {translation: [-20.519, 655.927, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H598, transform: {translation: [0.000, 656.247, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H599, transform: {translation: [20.519, 655.927, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H600, transform: {translation: [41.018, 654.964, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H601, transform: {translation: [61.476, 653.362, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H602, transform: {translation: [81.875, 651.120, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H603, transform: {translation: [102.194, 648.242, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H604, transform: {translation: [122.412, 644.729, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H605, transform: {translation: [142.511, 640.587, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H606, transform: {translation: [162.471, 635.818, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H607, transform: {translation: [182.271, 630.427, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H608, transform: {translation: [201.894, 624.419, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H609, transform: {translation: [221.319, 617.801, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H610, transform: {translation: [240.527, 610.579, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f670}]}
+- entity: {name: H611, transform: {translation: [-141.724, 687.594, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H612, transform: {translation: [-120.155, 691.689, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H613, transform: {translation: [-98.470, 695.108, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H614, transform: {translation: [-76.687, 697.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H615, transform: {translation: [-54.830, 699.903, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H616, transform: {translation: [-32.920, 701.275, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H617, transform: {translation: [-10.977, 701.962, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H618, transform: {translation: [10.977, 701.962, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H619, transform: {translation: [32.920, 701.275, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H620, transform: {translation: [54.830, 699.903, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H621, transform: {translation: [76.687, 697.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H622, transform: {translation: [98.470, 695.108, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H623, transform: {translation: [120.155, 691.689, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}
+- entity: {name: H624, transform: {translation: [141.724, 687.594, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f710}]}

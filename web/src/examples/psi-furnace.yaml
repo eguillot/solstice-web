@@ -1,0 +1,53 @@
+# =============================================================================
+# psi-furnace.yaml - solar furnace of the Paul Scherrer Institute (Villigen,
+# Switzerland): one flat heliostat, one paraboloid on its axis.
+#   solstice -D 270,45 -n 100000 -R psi-furnace_receiver.yaml psi-furnace.yaml
+# Units: metres, degrees. Frame: X east, Y north, Z up, origin at the focus.
+# The sun must be in the south: azimuths (Solstice, from +X) from 180 to 360.
+#
+# Source: PSI leaflet ENE-F26-C-10,
+#   https://www.psi.ch/industry/DienstleistungenTabelle/ENE-F26-C-10_en1.pdf
+#   heliostat 120 m2, flat; paraboloid 8.5 m in diameter, focal length 5.13 m;
+#   up to 40 kW; peak 5000 suns; mean 3500 suns over a diameter of 60 mm.
+# Assumed or fitted (NOT published values)
+# - Heliostat: a square of 10.954 m, 25 m north of the focus, one flat plane.
+# - Reflectivity 0.84 of both mirrors: fitted to 40 kW for a DNI of 1000 W/m2.
+# - Slope error of the concentrator: fitted to the peak of 5000 suns.
+# - Slope error of the heliostat, 0.4 mrad: as in odeillo.yaml.
+# - Both fits were made with a separate ray tracer, slopes Gaussian on two axes.
+# - Horizontal axis along north-south. No building, shutter or experiment.
+# =============================================================================
+
+- sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &heliostat_mirror
+    front: {mirror: {reflectivity: 0.84, slope_error: 0.0004}}
+    back: {matte: {reflectivity: 0}}
+- material: &concentrator_mirror
+    front: {mirror: {reflectivity: 0.84, slope_error: 0.00269}}
+    back: {matte: {reflectivity: 0}}
+
+# --- Transparent target at the focus, facing the concentrator (cells of 1 cm) --
+- entity:
+    name: focus
+    primary: 0
+    transform: {rotation: [90, 0, 0]}
+    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-0.3, -0.3], [-0.3, 0.3], [0.3, 0.3], [0.3, -0.3]]}], slices: 60}}]
+
+# --- Flat heliostat: sends the sunlight south, horizontally --------------------
+- entity:
+    name: heliostat
+    transform: {translation: [0, 25, 0]}
+    zx_pivot: {target: {direction: [0, -1, 0]}}
+    children:
+    - name: mirror
+      primary: 1
+      transform: {rotation: [-90, 0, 180]}
+      geometry: [{material: *heliostat_mirror, plane: {clip: [{operation: AND, vertices: [[-5.477, -5.477], [-5.477, 5.477], [5.477, 5.477], [5.477, -5.477]]}]}}]
+
+# --- Concentrator ---------------------------------------------------------------
+- entity:
+    name: concentrator
+    primary: 0
+    transform: {translation: [0, -5.13, 0], rotation: [-90, 0, 0]}
+    geometry: [{material: *concentrator_mirror, parabol: {focal: 5.13, clip: [{operation: AND, circle: {radius: 4.25, segments: 128}}]}}]

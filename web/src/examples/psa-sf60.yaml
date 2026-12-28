@@ -1,0 +1,526 @@
+# =============================================================================
+# psa-sf60.yaml - solar furnace SF60 of the Plataforma Solar de Almeria (CIEMAT,
+# Spain) with its FAHEX100 concentrator: 463 hexagonal facets.
+#   solstice -D 270,45 -n 100000 -R psa-sf60_receiver.yaml psa-sf60.yaml
+# Units: metres, degrees. Frame: X east, Y north, Z up, origin at the focus.
+# The sun must be in the south: azimuths (Solstice, from +X) from 180 to 360.
+#
+# Source: J. Rodriguez et al., Design and Characterization of the New FAHEX100
+#   Concentrator of PSA's SF60 Solar Furnace, SolarPACES 2022,
+#   https://doi.org/10.52825/solarpaces.v1i.657 (CC BY 4.0)
+#   463 spherical hexagons of 600 mm (diagonal), gaps of 10 mm, 25 columns of 19
+#   and 18, on a sphere of 17 m; focal distance 7.80 m; three groups of 183, 182
+#   and 98 facets of measured focal length 7.88, 8.50 and 8.50 m.
+#   Measured: 73.0 kW and 5908 kW/m2 for a DNI of 879 W/m2.
+# Rebuilt or assumed
+# - Centres of the facets: from the pitch of the hexagons along the sphere. This
+#   gives 11.42 x 9.93 m, against 11.40 x 9.91 m in the paper.
+# - Each facet is turned to send the axis of the furnace to the focus; the groups
+#   follow the distance to the focus, the nearest first.
+# - Heliostat: not described in the paper. One plane of 11.9 x 10.92 m (130 m2),
+#   25 m north of the focus.
+# - Reflectivity 0.892 of both mirrors: fitted to the measured power (the paper uses
+#   0.95), so it also stands for the shadows that are not modelled.
+# - Slope error of the facets: fitted to the measured peak; it stands for all the
+#   defects together. Heliostat, 0.4 mrad: as in odeillo.yaml.
+# - Both fits were made with a separate ray tracer, slopes Gaussian on two axes.
+#   Not fitted: 90 % of the power within 0.10 m of the focus, 0.11 m measured.
+# - No building, shutter, test table or experiment.
+# =============================================================================
+
+- sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &heliostat_mirror
+    front: {mirror: {reflectivity: 0.892, slope_error: 0.0004}}
+    back: {matte: {reflectivity: 0}}
+- material: &concentrator_mirror
+    front: {mirror: {reflectivity: 0.892, slope_error: 0.0021}}
+    back: {matte: {reflectivity: 0}}
+
+# --- Transparent target at the focus, facing the concentrator (cells of 1 cm) --
+- entity:
+    name: focus
+    primary: 0
+    transform: {rotation: [90, 0, 0]}
+    geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-0.3, -0.3], [-0.3, 0.3], [0.3, 0.3], [0.3, -0.3]]}], slices: 60}}]
+
+# --- Flat heliostat: sends the sunlight south, horizontally --------------------
+- entity:
+    name: heliostat
+    transform: {translation: [0, 25, 0]}
+    zx_pivot: {target: {direction: [0, -1, 0]}}
+    children:
+    - name: mirror
+      primary: 1
+      transform: {rotation: [-90, 0, 180]}
+      geometry: [{material: *heliostat_mirror, plane: {clip: [{operation: AND, vertices: [[-5.95, -5.46], [-5.95, 5.46], [5.95, 5.46], [5.95, -5.46]]}]}}]
+
+# --- Concentrator ---------------------------------------------------------------
+- entity:
+    name: concentrator
+    primary: 0
+    transform: {translation: [0, -7.8, 0], rotation: [-90, 0, 0]}
+    geometry:
+    - {material: *concentrator_mirror, hemisphere: &hc {radius: 17.0, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-5.1971, 4.7043, 1.5126], rotation: [16.676, 17.590, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2412, 4.1932, 1.3812], rotation: [14.948, 17.870, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2802, 3.6780, 1.2649], rotation: [13.179, 18.124, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3141, 3.1592, 1.1640], rotation: [11.373, 18.351, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3428, 2.6374, 1.0784], rotation: [9.534, 18.548, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3663, 2.1130, 1.0082], rotation: [7.664, 18.712, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3847, 1.5865, 0.9536], rotation: [5.770, 18.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3978, 1.0585, 0.9145], rotation: [3.858, 18.935, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.4056, 0.5295, 0.8910], rotation: [1.932, 18.992, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.4083, -0.0000, 0.8832], rotation: [0.000, 19.011, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.4056, -0.5295, 0.8910], rotation: [-1.932, 18.992, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3978, -1.0585, 0.9145], rotation: [-3.858, 18.935, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3847, -1.5865, 0.9536], rotation: [-5.770, 18.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3663, -2.1130, 1.0082], rotation: [-7.664, 18.712, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3428, -2.6374, 1.0784], rotation: [-9.534, 18.548, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.3141, -3.1592, 1.1640], rotation: [-11.373, 18.351, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2802, -3.6780, 1.2649], rotation: [-13.179, 18.124, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.2412, -4.1932, 1.3812], rotation: [-14.948, 17.870, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-5.1971, -4.7043, 1.5126], rotation: [-16.676, 17.590, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.7982, 4.4493, 1.3099], rotation: [15.816, 16.380, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8364, 3.9361, 1.1849], rotation: [14.069, 16.631, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8699, 3.4190, 1.0754], rotation: [12.283, 16.857, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8987, 2.8987, 0.9813], rotation: [10.460, 17.057, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.9228, 2.3755, 0.9027], rotation: [8.605, 17.227, 0]}}
+    - {material: *concentrator_mirror, hemisphere: &hb {radius: 17.0, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-4.9420, 1.8500, 0.8397], rotation: [6.723, 17.365, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9565, 1.3227, 0.7925], rotation: [4.818, 17.471, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9661, 0.7941, 0.7609], rotation: [2.897, 17.542, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9709, 0.2648, 0.7452], rotation: [0.967, 17.578, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9709, -0.2648, 0.7452], rotation: [-0.967, 17.578, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9661, -0.7941, 0.7609], rotation: [-2.897, 17.542, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9565, -1.3227, 0.7925], rotation: [-4.818, 17.471, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.9420, -1.8500, 0.8397], rotation: [-6.723, 17.365, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.9228, -2.3755, 0.9027], rotation: [-8.605, 17.227, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8987, -2.8987, 0.9813], rotation: [-10.460, 17.057, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8699, -3.4190, 1.0754], rotation: [-12.283, 16.857, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.8364, -3.9361, 1.1849], rotation: [-14.069, 16.631, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.7982, -4.4493, 1.3099], rotation: [-15.816, 16.380, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.3542, 4.7043, 1.2548], rotation: [16.674, 14.873, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.3912, 4.1932, 1.1212], rotation: [14.949, 15.117, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.4238, 3.6780, 1.0031], rotation: [13.183, 15.340, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.4522, 3.1592, 0.9004], rotation: [11.379, 15.538, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.4763, 2.6374, 0.8134], rotation: [9.540, 15.711, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.4960, 2.1130, 0.7420], rotation: [7.670, 15.855, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5114, 1.5865, 0.6865], rotation: [5.776, 15.969, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5224, 1.0585, 0.6468], rotation: [3.862, 16.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5290, 0.5295, 0.6229], rotation: [1.934, 16.102, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5312, -0.0000, 0.6150], rotation: [0.000, 16.119, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5290, -0.5295, 0.6229], rotation: [-1.934, 16.102, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5224, -1.0585, 0.6468], rotation: [-3.862, 16.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.5114, -1.5865, 0.6865], rotation: [-5.776, 15.969, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.4960, -2.1130, 0.7420], rotation: [-7.670, 15.855, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.4763, -2.6374, 0.8134], rotation: [-9.540, 15.711, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.4522, -3.1592, 0.9004], rotation: [-11.379, 15.538, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.4238, -3.6780, 1.0031], rotation: [-13.183, 15.340, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.3912, -4.1932, 1.1212], rotation: [-14.949, 15.117, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-4.3542, -4.7043, 1.2548], rotation: [-16.674, 14.873, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.9450, 4.4493, 1.0739], rotation: [15.819, 13.588, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.9764, 3.9361, 0.9471], rotation: [14.074, 13.803, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0040, 3.4190, 0.8359], rotation: [12.290, 13.997, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0276, 2.8987, 0.7404], rotation: [10.468, 14.168, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0474, 2.3755, 0.6606], rotation: [8.613, 14.314, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0632, 1.8500, 0.5967], rotation: [6.730, 14.434, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0751, 1.3227, 0.5487], rotation: [4.824, 14.525, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0830, 0.7941, 0.5167], rotation: [2.901, 14.586, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0870, 0.2648, 0.5007], rotation: [0.968, 14.617, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0870, -0.2648, 0.5007], rotation: [-0.968, 14.617, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0830, -0.7941, 0.5167], rotation: [-2.901, 14.586, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0751, -1.3227, 0.5487], rotation: [-4.824, 14.525, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0632, -1.8500, 0.5967], rotation: [-6.730, 14.434, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0474, -2.3755, 0.6606], rotation: [-8.613, 14.314, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0276, -2.8987, 0.7404], rotation: [-10.468, 14.168, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-4.0040, -3.4190, 0.8359], rotation: [-12.290, 13.997, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.9764, -3.9361, 0.9471], rotation: [-14.074, 13.803, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.9450, -4.4493, 1.0739], rotation: [-15.819, 13.588, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.4987, 4.7043, 1.0429], rotation: [16.677, 12.048, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.5284, 4.1932, 0.9075], rotation: [14.955, 12.252, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5546, 3.6780, 0.7878], rotation: [13.191, 12.437, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5774, 3.1592, 0.6837], rotation: [11.388, 12.604, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5968, 2.6374, 0.5955], rotation: [9.549, 12.748, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6126, 2.1130, 0.5232], rotation: [7.679, 12.869, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6250, 1.5865, 0.4669], rotation: [5.783, 12.965, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6338, 1.0585, 0.4267], rotation: [3.867, 13.034, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6391, 0.5295, 0.4025], rotation: [1.937, 13.076, 0]}}
+    - {material: *concentrator_mirror, hemisphere: &ha {radius: 15.76, clip: [{operation: AND, vertices: [[0.30000, 0.00000], [0.15000, 0.25981], [-0.15000, 0.25981], [-0.30000, 0.00000], [-0.15000, -0.25981], [0.15000, -0.25981]]}]}, transform: {translation: [-3.6409, -0.0000, 0.3945], rotation: [0.000, 13.090, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.6391, -0.5295, 0.4025], rotation: [-1.937, 13.076, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6338, -1.0585, 0.4267], rotation: [-3.867, 13.034, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6250, -1.5865, 0.4669], rotation: [-5.783, 12.965, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.6126, -2.1130, 0.5232], rotation: [-7.679, 12.869, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5968, -2.6374, 0.5955], rotation: [-9.549, 12.748, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5774, -3.1592, 0.6837], rotation: [-11.388, 12.604, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.5546, -3.6780, 0.7878], rotation: [-13.191, 12.437, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.5284, -4.1932, 0.9075], rotation: [-14.955, 12.252, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.4987, -4.7043, 1.0429], rotation: [-16.677, 12.048, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.0803, 4.4493, 0.8843], rotation: [15.825, 10.692, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1048, 3.9361, 0.7560], rotation: [14.083, 10.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1264, 3.4190, 0.6435], rotation: [12.299, 11.022, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1448, 2.8987, 0.5468], rotation: [10.478, 11.161, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1603, 2.3755, 0.4661], rotation: [8.622, 11.280, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1726, 1.8500, 0.4014], rotation: [6.738, 11.377, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1819, 1.3227, 0.3529], rotation: [4.830, 11.451, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1881, 0.7941, 0.3205], rotation: [2.905, 11.501, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1912, 0.2648, 0.3043], rotation: [0.970, 11.526, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1912, -0.2648, 0.3043], rotation: [-0.970, 11.526, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1881, -0.7941, 0.3205], rotation: [-2.905, 11.501, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1819, -1.3227, 0.3529], rotation: [-4.830, 11.451, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-3.1726, -1.8500, 0.4014], rotation: [-6.738, 11.377, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1603, -2.3755, 0.4661], rotation: [-8.622, 11.280, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1448, -2.8987, 0.5468], rotation: [-10.478, 11.161, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1264, -3.4190, 0.6435], rotation: [-12.299, 11.022, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-3.1048, -3.9361, 0.7560], rotation: [-14.083, 10.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-3.0803, -4.4493, 0.8843], rotation: [-15.825, 10.692, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-2.6330, 4.7043, 0.8774], rotation: [16.684, 9.128, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6553, 4.1932, 0.7406], rotation: [14.964, 9.286, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6751, 3.6780, 0.6196], rotation: [13.201, 9.431, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6922, 3.1592, 0.5145], rotation: [11.398, 9.560, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.7068, 2.6374, 0.4254], rotation: [9.559, 9.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7187, 2.1130, 0.3524], rotation: [7.688, 9.767, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7280, 1.5865, 0.2955], rotation: [5.790, 9.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7346, 1.0585, 0.2548], rotation: [3.872, 9.896, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7386, 0.5295, 0.2304], rotation: [1.940, 9.928, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7400, -0.0000, 0.2223], rotation: [0.000, 9.939, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7386, -0.5295, 0.2304], rotation: [-1.940, 9.928, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7346, -1.0585, 0.2548], rotation: [-3.872, 9.896, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7280, -1.5865, 0.2955], rotation: [-5.790, 9.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.7187, -2.1130, 0.3524], rotation: [-7.688, 9.767, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.7068, -2.6374, 0.4254], rotation: [-9.559, 9.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6922, -3.1592, 0.5145], rotation: [-11.398, 9.560, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6751, -3.6780, 0.6196], rotation: [-13.201, 9.431, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.6553, -4.1932, 0.7406], rotation: [-14.964, 9.286, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [-2.6330, -4.7043, 0.8774], rotation: [-16.684, 9.128, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2067, 4.4493, 0.7416], rotation: [15.833, 7.706, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2242, 3.9361, 0.6122], rotation: [14.092, 7.834, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2396, 3.4190, 0.4987], rotation: [12.309, 7.950, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2529, 2.8987, 0.4011], rotation: [10.488, 8.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2639, 2.3755, 0.3197], rotation: [8.632, 8.140, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2728, 1.8500, 0.2545], rotation: [6.746, 8.212, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2794, 1.3227, 0.2055], rotation: [4.836, 8.266, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2839, 0.7941, 0.1728], rotation: [2.909, 8.303, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2861, 0.2648, 0.1565], rotation: [0.971, 8.322, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2861, -0.2648, 0.1565], rotation: [-0.971, 8.322, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2839, -0.7941, 0.1728], rotation: [-2.909, 8.303, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2794, -1.3227, 0.2055], rotation: [-4.836, 8.266, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2728, -1.8500, 0.2545], rotation: [-6.746, 8.212, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2639, -2.3755, 0.3197], rotation: [-8.632, 8.140, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-2.2529, -2.8987, 0.4011], rotation: [-10.488, 8.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2396, -3.4190, 0.4987], rotation: [-12.309, 7.950, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2242, -3.9361, 0.6122], rotation: [-14.092, 7.834, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-2.2067, -4.4493, 0.7416], rotation: [-15.833, 7.706, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7596, 4.7043, 0.7589], rotation: [16.690, 6.131, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7745, 4.1932, 0.6211], rotation: [14.972, 6.239, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7877, 3.6780, 0.4992], rotation: [13.210, 6.338, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.7992, 3.1592, 0.3933], rotation: [11.407, 6.427, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8089, 2.6374, 0.3035], rotation: [9.568, 6.504, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8169, 2.1130, 0.2300], rotation: [7.696, 6.568, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8231, 1.5865, 0.1727], rotation: [5.797, 6.620, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8275, 1.0585, 0.1317], rotation: [3.876, 6.657, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8302, 0.5295, 0.1071], rotation: [1.942, 6.680, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8311, -0.0000, 0.0989], rotation: [0.000, 6.687, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8302, -0.5295, 0.1071], rotation: [-1.942, 6.680, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8275, -1.0585, 0.1317], rotation: [-3.876, 6.657, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8231, -1.5865, 0.1727], rotation: [-5.797, 6.620, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8169, -2.1130, 0.2300], rotation: [-7.696, 6.568, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.8089, -2.6374, 0.3035], rotation: [-9.568, 6.504, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.7992, -3.1592, 0.3933], rotation: [-11.407, 6.427, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7877, -3.6780, 0.4992], rotation: [-13.210, 6.338, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7745, -4.1932, 0.6211], rotation: [-14.972, 6.239, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.7596, -4.7043, 0.7589], rotation: [-16.690, 6.131, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.3266, 4.4493, 0.6463], rotation: [15.840, 4.652, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.3371, 3.9361, 0.5161], rotation: [14.100, 4.731, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3464, 3.4190, 0.4019], rotation: [12.317, 4.802, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3544, 2.8987, 0.3038], rotation: [10.495, 4.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3610, 2.3755, 0.2219], rotation: [8.639, 4.919, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3663, 1.8500, 0.1563], rotation: [6.752, 4.963, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3703, 1.3227, 0.1070], rotation: [4.841, 4.996, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3730, 0.7941, 0.0742], rotation: [2.912, 5.019, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3743, 0.2648, 0.0577], rotation: [0.972, 5.031, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3743, -0.2648, 0.0577], rotation: [-0.972, 5.031, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3730, -0.7941, 0.0742], rotation: [-2.912, 5.019, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3703, -1.3227, 0.1070], rotation: [-4.841, 4.996, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3663, -1.8500, 0.1563], rotation: [-6.752, 4.963, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3610, -2.3755, 0.2219], rotation: [-8.639, 4.919, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3544, -2.8987, 0.3038], rotation: [-10.495, 4.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-1.3464, -3.4190, 0.4019], rotation: [-12.317, 4.802, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.3371, -3.9361, 0.5161], rotation: [-14.100, 4.731, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-1.3266, -4.4493, 0.6463], rotation: [-15.840, 4.652, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8811, 4.7043, 0.6876], rotation: [16.695, 3.080, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8885, 4.1932, 0.5492], rotation: [14.978, 3.135, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8952, 3.6780, 0.4268], rotation: [13.216, 3.185, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9009, 3.1592, 0.3204], rotation: [11.414, 3.230, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9058, 2.6374, 0.2303], rotation: [9.574, 3.269, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9098, 2.1130, 0.1564], rotation: [7.701, 3.302, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9129, 1.5865, 0.0988], rotation: [5.801, 3.328, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9151, 1.0585, 0.0577], rotation: [3.879, 3.347, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9164, 0.5295, 0.0330], rotation: [1.943, 3.359, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9169, -0.0000, 0.0247], rotation: [0.000, 3.363, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9164, -0.5295, 0.0330], rotation: [-1.943, 3.359, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9151, -1.0585, 0.0577], rotation: [-3.879, 3.347, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9129, -1.5865, 0.0988], rotation: [-5.801, 3.328, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9098, -2.1130, 0.1564], rotation: [-7.701, 3.302, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9058, -2.6374, 0.2303], rotation: [-9.574, 3.269, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.9009, -3.1592, 0.3204], rotation: [-11.414, 3.230, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8952, -3.6780, 0.4268], rotation: [-13.216, 3.185, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8885, -4.1932, 0.5492], rotation: [-14.978, 3.135, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.8811, -4.7043, 0.6876], rotation: [-16.695, 3.080, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.4426, 4.4493, 0.5985], rotation: [15.843, 1.556, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.4461, 3.9361, 0.4680], rotation: [14.104, 1.582, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4492, 3.4190, 0.3534], rotation: [12.321, 1.606, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4519, 2.8987, 0.2550], rotation: [10.500, 1.627, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4541, 2.3755, 0.1729], rotation: [8.643, 1.645, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4559, 1.8500, 0.1071], rotation: [6.755, 1.660, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4572, 1.3227, 0.0577], rotation: [4.843, 1.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4581, 0.7941, 0.0247], rotation: [2.913, 1.679, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4585, 0.2648, 0.0082], rotation: [0.972, 1.683, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4585, -0.2648, 0.0082], rotation: [-0.972, 1.683, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4581, -0.7941, 0.0247], rotation: [-2.913, 1.679, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4572, -1.3227, 0.0577], rotation: [-4.843, 1.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4559, -1.8500, 0.1071], rotation: [-6.755, 1.660, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4541, -2.3755, 0.1729], rotation: [-8.643, 1.645, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4519, -2.8987, 0.2550], rotation: [-10.500, 1.627, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [-0.4492, -3.4190, 0.3534], rotation: [-12.321, 1.606, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.4461, -3.9361, 0.4680], rotation: [-14.104, 1.582, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [-0.4426, -4.4493, 0.5985], rotation: [-15.843, 1.556, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, 4.7043, 0.6639], rotation: [16.697, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, 4.1932, 0.5253], rotation: [14.980, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, 3.6780, 0.4026], rotation: [13.218, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 3.1592, 0.2961], rotation: [11.416, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 2.6374, 0.2058], rotation: [9.576, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 2.1130, 0.1318], rotation: [7.703, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 1.5865, 0.0742], rotation: [5.802, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 1.0585, 0.0330], rotation: [3.880, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, 0.5295, 0.0082], rotation: [1.944, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -0.0000, -0.0000], rotation: [0.000, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -0.5295, 0.0082], rotation: [-1.944, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -1.0585, 0.0330], rotation: [-3.880, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -1.5865, 0.0742], rotation: [-5.802, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -2.1130, 0.1318], rotation: [-7.703, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -2.6374, 0.2058], rotation: [-9.576, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.0000, -3.1592, 0.2961], rotation: [-11.416, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, -3.6780, 0.4026], rotation: [-13.218, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, -4.1932, 0.5253], rotation: [-14.980, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.0000, -4.7043, 0.6639], rotation: [-16.697, 0.000, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.4426, 4.4493, 0.5985], rotation: [15.843, -1.556, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.4461, 3.9361, 0.4680], rotation: [14.104, -1.582, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4492, 3.4190, 0.3534], rotation: [12.321, -1.606, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4519, 2.8987, 0.2550], rotation: [10.500, -1.627, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4541, 2.3755, 0.1729], rotation: [8.643, -1.645, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4559, 1.8500, 0.1071], rotation: [6.755, -1.660, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4572, 1.3227, 0.0577], rotation: [4.843, -1.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4581, 0.7941, 0.0247], rotation: [2.913, -1.679, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4585, 0.2648, 0.0082], rotation: [0.972, -1.683, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4585, -0.2648, 0.0082], rotation: [-0.972, -1.683, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4581, -0.7941, 0.0247], rotation: [-2.913, -1.679, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4572, -1.3227, 0.0577], rotation: [-4.843, -1.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4559, -1.8500, 0.1071], rotation: [-6.755, -1.660, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4541, -2.3755, 0.1729], rotation: [-8.643, -1.645, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4519, -2.8987, 0.2550], rotation: [-10.500, -1.627, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.4492, -3.4190, 0.3534], rotation: [-12.321, -1.606, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.4461, -3.9361, 0.4680], rotation: [-14.104, -1.582, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.4426, -4.4493, 0.5985], rotation: [-15.843, -1.556, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8811, 4.7043, 0.6876], rotation: [16.695, -3.080, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8885, 4.1932, 0.5492], rotation: [14.978, -3.135, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8952, 3.6780, 0.4268], rotation: [13.216, -3.185, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9009, 3.1592, 0.3204], rotation: [11.414, -3.230, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9058, 2.6374, 0.2303], rotation: [9.574, -3.269, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9098, 2.1130, 0.1564], rotation: [7.701, -3.302, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9129, 1.5865, 0.0988], rotation: [5.801, -3.328, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9151, 1.0585, 0.0577], rotation: [3.879, -3.347, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9164, 0.5295, 0.0330], rotation: [1.943, -3.359, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9169, -0.0000, 0.0247], rotation: [0.000, -3.363, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9164, -0.5295, 0.0330], rotation: [-1.943, -3.359, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9151, -1.0585, 0.0577], rotation: [-3.879, -3.347, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9129, -1.5865, 0.0988], rotation: [-5.801, -3.328, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9098, -2.1130, 0.1564], rotation: [-7.701, -3.302, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9058, -2.6374, 0.2303], rotation: [-9.574, -3.269, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [0.9009, -3.1592, 0.3204], rotation: [-11.414, -3.230, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8952, -3.6780, 0.4268], rotation: [-13.216, -3.185, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8885, -4.1932, 0.5492], rotation: [-14.978, -3.135, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [0.8811, -4.7043, 0.6876], rotation: [-16.695, -3.080, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.3266, 4.4493, 0.6463], rotation: [15.840, -4.652, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.3371, 3.9361, 0.5161], rotation: [14.100, -4.731, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3464, 3.4190, 0.4019], rotation: [12.317, -4.802, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3544, 2.8987, 0.3038], rotation: [10.495, -4.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3610, 2.3755, 0.2219], rotation: [8.639, -4.919, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3663, 1.8500, 0.1563], rotation: [6.752, -4.963, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3703, 1.3227, 0.1070], rotation: [4.841, -4.996, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3730, 0.7941, 0.0742], rotation: [2.912, -5.019, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3743, 0.2648, 0.0577], rotation: [0.972, -5.031, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3743, -0.2648, 0.0577], rotation: [-0.972, -5.031, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3730, -0.7941, 0.0742], rotation: [-2.912, -5.019, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3703, -1.3227, 0.1070], rotation: [-4.841, -4.996, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3663, -1.8500, 0.1563], rotation: [-6.752, -4.963, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3610, -2.3755, 0.2219], rotation: [-8.639, -4.919, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3544, -2.8987, 0.3038], rotation: [-10.495, -4.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.3464, -3.4190, 0.4019], rotation: [-12.317, -4.802, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.3371, -3.9361, 0.5161], rotation: [-14.100, -4.731, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.3266, -4.4493, 0.6463], rotation: [-15.840, -4.652, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7596, 4.7043, 0.7589], rotation: [16.690, -6.131, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7745, 4.1932, 0.6211], rotation: [14.972, -6.239, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7877, 3.6780, 0.4992], rotation: [13.210, -6.338, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.7992, 3.1592, 0.3933], rotation: [11.407, -6.427, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8089, 2.6374, 0.3035], rotation: [9.568, -6.504, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8169, 2.1130, 0.2300], rotation: [7.696, -6.568, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8231, 1.5865, 0.1727], rotation: [5.797, -6.620, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8275, 1.0585, 0.1317], rotation: [3.876, -6.657, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8302, 0.5295, 0.1071], rotation: [1.942, -6.680, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8311, -0.0000, 0.0989], rotation: [0.000, -6.687, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8302, -0.5295, 0.1071], rotation: [-1.942, -6.680, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8275, -1.0585, 0.1317], rotation: [-3.876, -6.657, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8231, -1.5865, 0.1727], rotation: [-5.797, -6.620, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8169, -2.1130, 0.2300], rotation: [-7.696, -6.568, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.8089, -2.6374, 0.3035], rotation: [-9.568, -6.504, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [1.7992, -3.1592, 0.3933], rotation: [-11.407, -6.427, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7877, -3.6780, 0.4992], rotation: [-13.210, -6.338, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7745, -4.1932, 0.6211], rotation: [-14.972, -6.239, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [1.7596, -4.7043, 0.7589], rotation: [-16.690, -6.131, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2067, 4.4493, 0.7416], rotation: [15.833, -7.706, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2242, 3.9361, 0.6122], rotation: [14.092, -7.834, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2396, 3.4190, 0.4987], rotation: [12.309, -7.950, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2529, 2.8987, 0.4011], rotation: [10.488, -8.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2639, 2.3755, 0.3197], rotation: [8.632, -8.140, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2728, 1.8500, 0.2545], rotation: [6.746, -8.212, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2794, 1.3227, 0.2055], rotation: [4.836, -8.266, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2839, 0.7941, 0.1728], rotation: [2.909, -8.303, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2861, 0.2648, 0.1565], rotation: [0.971, -8.322, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2861, -0.2648, 0.1565], rotation: [-0.971, -8.322, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2839, -0.7941, 0.1728], rotation: [-2.909, -8.303, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2794, -1.3227, 0.2055], rotation: [-4.836, -8.266, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2728, -1.8500, 0.2545], rotation: [-6.746, -8.212, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2639, -2.3755, 0.3197], rotation: [-8.632, -8.140, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.2529, -2.8987, 0.4011], rotation: [-10.488, -8.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2396, -3.4190, 0.4987], rotation: [-12.309, -7.950, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2242, -3.9361, 0.6122], rotation: [-14.092, -7.834, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.2067, -4.4493, 0.7416], rotation: [-15.833, -7.706, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [2.6330, 4.7043, 0.8774], rotation: [16.684, -9.128, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6553, 4.1932, 0.7406], rotation: [14.964, -9.286, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6751, 3.6780, 0.6196], rotation: [13.201, -9.431, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6922, 3.1592, 0.5145], rotation: [11.398, -9.560, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.7068, 2.6374, 0.4254], rotation: [9.559, -9.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7187, 2.1130, 0.3524], rotation: [7.688, -9.767, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7280, 1.5865, 0.2955], rotation: [5.790, -9.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7346, 1.0585, 0.2548], rotation: [3.872, -9.896, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7386, 0.5295, 0.2304], rotation: [1.940, -9.928, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7400, -0.0000, 0.2223], rotation: [0.000, -9.939, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7386, -0.5295, 0.2304], rotation: [-1.940, -9.928, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7346, -1.0585, 0.2548], rotation: [-3.872, -9.896, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7280, -1.5865, 0.2955], rotation: [-5.790, -9.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [2.7187, -2.1130, 0.3524], rotation: [-7.688, -9.767, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.7068, -2.6374, 0.4254], rotation: [-9.559, -9.672, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6922, -3.1592, 0.5145], rotation: [-11.398, -9.560, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6751, -3.6780, 0.6196], rotation: [-13.201, -9.431, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [2.6553, -4.1932, 0.7406], rotation: [-14.964, -9.286, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [2.6330, -4.7043, 0.8774], rotation: [-16.684, -9.128, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.0803, 4.4493, 0.8843], rotation: [15.825, -10.692, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1048, 3.9361, 0.7560], rotation: [14.083, -10.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1264, 3.4190, 0.6435], rotation: [12.299, -11.022, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1448, 2.8987, 0.5468], rotation: [10.478, -11.161, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1603, 2.3755, 0.4661], rotation: [8.622, -11.280, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1726, 1.8500, 0.4014], rotation: [6.738, -11.377, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1819, 1.3227, 0.3529], rotation: [4.830, -11.451, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1881, 0.7941, 0.3205], rotation: [2.905, -11.501, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1912, 0.2648, 0.3043], rotation: [0.970, -11.526, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1912, -0.2648, 0.3043], rotation: [-0.970, -11.526, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1881, -0.7941, 0.3205], rotation: [-2.905, -11.501, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1819, -1.3227, 0.3529], rotation: [-4.830, -11.451, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.1726, -1.8500, 0.4014], rotation: [-6.738, -11.377, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1603, -2.3755, 0.4661], rotation: [-8.622, -11.280, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1448, -2.8987, 0.5468], rotation: [-10.478, -11.161, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1264, -3.4190, 0.6435], rotation: [-12.299, -11.022, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.1048, -3.9361, 0.7560], rotation: [-14.083, -10.865, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.0803, -4.4493, 0.8843], rotation: [-15.825, -10.692, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.4987, 4.7043, 1.0429], rotation: [16.677, -12.048, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.5284, 4.1932, 0.9075], rotation: [14.955, -12.252, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5546, 3.6780, 0.7878], rotation: [13.191, -12.437, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5774, 3.1592, 0.6837], rotation: [11.388, -12.604, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5968, 2.6374, 0.5955], rotation: [9.549, -12.748, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6126, 2.1130, 0.5232], rotation: [7.679, -12.869, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6250, 1.5865, 0.4669], rotation: [5.783, -12.965, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6338, 1.0585, 0.4267], rotation: [3.867, -13.034, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6391, 0.5295, 0.4025], rotation: [1.937, -13.076, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.6409, -0.0000, 0.3945], rotation: [0.000, -13.090, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *ha, transform: {translation: [3.6391, -0.5295, 0.4025], rotation: [-1.937, -13.076, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6338, -1.0585, 0.4267], rotation: [-3.867, -13.034, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6250, -1.5865, 0.4669], rotation: [-5.783, -12.965, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.6126, -2.1130, 0.5232], rotation: [-7.679, -12.869, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5968, -2.6374, 0.5955], rotation: [-9.549, -12.748, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5774, -3.1592, 0.6837], rotation: [-11.388, -12.604, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [3.5546, -3.6780, 0.7878], rotation: [-13.191, -12.437, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.5284, -4.1932, 0.9075], rotation: [-14.955, -12.252, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.4987, -4.7043, 1.0429], rotation: [-16.677, -12.048, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.9450, 4.4493, 1.0739], rotation: [15.819, -13.588, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.9764, 3.9361, 0.9471], rotation: [14.074, -13.803, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0040, 3.4190, 0.8359], rotation: [12.290, -13.997, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0276, 2.8987, 0.7404], rotation: [10.468, -14.168, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0474, 2.3755, 0.6606], rotation: [8.613, -14.314, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0632, 1.8500, 0.5967], rotation: [6.730, -14.434, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0751, 1.3227, 0.5487], rotation: [4.824, -14.525, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0830, 0.7941, 0.5167], rotation: [2.901, -14.586, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0870, 0.2648, 0.5007], rotation: [0.968, -14.617, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0870, -0.2648, 0.5007], rotation: [-0.968, -14.617, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0830, -0.7941, 0.5167], rotation: [-2.901, -14.586, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0751, -1.3227, 0.5487], rotation: [-4.824, -14.525, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0632, -1.8500, 0.5967], rotation: [-6.730, -14.434, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0474, -2.3755, 0.6606], rotation: [-8.613, -14.314, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0276, -2.8987, 0.7404], rotation: [-10.468, -14.168, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.0040, -3.4190, 0.8359], rotation: [-12.290, -13.997, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.9764, -3.9361, 0.9471], rotation: [-14.074, -13.803, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [3.9450, -4.4493, 1.0739], rotation: [-15.819, -13.588, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.3542, 4.7043, 1.2548], rotation: [16.674, -14.873, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.3912, 4.1932, 1.1212], rotation: [14.949, -15.117, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.4238, 3.6780, 1.0031], rotation: [13.183, -15.340, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.4522, 3.1592, 0.9004], rotation: [11.379, -15.538, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.4763, 2.6374, 0.8134], rotation: [9.540, -15.711, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.4960, 2.1130, 0.7420], rotation: [7.670, -15.855, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5114, 1.5865, 0.6865], rotation: [5.776, -15.969, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5224, 1.0585, 0.6468], rotation: [3.862, -16.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5290, 0.5295, 0.6229], rotation: [1.934, -16.102, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5312, -0.0000, 0.6150], rotation: [0.000, -16.119, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5290, -0.5295, 0.6229], rotation: [-1.934, -16.102, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5224, -1.0585, 0.6468], rotation: [-3.862, -16.052, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.5114, -1.5865, 0.6865], rotation: [-5.776, -15.969, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.4960, -2.1130, 0.7420], rotation: [-7.670, -15.855, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.4763, -2.6374, 0.8134], rotation: [-9.540, -15.711, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.4522, -3.1592, 0.9004], rotation: [-11.379, -15.538, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.4238, -3.6780, 1.0031], rotation: [-13.183, -15.340, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.3912, -4.1932, 1.1212], rotation: [-14.949, -15.117, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.3542, -4.7043, 1.2548], rotation: [-16.674, -14.873, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.7982, 4.4493, 1.3099], rotation: [15.816, -16.380, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8364, 3.9361, 1.1849], rotation: [14.069, -16.631, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8699, 3.4190, 1.0754], rotation: [12.283, -16.857, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8987, 2.8987, 0.9813], rotation: [10.460, -17.057, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.9228, 2.3755, 0.9027], rotation: [8.605, -17.227, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9420, 1.8500, 0.8397], rotation: [6.723, -17.365, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9565, 1.3227, 0.7925], rotation: [4.818, -17.471, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9661, 0.7941, 0.7609], rotation: [2.897, -17.542, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9709, 0.2648, 0.7452], rotation: [0.967, -17.578, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9709, -0.2648, 0.7452], rotation: [-0.967, -17.578, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9661, -0.7941, 0.7609], rotation: [-2.897, -17.542, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9565, -1.3227, 0.7925], rotation: [-4.818, -17.471, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hb, transform: {translation: [4.9420, -1.8500, 0.8397], rotation: [-6.723, -17.365, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.9228, -2.3755, 0.9027], rotation: [-8.605, -17.227, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8987, -2.8987, 0.9813], rotation: [-10.460, -17.057, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8699, -3.4190, 1.0754], rotation: [-12.283, -16.857, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.8364, -3.9361, 1.1849], rotation: [-14.069, -16.631, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [4.7982, -4.4493, 1.3099], rotation: [-15.816, -16.380, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.1971, 4.7043, 1.5126], rotation: [16.676, -17.590, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.2412, 4.1932, 1.3812], rotation: [14.948, -17.870, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.2802, 3.6780, 1.2649], rotation: [13.179, -18.124, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3141, 3.1592, 1.1640], rotation: [11.373, -18.351, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3428, 2.6374, 1.0784], rotation: [9.534, -18.548, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3663, 2.1130, 1.0082], rotation: [7.664, -18.712, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3847, 1.5865, 0.9536], rotation: [5.770, -18.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3978, 1.0585, 0.9145], rotation: [3.858, -18.935, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.4056, 0.5295, 0.8910], rotation: [1.932, -18.992, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.4083, -0.0000, 0.8832], rotation: [0.000, -19.011, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.4056, -0.5295, 0.8910], rotation: [-1.932, -18.992, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3978, -1.0585, 0.9145], rotation: [-3.858, -18.935, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3847, -1.5865, 0.9536], rotation: [-5.770, -18.841, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3663, -2.1130, 1.0082], rotation: [-7.664, -18.712, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3428, -2.6374, 1.0784], rotation: [-9.534, -18.548, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.3141, -3.1592, 1.1640], rotation: [-11.373, -18.351, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.2802, -3.6780, 1.2649], rotation: [-13.179, -18.124, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.2412, -4.1932, 1.3812], rotation: [-14.948, -17.870, 0]}}
+    - {material: *concentrator_mirror, hemisphere: *hc, transform: {translation: [5.1971, -4.7043, 1.5126], rotation: [-16.676, -17.590, 0]}}

@@ -18,6 +18,10 @@ All notable changes to this project. Format:
   example comes with three, the front of its focus building included.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
+- Three examples rebuilt from published figures: the solar furnaces **PSA
+  SF60** (463 facets) and **PSI**, and a solar tower **like PS10** (624
+  heliostats; the layout is not the real one). The header of each file says
+  what is published, fitted or assumed.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.
 

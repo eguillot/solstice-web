@@ -1,0 +1,2 @@
+# Receiver of psi-furnace.yaml: transparent, so only its incoming flux counts.
+- {name: focus, side: FRONT, per_primitive: INCOMING}

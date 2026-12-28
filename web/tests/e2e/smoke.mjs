@@ -87,6 +87,25 @@ function savedOption(page, name) {
   }, name);
 }
 
+/** Share of a map's power in the triangles centred within `radius` of the origin. */
+function shareNearOrigin({ points, polygons, cellData }, radius) {
+  let near = 0;
+  let total = 0;
+  polygons.forEach((ids, cell) => {
+    const [a, b, c] = ids.map((i) => [points[3 * i], points[3 * i + 1], points[3 * i + 2]]);
+    const u = b.map((x, k) => x - a[k]);
+    const v = c.map((x, k) => x - a[k]);
+    const area =
+      Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) /
+      2;
+    // Two components per cell: the estimate and its standard error.
+    const power = cellData[0].values[2 * cell] * area;
+    total += power;
+    if (Math.hypot(...a.map((x, k) => (x + b[k] + c[k]) / 3)) < radius) near += power;
+  });
+  return near / total;
+}
+
 /** Change run options of the saved project behind the app's back. */
 function tamperSavedOptions(page, options) {
   return page.evaluate(async (patch) => {
@@ -118,6 +137,9 @@ try {
     'solar-tower',
     'odeillo',
     'themis',
+    'psa-sf60',
+    'psi-furnace',
+    'ps10-like',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -131,7 +153,7 @@ try {
         mirrors: objects.filter((o) => o.material === 'mirror').length,
       };
     }, id);
-    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats|modules), [\d,]+ mirrors$/);
+    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules), [\d,]+ mirrors$/);
     assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
@@ -146,6 +168,21 @@ try {
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
+    // Scenes rebuilt from published figures: the power (W) through the target and
+    // the share of it within 5 cm of the focus, computed by a separate tracer.
+    const expected = {
+      'psa-sf60': { power: 82900, share: 0.472 },
+      'psi-furnace': { power: 40000, share: 0.629 },
+      'ps10-like': { power: 57.0e6 },
+    }[id];
+    if (expected) {
+      const { E: power } = sim.receivers[0].front.incomingFlux;
+      const share = shareNearOrigin(sim.maps[0], 0.05);
+      console.log(`${id}: ${power.toFixed(0)} W, ${share.toFixed(3)} within 5 cm`);
+      const close = (a, b, tolerance) => Math.abs(a / b - 1) < tolerance;
+      assert.ok(close(power, expected.power, 0.03), `${id}: ${power} W`);
+      if (expected.share) assert.ok(close(share, expected.share, 0.08), `${id}: share ${share}`);
+    }
     console.log(`ok ${id}: ${text}`);
   }
 
