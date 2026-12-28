@@ -22,7 +22,7 @@
 #   numbers of the lines are assumed.
 # - Secondary: a CPC computed for the published tube (radius 4.445 cm), gap (1 cm) and
 #   acceptance angle (50.4 degrees), cut at the glass: 35 cm wide. In 20
-#   parabolic arcs, within 0.1 mm. (80 flat strips in an STL file lost 5 % of the power.)
+#   parabolic arcs, within 0.1 mm of it.
 # - Each row of 10 mirrors is one mirror with the gaps cut out.
 # Simplified or assumed
 # - Tilts: 4.05 degrees across for all the modules (the average); along, the profile of
@@ -98,353 +98,353 @@
     name: tubes_east
     primary: 0
     geometry:
-    - {material: *absorber, cylinder: &tube {radius: 0.04445, height: 67, slices: 24, stacks: 10}, transform: {translation: [465.779, -181.253, 33.607], rotation: [83.9128, 50.4666, -81.2388]}} # L1M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [517.792, -223.526, 37.576], rotation: [85.4392, 50.6059, -82.4172]}} # L1M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [569.732, -265.743, 40.926], rotation: [85.5641, 50.6164, -82.5138]}} # L1M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [621.702, -307.968, 44.068], rotation: [85.9706, 50.6496, -82.8281]}} # L1M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [450.559, -199.993, 31.897], rotation: [83.9128, 50.4666, -81.2388]}} # L2M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [502.572, -242.266, 35.866], rotation: [85.4392, 50.6059, -82.4172]}} # L2M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [554.512, -284.473, 39.216], rotation: [85.5641, 50.6164, -82.5138]}} # L2M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [606.482, -326.708, 42.358], rotation: [85.9706, 50.6496, -82.8281]}} # L2M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [435.339, -218.723, 30.187], rotation: [83.9128, 50.4666, -81.2388]}} # L3M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [487.352, -260.996, 34.166], rotation: [85.4392, 50.6059, -82.4172]}} # L3M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [539.292, -303.203, 37.506], rotation: [85.5641, 50.6164, -82.5138]}} # L3M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [591.262, -345.438, 40.648], rotation: [85.9706, 50.6496, -82.8281]}} # L3M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [423.479, -240.193, 28.567], rotation: [83.9128, 50.4666, -81.2388]}} # L4M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [475.492, -282.456, 32.546], rotation: [85.4392, 50.6059, -82.4172]}} # L4M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [527.432, -324.673, 35.886], rotation: [85.5641, 50.6164, -82.5138]}} # L4M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [579.402, -366.908, 39.028], rotation: [85.9706, 50.6496, -82.8281]}} # L4M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [631.475, -409.220, 41.453], rotation: [87.5079, 50.7618, -84.0178]}} # L4M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [683.500, -451.497, 43.075], rotation: [88.1216, 50.8009, -84.4933]}} # L4M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [408.259, -258.923, 26.867], rotation: [83.9128, 50.4666, -81.2388]}} # L5M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [460.272, -301.196, 30.836], rotation: [85.4392, 50.6059, -82.4172]}} # L5M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [512.212, -343.403, 34.176], rotation: [85.5641, 50.6164, -82.5138]}} # L5M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [564.182, -385.638, 37.328], rotation: [85.9706, 50.6496, -82.8281]}} # L5M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [616.245, -427.950, 39.743], rotation: [87.5079, 50.7618, -84.0178]}} # L5M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [668.270, -470.237, 41.365], rotation: [88.1216, 50.8009, -84.4933]}} # L5M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [393.029, -277.653, 25.157], rotation: [83.9128, 50.4666, -81.2388]}} # L6M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [445.042, -319.926, 29.126], rotation: [85.4392, 50.6059, -82.4172]}} # L6M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [496.992, -362.133, 32.466], rotation: [85.5641, 50.6164, -82.5138]}} # L6M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [548.952, -404.368, 35.618], rotation: [85.9706, 50.6496, -82.8281]}} # L6M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [601.025, -446.690, 38.043], rotation: [87.5079, 50.7618, -84.0178]}} # L6M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [653.050, -488.967, 39.665], rotation: [88.1216, 50.8009, -84.4933]}} # L6M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [377.809, -296.383, 23.447], rotation: [83.9128, 50.4666, -81.2388]}} # L7M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [429.822, -338.656, 27.416], rotation: [85.4392, 50.6059, -82.4172]}} # L7M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [481.762, -380.863, 30.756], rotation: [85.5641, 50.6164, -82.5138]}} # L7M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [533.732, -423.098, 33.908], rotation: [85.9706, 50.6496, -82.8281]}} # L7M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [585.805, -465.420, 36.333], rotation: [87.5079, 50.7618, -84.0178]}} # L7M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [637.830, -507.697, 37.955], rotation: [88.1216, 50.8009, -84.4933]}} # L7M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [362.589, -315.113, 21.737], rotation: [83.9128, 50.4666, -81.2388]}} # L8M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [414.602, -357.386, 25.706], rotation: [85.4392, 50.6059, -82.4172]}} # L8M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [466.542, -399.603, 29.046], rotation: [85.5641, 50.6164, -82.5138]}} # L8M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [518.512, -441.828, 32.198], rotation: [85.9706, 50.6496, -82.8281]}} # L8M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [570.585, -484.150, 34.623], rotation: [87.5079, 50.7618, -84.0178]}} # L8M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [622.610, -526.427, 36.245], rotation: [88.1216, 50.8009, -84.4933]}} # L8M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [347.359, -333.843, 20.027], rotation: [83.9128, 50.4666, -81.2388]}} # L9M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [399.382, -376.116, 23.996], rotation: [85.4392, 50.6059, -82.4172]}} # L9M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [451.322, -418.333, 27.336], rotation: [85.5641, 50.6164, -82.5138]}} # L9M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [503.282, -460.568, 30.488], rotation: [85.9706, 50.6496, -82.8281]}} # L9M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [555.355, -502.880, 32.913], rotation: [87.5079, 50.7618, -84.0178]}} # L9M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [607.380, -545.157, 34.535], rotation: [88.1216, 50.8009, -84.4933]}} # L9M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [332.139, -352.583, 18.317], rotation: [83.9128, 50.4666, -81.2388]}} # L10M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [384.152, -394.856, 22.286], rotation: [85.4392, 50.6059, -82.4172]}} # L10M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [436.092, -437.063, 25.636], rotation: [85.5641, 50.6164, -82.5138]}} # L10M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [488.062, -479.298, 28.778], rotation: [85.9706, 50.6496, -82.8281]}} # L10M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [540.135, -521.610, 31.203], rotation: [87.5079, 50.7618, -84.0178]}} # L10M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [592.160, -563.897, 32.825], rotation: [88.1216, 50.8009, -84.4933]}} # L10M6
+    - {material: *absorber, cylinder: &tube {radius: 0.04445, height: 67, slices: 24, stacks: 10}, transform: {translation: [465.780, -181.255, 33.607], rotation: [83.8620, 50.7387, -81.1903]}} # L1M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [517.793, -223.527, 37.576], rotation: [85.4077, 50.8098, -82.3877]}} # L1M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [569.732, -265.744, 40.926], rotation: [85.5341, 50.8147, -82.4856]}} # L1M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [621.702, -307.969, 44.068], rotation: [85.9450, 50.8297, -82.8041]}} # L1M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [450.560, -199.995, 31.897], rotation: [83.8620, 50.7387, -81.1903]}} # L2M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [502.573, -242.267, 35.866], rotation: [85.4077, 50.8098, -82.3877]}} # L2M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [554.512, -284.474, 39.216], rotation: [85.5341, 50.8147, -82.4856]}} # L2M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [606.482, -326.709, 42.358], rotation: [85.9450, 50.8297, -82.8041]}} # L2M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [435.340, -218.725, 30.187], rotation: [83.8620, 50.7387, -81.1903]}} # L3M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [487.353, -260.997, 34.166], rotation: [85.4077, 50.8098, -82.3877]}} # L3M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [539.292, -303.204, 37.506], rotation: [85.5341, 50.8147, -82.4856]}} # L3M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [591.262, -345.439, 40.648], rotation: [85.9450, 50.8297, -82.8041]}} # L3M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [423.480, -240.195, 28.567], rotation: [83.8620, 50.7387, -81.1903]}} # L4M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [475.493, -282.457, 32.546], rotation: [85.4077, 50.8098, -82.3877]}} # L4M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [527.432, -324.674, 35.886], rotation: [85.5341, 50.8147, -82.4856]}} # L4M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [579.402, -366.909, 39.028], rotation: [85.9450, 50.8297, -82.8041]}} # L4M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [631.475, -409.221, 41.453], rotation: [87.4957, 50.8732, -84.0068]}} # L4M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [683.501, -451.498, 43.075], rotation: [88.1135, 50.8848, -84.4861]}} # L4M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [408.260, -258.925, 26.867], rotation: [83.8620, 50.7387, -81.1903]}} # L5M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [460.273, -301.197, 30.836], rotation: [85.4077, 50.8098, -82.3877]}} # L5M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [512.212, -343.404, 34.176], rotation: [85.5341, 50.8147, -82.4856]}} # L5M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [564.182, -385.639, 37.328], rotation: [85.9450, 50.8297, -82.8041]}} # L5M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [616.245, -427.951, 39.743], rotation: [87.4957, 50.8732, -84.0068]}} # L5M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [668.271, -470.238, 41.365], rotation: [88.1135, 50.8848, -84.4861]}} # L5M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [393.030, -277.655, 25.157], rotation: [83.8620, 50.7387, -81.1903]}} # L6M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [445.043, -319.927, 29.126], rotation: [85.4077, 50.8098, -82.3877]}} # L6M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [496.992, -362.134, 32.466], rotation: [85.5341, 50.8147, -82.4856]}} # L6M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [548.952, -404.369, 35.618], rotation: [85.9450, 50.8297, -82.8041]}} # L6M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [601.025, -446.691, 38.043], rotation: [87.4957, 50.8732, -84.0068]}} # L6M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [653.051, -488.968, 39.665], rotation: [88.1135, 50.8848, -84.4861]}} # L6M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [377.810, -296.385, 23.447], rotation: [83.8620, 50.7387, -81.1903]}} # L7M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [429.823, -338.657, 27.416], rotation: [85.4077, 50.8098, -82.3877]}} # L7M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [481.762, -380.864, 30.756], rotation: [85.5341, 50.8147, -82.4856]}} # L7M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [533.732, -423.099, 33.908], rotation: [85.9450, 50.8297, -82.8041]}} # L7M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [585.805, -465.421, 36.333], rotation: [87.4957, 50.8732, -84.0068]}} # L7M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [637.831, -507.698, 37.955], rotation: [88.1135, 50.8848, -84.4861]}} # L7M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [362.590, -315.115, 21.737], rotation: [83.8620, 50.7387, -81.1903]}} # L8M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [414.603, -357.387, 25.706], rotation: [85.4077, 50.8098, -82.3877]}} # L8M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [466.542, -399.604, 29.046], rotation: [85.5341, 50.8147, -82.4856]}} # L8M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [518.512, -441.829, 32.198], rotation: [85.9450, 50.8297, -82.8041]}} # L8M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [570.585, -484.151, 34.623], rotation: [87.4957, 50.8732, -84.0068]}} # L8M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [622.611, -526.428, 36.245], rotation: [88.1135, 50.8848, -84.4861]}} # L8M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [347.360, -333.845, 20.027], rotation: [83.8620, 50.7387, -81.1903]}} # L9M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [399.383, -376.117, 23.996], rotation: [85.4077, 50.8098, -82.3877]}} # L9M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [451.322, -418.334, 27.336], rotation: [85.5341, 50.8147, -82.4856]}} # L9M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [503.282, -460.569, 30.488], rotation: [85.9450, 50.8297, -82.8041]}} # L9M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [555.355, -502.881, 32.913], rotation: [87.4957, 50.8732, -84.0068]}} # L9M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [607.381, -545.158, 34.535], rotation: [88.1135, 50.8848, -84.4861]}} # L9M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [332.140, -352.585, 18.317], rotation: [83.8620, 50.7387, -81.1903]}} # L10M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [384.153, -394.857, 22.286], rotation: [85.4077, 50.8098, -82.3877]}} # L10M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [436.092, -437.064, 25.636], rotation: [85.5341, 50.8147, -82.4856]}} # L10M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [488.062, -479.299, 28.778], rotation: [85.9450, 50.8297, -82.8041]}} # L10M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [540.135, -521.611, 31.203], rotation: [87.4957, 50.8732, -84.0068]}} # L10M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [592.161, -563.898, 32.825], rotation: [88.1135, 50.8848, -84.4861]}} # L10M6
 - entity:
     name: tubes_west
     primary: 0
     geometry:
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-61.691, 301.417, 9.527], rotation: [83.9128, 50.4666, -81.2388]}} # L11M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-9.730, 259.189, 13.713], rotation: [84.8658, 50.5560, -81.9742]}} # L11M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [42.246, 216.962, 17.306], rotation: [85.4859, 50.6099, -82.4533]}} # L11M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [94.185, 174.744, 20.606], rotation: [85.6149, 50.6206, -82.5530]}} # L11M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [146.138, 132.525, 23.758], rotation: [85.9198, 50.6455, -82.7888]}} # L11M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [198.173, 90.234, 26.412], rotation: [86.9306, 50.7221, -83.5708]}} # L11M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [250.202, 47.956, 28.394], rotation: [87.7379, 50.7768, -84.1959]}} # L11M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [302.210, 5.683, 29.925], rotation: [88.1216, 50.8009, -84.4933]}} # L11M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-76.201, 283.567, 7.907], rotation: [83.9128, 50.4666, -81.2388]}} # L12M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-24.240, 241.329, 12.083], rotation: [84.8658, 50.5560, -81.9742]}} # L12M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [27.726, 199.102, 15.676], rotation: [85.4859, 50.6099, -82.4533]}} # L12M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [79.665, 156.884, 18.976], rotation: [85.6149, 50.6206, -82.5530]}} # L12M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [131.628, 114.665, 22.128], rotation: [85.9198, 50.6455, -82.7888]}} # L12M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [183.653, 72.374, 24.782], rotation: [86.9306, 50.7221, -83.5708]}} # L12M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [235.692, 30.096, 26.764], rotation: [87.7379, 50.7768, -84.1959]}} # L12M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [287.700, -12.177, 28.295], rotation: [88.1216, 50.8009, -84.4933]}} # L12M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-90.721, 265.707, 6.277], rotation: [83.9128, 50.4666, -81.2388]}} # L13M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-38.750, 223.469, 10.453], rotation: [84.8658, 50.5560, -81.9742]}} # L13M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [13.216, 181.242, 14.046], rotation: [85.4859, 50.6099, -82.4533]}} # L13M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [65.155, 139.024, 17.356], rotation: [85.6149, 50.6206, -82.5530]}} # L13M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [117.118, 96.805, 20.498], rotation: [85.9198, 50.6455, -82.7888]}} # L13M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [169.143, 54.514, 23.152], rotation: [86.9306, 50.7221, -83.5708]}} # L13M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [221.172, 12.236, 25.134], rotation: [87.7379, 50.7768, -84.1959]}} # L13M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [273.180, -30.037, 26.665], rotation: [88.1216, 50.8009, -84.4933]}} # L13M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-105.231, 247.847, 4.647], rotation: [83.9128, 50.4666, -81.2388]}} # L14M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-53.270, 205.609, 8.823], rotation: [84.8658, 50.5560, -81.9742]}} # L14M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-1.304, 163.382, 12.416], rotation: [85.4859, 50.6099, -82.4533]}} # L14M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [102.598, 78.945, 18.868], rotation: [85.9198, 50.6455, -82.7888]}} # L14M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [154.633, 36.664, 21.522], rotation: [86.9306, 50.7221, -83.5708]}} # L14M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [206.662, -5.624, 23.504], rotation: [87.7379, 50.7768, -84.1959]}} # L14M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [258.670, -47.897, 25.035], rotation: [88.1216, 50.8009, -84.4933]}} # L14M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-119.741, 229.987, 3.017], rotation: [83.9128, 50.4666, -81.2388]}} # L15M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-67.780, 187.749, 7.193], rotation: [84.8658, 50.5560, -81.9742]}} # L15M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-15.814, 145.522, 10.786], rotation: [85.4859, 50.6099, -82.4533]}} # L15M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [36.125, 103.314, 14.096], rotation: [85.6149, 50.6206, -82.5530]}} # L15M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [88.088, 61.085, 17.238], rotation: [85.9198, 50.6455, -82.7888]}} # L15M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [140.113, 18.804, 19.892], rotation: [86.9306, 50.7221, -83.5708]}} # L15M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [192.142, -23.484, 21.874], rotation: [87.7379, 50.7768, -84.1959]}} # L15M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [244.150, -65.757, 23.415], rotation: [88.1216, 50.8009, -84.4933]}} # L15M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-134.261, 212.127, 1.387], rotation: [83.9128, 50.4666, -81.2388]}} # L16M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-82.300, 169.889, 5.563], rotation: [84.8658, 50.5560, -81.9742]}} # L16M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-30.334, 127.662, 9.156], rotation: [85.4859, 50.6099, -82.4533]}} # L16M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [21.615, 85.454, 12.466], rotation: [85.6149, 50.6206, -82.5530]}} # L16M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [73.568, 43.225, 15.608], rotation: [85.9198, 50.6455, -82.7888]}} # L16M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [125.603, 0.944, 18.272], rotation: [86.9306, 50.7221, -83.5708]}} # L16M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [177.632, -41.344, 20.244], rotation: [87.7379, 50.7768, -84.1959]}} # L16M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [229.640, -83.607, 21.785], rotation: [88.1216, 50.8009, -84.4933]}} # L16M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-148.771, 194.267, -0.243], rotation: [83.9128, 50.4666, -81.2388]}} # L17M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-96.810, 152.029, 3.933], rotation: [84.8658, 50.5560, -81.9742]}} # L17M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-44.844, 109.802, 7.526], rotation: [85.4859, 50.6099, -82.4533]}} # L17M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [7.095, 67.594, 10.836], rotation: [85.6149, 50.6206, -82.5530]}} # L17M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [59.058, 25.365, 13.978], rotation: [85.9198, 50.6455, -82.7888]}} # L17M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [111.083, -16.916, 16.642], rotation: [86.9306, 50.7221, -83.5708]}} # L17M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [163.122, -59.204, 18.614], rotation: [87.7379, 50.7768, -84.1959]}} # L17M7
-    - {material: *absorber, cylinder: *tube, transform: {translation: [215.130, -101.467, 20.155], rotation: [88.1216, 50.8009, -84.4933]}} # L17M8
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-108.941, 132.237, 2.837], rotation: [83.9128, 50.4666, -81.2388]}} # L18M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-56.928, 89.964, 6.816], rotation: [85.4392, 50.6059, -82.4172]}} # L18M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-4.988, 47.757, 10.156], rotation: [85.5641, 50.6164, -82.5138]}} # L18M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [46.982, 5.522, 13.298], rotation: [85.9706, 50.6496, -82.8281]}} # L18M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [99.055, -36.800, 15.723], rotation: [87.5079, 50.7618, -84.0178]}} # L18M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [151.080, -79.077, 17.345], rotation: [88.1216, 50.8009, -84.4933]}} # L18M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-123.451, 114.377, 1.207], rotation: [83.9128, 50.4666, -81.2388]}} # L19M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-71.438, 72.104, 5.186], rotation: [85.4392, 50.6059, -82.4172]}} # L19M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-19.498, 29.897, 8.526], rotation: [85.5641, 50.6164, -82.5138]}} # L19M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [32.472, -12.338, 11.668], rotation: [85.9706, 50.6496, -82.8281]}} # L19M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [84.545, -54.660, 14.093], rotation: [87.5079, 50.7618, -84.0178]}} # L19M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [136.560, -96.937, 15.715], rotation: [88.1216, 50.8009, -84.4933]}} # L19M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-137.971, 96.517, -0.413], rotation: [83.9128, 50.4666, -81.2388]}} # L20M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-85.958, 54.244, 3.556], rotation: [85.4392, 50.6059, -82.4172]}} # L20M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-34.018, 12.037, 6.896], rotation: [85.5641, 50.6164, -82.5138]}} # L20M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [17.952, -30.198, 10.038], rotation: [85.9706, 50.6496, -82.8281]}} # L20M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [70.025, -72.520, 12.463], rotation: [87.5079, 50.7618, -84.0178]}} # L20M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [122.050, -114.797, 14.085], rotation: [88.1216, 50.8009, -84.4933]}} # L20M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-152.481, 78.657, -2.043], rotation: [83.9128, 50.4666, -81.2388]}} # L21M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-100.468, 36.384, 1.926], rotation: [85.4392, 50.6059, -82.4172]}} # L21M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-48.528, -5.823, 5.266], rotation: [85.5641, 50.6164, -82.5138]}} # L21M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [3.442, -48.058, 8.408], rotation: [85.9706, 50.6496, -82.8281]}} # L21M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [55.515, -90.370, 10.833], rotation: [87.5079, 50.7618, -84.0178]}} # L21M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [107.540, -132.657, 12.455], rotation: [88.1216, 50.8009, -84.4933]}} # L21M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-167.001, 60.797, -3.673], rotation: [83.9128, 50.4666, -81.2388]}} # L22M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-114.978, 18.524, 0.296], rotation: [85.4392, 50.6059, -82.4172]}} # L22M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-63.038, -23.683, 3.636], rotation: [85.5641, 50.6164, -82.5138]}} # L22M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-11.078, -65.918, 6.788], rotation: [85.9706, 50.6496, -82.8281]}} # L22M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [40.995, -108.230, 9.213], rotation: [87.5079, 50.7618, -84.0178]}} # L22M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [93.020, -150.517, 10.825], rotation: [88.1216, 50.8009, -84.4933]}} # L22M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-181.511, 42.937, -5.303], rotation: [83.9128, 50.4666, -81.2388]}} # L23M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.498, 0.664, -1.334], rotation: [85.4392, 50.6059, -82.4172]}} # L23M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.558, -41.543, 2.006], rotation: [85.5641, 50.6164, -82.5138]}} # L23M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.588, -83.778, 5.158], rotation: [85.9706, 50.6496, -82.8281]}} # L23M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [26.485, -126.090, 7.583], rotation: [87.5079, 50.7618, -84.0178]}} # L23M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [78.510, -168.377, 9.205], rotation: [88.1216, 50.8009, -84.4933]}} # L23M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-196.031, 25.077, -6.933], rotation: [83.9128, 50.4666, -81.2388]}} # L24M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-144.008, -17.196, -2.964], rotation: [85.4392, 50.6059, -82.4172]}} # L24M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-92.068, -59.403, 0.376], rotation: [85.5641, 50.6164, -82.5138]}} # L24M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-40.098, -101.638, 3.528], rotation: [85.9706, 50.6496, -82.8281]}} # L24M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [11.965, -143.950, 5.953], rotation: [87.5079, 50.7618, -84.0178]}} # L24M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [63.990, -186.237, 7.575], rotation: [88.1216, 50.8009, -84.4933]}} # L24M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-210.541, 7.217, -8.563], rotation: [83.9128, 50.4666, -81.2388]}} # L25M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-158.528, -35.056, -4.594], rotation: [85.4392, 50.6059, -82.4172]}} # L25M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-106.588, -77.263, -1.254], rotation: [85.5641, 50.6164, -82.5138]}} # L25M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-54.618, -119.498, 1.898], rotation: [85.9706, 50.6496, -82.8281]}} # L25M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-2.545, -161.810, 4.323], rotation: [87.5079, 50.7618, -84.0178]}} # L25M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [49.480, -204.097, 5.945], rotation: [88.1216, 50.8009, -84.4933]}} # L25M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-225.051, -10.643, -10.193], rotation: [83.9128, 50.4666, -81.2388]}} # L26M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-173.038, -52.916, -6.224], rotation: [85.4392, 50.6059, -82.4172]}} # L26M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-121.098, -95.123, -2.884], rotation: [85.5641, 50.6164, -82.5138]}} # L26M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-69.128, -137.358, 0.268], rotation: [85.9706, 50.6496, -82.8281]}} # L26M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-17.055, -179.670, 2.693], rotation: [87.5079, 50.7618, -84.0178]}} # L26M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [34.970, -221.957, 4.315], rotation: [88.1216, 50.8009, -84.4933]}} # L26M6
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-239.571, -28.503, -11.823], rotation: [83.9128, 50.4666, -81.2388]}} # L27M1
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-187.558, -70.766, -7.854], rotation: [85.4392, 50.6059, -82.4172]}} # L27M2
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-135.608, -112.983, -4.514], rotation: [85.5641, 50.6164, -82.5138]}} # L27M3
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-83.648, -155.218, -1.362], rotation: [85.9706, 50.6496, -82.8281]}} # L27M4
-    - {material: *absorber, cylinder: *tube, transform: {translation: [-31.575, -197.530, 1.063], rotation: [87.5079, 50.7618, -84.0178]}} # L27M5
-    - {material: *absorber, cylinder: *tube, transform: {translation: [20.450, -239.807, 2.685], rotation: [88.1216, 50.8009, -84.4933]}} # L27M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-61.690, 301.415, 9.527], rotation: [83.8620, 50.7387, -81.1903]}} # L11M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-9.730, 259.188, 13.713], rotation: [84.8276, 50.7855, -81.9381]}} # L11M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [42.246, 216.960, 17.306], rotation: [85.4550, 50.8117, -82.4244]}} # L11M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.186, 174.743, 20.606], rotation: [85.5854, 50.8167, -82.5254]}} # L11M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.138, 132.524, 23.758], rotation: [85.8936, 50.8279, -82.7643]}} # L11M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [198.173, 90.234, 26.412], rotation: [86.9138, 50.8593, -83.5554]}} # L11M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [250.202, 47.955, 28.394], rotation: [87.7273, 50.8779, -84.1865]}} # L11M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [302.211, 5.682, 29.925], rotation: [88.1135, 50.8848, -84.4861]}} # L11M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-76.200, 283.565, 7.907], rotation: [83.8620, 50.7387, -81.1903]}} # L12M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-24.240, 241.328, 12.083], rotation: [84.8276, 50.7855, -81.9381]}} # L12M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [27.726, 199.100, 15.676], rotation: [85.4550, 50.8117, -82.4244]}} # L12M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [79.666, 156.883, 18.976], rotation: [85.5854, 50.8167, -82.5254]}} # L12M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [131.628, 114.664, 22.128], rotation: [85.8936, 50.8279, -82.7643]}} # L12M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [183.653, 72.374, 24.782], rotation: [86.9138, 50.8593, -83.5554]}} # L12M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [235.692, 30.095, 26.764], rotation: [87.7273, 50.8779, -84.1865]}} # L12M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [287.701, -12.178, 28.295], rotation: [88.1135, 50.8848, -84.4861]}} # L12M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-90.720, 265.705, 6.277], rotation: [83.8620, 50.7387, -81.1903]}} # L13M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-38.750, 223.468, 10.453], rotation: [84.8276, 50.7855, -81.9381]}} # L13M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [13.216, 181.240, 14.046], rotation: [85.4550, 50.8117, -82.4244]}} # L13M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [65.156, 139.023, 17.356], rotation: [85.5854, 50.8167, -82.5254]}} # L13M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [117.118, 96.804, 20.498], rotation: [85.8936, 50.8279, -82.7643]}} # L13M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [169.143, 54.514, 23.152], rotation: [86.9138, 50.8593, -83.5554]}} # L13M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [221.172, 12.235, 25.134], rotation: [87.7273, 50.8779, -84.1865]}} # L13M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [273.181, -30.038, 26.665], rotation: [88.1135, 50.8848, -84.4861]}} # L13M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-105.230, 247.845, 4.647], rotation: [83.8620, 50.7387, -81.1903]}} # L14M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-53.270, 205.608, 8.823], rotation: [84.8276, 50.7855, -81.9381]}} # L14M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-1.304, 163.380, 12.416], rotation: [85.4550, 50.8117, -82.4244]}} # L14M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [102.598, 78.944, 18.868], rotation: [85.8936, 50.8279, -82.7643]}} # L14M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [154.633, 36.664, 21.522], rotation: [86.9138, 50.8593, -83.5554]}} # L14M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [206.662, -5.625, 23.504], rotation: [87.7273, 50.8779, -84.1865]}} # L14M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [258.671, -47.898, 25.035], rotation: [88.1135, 50.8848, -84.4861]}} # L14M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-119.740, 229.985, 3.017], rotation: [83.8620, 50.7387, -81.1903]}} # L15M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-67.780, 187.748, 7.193], rotation: [84.8276, 50.7855, -81.9381]}} # L15M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-15.814, 145.520, 10.786], rotation: [85.4550, 50.8117, -82.4244]}} # L15M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [36.126, 103.313, 14.096], rotation: [85.5854, 50.8167, -82.5254]}} # L15M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [88.088, 61.084, 17.238], rotation: [85.8936, 50.8279, -82.7643]}} # L15M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [140.113, 18.804, 19.892], rotation: [86.9138, 50.8593, -83.5554]}} # L15M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [192.142, -23.485, 21.874], rotation: [87.7273, 50.8779, -84.1865]}} # L15M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [244.151, -65.758, 23.415], rotation: [88.1135, 50.8848, -84.4861]}} # L15M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-134.260, 212.125, 1.387], rotation: [83.8620, 50.7387, -81.1903]}} # L16M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-82.300, 169.888, 5.563], rotation: [84.8276, 50.7855, -81.9381]}} # L16M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-30.334, 127.660, 9.156], rotation: [85.4550, 50.8117, -82.4244]}} # L16M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [21.616, 85.453, 12.466], rotation: [85.5854, 50.8167, -82.5254]}} # L16M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [73.568, 43.224, 15.608], rotation: [85.8936, 50.8279, -82.7643]}} # L16M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [125.603, 0.944, 18.272], rotation: [86.9138, 50.8593, -83.5554]}} # L16M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [177.632, -41.345, 20.244], rotation: [87.7273, 50.8779, -84.1865]}} # L16M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [229.641, -83.608, 21.785], rotation: [88.1135, 50.8848, -84.4861]}} # L16M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-148.770, 194.265, -0.243], rotation: [83.8620, 50.7387, -81.1903]}} # L17M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-96.810, 152.028, 3.933], rotation: [84.8276, 50.7855, -81.9381]}} # L17M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-44.844, 109.800, 7.526], rotation: [85.4550, 50.8117, -82.4244]}} # L17M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [7.096, 67.593, 10.836], rotation: [85.5854, 50.8167, -82.5254]}} # L17M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [59.058, 25.364, 13.978], rotation: [85.8936, 50.8279, -82.7643]}} # L17M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.083, -16.916, 16.642], rotation: [86.9138, 50.8593, -83.5554]}} # L17M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.122, -59.205, 18.614], rotation: [87.7273, 50.8779, -84.1865]}} # L17M7
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.131, -101.468, 20.155], rotation: [88.1135, 50.8848, -84.4861]}} # L17M8
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-108.940, 132.235, 2.837], rotation: [83.8620, 50.7387, -81.1903]}} # L18M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-56.927, 89.963, 6.816], rotation: [85.4077, 50.8098, -82.3877]}} # L18M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-4.988, 47.756, 10.156], rotation: [85.5341, 50.8147, -82.4856]}} # L18M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [46.982, 5.521, 13.298], rotation: [85.9450, 50.8297, -82.8041]}} # L18M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [99.055, -36.801, 15.723], rotation: [87.4957, 50.8732, -84.0068]}} # L18M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [151.081, -79.078, 17.345], rotation: [88.1135, 50.8848, -84.4861]}} # L18M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-123.450, 114.375, 1.207], rotation: [83.8620, 50.7387, -81.1903]}} # L19M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-71.437, 72.103, 5.186], rotation: [85.4077, 50.8098, -82.3877]}} # L19M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-19.498, 29.896, 8.526], rotation: [85.5341, 50.8147, -82.4856]}} # L19M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [32.472, -12.339, 11.668], rotation: [85.9450, 50.8297, -82.8041]}} # L19M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [84.545, -54.661, 14.093], rotation: [87.4957, 50.8732, -84.0068]}} # L19M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [136.561, -96.938, 15.715], rotation: [88.1135, 50.8848, -84.4861]}} # L19M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-137.970, 96.515, -0.413], rotation: [83.8620, 50.7387, -81.1903]}} # L20M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-85.957, 54.243, 3.556], rotation: [85.4077, 50.8098, -82.3877]}} # L20M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-34.018, 12.036, 6.896], rotation: [85.5341, 50.8147, -82.4856]}} # L20M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [17.952, -30.199, 10.038], rotation: [85.9450, 50.8297, -82.8041]}} # L20M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [70.025, -72.521, 12.463], rotation: [87.4957, 50.8732, -84.0068]}} # L20M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [122.051, -114.798, 14.085], rotation: [88.1135, 50.8848, -84.4861]}} # L20M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-152.480, 78.655, -2.043], rotation: [83.8620, 50.7387, -81.1903]}} # L21M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-100.467, 36.383, 1.926], rotation: [85.4077, 50.8098, -82.3877]}} # L21M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-48.528, -5.824, 5.266], rotation: [85.5341, 50.8147, -82.4856]}} # L21M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [3.442, -48.059, 8.408], rotation: [85.9450, 50.8297, -82.8041]}} # L21M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [55.515, -90.371, 10.833], rotation: [87.4957, 50.8732, -84.0068]}} # L21M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [107.541, -132.658, 12.455], rotation: [88.1135, 50.8848, -84.4861]}} # L21M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-167.000, 60.795, -3.673], rotation: [83.8620, 50.7387, -81.1903]}} # L22M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-114.977, 18.523, 0.296], rotation: [85.4077, 50.8098, -82.3877]}} # L22M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-63.038, -23.684, 3.636], rotation: [85.5341, 50.8147, -82.4856]}} # L22M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-11.078, -65.919, 6.788], rotation: [85.9450, 50.8297, -82.8041]}} # L22M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [40.995, -108.231, 9.213], rotation: [87.4957, 50.8732, -84.0068]}} # L22M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [93.021, -150.518, 10.825], rotation: [88.1135, 50.8848, -84.4861]}} # L22M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-181.510, 42.935, -5.303], rotation: [83.8620, 50.7387, -81.1903]}} # L23M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.497, 0.663, -1.334], rotation: [85.4077, 50.8098, -82.3877]}} # L23M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.558, -41.544, 2.006], rotation: [85.5341, 50.8147, -82.4856]}} # L23M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.588, -83.779, 5.158], rotation: [85.9450, 50.8297, -82.8041]}} # L23M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [26.485, -126.091, 7.583], rotation: [87.4957, 50.8732, -84.0068]}} # L23M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [78.511, -168.378, 9.205], rotation: [88.1135, 50.8848, -84.4861]}} # L23M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-196.030, 25.075, -6.933], rotation: [83.8620, 50.7387, -81.1903]}} # L24M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-144.007, -17.197, -2.964], rotation: [85.4077, 50.8098, -82.3877]}} # L24M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-92.068, -59.404, 0.376], rotation: [85.5341, 50.8147, -82.4856]}} # L24M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-40.098, -101.639, 3.528], rotation: [85.9450, 50.8297, -82.8041]}} # L24M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [11.965, -143.951, 5.953], rotation: [87.4957, 50.8732, -84.0068]}} # L24M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [63.991, -186.238, 7.575], rotation: [88.1135, 50.8848, -84.4861]}} # L24M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-210.540, 7.215, -8.563], rotation: [83.8620, 50.7387, -81.1903]}} # L25M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-158.527, -35.057, -4.594], rotation: [85.4077, 50.8098, -82.3877]}} # L25M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-106.588, -77.264, -1.254], rotation: [85.5341, 50.8147, -82.4856]}} # L25M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-54.618, -119.499, 1.898], rotation: [85.9450, 50.8297, -82.8041]}} # L25M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-2.545, -161.811, 4.323], rotation: [87.4957, 50.8732, -84.0068]}} # L25M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [49.481, -204.098, 5.945], rotation: [88.1135, 50.8848, -84.4861]}} # L25M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-225.050, -10.645, -10.193], rotation: [83.8620, 50.7387, -81.1903]}} # L26M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-173.037, -52.917, -6.224], rotation: [85.4077, 50.8098, -82.3877]}} # L26M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-121.098, -95.124, -2.884], rotation: [85.5341, 50.8147, -82.4856]}} # L26M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-69.128, -137.359, 0.268], rotation: [85.9450, 50.8297, -82.8041]}} # L26M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-17.055, -179.671, 2.693], rotation: [87.4957, 50.8732, -84.0068]}} # L26M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [34.971, -221.958, 4.315], rotation: [88.1135, 50.8848, -84.4861]}} # L26M6
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-239.570, -28.505, -11.823], rotation: [83.8620, 50.7387, -81.1903]}} # L27M1
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-187.557, -70.767, -7.854], rotation: [85.4077, 50.8098, -82.3877]}} # L27M2
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-135.608, -112.984, -4.514], rotation: [85.5341, 50.8147, -82.4856]}} # L27M3
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-83.648, -155.219, -1.362], rotation: [85.9450, 50.8297, -82.8041]}} # L27M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-31.575, -197.531, 1.063], rotation: [87.4957, 50.8732, -84.0068]}} # L27M5
+    - {material: *absorber, cylinder: *tube, transform: {translation: [20.451, -239.808, 2.685], rotation: [88.1135, 50.8848, -84.4861]}} # L27M6
 - entity:
     name: tube_L14M4
     primary: 0
     geometry:
-    - {material: *absorber, cylinder: *tube, transform: {translation: [50.635, 121.174, 15.726], rotation: [85.6149, 50.6206, -82.5530]}} # L14M4
+    - {material: *absorber, cylinder: *tube, transform: {translation: [50.636, 121.173, 15.726], rotation: [85.5854, 50.8167, -82.5254]}} # L14M4
 
 # --- Modules -----------------------------------------------------------------------
-- entity: {name: L1M1, transform: {translation: [466.61, -181.15, 25.08], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L1M2, transform: {translation: [518.51, -223.33, 29.04], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L1M3, transform: {translation: [570.44, -265.54, 32.39], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L1M4, transform: {translation: [622.38, -307.74, 35.53], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L2M1, transform: {translation: [451.39, -199.89, 23.37], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L2M2, transform: {translation: [503.29, -242.07, 27.33], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L2M3, transform: {translation: [555.22, -284.27, 30.68], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L2M4, transform: {translation: [607.16, -326.48, 33.82], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L3M1, transform: {translation: [436.17, -218.62, 21.66], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L3M2, transform: {translation: [488.07, -260.80, 25.63], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L3M3, transform: {translation: [540.00, -303.00, 28.97], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L3M4, transform: {translation: [591.94, -345.21, 32.11], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L4M1, transform: {translation: [424.31, -240.09, 20.04], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L4M2, transform: {translation: [476.21, -282.26, 24.01], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L4M3, transform: {translation: [528.14, -324.47, 27.35], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L4M4, transform: {translation: [580.08, -366.68, 30.49], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L4M5, transform: {translation: [632.04, -408.90, 32.91], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L4M6, transform: {translation: [684.02, -451.14, 34.53], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L5M1, transform: {translation: [409.09, -258.82, 18.34], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L5M2, transform: {translation: [460.99, -301.00, 22.30], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L5M3, transform: {translation: [512.92, -343.20, 25.64], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L5M4, transform: {translation: [564.86, -385.41, 28.79], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L5M5, transform: {translation: [616.81, -427.63, 31.20], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L5M6, transform: {translation: [668.79, -469.88, 32.82], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L6M1, transform: {translation: [393.86, -277.55, 16.63], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L6M2, transform: {translation: [445.76, -319.73, 20.59], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L6M3, transform: {translation: [497.70, -361.93, 23.93], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L6M4, transform: {translation: [549.63, -404.14, 27.08], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L6M5, transform: {translation: [601.59, -446.37, 29.50], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L6M6, transform: {translation: [653.57, -488.61, 31.12], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L7M1, transform: {translation: [378.64, -296.28, 14.92], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L7M2, transform: {translation: [430.54, -338.46, 18.88], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L7M3, transform: {translation: [482.47, -380.66, 22.22], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L7M4, transform: {translation: [534.41, -422.87, 25.37], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L7M5, transform: {translation: [586.37, -465.10, 27.79], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L7M6, transform: {translation: [638.35, -507.34, 29.41], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L8M1, transform: {translation: [363.42, -315.01, 13.21], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L8M2, transform: {translation: [415.32, -357.19, 17.17], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L8M3, transform: {translation: [467.25, -399.40, 20.51], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L8M4, transform: {translation: [519.19, -441.60, 23.66], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L8M5, transform: {translation: [571.15, -483.83, 26.08], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L8M6, transform: {translation: [623.13, -526.07, 27.70], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L9M1, transform: {translation: [348.19, -333.74, 11.50], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L9M2, transform: {translation: [400.10, -375.92, 15.46], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L9M3, transform: {translation: [452.03, -418.13, 18.80], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L9M4, transform: {translation: [503.96, -460.34, 21.95], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L9M5, transform: {translation: [555.92, -502.56, 24.37], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L9M6, transform: {translation: [607.90, -544.80, 25.99], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L10M1, transform: {translation: [332.97, -352.48, 9.79], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L10M2, transform: {translation: [384.87, -394.66, 13.75], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L10M3, transform: {translation: [436.80, -436.86, 17.10], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L10M4, transform: {translation: [488.74, -479.07, 20.24], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L10M5, transform: {translation: [540.70, -521.29, 22.66], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L10M6, transform: {translation: [592.68, -563.54, 24.28], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L11M1, transform: {translation: [-60.86, 301.52, 1.00], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L11M2, transform: {translation: [-8.97, 259.35, 5.18], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L11M3, transform: {translation: [42.96, 217.16, 8.77], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L11M4, transform: {translation: [94.89, 174.95, 12.07], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L11M5, transform: {translation: [146.82, 132.75, 15.22], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L11M6, transform: {translation: [198.78, 90.52, 17.87], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L11M7, transform: {translation: [250.75, 48.29, 19.85], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L11M8, transform: {translation: [302.73, 6.04, 21.38], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L12M1, transform: {translation: [-75.37, 283.67, -0.62], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L12M2, transform: {translation: [-23.48, 241.49, 3.55], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L12M3, transform: {translation: [28.44, 199.30, 7.14], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L12M4, transform: {translation: [80.37, 157.09, 10.44], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L12M5, transform: {translation: [132.31, 114.89, 13.59], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L12M6, transform: {translation: [184.26, 72.66, 16.24], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L12M7, transform: {translation: [236.24, 30.43, 18.22], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L12M8, transform: {translation: [288.22, -11.82, 19.75], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L13M1, transform: {translation: [-89.89, 265.81, -2.25], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L13M2, transform: {translation: [-37.99, 223.63, 1.92], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L13M3, transform: {translation: [13.93, 181.44, 5.51], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L13M4, transform: {translation: [65.86, 139.23, 8.82], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L13M5, transform: {translation: [117.80, 97.03, 11.96], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L13M6, transform: {translation: [169.75, 54.80, 14.61], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L13M7, transform: {translation: [221.72, 12.57, 16.59], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L13M8, transform: {translation: [273.70, -29.68, 18.12], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L14M1, transform: {translation: [-104.40, 247.95, -3.88], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L14M2, transform: {translation: [-52.51, 205.77, 0.29], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L14M3, transform: {translation: [-0.59, 163.58, 3.88], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L14M4, transform: {translation: [51.34, 121.38, 7.19], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L14M5, transform: {translation: [103.28, 79.17, 10.33], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L14M6, transform: {translation: [155.24, 36.95, 12.98], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L14M7, transform: {translation: [207.21, -5.29, 14.96], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L14M8, transform: {translation: [259.19, -47.54, 16.49], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L15M1, transform: {translation: [-118.91, 230.09, -5.51], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L15M2, transform: {translation: [-67.02, 187.91, -1.34], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L15M3, transform: {translation: [-15.10, 145.72, 2.25], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L15M4, transform: {translation: [36.83, 103.52, 5.56], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L15M5, transform: {translation: [88.77, 61.31, 8.70], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L15M6, transform: {translation: [140.72, 19.09, 11.35], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L15M7, transform: {translation: [192.69, -23.15, 13.33], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L15M8, transform: {translation: [244.67, -65.40, 14.87], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L16M1, transform: {translation: [-133.43, 212.23, -7.14], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L16M2, transform: {translation: [-81.54, 170.05, -2.97], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L16M3, transform: {translation: [-29.62, 127.86, 0.62], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L16M4, transform: {translation: [22.32, 85.66, 3.93], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L16M5, transform: {translation: [74.25, 43.45, 7.07], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L16M6, transform: {translation: [126.21, 1.23, 9.73], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L16M7, transform: {translation: [178.18, -41.01, 11.70], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L16M8, transform: {translation: [230.16, -83.25, 13.24], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L17M1, transform: {translation: [-147.94, 194.37, -8.77], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L17M2, transform: {translation: [-96.05, 152.19, -4.60], rotation: [1.0800, -5.0890, -39.1676]}, children: [*module]}
-- entity: {name: L17M3, transform: {translation: [-44.13, 110.00, -1.01], rotation: [1.3319, -4.7808, -39.1459]}, children: [*module]}
-- entity: {name: L17M4, transform: {translation: [7.80, 67.80, 2.30], rotation: [1.3842, -4.7168, -39.1416]}, children: [*module]}
-- entity: {name: L17M5, transform: {translation: [59.74, 25.59, 5.44], rotation: [1.5076, -4.5655, -39.1316]}, children: [*module]}
-- entity: {name: L17M6, transform: {translation: [111.69, -16.63, 8.10], rotation: [1.9157, -4.0651, -39.1009]}, children: [*module]}
-- entity: {name: L17M7, transform: {translation: [163.67, -58.87, 10.07], rotation: [2.2404, -3.6664, -39.0790]}, children: [*module]}
-- entity: {name: L17M8, transform: {translation: [215.65, -101.11, 11.61], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L18M1, transform: {translation: [-108.11, 132.34, -5.69], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L18M2, transform: {translation: [-56.21, 90.16, -1.72], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L18M3, transform: {translation: [-4.28, 47.96, 1.62], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L18M4, transform: {translation: [47.66, 5.75, 4.76], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L18M5, transform: {translation: [99.62, -36.48, 7.18], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L18M6, transform: {translation: [151.60, -78.72, 8.80], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L19M1, transform: {translation: [-122.62, 114.48, -7.32], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L19M2, transform: {translation: [-70.72, 72.30, -3.35], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L19M3, transform: {translation: [-18.79, 30.10, -0.01], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L19M4, transform: {translation: [33.15, -12.11, 3.13], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L19M5, transform: {translation: [85.11, -54.34, 5.55], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L19M6, transform: {translation: [137.08, -96.58, 7.17], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L20M1, transform: {translation: [-137.14, 96.62, -8.94], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L20M2, transform: {translation: [-85.24, 54.44, -4.98], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L20M3, transform: {translation: [-33.31, 12.24, -1.64], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L20M4, transform: {translation: [18.63, -29.97, 1.50], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L20M5, transform: {translation: [70.59, -72.20, 3.92], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L20M6, transform: {translation: [122.57, -114.44, 5.54], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L21M1, transform: {translation: [-151.65, 78.76, -10.57], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L21M2, transform: {translation: [-99.75, 36.58, -6.61], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L21M3, transform: {translation: [-47.82, -5.62, -3.27], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L21M4, transform: {translation: [4.12, -47.83, -0.13], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L21M5, transform: {translation: [56.08, -90.05, 2.29], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L21M6, transform: {translation: [108.06, -132.30, 3.91], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L22M1, transform: {translation: [-166.17, 60.90, -12.20], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L22M2, transform: {translation: [-114.26, 18.72, -8.24], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L22M3, transform: {translation: [-62.33, -23.48, -4.90], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L22M4, transform: {translation: [-10.40, -65.69, -1.75], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L22M5, transform: {translation: [41.56, -107.91, 0.67], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L22M6, transform: {translation: [93.54, -150.16, 2.28], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L23M1, transform: {translation: [-180.68, 43.04, -13.83], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L23M2, transform: {translation: [-128.78, 0.86, -9.87], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L23M3, transform: {translation: [-76.85, -41.34, -6.53], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L23M4, transform: {translation: [-24.91, -83.55, -3.38], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L23M5, transform: {translation: [27.05, -125.77, -0.96], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L23M6, transform: {translation: [79.03, -168.02, 0.66], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L24M1, transform: {translation: [-195.20, 25.18, -15.46], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L24M2, transform: {translation: [-143.29, -17.00, -11.50], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L24M3, transform: {translation: [-91.36, -59.20, -8.16], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L24M4, transform: {translation: [-39.42, -101.41, -5.01], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L24M5, transform: {translation: [12.53, -143.63, -2.59], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L24M6, transform: {translation: [64.51, -185.88, -0.97], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L25M1, transform: {translation: [-209.71, 7.32, -17.09], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L25M2, transform: {translation: [-157.81, -34.86, -13.13], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L25M3, transform: {translation: [-105.88, -77.06, -9.79], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L25M4, transform: {translation: [-53.94, -119.27, -6.64], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L25M5, transform: {translation: [-1.98, -161.49, -4.22], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L25M6, transform: {translation: [50.00, -203.74, -2.60], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L26M1, transform: {translation: [-224.22, -10.54, -18.72], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L26M2, transform: {translation: [-172.32, -52.72, -14.76], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L26M3, transform: {translation: [-120.39, -94.92, -11.42], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L26M4, transform: {translation: [-68.45, -137.13, -8.27], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L26M5, transform: {translation: [-16.49, -179.35, -5.85], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L26M6, transform: {translation: [35.49, -221.60, -4.23], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
-- entity: {name: L27M1, transform: {translation: [-238.74, -28.40, -20.35], rotation: [0.6913, -5.5638, -39.2036]}, children: [*module]}
-- entity: {name: L27M2, transform: {translation: [-186.84, -70.57, -16.39], rotation: [1.3129, -4.8040, -39.1475]}, children: [*module]}
-- entity: {name: L27M3, transform: {translation: [-134.90, -112.78, -13.05], rotation: [1.3636, -4.7420, -39.1433]}, children: [*module]}
-- entity: {name: L27M4, transform: {translation: [-82.97, -154.99, -9.90], rotation: [1.5282, -4.5403, -39.1299]}, children: [*module]}
-- entity: {name: L27M5, transform: {translation: [-31.01, -197.21, -7.48], rotation: [2.1480, -3.7799, -39.0850]}, children: [*module]}
-- entity: {name: L27M6, transform: {translation: [20.97, -239.45, -5.86], rotation: [2.3943, -3.4771, -39.0694]}, children: [*module]}
+- entity: {name: L1M1, transform: {translation: [466.61, -181.15, 25.08], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L1M2, transform: {translation: [518.51, -223.33, 29.04], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L1M3, transform: {translation: [570.44, -265.54, 32.39], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L1M4, transform: {translation: [622.38, -307.74, 35.53], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L2M1, transform: {translation: [451.39, -199.89, 23.37], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L2M2, transform: {translation: [503.29, -242.07, 27.33], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L2M3, transform: {translation: [555.22, -284.27, 30.68], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L2M4, transform: {translation: [607.16, -326.48, 33.82], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L3M1, transform: {translation: [436.17, -218.62, 21.66], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L3M2, transform: {translation: [488.07, -260.80, 25.63], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L3M3, transform: {translation: [540.00, -303.00, 28.97], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L3M4, transform: {translation: [591.94, -345.21, 32.11], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L4M1, transform: {translation: [424.31, -240.09, 20.04], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L4M2, transform: {translation: [476.21, -282.26, 24.01], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L4M3, transform: {translation: [528.14, -324.47, 27.35], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L4M4, transform: {translation: [580.08, -366.68, 30.49], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L4M5, transform: {translation: [632.04, -408.90, 32.91], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L4M6, transform: {translation: [684.02, -451.14, 34.53], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L5M1, transform: {translation: [409.09, -258.82, 18.34], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L5M2, transform: {translation: [460.99, -301.00, 22.30], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L5M3, transform: {translation: [512.92, -343.20, 25.64], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L5M4, transform: {translation: [564.86, -385.41, 28.79], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L5M5, transform: {translation: [616.81, -427.63, 31.20], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L5M6, transform: {translation: [668.79, -469.88, 32.82], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L6M1, transform: {translation: [393.86, -277.55, 16.63], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L6M2, transform: {translation: [445.76, -319.73, 20.59], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L6M3, transform: {translation: [497.70, -361.93, 23.93], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L6M4, transform: {translation: [549.63, -404.14, 27.08], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L6M5, transform: {translation: [601.59, -446.37, 29.50], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L6M6, transform: {translation: [653.57, -488.61, 31.12], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L7M1, transform: {translation: [378.64, -296.28, 14.92], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L7M2, transform: {translation: [430.54, -338.46, 18.88], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L7M3, transform: {translation: [482.47, -380.66, 22.22], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L7M4, transform: {translation: [534.41, -422.87, 25.37], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L7M5, transform: {translation: [586.37, -465.10, 27.79], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L7M6, transform: {translation: [638.35, -507.34, 29.41], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L8M1, transform: {translation: [363.42, -315.01, 13.21], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L8M2, transform: {translation: [415.32, -357.19, 17.17], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L8M3, transform: {translation: [467.25, -399.40, 20.51], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L8M4, transform: {translation: [519.19, -441.60, 23.66], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L8M5, transform: {translation: [571.15, -483.83, 26.08], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L8M6, transform: {translation: [623.13, -526.07, 27.70], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L9M1, transform: {translation: [348.19, -333.74, 11.50], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L9M2, transform: {translation: [400.10, -375.92, 15.46], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L9M3, transform: {translation: [452.03, -418.13, 18.80], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L9M4, transform: {translation: [503.96, -460.34, 21.95], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L9M5, transform: {translation: [555.92, -502.56, 24.37], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L9M6, transform: {translation: [607.90, -544.80, 25.99], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L10M1, transform: {translation: [332.97, -352.48, 9.79], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L10M2, transform: {translation: [384.87, -394.66, 13.75], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L10M3, transform: {translation: [436.80, -436.86, 17.10], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L10M4, transform: {translation: [488.74, -479.07, 20.24], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L10M5, transform: {translation: [540.70, -521.29, 22.66], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L10M6, transform: {translation: [592.68, -563.54, 24.28], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L11M1, transform: {translation: [-60.86, 301.52, 1.00], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L11M2, transform: {translation: [-8.97, 259.35, 5.18], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L11M3, transform: {translation: [42.96, 217.16, 8.77], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L11M4, transform: {translation: [94.89, 174.95, 12.07], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L11M5, transform: {translation: [146.82, 132.75, 15.22], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L11M6, transform: {translation: [198.78, 90.52, 17.87], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L11M7, transform: {translation: [250.75, 48.29, 19.85], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L11M8, transform: {translation: [302.73, 6.04, 21.38], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L12M1, transform: {translation: [-75.37, 283.67, -0.62], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L12M2, transform: {translation: [-23.48, 241.49, 3.55], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L12M3, transform: {translation: [28.44, 199.30, 7.14], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L12M4, transform: {translation: [80.37, 157.09, 10.44], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L12M5, transform: {translation: [132.31, 114.89, 13.59], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L12M6, transform: {translation: [184.26, 72.66, 16.24], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L12M7, transform: {translation: [236.24, 30.43, 18.22], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L12M8, transform: {translation: [288.22, -11.82, 19.75], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L13M1, transform: {translation: [-89.89, 265.81, -2.25], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L13M2, transform: {translation: [-37.99, 223.63, 1.92], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L13M3, transform: {translation: [13.93, 181.44, 5.51], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L13M4, transform: {translation: [65.86, 139.23, 8.82], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L13M5, transform: {translation: [117.80, 97.03, 11.96], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L13M6, transform: {translation: [169.75, 54.80, 14.61], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L13M7, transform: {translation: [221.72, 12.57, 16.59], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L13M8, transform: {translation: [273.70, -29.68, 18.12], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L14M1, transform: {translation: [-104.40, 247.95, -3.88], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L14M2, transform: {translation: [-52.51, 205.77, 0.29], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L14M3, transform: {translation: [-0.59, 163.58, 3.88], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L14M4, transform: {translation: [51.34, 121.38, 7.19], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L14M5, transform: {translation: [103.28, 79.17, 10.33], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L14M6, transform: {translation: [155.24, 36.95, 12.98], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L14M7, transform: {translation: [207.21, -5.29, 14.96], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L14M8, transform: {translation: [259.19, -47.54, 16.49], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L15M1, transform: {translation: [-118.91, 230.09, -5.51], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L15M2, transform: {translation: [-67.02, 187.91, -1.34], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L15M3, transform: {translation: [-15.10, 145.72, 2.25], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L15M4, transform: {translation: [36.83, 103.52, 5.56], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L15M5, transform: {translation: [88.77, 61.31, 8.70], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L15M6, transform: {translation: [140.72, 19.09, 11.35], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L15M7, transform: {translation: [192.69, -23.15, 13.33], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L15M8, transform: {translation: [244.67, -65.40, 14.87], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L16M1, transform: {translation: [-133.43, 212.23, -7.14], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L16M2, transform: {translation: [-81.54, 170.05, -2.97], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L16M3, transform: {translation: [-29.62, 127.86, 0.62], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L16M4, transform: {translation: [22.32, 85.66, 3.93], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L16M5, transform: {translation: [74.25, 43.45, 7.07], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L16M6, transform: {translation: [126.21, 1.23, 9.73], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L16M7, transform: {translation: [178.18, -41.01, 11.70], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L16M8, transform: {translation: [230.16, -83.25, 13.24], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L17M1, transform: {translation: [-147.94, 194.37, -8.77], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L17M2, transform: {translation: [-96.05, 152.19, -4.60], rotation: [1.0903, -5.0868, -38.9360]}, children: [*module]}
+- entity: {name: L17M3, transform: {translation: [-44.13, 110.00, -1.01], rotation: [1.3404, -4.7784, -38.9426]}, children: [*module]}
+- entity: {name: L17M4, transform: {translation: [7.80, 67.80, 2.30], rotation: [1.3923, -4.7144, -38.9441]}, children: [*module]}
+- entity: {name: L17M5, transform: {translation: [59.74, 25.59, 5.44], rotation: [1.5150, -4.5631, -38.9480]}, children: [*module]}
+- entity: {name: L17M6, transform: {translation: [111.69, -16.63, 8.10], rotation: [1.9206, -4.0628, -38.9630]}, children: [*module]}
+- entity: {name: L17M7, transform: {translation: [163.67, -58.87, 10.07], rotation: [2.2436, -3.6644, -38.9775]}, children: [*module]}
+- entity: {name: L17M8, transform: {translation: [215.65, -101.11, 11.61], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L18M1, transform: {translation: [-108.11, 132.34, -5.69], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L18M2, transform: {translation: [-56.21, 90.16, -1.72], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L18M3, transform: {translation: [-4.28, 47.96, 1.62], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L18M4, transform: {translation: [47.66, 5.75, 4.76], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L18M5, transform: {translation: [99.62, -36.48, 7.18], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L18M6, transform: {translation: [151.60, -78.72, 8.80], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L19M1, transform: {translation: [-122.62, 114.48, -7.32], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L19M2, transform: {translation: [-70.72, 72.30, -3.35], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L19M3, transform: {translation: [-18.79, 30.10, -0.01], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L19M4, transform: {translation: [33.15, -12.11, 3.13], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L19M5, transform: {translation: [85.11, -54.34, 5.55], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L19M6, transform: {translation: [137.08, -96.58, 7.17], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L20M1, transform: {translation: [-137.14, 96.62, -8.94], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L20M2, transform: {translation: [-85.24, 54.44, -4.98], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L20M3, transform: {translation: [-33.31, 12.24, -1.64], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L20M4, transform: {translation: [18.63, -29.97, 1.50], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L20M5, transform: {translation: [70.59, -72.20, 3.92], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L20M6, transform: {translation: [122.57, -114.44, 5.54], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L21M1, transform: {translation: [-151.65, 78.76, -10.57], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L21M2, transform: {translation: [-99.75, 36.58, -6.61], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L21M3, transform: {translation: [-47.82, -5.62, -3.27], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L21M4, transform: {translation: [4.12, -47.83, -0.13], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L21M5, transform: {translation: [56.08, -90.05, 2.29], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L21M6, transform: {translation: [108.06, -132.30, 3.91], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L22M1, transform: {translation: [-166.17, 60.90, -12.20], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L22M2, transform: {translation: [-114.26, 18.72, -8.24], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L22M3, transform: {translation: [-62.33, -23.48, -4.90], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L22M4, transform: {translation: [-10.40, -65.69, -1.75], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L22M5, transform: {translation: [41.56, -107.91, 0.67], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L22M6, transform: {translation: [93.54, -150.16, 2.28], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L23M1, transform: {translation: [-180.68, 43.04, -13.83], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L23M2, transform: {translation: [-128.78, 0.86, -9.87], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L23M3, transform: {translation: [-76.85, -41.34, -6.53], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L23M4, transform: {translation: [-24.91, -83.55, -3.38], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L23M5, transform: {translation: [27.05, -125.77, -0.96], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L23M6, transform: {translation: [79.03, -168.02, 0.66], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L24M1, transform: {translation: [-195.20, 25.18, -15.46], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L24M2, transform: {translation: [-143.29, -17.00, -11.50], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L24M3, transform: {translation: [-91.36, -59.20, -8.16], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L24M4, transform: {translation: [-39.42, -101.41, -5.01], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L24M5, transform: {translation: [12.53, -143.63, -2.59], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L24M6, transform: {translation: [64.51, -185.88, -0.97], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L25M1, transform: {translation: [-209.71, 7.32, -17.09], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L25M2, transform: {translation: [-157.81, -34.86, -13.13], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L25M3, transform: {translation: [-105.88, -77.06, -9.79], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L25M4, transform: {translation: [-53.94, -119.27, -6.64], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L25M5, transform: {translation: [-1.98, -161.49, -4.22], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L25M6, transform: {translation: [50.00, -203.74, -2.60], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L26M1, transform: {translation: [-224.22, -10.54, -18.72], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L26M2, transform: {translation: [-172.32, -52.72, -14.76], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L26M3, transform: {translation: [-120.39, -94.92, -11.42], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L26M4, transform: {translation: [-68.45, -137.13, -8.27], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L26M5, transform: {translation: [-16.49, -179.35, -5.85], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L26M6, transform: {translation: [35.49, -221.60, -4.23], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
+- entity: {name: L27M1, transform: {translation: [-238.74, -28.40, -20.35], rotation: [0.7046, -5.5621, -38.9285]}, children: [*module]}
+- entity: {name: L27M2, transform: {translation: [-186.84, -70.57, -16.39], rotation: [1.3215, -4.8017, -38.9420]}, children: [*module]}
+- entity: {name: L27M3, transform: {translation: [-134.90, -112.78, -13.05], rotation: [1.3719, -4.7396, -38.9435]}, children: [*module]}
+- entity: {name: L27M4, transform: {translation: [-82.97, -154.99, -9.90], rotation: [1.5354, -4.5379, -38.9486]}, children: [*module]}
+- entity: {name: L27M5, transform: {translation: [-31.01, -197.21, -7.48], rotation: [2.1517, -3.7778, -38.9732]}, children: [*module]}
+- entity: {name: L27M6, transform: {translation: [20.97, -239.45, -5.86], rotation: [2.3969, -3.4754, -38.9852]}, children: [*module]}
