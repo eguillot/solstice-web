@@ -139,7 +139,11 @@ try {
     'themis',
     'psa-sf60',
     'psi-furnace',
+    'dlr-like',
     'ps10-like',
+    'ps20-like',
+    'noor3-like',
+    'dunhuang-like',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -173,7 +177,11 @@ try {
     const expected = {
       'psa-sf60': { power: 82900, share: 0.472 },
       'psi-furnace': { power: 40000, share: 0.629 },
+      'dlr-like': { power: 23500, share: 0.841 },
       'ps10-like': { power: 57.0e6 },
+      'ps20-like': { power: 113.3e6 },
+      'noor3-like': { power: 836e6 },
+      'dunhuang-like': { power: 869e6 },
     }[id];
     if (expected) {
       const { E: power } = sim.receivers[0].front.incomingFlux;
