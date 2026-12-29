@@ -98,6 +98,13 @@ export const EXAMPLES = [
   },
 ];
 
+/** The text of the scene of an example, whose header gives its sources. */
+export async function exampleScene({ scene }) {
+  const response = await fetch(urls[`./${scene}`]);
+  if (!response.ok) throw new Error(`${scene}: ${response.status}`);
+  return response.text();
+}
+
 export async function loadExample(example) {
   const files = {};
   // [name in the project, bundled file]
