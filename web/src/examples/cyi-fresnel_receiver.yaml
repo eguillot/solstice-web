@@ -1,0 +1,2 @@
+# Receiver of cyi-fresnel.yaml: the absorber tube, incoming and absorbed flux maps.
+- {name: receiver.tube, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}

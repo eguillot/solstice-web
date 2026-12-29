@@ -1,0 +1,229 @@
+# =============================================================================
+# cyi-fresnel.yaml - linear Fresnel collector of the Cyprus Institute, on a roof at
+# Nicosia: 18 rows of 16 mirrors, 184.32 m2, for the heating and cooling of a building.
+#   solstice -D 270,54.9 -n 100000 -R cyi-fresnel_receiver.yaml cyi-fresnel.yaml
+# (noon at the equinox, 35.1 degrees north). Units: metres, degrees. Frame: X east,
+# Y north, Z up; the origin is at the middle of the field, on the axes of the mirrors.
+# 270,90 gives the efficiency at normal incidence, 71.8 %; published: 71.72 %.
+#
+# Published
+# - Line north-south; 288 slightly parabolic mirrors of 0.32 x 2.00 m in 18 rows of 16,
+#   0.459 m apart; 72 motors; receiver tube of 32 m, 3.5 m above, in 8 lengths, with a
+#   glass envelope and a secondary concentrator; focal lengths from 3.8 m in the middle to
+#   5.9 m at the edges; optical efficiency 0.7172: A. C. Montenon, C. Papanicolas,
+#   Theoretical study of a hybrid Fresnel collector, RESEE 2018, Nicosia,
+#   https://www.researchgate.net/publication/330259976
+# - Tube of 70 mm, glass of 125 mm: https://doi.org/10.3390/en15093338
+# - Reflectivities 0.924 and 0.883 (secondary), slope error 2 mrad:
+#   https://doi.org/10.1016/j.solener.2025.113339
+# - Length of the field 32.5 m: https://doi.org/10.3390/en19153686
+# The first document was read in full, the others in automatic summaries or extracts:
+# check their figures there before you rely on them.
+# Rebuilt, fitted or assumed
+# - Secondary: a classical CPC around the tube, with a half angle of 52 degrees (the edge
+#   of the field is at 49) and the gap that the glass needs, cut 7 cm below the axis of
+#   the tube: opening of 30 cm. The real profile was not found. Drawn in 2 x 15 arcs.
+# - Focal lengths between the two published ones: linear in the distance to the tube.
+# - Absorptivity 0.878, the loss in the glass included: fitted to the efficiency above.
+# - Gaps of 33 mm between the mirrors of a row, to fill the 32.5 m. One motor for the
+#   four mirrors that follow each other.
+# - Nine supports in inverted V, one at each joint of the tube, from the photographs and
+#   the Tonatiuh picture of the first document: bars of 6 cm, feet by eye. No cables, no
+#   pipes, no frames of the mirrors. Roof 0.63 m below the mirrors.
+# To tilt or remove one mirror, give its motor its own copy of the geometry. The large
+# square of each mirror removes nothing: with it, Solstice draws it with 2 triangles.
+# =============================================================================
+
+- sun: &sun {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.924, slope_error: 0.002}}
+    back: {matte: {reflectivity: 0}}
+- material: &secondary
+    front: {mirror: {reflectivity: 0.883, slope_error: 0.002}}
+    back: {matte: {reflectivity: 0}}
+- material: &absorber {matte: {reflectivity: 0.122}}
+- material: &black {matte: {reflectivity: 0}}
+
+# --- Mirrors: the four that one motor turns, one geometry per focal length ------------------
+
+- geometry: &g3_80
+  - {material: *mirror, parabolic-cylinder: &p3_80 {focal: 3.8, slices: 4, clip: [&around {operation: AND, vertices: [[-1.45, -0.21], [-1.45, 9.79], [8.55, 9.79], [8.55, -0.21]]}, &mirror_outline {operation: AND, vertices: [[-1, -0.16], [-1, 0.16], [1, 0.16], [1, -0.16]]}]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_80, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_80, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_80, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g3_87
+  - {material: *mirror, parabolic-cylinder: &p3_87 {focal: 3.87, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_87, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_87, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p3_87, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g4_01
+  - {material: *mirror, parabolic-cylinder: &p4_01 {focal: 4.01, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_01, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_01, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_01, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g4_22
+  - {material: *mirror, parabolic-cylinder: &p4_22 {focal: 4.22, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_22, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_22, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_22, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g4_47
+  - {material: *mirror, parabolic-cylinder: &p4_47 {focal: 4.47, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_47, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_47, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_47, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g4_78
+  - {material: *mirror, parabolic-cylinder: &p4_78 {focal: 4.78, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_78, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_78, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p4_78, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g5_12
+  - {material: *mirror, parabolic-cylinder: &p5_12 {focal: 5.12, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_12, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_12, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_12, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g5_50
+  - {material: *mirror, parabolic-cylinder: &p5_50 {focal: 5.5, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_50, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_50, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_50, transform: {translation: [3.0500, 0, 0]}}
+- geometry: &g5_90
+  - {material: *mirror, parabolic-cylinder: &p5_90 {focal: 5.9, slices: 4, clip: [*around, *mirror_outline]}, transform: {translation: [-3.0500, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_90, transform: {translation: [-1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_90, transform: {translation: [1.0167, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p5_90, transform: {translation: [3.0500, 0, 0]}}
+
+# --- Receiver, in the same frame: X along the line --------------------------------------
+- entity:
+    name: receiver
+    transform: {translation: [0, 0, 3.5], rotation: [0, 0, 90]}
+    anchors: [{name: axis, position: [0, 0, 0]}]
+    children:
+    - name: tube
+      primary: 0
+      geometry:
+      - {material: *absorber, transform: {rotation: [0, 90, 0]}, cylinder: {radius: 0.035, height: 32, slices: 48, stacks: 64}}
+    - name: cpc
+      primary: 0
+      geometry:
+      - {material: *secondary, parabolic-cylinder: {focal: 0.02773, slices: 4, clip: [&length {operation: AND, vertices: [[-16.6, -16.6], [-16.6, 16.6], [16.6, 16.6], [16.6, -16.6]]}, {operation: AND, vertices: [[-16.6, -0.00595], [-16.6, 0.00595], [16.6, 0.00595], [16.6, -0.00595]]}]}, transform: {translation: [0, 0.00511, 0.06555], rotation: [-152.230, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.02773, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00595], [-16.6, 0.00595], [16.6, 0.00595], [16.6, -0.00595]]}]}, transform: {translation: [0, -0.00511, 0.06555], rotation: [152.230, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03147, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00675], [-16.6, 0.00675], [16.6, 0.00675], [16.6, -0.00675]]}]}, transform: {translation: [0, 0.01693, 0.07019], rotation: [-164.507, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03147, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00675], [-16.6, 0.00675], [16.6, 0.00675], [16.6, -0.00675]]}]}, transform: {translation: [0, -0.01693, 0.07019], rotation: [164.507, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03521, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00755], [-16.6, 0.00755], [16.6, 0.00755], [16.6, -0.00755]]}]}, transform: {translation: [0, 0.03105, 0.07248], rotation: [-176.788, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03521, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00755], [-16.6, 0.00755], [16.6, 0.00755], [16.6, -0.00755]]}]}, transform: {translation: [0, -0.03105, 0.07248], rotation: [176.788, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03895, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00836], [-16.6, 0.00836], [16.6, 0.00836], [16.6, -0.00836]]}]}, transform: {translation: [0, 0.04695, 0.07162], rotation: [170.929, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.03895, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00836], [-16.6, 0.00836], [16.6, 0.00836], [16.6, -0.00836]]}]}, transform: {translation: [0, -0.04695, 0.07162], rotation: [-170.929, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.04269, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00916], [-16.6, 0.00916], [16.6, 0.00916], [16.6, -0.00916]]}]}, transform: {translation: [0, 0.06384, 0.06698], rotation: [158.644, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.04269, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00916], [-16.6, 0.00916], [16.6, 0.00916], [16.6, -0.00916]]}]}, transform: {translation: [0, -0.06384, 0.06698], rotation: [-158.644, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.04643, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00997], [-16.6, 0.00997], [16.6, 0.00997], [16.6, -0.00997]]}]}, transform: {translation: [0, 0.08079, 0.05811], rotation: [146.358, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.04643, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00997], [-16.6, 0.00997], [16.6, 0.00997], [16.6, -0.00997]]}]}, transform: {translation: [0, -0.08079, 0.05811], rotation: [-146.358, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.05018, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.01077], [-16.6, 0.01077], [16.6, 0.01077], [16.6, -0.01077]]}]}, transform: {translation: [0, 0.09670, 0.04480], rotation: [134.070, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.05018, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.01077], [-16.6, 0.01077], [16.6, 0.01077], [16.6, -0.01077]]}]}, transform: {translation: [0, -0.09670, 0.04480], rotation: [-134.070, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.10642, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00588], [-16.6, 0.00588], [16.6, 0.00588], [16.6, -0.00588]]}]}, transform: {translation: [0, 0.10733, 0.03198], rotation: [126.406, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.10642, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00588], [-16.6, 0.00588], [16.6, 0.00588], [16.6, -0.00588]]}]}, transform: {translation: [0, -0.10733, 0.03198], rotation: [-126.406, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.11131, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00615], [-16.6, 0.00615], [16.6, 0.00615], [16.6, -0.00615]]}]}, transform: {translation: [0, 0.11420, 0.02210], rotation: [123.237, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.11131, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00615], [-16.6, 0.00615], [16.6, 0.00615], [16.6, -0.00615]]}]}, transform: {translation: [0, -0.11420, 0.02210], rotation: [-123.237, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.11732, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00648], [-16.6, 0.00648], [16.6, 0.00648], [16.6, -0.00648]]}]}, transform: {translation: [0, 0.12083, 0.01134], rotation: [120.068, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.11732, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00648], [-16.6, 0.00648], [16.6, 0.00648], [16.6, -0.00648]]}]}, transform: {translation: [0, -0.12083, 0.01134], rotation: [-120.068, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.12461, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00689], [-16.6, 0.00689], [16.6, 0.00689], [16.6, -0.00689]]}]}, transform: {translation: [0, 0.12720, -0.00042], rotation: [116.900, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.12461, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00689], [-16.6, 0.00689], [16.6, 0.00689], [16.6, -0.00689]]}]}, transform: {translation: [0, -0.12720, -0.00042], rotation: [-116.900, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.13341, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00737], [-16.6, 0.00737], [16.6, 0.00737], [16.6, -0.00737]]}]}, transform: {translation: [0, 0.13329, -0.01331], rotation: [113.731, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.13341, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00737], [-16.6, 0.00737], [16.6, 0.00737], [16.6, -0.00737]]}]}, transform: {translation: [0, -0.13329, -0.01331], rotation: [-113.731, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.14397, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00796], [-16.6, 0.00796], [16.6, 0.00796], [16.6, -0.00796]]}]}, transform: {translation: [0, 0.13906, -0.02751], rotation: [110.562, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.14397, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00796], [-16.6, 0.00796], [16.6, 0.00796], [16.6, -0.00796]]}]}, transform: {translation: [0, -0.13906, -0.02751], rotation: [-110.562, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.15668, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00866], [-16.6, 0.00866], [16.6, 0.00866], [16.6, -0.00866]]}]}, transform: {translation: [0, 0.14446, -0.04323], rotation: [107.393, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.15668, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.00866], [-16.6, 0.00866], [16.6, 0.00866], [16.6, -0.00866]]}]}, transform: {translation: [0, -0.14446, -0.04323], rotation: [-107.393, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.17199, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.0095], [-16.6, 0.0095], [16.6, 0.0095], [16.6, -0.0095]]}]}, transform: {translation: [0, 0.14939, -0.06070], rotation: [104.224, 0, 0]}}
+      - {material: *secondary, parabolic-cylinder: {focal: 0.17199, slices: 4, clip: [*length, {operation: AND, vertices: [[-16.6, -0.0095], [-16.6, 0.0095], [16.6, 0.0095], [16.6, -0.0095]]}]}, transform: {translation: [0, -0.14939, -0.06070], rotation: [-104.224, 0, 0]}}
+
+# --- Rows: turned so that their local X is the axis of the line (north); four motors each -
+- entity: {name: row1_motor1, transform: {translation: [-3.9015, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row1_motor2, transform: {translation: [-3.9015, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row1_motor3, transform: {translation: [-3.9015, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row1_motor4, transform: {translation: [-3.9015, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row2_motor1, transform: {translation: [-3.4425, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row2_motor2, transform: {translation: [-3.4425, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row2_motor3, transform: {translation: [-3.4425, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row2_motor4, transform: {translation: [-3.4425, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row3_motor1, transform: {translation: [-2.9835, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row3_motor2, transform: {translation: [-2.9835, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row3_motor3, transform: {translation: [-2.9835, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row3_motor4, transform: {translation: [-2.9835, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row4_motor1, transform: {translation: [-2.5245, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row4_motor2, transform: {translation: [-2.5245, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row4_motor3, transform: {translation: [-2.5245, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row4_motor4, transform: {translation: [-2.5245, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row5_motor1, transform: {translation: [-2.0655, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row5_motor2, transform: {translation: [-2.0655, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row5_motor3, transform: {translation: [-2.0655, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row5_motor4, transform: {translation: [-2.0655, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row6_motor1, transform: {translation: [-1.6065, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row6_motor2, transform: {translation: [-1.6065, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row6_motor3, transform: {translation: [-1.6065, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row6_motor4, transform: {translation: [-1.6065, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row7_motor1, transform: {translation: [-1.1475, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row7_motor2, transform: {translation: [-1.1475, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row7_motor3, transform: {translation: [-1.1475, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row7_motor4, transform: {translation: [-1.1475, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row8_motor1, transform: {translation: [-0.6885, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row8_motor2, transform: {translation: [-0.6885, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row8_motor3, transform: {translation: [-0.6885, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row8_motor4, transform: {translation: [-0.6885, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row9_motor1, transform: {translation: [-0.2295, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row9_motor2, transform: {translation: [-0.2295, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row9_motor3, transform: {translation: [-0.2295, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row9_motor4, transform: {translation: [-0.2295, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row10_motor1, transform: {translation: [0.2295, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row10_motor2, transform: {translation: [0.2295, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row10_motor3, transform: {translation: [0.2295, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row10_motor4, transform: {translation: [0.2295, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_80}]}
+- entity: {name: row11_motor1, transform: {translation: [0.6885, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row11_motor2, transform: {translation: [0.6885, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row11_motor3, transform: {translation: [0.6885, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row11_motor4, transform: {translation: [0.6885, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g3_87}]}
+- entity: {name: row12_motor1, transform: {translation: [1.1475, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row12_motor2, transform: {translation: [1.1475, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row12_motor3, transform: {translation: [1.1475, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row12_motor4, transform: {translation: [1.1475, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_01}]}
+- entity: {name: row13_motor1, transform: {translation: [1.6065, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row13_motor2, transform: {translation: [1.6065, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row13_motor3, transform: {translation: [1.6065, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row13_motor4, transform: {translation: [1.6065, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_22}]}
+- entity: {name: row14_motor1, transform: {translation: [2.0655, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row14_motor2, transform: {translation: [2.0655, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row14_motor3, transform: {translation: [2.0655, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row14_motor4, transform: {translation: [2.0655, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_47}]}
+- entity: {name: row15_motor1, transform: {translation: [2.5245, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row15_motor2, transform: {translation: [2.5245, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row15_motor3, transform: {translation: [2.5245, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row15_motor4, transform: {translation: [2.5245, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g4_78}]}
+- entity: {name: row16_motor1, transform: {translation: [2.9835, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row16_motor2, transform: {translation: [2.9835, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row16_motor3, transform: {translation: [2.9835, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row16_motor4, transform: {translation: [2.9835, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_12}]}
+- entity: {name: row17_motor1, transform: {translation: [3.4425, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row17_motor2, transform: {translation: [3.4425, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row17_motor3, transform: {translation: [3.4425, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row17_motor4, transform: {translation: [3.4425, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_50}]}
+- entity: {name: row18_motor1, transform: {translation: [3.9015, -12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row18_motor2, transform: {translation: [3.9015, -4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row18_motor3, transform: {translation: [3.9015, 4.0667, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+- entity: {name: row18_motor4, transform: {translation: [3.9015, 12.2000, 0], rotation: [0, 0, 90]}, x_pivot: {target: {anchor: receiver.axis}}, children: [{name: m, primary: 1, geometry: *g5_90}]}
+
+# --- Supports: nine frames, one at each joint of the tubes -------------------------------
+- geometry: &frame
+  - {material: *black, cylinder: {radius: 0.03, height: 4.477, slices: 12}, transform: {translation: [0, 0.6885, -2.000], rotation: [17.913, 0, 0]}}
+  - {material: *black, cylinder: {radius: 0.03, height: 4.477, slices: 12}, transform: {translation: [0, -0.6885, -2.000], rotation: [-17.913, 0, 0]}}
+- entity: {name: frame1, primary: 0, transform: {translation: [0, -16, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame2, primary: 0, transform: {translation: [0, -12, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame3, primary: 0, transform: {translation: [0, -8, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame4, primary: 0, transform: {translation: [0, -4, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame5, primary: 0, transform: {translation: [0, 0, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame6, primary: 0, transform: {translation: [0, 4, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame7, primary: 0, transform: {translation: [0, 8, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame8, primary: 0, transform: {translation: [0, 12, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+- entity: {name: frame9, primary: 0, transform: {translation: [0, 16, 3.5], rotation: [0, 0, 90]}, geometry: *frame}
+
+# --- Roof ---------------------------------------------------------------------------------
+- entity: {name: roof, primary: 0, transform: {translation: [0, 0, -0.73]}, geometry: [{material: *black, cuboid: {size: [10, 34, 0.2]}}]}

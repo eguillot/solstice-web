@@ -1,0 +1,4 @@
+# Receivers of weizmann-beam-down.yaml: the exit of the CPC, where the light ends, and
+# its entrance, which lets it through (its flux map shows the spot of the tower mirror).
+- {name: ground.exit, side: FRONT, per_primitive: INCOMING}
+- {name: ground.entrance, side: FRONT, per_primitive: INCOMING}
