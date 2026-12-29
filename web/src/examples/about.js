@@ -278,16 +278,16 @@ export const ABOUT = {
   },
   'rooftop-troughs': {
     summary:
-      'Four small parabolic troughs of 1 m x 2.5 m on a flat roof, for the heat of a workshop: two rows which follow the elevation of the sun.',
+      'Four small parabolic troughs of 1 m x 2.5 m on a flat roof, for the heat of a workshop: two rows which follow the elevation of the sun, carried by open wheels centred on the tubes.',
     simplified:
-      'It has the size of a real kind of collector, the Solaris of EMS Focus, but its optics are assumed: its efficiency says nothing about any product. No glass, no supports.',
+      'It has the size of a real kind of collector, the Solaris of EMS Focus, but its optics are assumed or read by eye on a photograph: its efficiency says nothing about any product. No glass, no stands.',
     tries: [
       'Directions 270,46.4, then 270,23: the south row shades the north one, which absorbs about 22 % less.',
-      'Directions 270,46.4, then 225,35: the absorbed flux falls by about 22 %, and one end of each tube stays dark.',
+      'Directions 270,46.4, then 225,35: the absorbed flux falls by about 27 %. Without the wheels, which now shade the mirrors, it would be 22 %.',
     ],
     sources: [
       {
-        label: 'ADEME, project ARTISOL (demonstrator on a roof)',
+        label: 'ADEME, project ARTISOL (demonstrator, pictures of the wheels)',
         url: 'https://recherche.ademe.fr/artisol-projet-rd-apred-2025',
       },
       { label: 'EMS Focus, Solaris', url: 'https://www.emsfocus.fr/concentrateur-solaris.html' },

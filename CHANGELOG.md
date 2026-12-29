@@ -31,8 +31,8 @@ All notable changes to this project. Format:
     layout that is not the real one;
   - linear Fresnel: **eLLO**, 170 modules on their slope, 24,140 mirrors.
 - Example of small **parabolic troughs on a roof**, for industrial heat: 2 rows
-  of 2 modules of 1 x 2.5 m (10 m²). Its optics are assumed: it is not the
-  model of a product.
+  of 2 modules of 1 x 2.5 m (10 m²), on wheels that shade them. Its
+  optics are assumed: it is not the model of a product.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.
 
