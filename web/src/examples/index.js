@@ -97,7 +97,7 @@ export const EXAMPLES = [
   },
   {
     id: 'weizmann-beam-down',
-    title: 'Beam down: Weizmann Institute, 64 heliostats, 1,220 mirrors',
+    title: 'Beam down: Weizmann-like, 64 heliostats, 1,220 mirrors',
     scene: 'weizmann-beam-down.yaml',
     receivers: 'weizmann-beam-down_receiver.yaml',
     files: ['weizmann-beam-down.yaml', 'weizmann-beam-down_receiver.yaml'],

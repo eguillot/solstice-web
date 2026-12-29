@@ -319,7 +319,7 @@ export const ABOUT = {
   },
   'weizmann-beam-down': {
     summary:
-      'The beam-down optics of the solar tower of the Weizmann Institute (Rehovot, Israel): 64 heliostats aim at a hyperbolic mirror on the side of the tower, which sends the light down to a concentrator near the ground.',
+      'Beam-down optics like those of the solar tower of the Weizmann Institute (Rehovot, Israel): 64 heliostats aim at a hyperbolic mirror on the side of the tower, which sends the light down to a concentrator near the ground.',
     simplified:
       'The places of the mirrors are read on a small plan and on photographs. The heights of the two focal points are assumed: 450 kW leave the concentrator, against about 650 published.',
     tries: [

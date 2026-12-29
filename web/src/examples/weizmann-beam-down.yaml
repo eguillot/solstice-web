@@ -1,6 +1,6 @@
 # =============================================================================
-# weizmann-beam-down.yaml - beam-down optics of the solar tower of the Weizmann Institute
-# of Science (Rehovot, Israel): 64 heliostats, a hyperbolic mirror on the side of the tower
+# weizmann-beam-down.yaml - beam-down optics like those of the solar tower of the Weizmann
+# Institute of Science (Rehovot, Israel): 64 heliostats, a hyperbolic mirror on the side of the tower
 # and, near the ground, a secondary concentrator (CPC).
 #   solstice -D 270,58 -n 100000 -R weizmann-beam-down_receiver.yaml weizmann-beam-down.yaml
 # (noon at the equinox, 31.9 degrees north). Units: metres, degrees. Frame: X east,
