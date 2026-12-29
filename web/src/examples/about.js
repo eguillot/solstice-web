@@ -187,6 +187,7 @@ export const ABOUT = {
     tries: [
       'Open the flux map in Results: the cylinder is unrolled, and its north side receives the most.',
       'Directions 270,58.94, then 270,15: the shadow loss goes from nothing to about 12 % of the potential flux.',
+      'For more than 20,000 realisations, use fewer threads: the memory grows with both, up to a limit of 4 GB, and the simulation then fails.',
     ],
     sources: [
       {
@@ -208,6 +209,7 @@ export const ABOUT = {
     tries: [
       'Directions 270,49.86, then 270,15: the shadow loss goes from nothing to about 15 % of the potential flux.',
       'Tilt one mirror of one heliostat: the header of the scene says how.',
+      'For more than 20,000 realisations, use fewer threads: the memory grows with both, up to a limit of 4 GB, and the simulation then fails. 1,000,000 take 1 thread.',
     ],
     sources: [
       {

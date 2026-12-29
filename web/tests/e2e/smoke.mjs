@@ -171,7 +171,10 @@ try {
       /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules|collectors|rows), [\d,]+ mirrors$/,
     );
     assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
-    await page.fill('#realisations', '20000');
+    // The largest plants keep their preset: more would not fit in the memory.
+    const preset = (await page.inputValue('#realisations')).replace(/\D/g, '');
+    if (['noor3-like', 'dunhuang-like'].includes(id)) assert.equal(preset, '20000', id);
+    else await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.
     if (id === 'beam-down') await page.selectOption('#input-hashes', 'sha256');

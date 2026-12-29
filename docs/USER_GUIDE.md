@@ -238,7 +238,9 @@ works: the text editor, simulations, results, image renderings.
 Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
-WebAssembly).
+WebAssembly); what a run needs grows with the threads and the realisations.
+If a run of one of the largest scenes stops with "Error in integrating the
+solar flux", lower one of the two.
 
 ## Privacy: what leaves the browser
 
