@@ -72,8 +72,12 @@ async function chooseExample(page, id, { accept = true } = {}) {
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
   page.on('dialog', answer);
   await page.selectOption('#example-select', id);
-  const asking = page.waitForEvent('dialog', { timeout: 1500 }).catch(() => {});
-  await Promise.race([asking, waitStatus(page, /Geometry loaded/)]);
+  // Until either comes, however slow the machine: without a listener,
+  // Playwright answers no.
+  await Promise.race([
+    page.waitForEvent('dialog', { timeout: 120000 }),
+    waitStatus(page, /Geometry loaded/),
+  ]);
   page.off('dialog', answer);
   return asked;
 }
@@ -1057,7 +1061,7 @@ try {
   // A failure that is not located in a file says why (AUD-25): a direction
   // refused before the run, then Solstice's own words. The log has the memory.
   await page.selectOption('#sun-mode', 'direction');
-  await chooseExample(page, 'linear-fresnel');
+  await chooseExample(page, 'heliostat-field');
   await waitStatus(page, /Geometry loaded|Error/);
   const sunBefore = await page.inputValue('#sun');
   await page.fill('#sun', '270,-10');
