@@ -51,7 +51,7 @@ export const ABOUT = {
     simplified:
       'Each heliostat is focused at its own distance, while the real ones are adjusted by hand. Average reflectivity of clean mirrors. The tower and its head are plain, and reflect nothing.',
     tries: [
-      'Directions 270,45, then 270,15: the shadow loss goes from about 2 % to 16 % of the potential flux.',
+      'Directions 270,45, then 270,15: the shadow loss goes from about 2.5 % to 15 % of the potential flux.',
       'Aim some heliostats at Mini-Pégase, the second focal point: the comments of the receivers file say how.',
     ],
     sources: [
@@ -71,6 +71,24 @@ export const ABOUT = {
       GUI,
     ],
     license: GPL,
+  },
+  'pentagonal-field': {
+    summary:
+      'The field of the benchmark of Tonatiuh++, another ray tracer: 1,971 heliostats of one pentagonal mirror of 37 m², north of an 80 m tower, on a flat tilted receiver. Each heliostat turns first about the line from its centre to the receiver.',
+    simplified:
+      'Not a real plant. Each mirror has one focal length here and two in the source. The posts of the heliostats are left out. The header compares the result with the published one.',
+    tries: [
+      'Directions 270,67, then 270,15: the shadow loss goes from nearly nothing to about 38 % of the potential flux.',
+      'Open the flux map in Results: about 80 % of the power is within 2 m of its centre.',
+    ],
+    sources: [
+      {
+        label: 'M. J. Blanco Muriel, Tonatiuh++ Benchmark v1, 2026 (CC BY 4.0), converted',
+        url: 'https://doi.org/10.5281/zenodo.20395329',
+      },
+      GUI,
+    ],
+    license: 'CC BY 4.0, as the source',
   },
   'beam-down': {
     summary:
@@ -103,6 +121,42 @@ export const ABOUT = {
         url: 'http://francois.henault.free.fr/odeillo/these/annexes.pdf',
       },
       { label: 'Figures of PROMES-CNRS, not public (facets, focus building)' },
+      GUI,
+    ],
+    license: GPL,
+  },
+  'nrel-furnace': {
+    summary:
+      'A solar furnace of about 10 kW with one flat heliostat: 25 hexagonal mirrors concentrate the light on a target 7 m away, beside the beam of the heliostat.',
+    simplified:
+      'The source does not name the furnace; its dimensions are those of the High-Flux Solar Furnace of NREL (Golden, Colorado). The heliostat is one flat mirror. The target receives 8.7 kW, where NREL announces 10 kW.',
+    tries: [
+      'Open the flux map in Results: nearly 90 % of the power is within 5 cm of its centre.',
+      'In the scene, raise slope_error of concentrator_mirror from 0.000206155 to 0.002: the target receives as much, but the peak flux is halved.',
+    ],
+    sources: [
+      {
+        label: 'Tonatiuh, SolarFurnace_normal.tnh (© 2008 Tonatiuh Software Development Team), converted',
+        url: 'https://github.com/iat-cener/tonatiuh',
+      },
+      { label: 'NREL, dimensions of the furnace', url: 'https://www.nrel.gov/csp/facility-hfsf-specs' },
+      GUI,
+    ],
+    license: GPL,
+  },
+  'parabolic-dish': {
+    summary:
+      'An ideal parabolic dish, 10 m wide, which follows the sun, and a black disc of 12 cm at its focus. A first check of a simulation: the right answers are known, and in the header.',
+    simplified: 'A perfect mirror, without slope error nor absorption: no real dish does as well.',
+    tries: [
+      'Directions 270,45, then any other: the disc absorbs 78.5 kW, π (5² − 0.06²) at 1000 W/m², whatever the sun.',
+      'In the scene, raise slope_error of the mirror from 0 to 0.002: the spot becomes wider than the disc, which loses about 20 % of the power.',
+    ],
+    sources: [
+      {
+        label: 'Dimensions: tutorial “Parabolic dish” of Tonatiuh',
+        url: 'https://github.com/iat-cener/tonatiuh',
+      },
       GUI,
     ],
     license: GPL,

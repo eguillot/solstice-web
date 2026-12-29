@@ -3,6 +3,17 @@ of its scene editor, solstice-gui (GPL-3.0-or-later,
 https://github.com/eguillot/solstice-gui), and of what it bundles are in
 THIRD_PARTY_NOTICES-solstice-gui.txt, next to this file.
 
+Example scenes converted to Solstice; the header of each file lists the changes:
+- nrel-furnace.yaml, from SolarFurnace_normal.tnh of Tonatiuh, Copyright (C) 2008
+  by the Tonatiuh Software Development Team, GPL-3.0-or-later,
+  https://github.com/iat-cener/tonatiuh
+- pentagonal-field.yaml, from Manuel Jesús Blanco Muriel, "Tonatiuh++ Benchmark v1:
+  Target-Aligned Heliostat Field of Pentagonal Heliostats Reference Dataset", 2026,
+  https://doi.org/10.5281/zenodo.20395329, CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+
+--------------------------------------------------------------------------------
+
 pvlib-python 0.16.1: periodic term tables of the NREL Solar Position Algorithm
 (web/src/spa-tables.js, from pvlib/spa.py).
 

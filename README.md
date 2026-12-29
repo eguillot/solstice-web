@@ -51,12 +51,14 @@ every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
 
-Eight examples are bundled: a small tower plant with a flux map, the heliostat
+Eleven examples are bundled: a small tower plant with a flux map, the heliostat
 field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui),
 the Solstice *beam down* reference case, the solar furnace of Odeillo
 (20,666 mirrors) and the solar tower of Thémis (107 heliostats of 52
 mirrors), two installations of PROMES-CNRS rebuilt from published plans in
-solstice-gui, and three tutorials of the
+solstice-gui; from solstice-gui too, a small solar furnace of NREL, a field of
+1,971 pentagonal heliostats (benchmark of Tonatiuh++) and an ideal parabolic dish,
+whose power is known; and three tutorials of the
 [LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/)
 (PROMES-CNRS): the MICROSOL-R parabolic troughs, a linear Fresnel system with
 secondary concentrators, and 393 heliostats around a solar tower.
@@ -200,6 +202,16 @@ simplified or assumed:
   [chapter II](http://francois.henault.free.fr/odeillo/these/chap2.pdf));
 - both: figures of PROMES-CNRS that are not public, for the buildings.
 
+Three more come from solstice-gui; each file lists what was changed:
+
+- the NREL furnace is converted from a scene of
+  [Tonatiuh](https://github.com/iat-cener/tonatiuh) (GPL v3 or later);
+- the field of pentagonal heliostats, from M. J. Blanco Muriel, *Tonatiuh++
+  Benchmark v1*, 2026,
+  [doi:10.5281/zenodo.20395329](https://doi.org/10.5281/zenodo.20395329)
+  (CC BY 4.0);
+- the parabolic dish has the dimensions of a tutorial of Tonatiuh.
+
 To cite the method and its validation:
 
 - C. Caliot, H. Benoit, E. Guillot, J.-L. Sans, A. Ferrière, G. Flamant,
@@ -231,4 +243,6 @@ and three.js (MIT) keep their own licenses, as do the packages bundled in
 solstice-gui (GPL v3 or later; listed in
 `THIRD_PARTY_NOTICES-solstice-gui.txt`, published with the app). The
 MICROSOL-R example is © CNRS 2017, the linear Fresnel and solar tower
-examples © CNRS 2018, GPL v3 or later (LABEX SOLSTICE tutorials).
+examples © CNRS 2018, GPL v3 or later (LABEX SOLSTICE tutorials); the NREL
+furnace © 2008 Tonatiuh Software Development Team, GPL v3 or later; the field of
+pentagonal heliostats, by M. J. Blanco Muriel, is under CC BY 4.0.

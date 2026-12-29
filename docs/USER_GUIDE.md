@@ -23,8 +23,8 @@ remain the reference for the scene format.
 ## Open a project
 
 - **Example**: a bundled project: solar towers (Thémis among them), a beam
-  down, the Odeillo solar furnace, parabolic troughs, a linear Fresnel
-  plant. The name gives the size and the number of mirrors, secondary ones
+  down, solar furnaces (Odeillo, NREL), a parabolic dish, parabolic troughs, a
+  linear Fresnel plant. The name gives the size and the number of mirrors, secondary ones
   included. Its geometry is shown at once. Odeillo is by far the largest: it
   takes some seconds to open in the **Scene editor**, and several hundred
   megabytes of memory there. An example replaces the current project, after

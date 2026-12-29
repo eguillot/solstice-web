@@ -115,6 +115,9 @@ try {
     'heliostat-field',
     'microsolr',
     'linear-fresnel',
+    'pentagonal-field',
+    'nrel-furnace',
+    'parabolic-dish',
     'solar-tower',
     'odeillo',
     'themis',
@@ -131,8 +134,9 @@ try {
         mirrors: objects.filter((o) => o.material === 'mirror').length,
       };
     }, id);
-    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats|modules), [\d,]+ mirrors$/);
-    assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
+    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules?), [\d,]+ mirrors?$/);
+    const count = `, ${mirrors.toLocaleString('en')} mirror${mirrors > 1 ? 's' : ''}`;
+    assert.ok(title.endsWith(count), `${title}: ${mirrors}`);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.
@@ -151,6 +155,17 @@ try {
     assert.equal(sim.counts.realisations, 20000);
     assert.equal(sim.counts.failed, 0);
     assert.ok(sim.global.potentialFlux.E > 0);
+    // Absorbed by the receiver (W): known for the dish, π (5² − 0.06²) × 1000,
+    // by longer runs of Solstice for the others.
+    const known = {
+      'parabolic-dish': [78529, 0.005],
+      'nrel-furnace': [8700, 0.05],
+      'pentagonal-field': [48.7e6, 0.03],
+    }[id];
+    if (known) {
+      const { E } = sim.receivers[0].front.absorbedFlux;
+      assert.ok(Math.abs(E / known[0] - 1) < known[1], `${id}: ${E} W`);
+    }
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
