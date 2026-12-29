@@ -1,0 +1,68 @@
+# =============================================================================
+# parabolic-dish.yaml — an ideal parabolic dish, 10 m wide: a perfect mirror
+# that follows the sun, and a black disc at its focus.
+#
+# Written for solstice-gui (December 2026) with the dimensions of the tutorial
+# "Parabolic dish" of Tonatiuh 2.0.1 (wiki of
+# https://github.com/iat-cener/tonatiuh): radius 5 m, focal length 6.0454798 m,
+# disc of radius 0.06 m, sun of half angle 4.65 mrad (0.2664 degrees).
+#
+# A first check of a simulation, since the answers are known, at 1000 W/m2:
+# - power on the disc: pi (5^2 - 0.06^2) = 78.5 kW, all that reaches the dish
+#   but the shadow of the disc, whatever the position of the sun;
+# - radius of the spot: 46.7 mm, by the light of the rim, so that the disc
+#   receives everything;
+# - flux at the centre: sin(44.9)^2 / sin(0.2664)^2 = 23,070 suns, 44.9 degrees
+#   being the angle of the rim seen from the focus.
+#
+#   solstice -D 270,45 -n 100000 -R parabolic-dish_receiver.yaml parabolic-dish.yaml
+# The receivers file asks for the flux map of the disc.
+# Units: metres, degrees. Frame: right-handed, Z up.
+#
+# This file is examples/parabolic-dish.yaml of solstice-gui
+# (https://github.com/eguillot/solstice-gui, GNU GPL v3 or later). Changed
+# here: this header only.
+# =============================================================================
+
+- sun: &sun
+    dni: 1000
+    pillbox: { half_angle: 0.2664 }
+
+- material: &mirror
+    front: { mirror: { reflectivity: 1, slope_error: 0 } }
+    back: { matte: { reflectivity: 0 } }
+- material: &black { matte: { reflectivity: 0 } }
+
+# The axis of the dish is the +Y axis of the pivot; the mirror is 0.5 m ahead
+# of it, clear of the post.
+- entity:
+    name: dish
+    transform: { translation: [0, 0, 6] }
+    zx_pivot:
+      target: { sun: *sun }
+    children:
+      - name: mirror
+        primary: 1
+        transform: { translation: [0, 0.5, 0], rotation: [-90, 0, 0] }
+        geometry:
+          - material: *mirror
+            parabol:
+              focal: 6.0454798
+              clip: [ { operation: AND, circle: { radius: 5, segments: 256 } } ]
+      # Its front looks at the mirror.
+      - name: receiver
+        primary: 0
+        transform: { translation: [0, 6.5454798, 0], rotation: [90, 0, 0] }
+        geometry:
+          - material: *black
+            plane:
+              slices: 40
+              clip: [ { operation: AND, circle: { radius: 0.06 } } ]
+
+- entity:
+    name: post
+    primary: 0
+    geometry:
+      - material: *black
+        transform: { translation: [0, 0, 2.95] }
+        cylinder: { radius: 0.15, height: 5.9 }

@@ -1,0 +1,250 @@
+# =============================================================================
+# nrel-furnace.yaml — a 10 kW solar furnace with one heliostat: a flat
+# heliostat sends the sunlight to 25 hexagonal spherical mirrors, which
+# concentrate it off axis, 7 m away.
+#
+# Converted to Solstice for solstice-gui (December 2026) from the scene
+# TonatiuhProject/tests/SolarFurnace_normal.tnh of Tonatiuh:
+#   https://github.com/iat-cener/tonatiuh
+#   Copyright (C) 2008 by the Tonatiuh Software Development Team, GNU GPL v3 or
+#   later <https://www.gnu.org/licenses/>
+# The scene does not name the furnace. Its dimensions are those of the
+# High-Flux Solar Furnace of NREL (Golden, Colorado): 25 hexagons of 762 mm
+# across the flats, 14.6 m radius of curvature, target at 7.01 m:
+#   https://www.nrel.gov/csp/facility-hfsf-specs
+# Its heliostat is one flat mirror of 42 m2; other sources give 31.8 m2 in
+# facets for that of NREL (docs/PLANTS.md of solstice-gui).
+#
+#   solstice -D 270,45 -n 100000 -R nrel-furnace_receiver.yaml nrel-furnace.yaml
+# The receivers file asks for the flux map of the target, cells of 2 cm.
+# Units: metres, degrees. Frame: right-handed, Z up, the heliostat to the +Y
+# (north) of the concentrator, whose central mirror is at the origin.
+#
+# From the source:
+# - positions, orientations, radii of curvature, reflectivities, slope errors;
+# - the black boxes around the concentrator and the target.
+# Changed:
+# - axes: Y up in Tonatiuh, Z up here, then half a turn so that the sun is south;
+# - the heliostat follows the sun, where the source has it still for one sun.
+#   It reflects along the direction for which the central ray of each of the
+#   25 mirrors meets the centre of the target, within 0.5 mm;
+# - its mirror is black on the back.
+#
+# With Solstice, 8.7 kW reach the target; NREL announces 10 kW for its furnace.
+#
+# This file is examples/nrel-furnace.yaml of solstice-gui
+# (https://github.com/eguillot/solstice-gui, GNU GPL v3 or later). Changed
+# here: this header only.
+# =============================================================================
+
+- sun: &sun
+    dni: 1000
+    pillbox: { half_angle: 0.2664 }
+
+- material: &heliostat_mirror
+    front: { mirror: { reflectivity: 0.95, slope_error: 0.000955249 } }
+    back: { matte: { reflectivity: 0 } }
+- material: &concentrator_mirror
+    front: { mirror: { reflectivity: 0.85, slope_error: 0.000206155 } }
+    back: { matte: { reflectivity: 0 } }
+- material: &black { matte: { reflectivity: 0 } }
+
+# Turns about a point 0.516 m behind its mirror.
+- entity:
+    name: heliostat
+    transform: { translation: [-0.04, 27.339, 1.284] }
+    zx_pivot:
+      ref_point: [0, 0.516, 0]
+      target: { direction: [0.00146, -0.99890, -0.04677] }
+    children:
+      - name: mirror
+        primary: 1
+        transform: { translation: [0, 0.516, 0], rotation: [-90, 0, 0] }
+        geometry:
+          - material: *heliostat_mirror
+            plane: { clip: [ { operation: AND, vertices: [[-3.415, -3.1], [-3.415, 3.1], [3.415, 3.1], [3.415, -3.1]] } ] }
+
+# Five rows of five mirrors, A to E; one radius of curvature for each.
+- entity:
+    name: concentrator
+    primary: 0
+    geometry:
+      # A1
+      - material: *concentrator_mirror
+        transform: { translation: [1.3214, 0.3373, 1.5748], rotation: [-98.5911, -18.4043, -92.7308] }
+        hemisphere:
+          radius: 14.5096
+          clip: [ { operation: AND, vertices: &hexagon [[0, 0.43994], [0.381, 0.21997], [0.381, -0.21997], [0, -0.43994], [-0.381, -0.21997], [-0.381, 0.21997]] } ]
+      # A2
+      - material: *concentrator_mirror
+        transform: { translation: [1.3214, 0.3373, 0.7874], rotation: [-95.4545, -18.7856, -91.7613] }
+        hemisphere:
+          radius: 14.5159
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # A3
+      - material: *concentrator_mirror
+        transform: { translation: [1.3214, 0.3373, 0], rotation: [-92.1569, -19.023, -90.7033] }
+        hemisphere:
+          radius: 14.6563
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # A4
+      - material: *concentrator_mirror
+        transform: { translation: [1.3214, 0.3373, -0.7874], rotation: [-88.77, -19.0956, -89.5976] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # A5
+      - material: *concentrator_mirror
+        transform: { translation: [1.3214, 0.3373, -1.5748], rotation: [-85.3795, -18.9958, -88.4931] }
+        hemisphere:
+          radius: 14.7059
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # B1
+      - material: *concentrator_mirror
+        transform: { translation: [0.6607, 0.1687, 1.1811], rotation: [-97.1299, -16.1548, -91.9933] }
+        hemisphere:
+          radius: 14.5794
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # B2
+      - material: *concentrator_mirror
+        transform: { translation: [0.6607, 0.1687, 0.3937], rotation: [-93.8925, -16.44, -91.1032] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # B3
+      - material: *concentrator_mirror
+        transform: { translation: [0.6607, 0.1687, -0.3937], rotation: [-90.5222, -16.5841, -90.149] }
+        hemisphere:
+          radius: 14.6306
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # B4
+      - material: *concentrator_mirror
+        transform: { translation: [0.6607, 0.1687, -1.1811], rotation: [-87.1029, -16.5729, -89.173] }
+        hemisphere:
+          radius: 14.6929
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # B5
+      - material: *concentrator_mirror
+        transform: { translation: [0.6607, 0.1687, -1.9685], rotation: [-83.7232, -16.4065, -88.2206] }
+        hemisphere:
+          radius: 14.6349
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # C1
+      - material: *concentrator_mirror
+        transform: { translation: [0, 0, 1.5748], rotation: [-98.7191, -13.3935, -92.0346] }
+        hemisphere:
+          radius: 14.5794
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # C2
+      - material: *concentrator_mirror
+        transform: { translation: [0, 0, 0.7874], rotation: [-95.5757, -13.695, -91.324] }
+        hemisphere:
+          radius: 14.6563
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # C3
+      - material: *concentrator_mirror
+        transform: { translation: [0, 0, 0], rotation: [-92.2608, -13.8845, -90.5428] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # C4
+      - material: *concentrator_mirror
+        transform: { translation: [0, 0, -0.7874], rotation: [-88.8498, -13.9441, -89.7228] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # C5
+      - material: *concentrator_mirror
+        transform: { translation: [0, 0, -1.5748], rotation: [-85.4337, -13.8668, -88.9034] }
+        hemisphere:
+          radius: 14.7189
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # D1
+      - material: *concentrator_mirror
+        transform: { translation: [-0.6607, -0.1687, 1.1811], rotation: [-97.1718, -10.8494, -91.3568] }
+        hemisphere:
+          radius: 14.6563
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # D2
+      - material: *concentrator_mirror
+        transform: { translation: [-0.6607, -0.1687, 0.3937], rotation: [-93.9476, -11.0525, -90.7579] }
+        hemisphere:
+          radius: 14.6994
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # D3
+      - material: *concentrator_mirror
+        transform: { translation: [-0.6607, -0.1687, -0.3937], rotation: [-90.5858, -11.1562, -90.1133] }
+        hemisphere:
+          radius: 14.6563
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # D4
+      - material: *concentrator_mirror
+        transform: { translation: [-0.6607, -0.1687, -1.1811], rotation: [-87.1716, -11.1494, -89.4526] }
+        hemisphere:
+          radius: 14.7514
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # D5
+      - material: *concentrator_mirror
+        transform: { translation: [-0.6607, -0.1687, -1.9685], rotation: [-83.7974, -11.0323, -88.8086] }
+        hemisphere:
+          radius: 14.6349
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # E1
+      - material: *concentrator_mirror
+        transform: { translation: [-1.3214, -0.3373, 1.5748], rotation: [-98.6521, -7.9757, -91.2095] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # E2
+      - material: *concentrator_mirror
+        transform: { translation: [-1.3214, -0.3373, 0.7874], rotation: [-95.5478, -8.1597, -90.7898] }
+        hemisphere:
+          radius: 14.6821
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # E3
+      - material: *concentrator_mirror
+        transform: { translation: [-1.3214, -0.3373, 0], rotation: [-92.2723, -8.276, -90.3272] }
+        hemisphere:
+          radius: 14.7059
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # E4
+      - material: *concentrator_mirror
+        transform: { translation: [-1.3214, -0.3373, -0.7874], rotation: [-88.9013, -8.3129, -89.8411] }
+        hemisphere:
+          radius: 14.758
+          clip: [ { operation: AND, vertices: *hexagon } ]
+      # E5
+      - material: *concentrator_mirror
+        transform: { translation: [-1.3214, -0.3373, -1.5748], rotation: [-85.5226, -8.2664, -89.355] }
+        hemisphere:
+          radius: 14.771
+          clip: [ { operation: AND, vertices: *hexagon } ]
+
+- entity:
+    name: concentrator_box
+    primary: 0
+    geometry:
+      - { material: *black, transform: { translation: [0, 0, 2.5], rotation: [0, 0, -162.811] }, plane: { clip: [ { operation: AND, vertices: [[-2.25, -0.5], [-2.25, 0.5], [2.25, 0.5], [2.25, -0.5]] } ] } }
+      - { material: *black, transform: { translation: [0.1478, -0.4777, 0], rotation: [-90, -17.1887, 180] }, plane: { clip: [ { operation: AND, vertices: [[-2.25, -2.5], [-2.25, 2.5], [2.25, 2.5], [2.25, -2.5]] } ] } }
+      - { material: *black, transform: { translation: [0, 0, -2.5], rotation: [0, 0, -162.811] }, plane: { clip: [ { operation: AND, vertices: [[-2.25, -0.5], [-2.25, 0.5], [2.25, 0.5], [2.25, -0.5]] } ] } }
+      - { material: *black, transform: { translation: [2.1495, 0.6649, 0], rotation: [90, -72.8113, -90] }, plane: { clip: [ { operation: AND, vertices: [[-2.5, -0.5], [-2.5, 0.5], [2.5, 0.5], [2.5, -0.5]] } ] } }
+      - { material: *black, transform: { translation: [-2.1495, -0.6649, 0], rotation: [-90, 72.8113, -90] }, plane: { clip: [ { operation: AND, vertices: [[-2.5, -0.5], [-2.5, 0.5], [2.5, 0.5], [2.5, -0.5]] } ] } }
+
+# The target, 0.8 m x 0.8 m.
+- entity:
+    name: receiver
+    primary: 0
+    transform: { translation: [-3.255, 6.175, -0.85], rotation: [82.1533, 27.5731, -176.35] }
+    geometry:
+      - material: *black
+        plane: { slices: 40, clip: [ { operation: AND, vertices: [[-0.4, -0.4], [-0.4, 0.4], [0.4, 0.4], [0.4, -0.4]] } ] }
+
+- entity:
+    name: receiver_box
+    primary: 0
+    geometry:
+      - { material: *black, transform: { translation: [-3.1384, 5.9538, -0.35], rotation: [0, 0, -152.205] }, plane: { clip: [ { operation: AND, vertices: [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5]] } ] } }
+      - { material: *black, transform: { translation: [-3.255, 6.175, -1.35], rotation: [0, 0, -152.205] }, plane: { clip: [ { operation: AND, vertices: [[-0.5, -0.25], [-0.5, 0.25], [0.5, 0.25], [0.5, -0.25]] } ] } }
+      - { material: *black, transform: { translation: [-2.8127, 6.4082, -0.85], rotation: [90, -62.2051, -90] }, plane: { clip: [ { operation: AND, vertices: [[-0.5, -0.25], [-0.5, 0.25], [0.5, 0.25], [0.5, -0.25]] } ] } }
+      - { material: *black, transform: { translation: [-3.6973, 5.9418, -0.85], rotation: [-90, 62.2051, -90] }, plane: { clip: [ { operation: AND, vertices: [[-0.5, -0.25], [-0.5, 0.25], [0.5, 0.25], [0.5, -0.25]] } ] } }
+      - { material: *black, transform: { translation: [-3.3716, 6.3962, -0.85], rotation: [-90, -27.7949, 180] }, plane: { clip: [ { operation: AND, vertices: [[-0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0.5, -0.5]] } ] } }
