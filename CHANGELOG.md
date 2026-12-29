@@ -18,13 +18,16 @@ All notable changes to this project. Format:
   example comes with three, the front of its focus building included.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
-- Nine examples rebuilt from published figures: the solar furnaces **PSA
-  SF60** (463 facets), **PSI** and one **like the DLR's**, and solar towers
-  **like PS10, PS20, Noor III and Dunhuang** (624 to 11,935 heliostats),
-  parabolic troughs **like Andasol 1** (624 collectors), whose layouts are not
-  the real ones, and the linear Fresnel plant **eLLO** (170 modules on their
-  slope). The header of each file says what is
-  published, fitted or assumed.
+- Nine examples rebuilt from published figures, with one object for each real
+  mirror, so that one can be tilted, moved or removed. The header of each file
+  says what is published, fitted or assumed:
+  - solar furnaces: **PSA SF60** (632 mirrors), **PSI** (334) and one **like the
+    DLR's** (191);
+  - solar towers **like PS10, PS20, Noor III and Dunhuang**: 624 to 11,935
+    heliostats, up to 417,725 mirrors, in layouts that are not the real ones;
+  - parabolic troughs **like Andasol 1**: 624 collectors, 209,664 mirrors, in a
+    layout that is not the real one;
+  - linear Fresnel: **eLLO**, 170 modules on their slope, 24,140 mirrors.
 - Example of small **parabolic troughs on a roof**, for industrial heat: 2 rows
   of 2 modules of 1 x 2.5 m (10 m²). Its optics are assumed: it is not the
   model of a product.

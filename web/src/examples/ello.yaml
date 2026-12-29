@@ -23,7 +23,7 @@
 # - Secondary: a CPC computed for the published tube (radius 4.445 cm), gap (1 cm) and
 #   acceptance angle (50.4 degrees), cut at the glass: 35 cm wide. In 20
 #   parabolic arcs, within 0.1 mm of it.
-# - Each row of 10 mirrors is one mirror with the gaps cut out.
+# - Gaps of 0.26 m between the 10 mirrors of a row, all the same.
 # Simplified or assumed
 # - Tilts: 4.05 degrees across for all the modules (the average); along, the profile of
 #   the one line published, from 3.88 (north-west) to 1.19 degrees, stretched to 8
@@ -35,6 +35,10 @@
 # - No masts, no enclosure, no ground, no horizon (mountains).
 # Check: a separate ray tracer gives 71.5 % for a module under a sun at its zenith;
 # 69.5 % in https://doi.org/10.3390/en16237912.
+# To tilt, move or remove one mirror of one module, give that module its own copy of the
+# template and that row its own copy of the geometry, and change the mirror there.
+# The large square of each mirror removes nothing: with it, Solstice draws the mirror
+# with 2 triangles, and still computes on the curved surface.
 # =============================================================================
 
 - sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
@@ -46,6 +50,85 @@
     front: {mirror: {reflectivity: 0.89, slope_error: 0.00214}}
     back: {matte: {reflectivity: 0}}
 - material: &absorber {matte: {reflectivity: 0.055}}
+
+# --- Rows of 10 mirrors, one geometry per focal length ---------------------------------
+- geometry: &g15_3
+  - {material: *mirror, parabolic-cylinder: &p15_3 {focal: 15.3, slices: 4, clip: &mirror_clip [{operation: AND, vertices: [[-4.328, -0.55], [-4.328, 29.85], [26.072, 29.85], [26.072, -0.55]]}, {operation: AND, vertices: [[-3.222, -0.5], [-3.222, 0.5], [3.222, 0.5], [3.222, -0.5]]}]}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p15_3, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g12_45
+  - {material: *mirror, parabolic-cylinder: &p12_45 {focal: 12.45, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p12_45, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g11_31
+  - {material: *mirror, parabolic-cylinder: &p11_31 {focal: 11.31, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p11_31, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g10_12
+  - {material: *mirror, parabolic-cylinder: &p10_12 {focal: 10.12, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_12, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g9_46
+  - {material: *mirror, parabolic-cylinder: &p9_46 {focal: 9.46, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_46, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g9_03
+  - {material: *mirror, parabolic-cylinder: &p9_03 {focal: 9.03, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p9_03, transform: {translation: [30.1480, 0, 0]}}
+- geometry: &g10_88
+  - {material: *mirror, parabolic-cylinder: &p10_88 {focal: 10.88, slices: 4, clip: *mirror_clip}, transform: {translation: [-30.1480, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [-23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [-16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [-10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [-3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [3.3498, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [10.0493, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [16.7489, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [23.4484, 0, 0]}}
+  - {material: *mirror, parabolic-cylinder: *p10_88, transform: {translation: [30.1480, 0, 0]}}
 
 # --- Module: X along the line, Y across (east side), origin on the axes of the mirrors
 - template: &module
@@ -77,20 +160,20 @@
       - {material: *secondary, parabolic-cylinder: {focal: 0.19412, slices: 4, clip: [*length, {operation: AND, vertices: [[-33.5, -0.02919], [-33.5, 0.02919], [33.5, 0.02919], [33.5, -0.02919]]}]}, transform: {translation: [0, 0.16930, -0.07059], rotation: [105.594, 0, 0]}}
       - {material: *secondary, parabolic-cylinder: {focal: 0.19412, slices: 4, clip: [*length, {operation: AND, vertices: [[-33.5, -0.02919], [-33.5, 0.02919], [33.5, 0.02919], [33.5, -0.02919]]}]}, transform: {translation: [0, -0.16930, -0.07059], rotation: [-105.594, 0, 0]}}
     # Rows from west to east
-    - {name: r1, transform: {translation: [0, -8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 15.3, slices: 4, clip: &row [{operation: AND, vertices: [[-33.37, -33.37], [-33.37, 33.37], [33.37, 33.37], [33.37, -33.37]]}, {operation: AND, vertices: [[-33.37, -0.5], [-33.37, 0.5], [33.37, 0.5], [33.37, -0.5]]}, {operation: SUB, vertices: [[-26.9260, -1], [-26.9260, 1], [-26.6704, 1], [-26.6704, -1]]}, {operation: SUB, vertices: [[-20.2264, -1], [-20.2264, 1], [-19.9708, 1], [-19.9708, -1]]}, {operation: SUB, vertices: [[-13.5268, -1], [-13.5268, 1], [-13.2712, 1], [-13.2712, -1]]}, {operation: SUB, vertices: [[-6.8272, -1], [-6.8272, 1], [-6.5716, 1], [-6.5716, -1]]}, {operation: SUB, vertices: [[-0.1276, -1], [-0.1276, 1], [0.1280, 1], [0.1280, -1]]}, {operation: SUB, vertices: [[6.5720, -1], [6.5720, 1], [6.8276, 1], [6.8276, -1]]}, {operation: SUB, vertices: [[13.2716, -1], [13.2716, 1], [13.5272, 1], [13.5272, -1]]}, {operation: SUB, vertices: [[19.9712, -1], [19.9712, 1], [20.2268, 1], [20.2268, -1]]}, {operation: SUB, vertices: [[26.6708, -1], [26.6708, 1], [26.9264, 1], [26.9264, -1]]}]}}]}]}
-    - {name: r2, transform: {translation: [0, -7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 15.3, slices: 4, clip: *row}}]}]}
-    - {name: r3, transform: {translation: [0, -6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 12.45, slices: 4, clip: *row}}]}]}
-    - {name: r4, transform: {translation: [0, -4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 11.31, slices: 4, clip: *row}}]}]}
-    - {name: r5, transform: {translation: [0, -3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.12, slices: 4, clip: *row}}]}]}
-    - {name: r6, transform: {translation: [0, -2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.46, slices: 4, clip: *row}}]}]}
-    - {name: r7, transform: {translation: [0, -0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.03, slices: 4, clip: *row}}]}]}
-    - {name: r8, transform: {translation: [0, 0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.03, slices: 4, clip: *row}}]}]}
-    - {name: r9, transform: {translation: [0, 2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 9.46, slices: 4, clip: *row}}]}]}
-    - {name: r10, transform: {translation: [0, 3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.12, slices: 4, clip: *row}}]}]}
-    - {name: r11, transform: {translation: [0, 4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.88, slices: 4, clip: *row}}]}]}
-    - {name: r12, transform: {translation: [0, 6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 10.88, slices: 4, clip: *row}}]}]}
-    - {name: r13, transform: {translation: [0, 7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 11.31, slices: 4, clip: *row}}]}]}
-    - {name: r14, transform: {translation: [0, 8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: [{material: *mirror, parabolic-cylinder: {focal: 12.45, slices: 4, clip: *row}}]}]}
+    - {name: r1, transform: {translation: [0, -8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g15_3}]}
+    - {name: r2, transform: {translation: [0, -7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g15_3}]}
+    - {name: r3, transform: {translation: [0, -6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g12_45}]}
+    - {name: r4, transform: {translation: [0, -4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g11_31}]}
+    - {name: r5, transform: {translation: [0, -3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g10_12}]}
+    - {name: r6, transform: {translation: [0, -2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g9_46}]}
+    - {name: r7, transform: {translation: [0, -0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g9_03}]}
+    - {name: r8, transform: {translation: [0, 0.675, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g9_03}]}
+    - {name: r9, transform: {translation: [0, 2.025, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g9_46}]}
+    - {name: r10, transform: {translation: [0, 3.375, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g10_12}]}
+    - {name: r11, transform: {translation: [0, 4.725, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g10_88}]}
+    - {name: r12, transform: {translation: [0, 6.075, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g10_88}]}
+    - {name: r13, transform: {translation: [0, 7.425, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g11_31}]}
+    - {name: r14, transform: {translation: [0, 8.775, 0]}, x_pivot: {target: {anchor: self.module.focus}}, children: [{name: m, primary: 1, geometry: *g12_45}]}
 
 # --- Absorber tubes: in three entities, so three receivers. One receiver for each tube
 # would give one line of results for each tube and each mirror, 400,000 in all.

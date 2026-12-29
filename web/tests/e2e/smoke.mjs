@@ -155,12 +155,18 @@ try {
     // The same form for every title, with the number of mirrors in the scene.
     const { title, mirrors } = await page.evaluate((value) => {
       const { objects } = window.solsticeWeb.viewer;
+      const mirrors = objects.filter((o) => o.material === 'mirror');
+      // Each half of a secondary reflector of eLLO is drawn in 10 arcs.
+      const arcs = value === 'ello' ? mirrors.filter((o) => o.name.endsWith('.cpc')).length : 0;
       return {
         title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
-        mirrors: objects.filter((o) => o.material === 'mirror').length,
+        mirrors: mirrors.length - arcs + arcs / 10,
       };
     }, id);
-    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules), [\d,]+ mirrors$/);
+    assert.match(
+      title,
+      /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules|collectors), [\d,]+ mirrors$/,
+    );
     assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
     await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
@@ -175,20 +181,21 @@ try {
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
-    // Scenes rebuilt from published figures or assumed ones: the power (W) at the
-    // receivers and the share of it within 5 cm of the focus, computed by a
-    // separate tracer (which leaves out the shadows between a furnace's facets).
+    // Scenes rebuilt from published figures: the power (W) at the receivers and
+    // the share of it within 5 cm of the focus, by a native build of the same
+    // Solstice, 4 million realisations. A separate tracer gave the same within
+    // 1 % for these plants with fewer mirrors (3 % for dlr-like).
     const expected = {
-      'psa-sf60': { power: 82900, share: 0.472 },
-      'psi-furnace': { power: 40000, share: 0.629 },
-      'dlr-like': { power: 23500, share: 0.841 },
-      'ps10-like': { power: 57.0e6 },
+      'psa-sf60': { power: 83010, share: 0.485 },
+      'psi-furnace': { power: 39980, share: 0.638 },
+      'dlr-like': { power: 23530, share: 0.846 },
+      'ps10-like': { power: 55.05e6 },
       'ps20-like': { power: 113.3e6 },
-      'noor3-like': { power: 836e6 },
-      'dunhuang-like': { power: 869e6 },
-      'rooftop-troughs': { power: 7481, absorbed: true },
-      'andasol1-like': { power: 332.7e6, absorbed: true },
-      ello: { power: 92.5e6, absorbed: true },
+      'noor3-like': { power: 836.5e6 },
+      'dunhuang-like': { power: 865.2e6 },
+      'rooftop-troughs': { power: 7490, absorbed: true },
+      'andasol1-like': { power: 332.2e6, absorbed: true },
+      ello: { power: 91.6e6, absorbed: true },
     }[id];
     if (expected) {
       // Through the transparent target, or absorbed by all the tubes.
