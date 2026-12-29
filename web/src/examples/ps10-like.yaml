@@ -7,21 +7,35 @@
 # origin at the foot of the tower.
 #
 # Sources
-# - Heliostats 12.84 x 9.45 m, reflectivity 0.88, optical error 2.9 mrad, tower of
-#   115 m, aperture 13.78 x 12 m of normal (0, 0.9763, -0.2165): C. J. Noone,
-#   thesis, MIT, https://core.ac.uk/download/4434144.pdf; see also Noone et al.,
-#   Solar Energy 86, 2012, https://doi.org/10.1016/j.solener.2011.12.007
+# - Heliostats 12.84 x 9.45 m, reflectivity 0.88, optical error 2.9 mrad,
+#   aperture 13.78 x 12 m of normal (0, 0.9763, -0.2165): C. J. Noone, thesis, MIT,
+#   https://core.ac.uk/download/4434144.pdf; see also Noone et al., Solar Energy 86, 2012, https://doi.org/10.1016/j.solener.2011.12.007
+# - 28 curved mirrors per heliostat, 7 rows of 4, focused at the distance to the
+#   receiver: R. Osuna et al., PS10, construction of a 11 MW solar thermal tower plant,
+#   SolarPACES 2006. Receiver on top of a tower of 100.5 m (120 m overall),
+#   https://valerianoruiz.wordpress.com/wp-content/uploads/2014/07/15_2006_solarpaces_ps10construction_a4-s3.pdf
+# - Mirrors of 3.21 x 1.35 m in 7 rows of 4 on a CIEMAT heliostat: PSA annual report 2002,
+#   https://www.psa.es/en/techrep/2002/atr2002_ing.pdf. They fill 12.84 x 9.45 m: no gaps.
 # - Height of the pedestals, 5.17 m: D. Fischer, thesis, RWTH Aachen, 2021,
 #   https://www.energy.rwth-aachen.de/theses/fischer2021multistep.pdf
+# - Size of the plant, checked in CSP.guru 2023-07-01 (CC BY 4.0):
+#   https://doi.org/10.5281/zenodo.1318151. It has 115 m for the tower.
+# The figures come from extracts or automatic summaries of these documents, not from a
+# full reading: check them there before you rely on them.
 # Rebuilt or assumed
 # - Layout: radial staggered rows, the 624 best places of about a half disc by
 #   annual efficiency. Row spacing: 1.6 times the one without blocking.
-# - Centre of the aperture at 115 m, the "tower height" of the thesis. To check:
-#   the optical height of the real plant may be lower.
-# - One mirror per heliostat instead of 28 facets: a paraboloid focused at its
-#   distance from the aperture, rounded to 10 m. All aim at the centre.
+# - Centre of the aperture at 100.5 m. The thesis above has 115 m; the layout was
+#   computed for it.
+# - Mirrors as paraboloids; focal length and canting for the distance to the aperture,
+#   rounded to 10 m. The canting is assumed, on the axis: the source does not say.
+#   All heliostats aim at the centre.
 # - Slope error 1.45 mrad: half of the optical error (a slope counts twice).
 # - Extinction 1.2e-4 per metre. No tower, no cavity behind the aperture.
+# To tilt, move or remove one mirror of one heliostat, give that heliostat its own
+# copy of the geometry of its focal length, and change the mirror there.
+# The large square of each clip removes nothing: with it, Solstice draws a mirror with
+# 2 triangles instead of 42 or more, and still computes on the curved surface.
 # =============================================================================
 
 - sun: {dni: 1000, pillbox: {half_angle: 0.2664}}
@@ -35,39 +49,711 @@
 - entity:
     name: aperture
     primary: 0
-    transform: {translation: [0, 0, 115], rotation: [-102.503, 0, 0]}
+    transform: {translation: [0, 0, 100.5], rotation: [-102.503, 0, 0]}
     geometry: [{material: {virtual: ""}, plane: {clip: [{operation: AND, vertices: [[-6.89, -6], [-6.89, 6], [6.89, 6], [6.89, -6]]}], slices: 24}}]
 
-# --- Mirrors, one geometry per focal length --------------------------------------
-- geometry: &f130 [{material: *mirror, parabol: {focal: 130, clip: [&hel {operation: AND, vertices: [[-6.42, -4.725], [-6.42, 4.725], [6.42, 4.725], [6.42, -4.725]]}]}}]
-- geometry: &f140 [{material: *mirror, parabol: {focal: 140, clip: [*hel]}}]
-- geometry: &f150 [{material: *mirror, parabol: {focal: 150, clip: [*hel]}}]
-- geometry: &f170 [{material: *mirror, parabol: {focal: 170, clip: [*hel]}}]
-- geometry: &f190 [{material: *mirror, parabol: {focal: 190, clip: [*hel]}}]
-- geometry: &f210 [{material: *mirror, parabol: {focal: 210, clip: [*hel]}}]
-- geometry: &f230 [{material: *mirror, parabol: {focal: 230, clip: [*hel]}}]
-- geometry: &f250 [{material: *mirror, parabol: {focal: 250, clip: [*hel]}}]
-- geometry: &f270 [{material: *mirror, parabol: {focal: 270, clip: [*hel]}}]
-- geometry: &f290 [{material: *mirror, parabol: {focal: 290, clip: [*hel]}}]
-- geometry: &f310 [{material: *mirror, parabol: {focal: 310, clip: [*hel]}}]
-- geometry: &f330 [{material: *mirror, parabol: {focal: 330, clip: [*hel]}}]
-- geometry: &f350 [{material: *mirror, parabol: {focal: 350, clip: [*hel]}}]
-- geometry: &f370 [{material: *mirror, parabol: {focal: 370, clip: [*hel]}}]
-- geometry: &f400 [{material: *mirror, parabol: {focal: 400, clip: [*hel]}}]
-- geometry: &f420 [{material: *mirror, parabol: {focal: 420, clip: [*hel]}}]
-- geometry: &f450 [{material: *mirror, parabol: {focal: 450, clip: [*hel]}}]
-- geometry: &f480 [{material: *mirror, parabol: {focal: 480, clip: [*hel]}}]
-- geometry: &f510 [{material: *mirror, parabol: {focal: 510, clip: [*hel]}}]
-- geometry: &f550 [{material: *mirror, parabol: {focal: 550, clip: [*hel]}}]
-- geometry: &f580 [{material: *mirror, parabol: {focal: 580, clip: [*hel]}}]
-- geometry: &f620 [{material: *mirror, parabol: {focal: 620, clip: [*hel]}}]
-- geometry: &f670 [{material: *mirror, parabol: {focal: 670, clip: [*hel]}}]
-- geometry: &f710 [{material: *mirror, parabol: {focal: 710, clip: [*hel]}}]
+# --- Heliostats: 28 mirrors, one geometry per focal length -------------------------
+- geometry: &f130
+  - {material: *mirror, parabol: &s130 {focal: 130, slices: 4, clip: [&around {operation: AND, vertices: [[-3.045, -0.725], [-3.045, 18.075], [15.755, 18.075], [15.755, -0.725]]}, &facet {operation: AND, vertices: [[-1.605, -0.675], [-1.605, 0.675], [1.605, 0.675], [1.605, -0.675]]}]}, transform: {translation: [-4.8150, -4.0500, 0.07613], rotation: [-0.8924, 1.0608, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, -4.0500, 0.03650], rotation: [-0.8924, 0.3536, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, -4.0500, 0.03650], rotation: [-0.8924, -0.3536, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, -4.0500, 0.07613], rotation: [-0.8924, -1.0608, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, -2.7000, 0.05860], rotation: [-0.5950, 1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, -2.7000, 0.01897], rotation: [-0.5950, 0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, -2.7000, 0.01897], rotation: [-0.5950, -0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, -2.7000, 0.05860], rotation: [-0.5950, -1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, -1.3500, 0.04809], rotation: [-0.2975, 1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, -1.3500, 0.00846], rotation: [-0.2975, 0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, -1.3500, 0.00846], rotation: [-0.2975, -0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, -1.3500, 0.04809], rotation: [-0.2975, -1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, 0.0000, 0.04459], rotation: [0.0000, 1.0610, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, 0.0000, 0.00495], rotation: [0.0000, 0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, 0.0000, 0.00495], rotation: [0.0000, -0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, 0.0000, 0.04459], rotation: [0.0000, -1.0610, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, 1.3500, 0.04809], rotation: [0.2975, 1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, 1.3500, 0.00846], rotation: [0.2975, 0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, 1.3500, 0.00846], rotation: [0.2975, -0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, 1.3500, 0.04809], rotation: [0.2975, -1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, 2.7000, 0.05860], rotation: [0.5950, 1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, 2.7000, 0.01897], rotation: [0.5950, 0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, 2.7000, 0.01897], rotation: [0.5950, -0.3537, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, 2.7000, 0.05860], rotation: [0.5950, -1.0609, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-4.8150, 4.0500, 0.07613], rotation: [0.8924, 1.0608, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [-1.6050, 4.0500, 0.03650], rotation: [0.8924, 0.3536, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [1.6050, 4.0500, 0.03650], rotation: [0.8924, -0.3536, 0]}}
+  - {material: *mirror, parabol: *s130, transform: {translation: [4.8150, 4.0500, 0.07613], rotation: [0.8924, -1.0608, 0]}}
+- geometry: &f140
+  - {material: *mirror, parabol: &s140 {focal: 140, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.07069], rotation: [-0.8287, 0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, -4.0500, 0.03389], rotation: [-0.8287, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, -4.0500, 0.03389], rotation: [-0.8287, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, -4.0500, 0.07069], rotation: [-0.8287, -0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, -2.7000, 0.05442], rotation: [-0.5525, 0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, -2.7000, 0.01762], rotation: [-0.5525, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, -2.7000, 0.01762], rotation: [-0.5525, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, -2.7000, 0.05442], rotation: [-0.5525, -0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, -1.3500, 0.04465], rotation: [-0.2762, 0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, -1.3500, 0.00785], rotation: [-0.2762, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, -1.3500, 0.00785], rotation: [-0.2762, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, -1.3500, 0.04465], rotation: [-0.2762, -0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, 0.0000, 0.04140], rotation: [0.0000, 0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, 0.0000, 0.00460], rotation: [0.0000, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, 0.0000, 0.00460], rotation: [0.0000, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, 0.0000, 0.04140], rotation: [0.0000, -0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, 1.3500, 0.04465], rotation: [0.2762, 0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, 1.3500, 0.00785], rotation: [0.2762, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, 1.3500, 0.00785], rotation: [0.2762, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, 1.3500, 0.04465], rotation: [0.2762, -0.9852, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, 2.7000, 0.05442], rotation: [0.5525, 0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, 2.7000, 0.01762], rotation: [0.5525, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, 2.7000, 0.01762], rotation: [0.5525, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, 2.7000, 0.05442], rotation: [0.5525, -0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-4.8150, 4.0500, 0.07069], rotation: [0.8287, 0.9851, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [-1.6050, 4.0500, 0.03389], rotation: [0.8287, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [1.6050, 4.0500, 0.03389], rotation: [0.8287, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s140, transform: {translation: [4.8150, 4.0500, 0.07069], rotation: [0.8287, -0.9851, 0]}}
+- geometry: &f150
+  - {material: *mirror, parabol: &s150 {focal: 150, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.06598], rotation: [-0.7734, 0.9194, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, -4.0500, 0.03163], rotation: [-0.7734, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, -4.0500, 0.03163], rotation: [-0.7734, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, -4.0500, 0.06598], rotation: [-0.7734, -0.9194, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, -2.7000, 0.05079], rotation: [-0.5156, 0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, -2.7000, 0.01644], rotation: [-0.5156, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, -2.7000, 0.01644], rotation: [-0.5156, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, -2.7000, 0.05079], rotation: [-0.5156, -0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, -1.3500, 0.04168], rotation: [-0.2578, 0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, -1.3500, 0.00733], rotation: [-0.2578, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, -1.3500, 0.00733], rotation: [-0.2578, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, -1.3500, 0.04168], rotation: [-0.2578, -0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, 0.0000, 0.03864], rotation: [0.0000, 0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, 0.0000, 0.00429], rotation: [0.0000, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, 0.0000, 0.00429], rotation: [0.0000, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, 0.0000, 0.03864], rotation: [0.0000, -0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, 1.3500, 0.04168], rotation: [0.2578, 0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, 1.3500, 0.00733], rotation: [0.2578, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, 1.3500, 0.00733], rotation: [0.2578, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, 1.3500, 0.04168], rotation: [0.2578, -0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, 2.7000, 0.05079], rotation: [0.5156, 0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, 2.7000, 0.01644], rotation: [0.5156, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, 2.7000, 0.01644], rotation: [0.5156, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, 2.7000, 0.05079], rotation: [0.5156, -0.9195, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-4.8150, 4.0500, 0.06598], rotation: [0.7734, 0.9194, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [-1.6050, 4.0500, 0.03163], rotation: [0.7734, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [1.6050, 4.0500, 0.03163], rotation: [0.7734, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s150, transform: {translation: [4.8150, 4.0500, 0.06598], rotation: [0.7734, -0.9194, 0]}}
+- geometry: &f170
+  - {material: *mirror, parabol: &s170 {focal: 170, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.05822], rotation: [-0.6825, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, -4.0500, 0.02791], rotation: [-0.6825, 0.2704, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, -4.0500, 0.02791], rotation: [-0.6825, -0.2704, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, -4.0500, 0.05822], rotation: [-0.6825, -0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, -2.7000, 0.04482], rotation: [-0.4550, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, -2.7000, 0.01451], rotation: [-0.4550, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, -2.7000, 0.01451], rotation: [-0.4550, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, -2.7000, 0.04482], rotation: [-0.4550, -0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, -1.3500, 0.03677], rotation: [-0.2275, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, -1.3500, 0.00647], rotation: [-0.2275, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, -1.3500, 0.00647], rotation: [-0.2275, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, -1.3500, 0.03677], rotation: [-0.2275, -0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, 0.0000, 0.03409], rotation: [0.0000, 0.8114, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, 0.0000, 0.00379], rotation: [0.0000, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, 0.0000, 0.00379], rotation: [0.0000, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, 0.0000, 0.03409], rotation: [0.0000, -0.8114, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, 1.3500, 0.03677], rotation: [0.2275, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, 1.3500, 0.00647], rotation: [0.2275, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, 1.3500, 0.00647], rotation: [0.2275, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, 1.3500, 0.03677], rotation: [0.2275, -0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, 2.7000, 0.04482], rotation: [0.4550, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, 2.7000, 0.01451], rotation: [0.4550, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, 2.7000, 0.01451], rotation: [0.4550, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, 2.7000, 0.04482], rotation: [0.4550, -0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-4.8150, 4.0500, 0.05822], rotation: [0.6825, 0.8113, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [-1.6050, 4.0500, 0.02791], rotation: [0.6825, 0.2704, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [1.6050, 4.0500, 0.02791], rotation: [0.6825, -0.2704, 0]}}
+  - {material: *mirror, parabol: *s170, transform: {translation: [4.8150, 4.0500, 0.05822], rotation: [0.6825, -0.8113, 0]}}
+- geometry: &f190
+  - {material: *mirror, parabol: &s190 {focal: 190, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.05209], rotation: [-0.6106, 0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, -4.0500, 0.02497], rotation: [-0.6106, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, -4.0500, 0.02497], rotation: [-0.6106, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, -4.0500, 0.05209], rotation: [-0.6106, -0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, -2.7000, 0.04010], rotation: [-0.4071, 0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, -2.7000, 0.01298], rotation: [-0.4071, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, -2.7000, 0.01298], rotation: [-0.4071, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, -2.7000, 0.04010], rotation: [-0.4071, -0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, -1.3500, 0.03290], rotation: [-0.2035, 0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, -1.3500, 0.00579], rotation: [-0.2035, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, -1.3500, 0.00579], rotation: [-0.2035, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, -1.3500, 0.03290], rotation: [-0.2035, -0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, 0.0000, 0.03051], rotation: [0.0000, 0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, 0.0000, 0.00339], rotation: [0.0000, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, 0.0000, 0.00339], rotation: [0.0000, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, 0.0000, 0.03051], rotation: [0.0000, -0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, 1.3500, 0.03290], rotation: [0.2035, 0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, 1.3500, 0.00579], rotation: [0.2035, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, 1.3500, 0.00579], rotation: [0.2035, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, 1.3500, 0.03290], rotation: [0.2035, -0.7260, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, 2.7000, 0.04010], rotation: [0.4071, 0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, 2.7000, 0.01298], rotation: [0.4071, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, 2.7000, 0.01298], rotation: [0.4071, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, 2.7000, 0.04010], rotation: [0.4071, -0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-4.8150, 4.0500, 0.05209], rotation: [0.6106, 0.7259, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [-1.6050, 4.0500, 0.02497], rotation: [0.6106, 0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [1.6050, 4.0500, 0.02497], rotation: [0.6106, -0.2420, 0]}}
+  - {material: *mirror, parabol: *s190, transform: {translation: [4.8150, 4.0500, 0.05209], rotation: [0.6106, -0.7259, 0]}}
+- geometry: &f210
+  - {material: *mirror, parabol: &s210 {focal: 210, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.04713], rotation: [-0.5525, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, -4.0500, 0.02259], rotation: [-0.5525, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, -4.0500, 0.02259], rotation: [-0.5525, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, -4.0500, 0.04713], rotation: [-0.5525, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, -2.7000, 0.03628], rotation: [-0.3683, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, -2.7000, 0.01175], rotation: [-0.3683, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, -2.7000, 0.01175], rotation: [-0.3683, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, -2.7000, 0.03628], rotation: [-0.3683, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, -1.3500, 0.02977], rotation: [-0.1842, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, -1.3500, 0.00524], rotation: [-0.1842, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, -1.3500, 0.00524], rotation: [-0.1842, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, -1.3500, 0.02977], rotation: [-0.1842, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, 0.0000, 0.02760], rotation: [0.0000, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, 0.0000, 0.00307], rotation: [0.0000, 0.2190, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, 0.0000, 0.00307], rotation: [0.0000, -0.2190, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, 0.0000, 0.02760], rotation: [0.0000, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, 1.3500, 0.02977], rotation: [0.1842, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, 1.3500, 0.00524], rotation: [0.1842, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, 1.3500, 0.00524], rotation: [0.1842, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, 1.3500, 0.02977], rotation: [0.1842, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, 2.7000, 0.03628], rotation: [0.3683, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, 2.7000, 0.01175], rotation: [0.3683, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, 2.7000, 0.01175], rotation: [0.3683, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, 2.7000, 0.03628], rotation: [0.3683, -0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-4.8150, 4.0500, 0.04713], rotation: [0.5525, 0.6568, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [-1.6050, 4.0500, 0.02259], rotation: [0.5525, 0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [1.6050, 4.0500, 0.02259], rotation: [0.5525, -0.2189, 0]}}
+  - {material: *mirror, parabol: *s210, transform: {translation: [4.8150, 4.0500, 0.04713], rotation: [0.5525, -0.6568, 0]}}
+- geometry: &f230
+  - {material: *mirror, parabol: &s230 {focal: 230, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.04303], rotation: [-0.5044, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, -4.0500, 0.02063], rotation: [-0.5044, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, -4.0500, 0.02063], rotation: [-0.5044, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, -4.0500, 0.04303], rotation: [-0.5044, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, -2.7000, 0.03312], rotation: [-0.3363, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, -2.7000, 0.01072], rotation: [-0.3363, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, -2.7000, 0.01072], rotation: [-0.3363, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, -2.7000, 0.03312], rotation: [-0.3363, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, -1.3500, 0.02718], rotation: [-0.1682, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, -1.3500, 0.00478], rotation: [-0.1682, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, -1.3500, 0.00478], rotation: [-0.1682, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, -1.3500, 0.02718], rotation: [-0.1682, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, 0.0000, 0.02520], rotation: [0.0000, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, 0.0000, 0.00280], rotation: [0.0000, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, 0.0000, 0.00280], rotation: [0.0000, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, 0.0000, 0.02520], rotation: [0.0000, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, 1.3500, 0.02718], rotation: [0.1682, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, 1.3500, 0.00478], rotation: [0.1682, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, 1.3500, 0.00478], rotation: [0.1682, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, 1.3500, 0.02718], rotation: [0.1682, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, 2.7000, 0.03312], rotation: [0.3363, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, 2.7000, 0.01072], rotation: [0.3363, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, 2.7000, 0.01072], rotation: [0.3363, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, 2.7000, 0.03312], rotation: [0.3363, -0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-4.8150, 4.0500, 0.04303], rotation: [0.5044, 0.5997, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [-1.6050, 4.0500, 0.02063], rotation: [0.5044, 0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [1.6050, 4.0500, 0.02063], rotation: [0.5044, -0.1999, 0]}}
+  - {material: *mirror, parabol: *s230, transform: {translation: [4.8150, 4.0500, 0.04303], rotation: [0.5044, -0.5997, 0]}}
+- geometry: &f250
+  - {material: *mirror, parabol: &s250 {focal: 250, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.03959], rotation: [-0.4641, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, -4.0500, 0.01898], rotation: [-0.4641, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, -4.0500, 0.01898], rotation: [-0.4641, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, -4.0500, 0.03959], rotation: [-0.4641, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, -2.7000, 0.03047], rotation: [-0.3094, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, -2.7000, 0.00987], rotation: [-0.3094, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, -2.7000, 0.00987], rotation: [-0.3094, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, -2.7000, 0.03047], rotation: [-0.3094, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, -1.3500, 0.02501], rotation: [-0.1547, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, -1.3500, 0.00440], rotation: [-0.1547, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, -1.3500, 0.00440], rotation: [-0.1547, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, -1.3500, 0.02501], rotation: [-0.1547, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, 0.0000, 0.02318], rotation: [0.0000, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, 0.0000, 0.00258], rotation: [0.0000, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, 0.0000, 0.00258], rotation: [0.0000, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, 0.0000, 0.02318], rotation: [0.0000, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, 1.3500, 0.02501], rotation: [0.1547, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, 1.3500, 0.00440], rotation: [0.1547, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, 1.3500, 0.00440], rotation: [0.1547, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, 1.3500, 0.02501], rotation: [0.1547, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, 2.7000, 0.03047], rotation: [0.3094, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, 2.7000, 0.00987], rotation: [0.3094, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, 2.7000, 0.00987], rotation: [0.3094, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, 2.7000, 0.03047], rotation: [0.3094, -0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-4.8150, 4.0500, 0.03959], rotation: [0.4641, 0.5517, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [-1.6050, 4.0500, 0.01898], rotation: [0.4641, 0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [1.6050, 4.0500, 0.01898], rotation: [0.4641, -0.1839, 0]}}
+  - {material: *mirror, parabol: *s250, transform: {translation: [4.8150, 4.0500, 0.03959], rotation: [0.4641, -0.5517, 0]}}
+- geometry: &f270
+  - {material: *mirror, parabol: &s270 {focal: 270, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.03665], rotation: [-0.4297, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, -4.0500, 0.01757], rotation: [-0.4297, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, -4.0500, 0.01757], rotation: [-0.4297, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, -4.0500, 0.03665], rotation: [-0.4297, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, -2.7000, 0.02822], rotation: [-0.2865, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, -2.7000, 0.00914], rotation: [-0.2865, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, -2.7000, 0.00914], rotation: [-0.2865, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, -2.7000, 0.02822], rotation: [-0.2865, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, -1.3500, 0.02315], rotation: [-0.1432, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, -1.3500, 0.00407], rotation: [-0.1432, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, -1.3500, 0.00407], rotation: [-0.1432, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, -1.3500, 0.02315], rotation: [-0.1432, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, 0.0000, 0.02147], rotation: [0.0000, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, 0.0000, 0.00239], rotation: [0.0000, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, 0.0000, 0.00239], rotation: [0.0000, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, 0.0000, 0.02147], rotation: [0.0000, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, 1.3500, 0.02315], rotation: [0.1432, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, 1.3500, 0.00407], rotation: [0.1432, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, 1.3500, 0.00407], rotation: [0.1432, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, 1.3500, 0.02315], rotation: [0.1432, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, 2.7000, 0.02822], rotation: [0.2865, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, 2.7000, 0.00914], rotation: [0.2865, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, 2.7000, 0.00914], rotation: [0.2865, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, 2.7000, 0.02822], rotation: [0.2865, -0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-4.8150, 4.0500, 0.03665], rotation: [0.4297, 0.5109, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [-1.6050, 4.0500, 0.01757], rotation: [0.4297, 0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [1.6050, 4.0500, 0.01757], rotation: [0.4297, -0.1703, 0]}}
+  - {material: *mirror, parabol: *s270, transform: {translation: [4.8150, 4.0500, 0.03665], rotation: [0.4297, -0.5109, 0]}}
+- geometry: &f290
+  - {material: *mirror, parabol: &s290 {focal: 290, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.03413], rotation: [-0.4001, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, -4.0500, 0.01636], rotation: [-0.4001, 0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, -4.0500, 0.01636], rotation: [-0.4001, -0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, -4.0500, 0.03413], rotation: [-0.4001, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, -2.7000, 0.02627], rotation: [-0.2667, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, -2.7000, 0.00851], rotation: [-0.2667, 0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, -2.7000, 0.00851], rotation: [-0.2667, -0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, -2.7000, 0.02627], rotation: [-0.2667, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, -1.3500, 0.02156], rotation: [-0.1334, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, -1.3500, 0.00379], rotation: [-0.1334, 0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, -1.3500, 0.00379], rotation: [-0.1334, -0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, -1.3500, 0.02156], rotation: [-0.1334, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, 0.0000, 0.01999], rotation: [0.0000, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, 0.0000, 0.00222], rotation: [0.0000, 0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, 0.0000, 0.00222], rotation: [0.0000, -0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, 0.0000, 0.01999], rotation: [0.0000, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, 1.3500, 0.02156], rotation: [0.1334, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, 1.3500, 0.00379], rotation: [0.1334, 0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, 1.3500, 0.00379], rotation: [0.1334, -0.1586, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, 1.3500, 0.02156], rotation: [0.1334, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, 2.7000, 0.02627], rotation: [0.2667, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, 2.7000, 0.00851], rotation: [0.2667, 0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, 2.7000, 0.00851], rotation: [0.2667, -0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, 2.7000, 0.02627], rotation: [0.2667, -0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-4.8150, 4.0500, 0.03413], rotation: [0.4001, 0.4756, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [-1.6050, 4.0500, 0.01636], rotation: [0.4001, 0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [1.6050, 4.0500, 0.01636], rotation: [0.4001, -0.1585, 0]}}
+  - {material: *mirror, parabol: *s290, transform: {translation: [4.8150, 4.0500, 0.03413], rotation: [0.4001, -0.4756, 0]}}
+- geometry: &f310
+  - {material: *mirror, parabol: &s310 {focal: 310, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.03192], rotation: [-0.3743, 0.4449, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, -4.0500, 0.01531], rotation: [-0.3743, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, -4.0500, 0.01531], rotation: [-0.3743, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, -4.0500, 0.03192], rotation: [-0.3743, -0.4449, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, -2.7000, 0.02458], rotation: [-0.2495, 0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, -2.7000, 0.00796], rotation: [-0.2495, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, -2.7000, 0.00796], rotation: [-0.2495, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, -2.7000, 0.02458], rotation: [-0.2495, -0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, -1.3500, 0.02017], rotation: [-0.1248, 0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, -1.3500, 0.00355], rotation: [-0.1248, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, -1.3500, 0.00355], rotation: [-0.1248, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, -1.3500, 0.02017], rotation: [-0.1248, -0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, 0.0000, 0.01870], rotation: [0.0000, 0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, 0.0000, 0.00208], rotation: [0.0000, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, 0.0000, 0.00208], rotation: [0.0000, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, 0.0000, 0.01870], rotation: [0.0000, -0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, 1.3500, 0.02017], rotation: [0.1248, 0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, 1.3500, 0.00355], rotation: [0.1248, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, 1.3500, 0.00355], rotation: [0.1248, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, 1.3500, 0.02017], rotation: [0.1248, -0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, 2.7000, 0.02458], rotation: [0.2495, 0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, 2.7000, 0.00796], rotation: [0.2495, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, 2.7000, 0.00796], rotation: [0.2495, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, 2.7000, 0.02458], rotation: [0.2495, -0.4450, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-4.8150, 4.0500, 0.03192], rotation: [0.3743, 0.4449, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [-1.6050, 4.0500, 0.01531], rotation: [0.3743, 0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [1.6050, 4.0500, 0.01531], rotation: [0.3743, -0.1483, 0]}}
+  - {material: *mirror, parabol: *s310, transform: {translation: [4.8150, 4.0500, 0.03192], rotation: [0.3743, -0.4449, 0]}}
+- geometry: &f330
+  - {material: *mirror, parabol: &s330 {focal: 330, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02999], rotation: [-0.3516, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, -4.0500, 0.01438], rotation: [-0.3516, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, -4.0500, 0.01438], rotation: [-0.3516, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, -4.0500, 0.02999], rotation: [-0.3516, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, -2.7000, 0.02309], rotation: [-0.2344, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, -2.7000, 0.00747], rotation: [-0.2344, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, -2.7000, 0.00747], rotation: [-0.2344, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, -2.7000, 0.02309], rotation: [-0.2344, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, -1.3500, 0.01894], rotation: [-0.1172, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, -1.3500, 0.00333], rotation: [-0.1172, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, -1.3500, 0.00333], rotation: [-0.1172, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, -1.3500, 0.01894], rotation: [-0.1172, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, 0.0000, 0.01756], rotation: [0.0000, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, 0.0000, 0.00195], rotation: [0.0000, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, 0.0000, 0.00195], rotation: [0.0000, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, 0.0000, 0.01756], rotation: [0.0000, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, 1.3500, 0.01894], rotation: [0.1172, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, 1.3500, 0.00333], rotation: [0.1172, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, 1.3500, 0.00333], rotation: [0.1172, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, 1.3500, 0.01894], rotation: [0.1172, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, 2.7000, 0.02309], rotation: [0.2344, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, 2.7000, 0.00747], rotation: [0.2344, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, 2.7000, 0.00747], rotation: [0.2344, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, 2.7000, 0.02309], rotation: [0.2344, -0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-4.8150, 4.0500, 0.02999], rotation: [0.3516, 0.4180, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [-1.6050, 4.0500, 0.01438], rotation: [0.3516, 0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [1.6050, 4.0500, 0.01438], rotation: [0.3516, -0.1393, 0]}}
+  - {material: *mirror, parabol: *s330, transform: {translation: [4.8150, 4.0500, 0.02999], rotation: [0.3516, -0.4180, 0]}}
+- geometry: &f350
+  - {material: *mirror, parabol: &s350 {focal: 350, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02828], rotation: [-0.3315, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, -4.0500, 0.01356], rotation: [-0.3315, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, -4.0500, 0.01356], rotation: [-0.3315, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, -4.0500, 0.02828], rotation: [-0.3315, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, -2.7000, 0.02177], rotation: [-0.2210, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, -2.7000, 0.00705], rotation: [-0.2210, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, -2.7000, 0.00705], rotation: [-0.2210, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, -2.7000, 0.02177], rotation: [-0.2210, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, -1.3500, 0.01786], rotation: [-0.1105, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, -1.3500, 0.00314], rotation: [-0.1105, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, -1.3500, 0.00314], rotation: [-0.1105, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, -1.3500, 0.01786], rotation: [-0.1105, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, 0.0000, 0.01656], rotation: [0.0000, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, 0.0000, 0.00184], rotation: [0.0000, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, 0.0000, 0.00184], rotation: [0.0000, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, 0.0000, 0.01656], rotation: [0.0000, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, 1.3500, 0.01786], rotation: [0.1105, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, 1.3500, 0.00314], rotation: [0.1105, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, 1.3500, 0.00314], rotation: [0.1105, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, 1.3500, 0.01786], rotation: [0.1105, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, 2.7000, 0.02177], rotation: [0.2210, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, 2.7000, 0.00705], rotation: [0.2210, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, 2.7000, 0.00705], rotation: [0.2210, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, 2.7000, 0.02177], rotation: [0.2210, -0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-4.8150, 4.0500, 0.02828], rotation: [0.3315, 0.3941, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [-1.6050, 4.0500, 0.01356], rotation: [0.3315, 0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [1.6050, 4.0500, 0.01356], rotation: [0.3315, -0.1314, 0]}}
+  - {material: *mirror, parabol: *s350, transform: {translation: [4.8150, 4.0500, 0.02828], rotation: [0.3315, -0.3941, 0]}}
+- geometry: &f370
+  - {material: *mirror, parabol: &s370 {focal: 370, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02675], rotation: [-0.3136, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, -4.0500, 0.01282], rotation: [-0.3136, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, -4.0500, 0.01282], rotation: [-0.3136, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, -4.0500, 0.02675], rotation: [-0.3136, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, -2.7000, 0.02059], rotation: [-0.2091, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, -2.7000, 0.00667], rotation: [-0.2091, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, -2.7000, 0.00667], rotation: [-0.2091, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, -2.7000, 0.02059], rotation: [-0.2091, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, -1.3500, 0.01690], rotation: [-0.1045, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, -1.3500, 0.00297], rotation: [-0.1045, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, -1.3500, 0.00297], rotation: [-0.1045, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, -1.3500, 0.01690], rotation: [-0.1045, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, 0.0000, 0.01567], rotation: [0.0000, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, 0.0000, 0.00174], rotation: [0.0000, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, 0.0000, 0.00174], rotation: [0.0000, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, 0.0000, 0.01567], rotation: [0.0000, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, 1.3500, 0.01690], rotation: [0.1045, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, 1.3500, 0.00297], rotation: [0.1045, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, 1.3500, 0.00297], rotation: [0.1045, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, 1.3500, 0.01690], rotation: [0.1045, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, 2.7000, 0.02059], rotation: [0.2091, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, 2.7000, 0.00667], rotation: [0.2091, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, 2.7000, 0.00667], rotation: [0.2091, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, 2.7000, 0.02059], rotation: [0.2091, -0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-4.8150, 4.0500, 0.02675], rotation: [0.3136, 0.3728, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [-1.6050, 4.0500, 0.01282], rotation: [0.3136, 0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [1.6050, 4.0500, 0.01282], rotation: [0.3136, -0.1243, 0]}}
+  - {material: *mirror, parabol: *s370, transform: {translation: [4.8150, 4.0500, 0.02675], rotation: [0.3136, -0.3728, 0]}}
+- geometry: &f400
+  - {material: *mirror, parabol: &s400 {focal: 400, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02474], rotation: [-0.2901, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, -4.0500, 0.01186], rotation: [-0.2901, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, -4.0500, 0.01186], rotation: [-0.2901, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, -4.0500, 0.02474], rotation: [-0.2901, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, -2.7000, 0.01905], rotation: [-0.1934, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, -2.7000, 0.00617], rotation: [-0.1934, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, -2.7000, 0.00617], rotation: [-0.1934, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, -2.7000, 0.01905], rotation: [-0.1934, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, -1.3500, 0.01563], rotation: [-0.0967, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, -1.3500, 0.00275], rotation: [-0.0967, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, -1.3500, 0.00275], rotation: [-0.0967, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, -1.3500, 0.01563], rotation: [-0.0967, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, 0.0000, 0.01449], rotation: [0.0000, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, 0.0000, 0.00161], rotation: [0.0000, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, 0.0000, 0.00161], rotation: [0.0000, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, 0.0000, 0.01449], rotation: [0.0000, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, 1.3500, 0.01563], rotation: [0.0967, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, 1.3500, 0.00275], rotation: [0.0967, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, 1.3500, 0.00275], rotation: [0.0967, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, 1.3500, 0.01563], rotation: [0.0967, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, 2.7000, 0.01905], rotation: [0.1934, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, 2.7000, 0.00617], rotation: [0.1934, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, 2.7000, 0.00617], rotation: [0.1934, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, 2.7000, 0.01905], rotation: [0.1934, -0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-4.8150, 4.0500, 0.02474], rotation: [0.2901, 0.3448, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [-1.6050, 4.0500, 0.01186], rotation: [0.2901, 0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [1.6050, 4.0500, 0.01186], rotation: [0.2901, -0.1149, 0]}}
+  - {material: *mirror, parabol: *s400, transform: {translation: [4.8150, 4.0500, 0.02474], rotation: [0.2901, -0.3448, 0]}}
+- geometry: &f420
+  - {material: *mirror, parabol: &s420 {focal: 420, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02356], rotation: [-0.2762, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, -4.0500, 0.01130], rotation: [-0.2762, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, -4.0500, 0.01130], rotation: [-0.2762, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, -4.0500, 0.02356], rotation: [-0.2762, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, -2.7000, 0.01814], rotation: [-0.1842, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, -2.7000, 0.00587], rotation: [-0.1842, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, -2.7000, 0.00587], rotation: [-0.1842, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, -2.7000, 0.01814], rotation: [-0.1842, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, -1.3500, 0.01488], rotation: [-0.0921, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, -1.3500, 0.00262], rotation: [-0.0921, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, -1.3500, 0.00262], rotation: [-0.0921, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, -1.3500, 0.01488], rotation: [-0.0921, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, 0.0000, 0.01380], rotation: [0.0000, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, 0.0000, 0.00153], rotation: [0.0000, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, 0.0000, 0.00153], rotation: [0.0000, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, 0.0000, 0.01380], rotation: [0.0000, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, 1.3500, 0.01488], rotation: [0.0921, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, 1.3500, 0.00262], rotation: [0.0921, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, 1.3500, 0.00262], rotation: [0.0921, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, 1.3500, 0.01488], rotation: [0.0921, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, 2.7000, 0.01814], rotation: [0.1842, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, 2.7000, 0.00587], rotation: [0.1842, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, 2.7000, 0.00587], rotation: [0.1842, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, 2.7000, 0.01814], rotation: [0.1842, -0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-4.8150, 4.0500, 0.02356], rotation: [0.2762, 0.3284, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [-1.6050, 4.0500, 0.01130], rotation: [0.2762, 0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [1.6050, 4.0500, 0.01130], rotation: [0.2762, -0.1095, 0]}}
+  - {material: *mirror, parabol: *s420, transform: {translation: [4.8150, 4.0500, 0.02356], rotation: [0.2762, -0.3284, 0]}}
+- geometry: &f450
+  - {material: *mirror, parabol: &s450 {focal: 450, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02199], rotation: [-0.2578, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, -4.0500, 0.01054], rotation: [-0.2578, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, -4.0500, 0.01054], rotation: [-0.2578, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, -4.0500, 0.02199], rotation: [-0.2578, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, -2.7000, 0.01693], rotation: [-0.1719, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, -2.7000, 0.00548], rotation: [-0.1719, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, -2.7000, 0.00548], rotation: [-0.1719, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, -2.7000, 0.01693], rotation: [-0.1719, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, -1.3500, 0.01389], rotation: [-0.0859, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, -1.3500, 0.00244], rotation: [-0.0859, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, -1.3500, 0.00244], rotation: [-0.0859, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, -1.3500, 0.01389], rotation: [-0.0859, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, 0.0000, 0.01288], rotation: [0.0000, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, 0.0000, 0.00143], rotation: [0.0000, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, 0.0000, 0.00143], rotation: [0.0000, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, 0.0000, 0.01288], rotation: [0.0000, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, 1.3500, 0.01389], rotation: [0.0859, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, 1.3500, 0.00244], rotation: [0.0859, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, 1.3500, 0.00244], rotation: [0.0859, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, 1.3500, 0.01389], rotation: [0.0859, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, 2.7000, 0.01693], rotation: [0.1719, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, 2.7000, 0.00548], rotation: [0.1719, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, 2.7000, 0.00548], rotation: [0.1719, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, 2.7000, 0.01693], rotation: [0.1719, -0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-4.8150, 4.0500, 0.02199], rotation: [0.2578, 0.3065, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [-1.6050, 4.0500, 0.01054], rotation: [0.2578, 0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [1.6050, 4.0500, 0.01054], rotation: [0.2578, -0.1022, 0]}}
+  - {material: *mirror, parabol: *s450, transform: {translation: [4.8150, 4.0500, 0.02199], rotation: [0.2578, -0.3065, 0]}}
+- geometry: &f480
+  - {material: *mirror, parabol: &s480 {focal: 480, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.02062], rotation: [-0.2417, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, -4.0500, 0.00988], rotation: [-0.2417, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, -4.0500, 0.00988], rotation: [-0.2417, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, -4.0500, 0.02062], rotation: [-0.2417, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, -2.7000, 0.01587], rotation: [-0.1611, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, -2.7000, 0.00514], rotation: [-0.1611, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, -2.7000, 0.00514], rotation: [-0.1611, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, -2.7000, 0.01587], rotation: [-0.1611, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, -1.3500, 0.01302], rotation: [-0.0806, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, -1.3500, 0.00229], rotation: [-0.0806, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, -1.3500, 0.00229], rotation: [-0.0806, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, -1.3500, 0.01302], rotation: [-0.0806, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, 0.0000, 0.01208], rotation: [0.0000, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, 0.0000, 0.00134], rotation: [0.0000, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, 0.0000, 0.00134], rotation: [0.0000, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, 0.0000, 0.01208], rotation: [0.0000, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, 1.3500, 0.01302], rotation: [0.0806, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, 1.3500, 0.00229], rotation: [0.0806, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, 1.3500, 0.00229], rotation: [0.0806, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, 1.3500, 0.01302], rotation: [0.0806, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, 2.7000, 0.01587], rotation: [0.1611, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, 2.7000, 0.00514], rotation: [0.1611, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, 2.7000, 0.00514], rotation: [0.1611, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, 2.7000, 0.01587], rotation: [0.1611, -0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-4.8150, 4.0500, 0.02062], rotation: [0.2417, 0.2874, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [-1.6050, 4.0500, 0.00988], rotation: [0.2417, 0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [1.6050, 4.0500, 0.00988], rotation: [0.2417, -0.0958, 0]}}
+  - {material: *mirror, parabol: *s480, transform: {translation: [4.8150, 4.0500, 0.02062], rotation: [0.2417, -0.2874, 0]}}
+- geometry: &f510
+  - {material: *mirror, parabol: &s510 {focal: 510, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01941], rotation: [-0.2275, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, -4.0500, 0.00930], rotation: [-0.2275, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, -4.0500, 0.00930], rotation: [-0.2275, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, -4.0500, 0.01941], rotation: [-0.2275, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, -2.7000, 0.01494], rotation: [-0.1517, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, -2.7000, 0.00484], rotation: [-0.1517, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, -2.7000, 0.00484], rotation: [-0.1517, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, -2.7000, 0.01494], rotation: [-0.1517, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, -1.3500, 0.01226], rotation: [-0.0758, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, -1.3500, 0.00216], rotation: [-0.0758, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, -1.3500, 0.00216], rotation: [-0.0758, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, -1.3500, 0.01226], rotation: [-0.0758, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, 0.0000, 0.01136], rotation: [0.0000, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, 0.0000, 0.00126], rotation: [0.0000, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, 0.0000, 0.00126], rotation: [0.0000, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, 0.0000, 0.01136], rotation: [0.0000, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, 1.3500, 0.01226], rotation: [0.0758, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, 1.3500, 0.00216], rotation: [0.0758, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, 1.3500, 0.00216], rotation: [0.0758, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, 1.3500, 0.01226], rotation: [0.0758, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, 2.7000, 0.01494], rotation: [0.1517, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, 2.7000, 0.00484], rotation: [0.1517, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, 2.7000, 0.00484], rotation: [0.1517, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, 2.7000, 0.01494], rotation: [0.1517, -0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-4.8150, 4.0500, 0.01941], rotation: [0.2275, 0.2705, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [-1.6050, 4.0500, 0.00930], rotation: [0.2275, 0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [1.6050, 4.0500, 0.00930], rotation: [0.2275, -0.0902, 0]}}
+  - {material: *mirror, parabol: *s510, transform: {translation: [4.8150, 4.0500, 0.01941], rotation: [0.2275, -0.2705, 0]}}
+- geometry: &f550
+  - {material: *mirror, parabol: &s550 {focal: 550, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01799], rotation: [-0.2110, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, -4.0500, 0.00863], rotation: [-0.2110, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, -4.0500, 0.00863], rotation: [-0.2110, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, -4.0500, 0.01799], rotation: [-0.2110, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, -2.7000, 0.01385], rotation: [-0.1406, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, -2.7000, 0.00448], rotation: [-0.1406, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, -2.7000, 0.00448], rotation: [-0.1406, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, -2.7000, 0.01385], rotation: [-0.1406, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, -1.3500, 0.01137], rotation: [-0.0703, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, -1.3500, 0.00200], rotation: [-0.0703, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, -1.3500, 0.00200], rotation: [-0.0703, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, -1.3500, 0.01137], rotation: [-0.0703, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, 0.0000, 0.01054], rotation: [0.0000, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, 0.0000, 0.00117], rotation: [0.0000, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, 0.0000, 0.00117], rotation: [0.0000, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, 0.0000, 0.01054], rotation: [0.0000, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, 1.3500, 0.01137], rotation: [0.0703, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, 1.3500, 0.00200], rotation: [0.0703, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, 1.3500, 0.00200], rotation: [0.0703, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, 1.3500, 0.01137], rotation: [0.0703, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, 2.7000, 0.01385], rotation: [0.1406, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, 2.7000, 0.00448], rotation: [0.1406, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, 2.7000, 0.00448], rotation: [0.1406, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, 2.7000, 0.01385], rotation: [0.1406, -0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-4.8150, 4.0500, 0.01799], rotation: [0.2110, 0.2508, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [-1.6050, 4.0500, 0.00863], rotation: [0.2110, 0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [1.6050, 4.0500, 0.00863], rotation: [0.2110, -0.0836, 0]}}
+  - {material: *mirror, parabol: *s550, transform: {translation: [4.8150, 4.0500, 0.01799], rotation: [0.2110, -0.2508, 0]}}
+- geometry: &f580
+  - {material: *mirror, parabol: &s580 {focal: 580, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01706], rotation: [-0.2000, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, -4.0500, 0.00818], rotation: [-0.2000, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, -4.0500, 0.00818], rotation: [-0.2000, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, -4.0500, 0.01706], rotation: [-0.2000, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, -2.7000, 0.01314], rotation: [-0.1334, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, -2.7000, 0.00425], rotation: [-0.1334, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, -2.7000, 0.00425], rotation: [-0.1334, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, -2.7000, 0.01314], rotation: [-0.1334, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, -1.3500, 0.01078], rotation: [-0.0667, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, -1.3500, 0.00190], rotation: [-0.0667, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, -1.3500, 0.00190], rotation: [-0.0667, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, -1.3500, 0.01078], rotation: [-0.0667, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, 0.0000, 0.00999], rotation: [0.0000, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, 0.0000, 0.00111], rotation: [0.0000, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, 0.0000, 0.00111], rotation: [0.0000, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, 0.0000, 0.00999], rotation: [0.0000, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, 1.3500, 0.01078], rotation: [0.0667, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, 1.3500, 0.00190], rotation: [0.0667, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, 1.3500, 0.00190], rotation: [0.0667, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, 1.3500, 0.01078], rotation: [0.0667, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, 2.7000, 0.01314], rotation: [0.1334, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, 2.7000, 0.00425], rotation: [0.1334, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, 2.7000, 0.00425], rotation: [0.1334, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, 2.7000, 0.01314], rotation: [0.1334, -0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-4.8150, 4.0500, 0.01706], rotation: [0.2000, 0.2378, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [-1.6050, 4.0500, 0.00818], rotation: [0.2000, 0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [1.6050, 4.0500, 0.00818], rotation: [0.2000, -0.0793, 0]}}
+  - {material: *mirror, parabol: *s580, transform: {translation: [4.8150, 4.0500, 0.01706], rotation: [0.2000, -0.2378, 0]}}
+- geometry: &f620
+  - {material: *mirror, parabol: &s620 {focal: 620, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01596], rotation: [-0.1871, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, -4.0500, 0.00765], rotation: [-0.1871, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, -4.0500, 0.00765], rotation: [-0.1871, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, -4.0500, 0.01596], rotation: [-0.1871, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, -2.7000, 0.01229], rotation: [-0.1248, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, -2.7000, 0.00398], rotation: [-0.1248, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, -2.7000, 0.00398], rotation: [-0.1248, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, -2.7000, 0.01229], rotation: [-0.1248, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, -1.3500, 0.01008], rotation: [-0.0624, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, -1.3500, 0.00177], rotation: [-0.0624, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, -1.3500, 0.00177], rotation: [-0.0624, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, -1.3500, 0.01008], rotation: [-0.0624, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, 0.0000, 0.00935], rotation: [0.0000, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, 0.0000, 0.00104], rotation: [0.0000, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, 0.0000, 0.00104], rotation: [0.0000, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, 0.0000, 0.00935], rotation: [0.0000, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, 1.3500, 0.01008], rotation: [0.0624, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, 1.3500, 0.00177], rotation: [0.0624, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, 1.3500, 0.00177], rotation: [0.0624, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, 1.3500, 0.01008], rotation: [0.0624, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, 2.7000, 0.01229], rotation: [0.1248, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, 2.7000, 0.00398], rotation: [0.1248, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, 2.7000, 0.00398], rotation: [0.1248, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, 2.7000, 0.01229], rotation: [0.1248, -0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-4.8150, 4.0500, 0.01596], rotation: [0.1871, 0.2225, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [-1.6050, 4.0500, 0.00765], rotation: [0.1871, 0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [1.6050, 4.0500, 0.00765], rotation: [0.1871, -0.0742, 0]}}
+  - {material: *mirror, parabol: *s620, transform: {translation: [4.8150, 4.0500, 0.01596], rotation: [0.1871, -0.2225, 0]}}
+- geometry: &f670
+  - {material: *mirror, parabol: &s670 {focal: 670, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01477], rotation: [-0.1732, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, -4.0500, 0.00708], rotation: [-0.1732, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, -4.0500, 0.00708], rotation: [-0.1732, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, -4.0500, 0.01477], rotation: [-0.1732, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, -2.7000, 0.01137], rotation: [-0.1154, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, -2.7000, 0.00368], rotation: [-0.1154, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, -2.7000, 0.00368], rotation: [-0.1154, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, -2.7000, 0.01137], rotation: [-0.1154, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, -1.3500, 0.00933], rotation: [-0.0577, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, -1.3500, 0.00164], rotation: [-0.0577, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, -1.3500, 0.00164], rotation: [-0.0577, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, -1.3500, 0.00933], rotation: [-0.0577, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, 0.0000, 0.00865], rotation: [0.0000, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, 0.0000, 0.00096], rotation: [0.0000, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, 0.0000, 0.00096], rotation: [0.0000, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, 0.0000, 0.00865], rotation: [0.0000, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, 1.3500, 0.00933], rotation: [0.0577, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, 1.3500, 0.00164], rotation: [0.0577, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, 1.3500, 0.00164], rotation: [0.0577, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, 1.3500, 0.00933], rotation: [0.0577, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, 2.7000, 0.01137], rotation: [0.1154, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, 2.7000, 0.00368], rotation: [0.1154, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, 2.7000, 0.00368], rotation: [0.1154, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, 2.7000, 0.01137], rotation: [0.1154, -0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-4.8150, 4.0500, 0.01477], rotation: [0.1732, 0.2059, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [-1.6050, 4.0500, 0.00708], rotation: [0.1732, 0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [1.6050, 4.0500, 0.00708], rotation: [0.1732, -0.0686, 0]}}
+  - {material: *mirror, parabol: *s670, transform: {translation: [4.8150, 4.0500, 0.01477], rotation: [0.1732, -0.2059, 0]}}
+- geometry: &f710
+  - {material: *mirror, parabol: &s710 {focal: 710, slices: 4, clip: [*around, *facet]}, transform: {translation: [-4.8150, -4.0500, 0.01394], rotation: [-0.1634, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, -4.0500, 0.00668], rotation: [-0.1634, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, -4.0500, 0.00668], rotation: [-0.1634, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, -4.0500, 0.01394], rotation: [-0.1634, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, -2.7000, 0.01073], rotation: [-0.1089, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, -2.7000, 0.00347], rotation: [-0.1089, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, -2.7000, 0.00347], rotation: [-0.1089, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, -2.7000, 0.01073], rotation: [-0.1089, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, -1.3500, 0.00881], rotation: [-0.0545, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, -1.3500, 0.00155], rotation: [-0.0545, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, -1.3500, 0.00155], rotation: [-0.0545, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, -1.3500, 0.00881], rotation: [-0.0545, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, 0.0000, 0.00816], rotation: [0.0000, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, 0.0000, 0.00091], rotation: [0.0000, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, 0.0000, 0.00091], rotation: [0.0000, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, 0.0000, 0.00816], rotation: [0.0000, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, 1.3500, 0.00881], rotation: [0.0545, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, 1.3500, 0.00155], rotation: [0.0545, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, 1.3500, 0.00155], rotation: [0.0545, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, 1.3500, 0.00881], rotation: [0.0545, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, 2.7000, 0.01073], rotation: [0.1089, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, 2.7000, 0.00347], rotation: [0.1089, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, 2.7000, 0.00347], rotation: [0.1089, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, 2.7000, 0.01073], rotation: [0.1089, -0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-4.8150, 4.0500, 0.01394], rotation: [0.1634, 0.1943, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [-1.6050, 4.0500, 0.00668], rotation: [0.1634, 0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [1.6050, 4.0500, 0.00668], rotation: [0.1634, -0.0648, 0]}}
+  - {material: *mirror, parabol: *s710, transform: {translation: [4.8150, 4.0500, 0.01394], rotation: [0.1634, -0.1943, 0]}}
 
 # --- Shared by the heliostats (this template is not instantiated) ----------------
 - template:
     name: shared
-    zx_pivot: &aim {target: {position: [0, 0, 115]}}
+    zx_pivot: &aim {target: {position: [0, 0, 100.5]}}
     children:
     - {name: upright, transform: &upright {rotation: [-90, 0, 180]}}
 
@@ -83,27 +769,27 @@
 - entity: {name: H009, transform: {translation: [44.332, 47.536, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
 - entity: {name: H010, transform: {translation: [54.720, 35.081, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
 - entity: {name: H011, transform: {translation: [61.702, 20.441, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
-- entity: {name: H012, transform: {translation: [-78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H013, transform: {translation: [-66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H014, transform: {translation: [-50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H015, transform: {translation: [-31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H016, transform: {translation: [-10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H017, transform: {translation: [10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H018, transform: {translation: [31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H019, transform: {translation: [50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H020, transform: {translation: [66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H021, transform: {translation: [78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
-- entity: {name: H022, transform: {translation: [-103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H023, transform: {translation: [-91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H024, transform: {translation: [-74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H025, transform: {translation: [-52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H026, transform: {translation: [-27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H027, transform: {translation: [0.000, 109.182, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H028, transform: {translation: [27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H029, transform: {translation: [52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H030, transform: {translation: [74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H031, transform: {translation: [91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
-- entity: {name: H032, transform: {translation: [103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f150}]}
+- entity: {name: H012, transform: {translation: [-78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H013, transform: {translation: [-66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H014, transform: {translation: [-50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H015, transform: {translation: [-31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H016, transform: {translation: [-10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H017, transform: {translation: [10.866, 86.410, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H018, transform: {translation: [31.920, 81.030, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H019, transform: {translation: [50.988, 70.605, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H020, transform: {translation: [66.881, 55.784, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H021, transform: {translation: [78.609, 37.489, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f130}]}
+- entity: {name: H022, transform: {translation: [-103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H023, transform: {translation: [-91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H024, transform: {translation: [-74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H025, transform: {translation: [-52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H026, transform: {translation: [-27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H027, transform: {translation: [0.000, 109.182, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H028, transform: {translation: [27.031, 105.783, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H029, transform: {translation: [52.378, 95.797, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H030, transform: {translation: [74.465, 79.847, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H031, transform: {translation: [91.915, 58.926, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
+- entity: {name: H032, transform: {translation: [103.642, 34.336, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f140}]}
 - entity: {name: H033, transform: {translation: [-126.949, 33.413, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
 - entity: {name: H034, transform: {translation: [-121.788, 48.991, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
 - entity: {name: H035, transform: {translation: [-114.724, 63.803, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f170}]}
@@ -147,86 +833,86 @@
 - entity: {name: H073, transform: {translation: [129.109, 82.771, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
 - entity: {name: H074, transform: {translation: [138.427, 66.016, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
 - entity: {name: H075, transform: {translation: [145.582, 48.230, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
-- entity: {name: H076, transform: {translation: [-162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H077, transform: {translation: [-153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H078, transform: {translation: [-141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H079, transform: {translation: [-127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H080, transform: {translation: [-111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H081, transform: {translation: [-93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H082, transform: {translation: [-74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H083, transform: {translation: [-53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H084, transform: {translation: [-32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H085, transform: {translation: [-10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H086, transform: {translation: [10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H087, transform: {translation: [32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H088, transform: {translation: [53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H089, transform: {translation: [74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H090, transform: {translation: [93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H091, transform: {translation: [111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H092, transform: {translation: [127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H093, transform: {translation: [141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H094, transform: {translation: [153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H095, transform: {translation: [162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
-- entity: {name: H096, transform: {translation: [-187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H097, transform: {translation: [-178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H098, transform: {translation: [-166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H099, transform: {translation: [-151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H100, transform: {translation: [-134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H101, transform: {translation: [-115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H102, transform: {translation: [-94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H103, transform: {translation: [-72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H104, transform: {translation: [-48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H105, transform: {translation: [-24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H106, transform: {translation: [0.000, 197.545, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H107, transform: {translation: [24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H108, transform: {translation: [48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H109, transform: {translation: [72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H110, transform: {translation: [94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H111, transform: {translation: [115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H112, transform: {translation: [134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H113, transform: {translation: [151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H114, transform: {translation: [166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H115, transform: {translation: [178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H116, transform: {translation: [187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
-- entity: {name: H117, transform: {translation: [-203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H118, transform: {translation: [-191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H119, transform: {translation: [-177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H120, transform: {translation: [-159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H121, transform: {translation: [-139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H122, transform: {translation: [-117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H123, transform: {translation: [-93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H124, transform: {translation: [-67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H125, transform: {translation: [-40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H126, transform: {translation: [-13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H127, transform: {translation: [13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H128, transform: {translation: [40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H129, transform: {translation: [67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H130, transform: {translation: [93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H131, transform: {translation: [117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H132, transform: {translation: [139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H133, transform: {translation: [159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H134, transform: {translation: [177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H135, transform: {translation: [191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H136, transform: {translation: [203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
-- entity: {name: H137, transform: {translation: [-218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H138, transform: {translation: [-203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H139, transform: {translation: [-185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H140, transform: {translation: [-164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H141, transform: {translation: [-141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H142, transform: {translation: [-115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H143, transform: {translation: [-88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H144, transform: {translation: [-59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H145, transform: {translation: [-30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H146, transform: {translation: [0.000, 241.726, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H147, transform: {translation: [30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H148, transform: {translation: [59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H149, transform: {translation: [88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H150, transform: {translation: [115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H151, transform: {translation: [141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H152, transform: {translation: [164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H153, transform: {translation: [185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H154, transform: {translation: [203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
-- entity: {name: H155, transform: {translation: [218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f270}]}
+- entity: {name: H076, transform: {translation: [-162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H077, transform: {translation: [-153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H078, transform: {translation: [-141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H079, transform: {translation: [-127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H080, transform: {translation: [-111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H081, transform: {translation: [-93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H082, transform: {translation: [-74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H083, transform: {translation: [-53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H084, transform: {translation: [-32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H085, transform: {translation: [-10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H086, transform: {translation: [10.966, 175.111, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H087, transform: {translation: [32.728, 172.374, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H088, transform: {translation: [53.978, 166.944, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H089, transform: {translation: [74.385, 158.906, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H090, transform: {translation: [93.629, 148.384, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H091, transform: {translation: [111.410, 135.543, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H092, transform: {translation: [127.450, 120.584, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H093, transform: {translation: [141.499, 103.741, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H094, transform: {translation: [153.336, 85.276, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H095, transform: {translation: [162.778, 65.479, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f190}]}
+- entity: {name: H096, transform: {translation: [-187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H097, transform: {translation: [-178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H098, transform: {translation: [-166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H099, transform: {translation: [-151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H100, transform: {translation: [-134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H101, transform: {translation: [-115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H102, transform: {translation: [-94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H103, transform: {translation: [-72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H104, transform: {translation: [-48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H105, transform: {translation: [-24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H106, transform: {translation: [0.000, 197.545, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H107, transform: {translation: [24.646, 196.001, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H108, transform: {translation: [48.907, 191.395, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H109, transform: {translation: [72.404, 183.798, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H110, transform: {translation: [94.769, 173.328, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H111, transform: {translation: [115.654, 160.150, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H112, transform: {translation: [134.731, 144.470, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H113, transform: {translation: [151.703, 126.532, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H114, transform: {translation: [166.304, 106.616, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H115, transform: {translation: [178.306, 85.035, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H116, transform: {translation: [187.522, 62.124, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f210}]}
+- entity: {name: H117, transform: {translation: [-203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H118, transform: {translation: [-191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H119, transform: {translation: [-177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H120, transform: {translation: [-159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H121, transform: {translation: [-139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H122, transform: {translation: [-117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H123, transform: {translation: [-93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H124, transform: {translation: [-67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H125, transform: {translation: [-40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H126, transform: {translation: [-13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H127, transform: {translation: [13.728, 219.206, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H128, transform: {translation: [40.969, 215.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H129, transform: {translation: [67.571, 208.983, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H130, transform: {translation: [93.116, 198.920, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H131, transform: {translation: [117.206, 185.748, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H132, transform: {translation: [139.465, 169.674, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H133, transform: {translation: [159.544, 150.948, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H134, transform: {translation: [177.130, 129.864, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H135, transform: {translation: [191.948, 106.750, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H136, transform: {translation: [203.767, 81.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f230}]}
+- entity: {name: H137, transform: {translation: [-218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H138, transform: {translation: [-203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H139, transform: {translation: [-185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H140, transform: {translation: [-164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H141, transform: {translation: [-141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H142, transform: {translation: [-115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H143, transform: {translation: [-88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H144, transform: {translation: [-59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H145, transform: {translation: [-30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H146, transform: {translation: [0.000, 241.726, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H147, transform: {translation: [30.158, 239.838, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H148, transform: {translation: [59.845, 234.201, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H149, transform: {translation: [88.597, 224.905, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H150, transform: {translation: [115.965, 212.094, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H151, transform: {translation: [141.520, 195.968, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H152, transform: {translation: [164.864, 176.781, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H153, transform: {translation: [185.631, 154.831, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H154, transform: {translation: [203.498, 130.461, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
+- entity: {name: H155, transform: {translation: [218.185, 104.053, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f250}]}
 - entity: {name: H156, transform: {translation: [-241.558, 106.061, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
 - entity: {name: H157, transform: {translation: [-234.457, 120.952, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}
 - entity: {name: H158, transform: {translation: [-226.439, 135.370, 5.17]}, zx_pivot: *aim, children: [{name: m, primary: 1, transform: *upright, geometry: *f290}]}

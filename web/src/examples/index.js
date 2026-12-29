@@ -52,7 +52,7 @@ export const EXAMPLES = [
   },
   {
     id: 'ps10-like',
-    title: 'Solar tower: PS10-like, 624 heliostats, 624 mirrors',
+    title: 'Solar tower: PS10-like, 624 heliostats, 17,472 mirrors',
     scene: 'ps10-like.yaml',
     receivers: 'ps10-like_receiver.yaml',
     files: ['ps10-like.yaml', 'ps10-like_receiver.yaml'],
@@ -61,7 +61,7 @@ export const EXAMPLES = [
   },
   {
     id: 'ps20-like',
-    title: 'Solar tower: PS20-like, 1,255 heliostats, 1,255 mirrors',
+    title: 'Solar tower: PS20-like, 1,255 heliostats, 35,140 mirrors',
     scene: 'ps20-like.yaml',
     receivers: 'ps20-like_receiver.yaml',
     files: ['ps20-like.yaml', 'ps20-like_receiver.yaml'],
@@ -70,7 +70,7 @@ export const EXAMPLES = [
   },
   {
     id: 'noor3-like',
-    title: 'Solar tower: Noor III-like, 7,400 heliostats, 7,400 mirrors',
+    title: 'Solar tower: Noor III-like, 7,400 heliostats, 399,600 mirrors',
     scene: 'noor3-like.yaml',
     receivers: 'noor3-like_receiver.yaml',
     files: ['noor3-like.yaml', 'noor3-like_receiver.yaml'],
@@ -79,7 +79,7 @@ export const EXAMPLES = [
   },
   {
     id: 'dunhuang-like',
-    title: 'Solar tower: Dunhuang-like, 11,935 heliostats, 11,935 mirrors',
+    title: 'Solar tower: Dunhuang-like, 11,935 heliostats, 417,725 mirrors',
     scene: 'dunhuang-like.yaml',
     receivers: 'dunhuang-like_receiver.yaml',
     files: ['dunhuang-like.yaml', 'dunhuang-like_receiver.yaml'],
@@ -107,7 +107,7 @@ export const EXAMPLES = [
   },
   {
     id: 'psa-sf60',
-    title: 'Solar furnace: PSA SF60, 1 heliostat, 464 mirrors',
+    title: 'Solar furnace: PSA SF60, 1 heliostat, 632 mirrors',
     scene: 'psa-sf60.yaml',
     receivers: 'psa-sf60_receiver.yaml',
     files: ['psa-sf60.yaml', 'psa-sf60_receiver.yaml'],
@@ -116,7 +116,7 @@ export const EXAMPLES = [
   },
   {
     id: 'psi-furnace',
-    title: 'Solar furnace: PSI, 1 heliostat, 2 mirrors',
+    title: 'Solar furnace: PSI, 1 heliostat, 334 mirrors',
     scene: 'psi-furnace.yaml',
     receivers: 'psi-furnace_receiver.yaml',
     files: ['psi-furnace.yaml', 'psi-furnace_receiver.yaml'],
@@ -125,7 +125,7 @@ export const EXAMPLES = [
   },
   {
     id: 'dlr-like',
-    title: 'Solar furnace: DLR-like, 1 heliostat, 160 mirrors',
+    title: 'Solar furnace: DLR-like, 1 heliostat, 191 mirrors',
     scene: 'dlr-like.yaml',
     receivers: 'dlr-like_receiver.yaml',
     files: ['dlr-like.yaml', 'dlr-like_receiver.yaml'],
@@ -148,7 +148,7 @@ export const EXAMPLES = [
   },
   {
     id: 'andasol1-like',
-    title: 'Parabolic troughs: Andasol 1-like, 7,488 modules, 624 mirrors',
+    title: 'Parabolic troughs: Andasol 1-like, 624 collectors, 209,664 mirrors',
     scene: 'andasol1-like.yaml',
     receivers: 'andasol1-like_receiver.yaml',
     files: ['andasol1-like.yaml', 'andasol1-like_receiver.yaml'],
@@ -170,7 +170,7 @@ export const EXAMPLES = [
   },
   {
     id: 'ello',
-    title: 'Linear Fresnel: eLLO, 170 modules, 5,780 mirrors',
+    title: 'Linear Fresnel: eLLO, 170 modules, 24,140 mirrors',
     scene: 'ello.yaml',
     receivers: 'ello_receiver.yaml',
     files: ['ello.yaml', 'ello_receiver.yaml'],

@@ -27,9 +27,10 @@ remain the reference for the scene format.
   DLR's), parabolic troughs (one plant like Andasol 1), linear Fresnel plants
   (eLLO). The header of each scene
   says what is measured, rebuilt or assumed. The name gives the size and the number of mirrors, secondary ones
-  included. Its geometry is shown at once. Odeillo is by far the largest: it
-  takes some seconds to open in the **Scene editor**, and several hundred
-  megabytes of memory there. An example replaces the current project, after
+  included. Its geometry is shown at once. The largest are the plants like
+  Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000): they
+  take several seconds to open, and more than 10 in the **Scene editor**, with
+  up to 1 GB of memory there; prefer a computer to a phone. An example replaces the current project, after
   a question if its files were changed. A wheel turns when loading takes
   more than 1 second.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project

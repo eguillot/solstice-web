@@ -1,6 +1,6 @@
 # =============================================================================
 # andasol1-like.yaml - a parabolic trough plant like Andasol 1 (Granada, Spain, 50 MW):
-# 312 rows, 624 collectors of 12 modules, 510,120 m2, each turning with the sun.
+# 312 rows, 624 collectors of 12 modules of 28 mirrors, each turning with the sun.
 #   solstice -D 270,52.77 -n 100000 -R andasol1-like_receiver.yaml andasol1-like.yaml
 # (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up.
 # Low suns show the shadows between rows: below 19.6 degrees, seen along the rows,
@@ -13,17 +13,30 @@
 #   https://corpora.tika.apache.org/base/docs/govdocs1/299/299469.pdf (extract)
 # - Rows along north-south, 312 rows: https://www.power-technology.com/projects/andasolsolarpower/
 #   and SAM case study, https://sam.nrel.gov (Andasol-1)
+# - 28 mirrors per module, 4 across and 7 along: Geyer et al., EuroTrough, 2002,
+#   https://www.researchgate.net/publication/242315924 (extract). Their type, RP3:
+#   1.700 m along, chords of 1.641 m (inner) and 1.501 m (outer), focal length 1.71 m,
+#   https://elib.dlr.de/98972/1/EGYPRO_Meiser_ICAE2015_final.pdf
+# - Size of the plant, checked in CSP.guru 2023-07-01 (CC BY 4.0):
+#   https://doi.org/10.5281/zenodo.1318151
+# The figures come from extracts or automatic summaries of these documents, not from a
+# full reading: check them there before you rely on them.
 # Rebuilt or assumed: THE LAYOUT IS NOT THE REAL ONE
 # - Four blocks of 78 rows, two collectors in line in each; 1296 x 1324 m. Lanes of
 #   20 m, and 60 m in the middle for the power block.
 # - Flat ground (the site is between 1090 and 1100 m high).
-# - Each collector is one mirror; the gaps between its 12 modules are cut out, all
-#   the same, to have the published area.
+# - Gaps between the mirrors: 24 mm across, what the published sizes leave; 10 mm along
+#   in a module, assumed, and 453 mm from a module to the next. This gives 813.8 m2 per
+#   collector, 0.5 % less than published.
 # - Reflectivity 0.93 and slope error 2.5 mrad: usual values, not those of the plant.
 #   Absorptivity 0.95.
 # - No glass envelope: a transmission of 0.96 is in the reflectivity. No supports.
 # - The collectors turn about the absorber tubes, which stay in place; the real axis
 #   is near the centre of mass, between the tube and the mirrors.
+# To tilt, move or remove one mirror of one collector, give that collector its own copy
+# of the template, and change the mirror there. A rotation turns a mirror about the
+# bottom line of the trough, not about its own centre.
+# The square of each clip removes nothing: it sets how finely the mirrors are drawn.
 # =============================================================================
 
 - sun: &sun {dni: 1000, pillbox: {half_angle: 0.2664}}
@@ -38,7 +51,343 @@
     name: trough
     primary: 1
     transform: {translation: [0, 0, -1.71]} # the focal line on the axis of rotation
-    geometry: [{material: *mirror, parabolic-cylinder: {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-74.25, -2.885], [-74.25, 2.885], [74.25, 2.885], [74.25, -2.885]]}, {operation: SUB, vertices: [[-62.443, -3], [-62.443, 3], [-61.823, 3], [-61.823, -3]]}, {operation: SUB, vertices: [[-50.017, -3], [-50.017, 3], [-49.397, 3], [-49.397, -3]]}, {operation: SUB, vertices: [[-37.590, -3], [-37.590, 3], [-36.970, 3], [-36.970, -3]]}, {operation: SUB, vertices: [[-25.163, -3], [-25.163, 3], [-24.543, 3], [-24.543, -3]]}, {operation: SUB, vertices: [[-12.737, -3], [-12.737, 3], [-12.117, 3], [-12.117, -3]]}, {operation: SUB, vertices: [[-0.310, -3], [-0.310, 3], [0.310, 3], [0.310, -3]]}, {operation: SUB, vertices: [[12.117, -3], [12.117, 3], [12.737, 3], [12.737, -3]]}, {operation: SUB, vertices: [[24.543, -3], [24.543, 3], [25.163, 3], [25.163, -3]]}, {operation: SUB, vertices: [[36.970, -3], [36.970, 3], [37.590, 3], [37.590, -3]]}, {operation: SUB, vertices: [[49.397, -3], [49.397, 3], [50.017, 3], [50.017, -3]]}, {operation: SUB, vertices: [[61.823, -3], [61.823, 3], [62.443, 3], [62.443, -3]]}]}}]
+    geometry:
+    - {material: *mirror, parabolic-cylinder: &a {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -3.97875], [-0.86, 2.90125], [6.02, 2.90125], [6.02, -3.97875]]}, {operation: AND, vertices: [[-0.85, -2.885], [-0.85, -1.63251], [0.85, -1.63251], [0.85, -2.885]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &b {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -2.53031], [-0.86, 4.3497], [6.02, 4.3497], [6.02, -2.53031]]}, {operation: AND, vertices: [[-0.85, -1.6087], [-0.85, -0.01191], [0.85, -0.01191], [0.85, -1.6087]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &c {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -0.90969], [-0.86, 5.9703], [6.02, 5.9703], [6.02, -0.90969]]}, {operation: AND, vertices: [[-0.85, 0.01191], [-0.85, 1.6087], [0.85, 1.6087], [0.85, 0.01191]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &d {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, 0.53875], [-0.86, 7.41875], [6.02, 7.41875], [6.02, 0.53875]]}, {operation: AND, vertices: [[-0.85, 1.63251], [-0.85, 2.885], [0.85, 2.885], [0.85, 1.63251]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [73.4000, 0, 0]}}
 - template:
     name: shared
     x_pivot: &track {target: {sun: *sun}}
