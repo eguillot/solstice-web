@@ -33,6 +33,9 @@ remain the reference for the scene format.
   up to 1 GB of memory there; prefer a computer to a phone. An example replaces the current project, after
   a question if its files were changed. A wheel turns when loading takes
   more than 1 second.
+- The **i** button next to it says, for each example, what it is, what is
+  simplified, things to try and where it comes from, with links; the header of
+  the scene file has every detail. **Open this example** opens it from there.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.

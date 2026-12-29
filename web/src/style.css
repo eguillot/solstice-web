@@ -907,6 +907,53 @@ table.data tr:hover td {
   }
 }
 
+/* About the examples: a text to read, the buttons always in sight. */
+.example-info {
+  width: min(680px, 94vw);
+  line-height: 1.5;
+}
+.example-info select {
+  width: 100%;
+}
+.example-info h3 {
+  margin: 14px 0 4px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.example-info p {
+  margin: 10px 0 0;
+}
+.example-info h3 + p,
+.example-info ul {
+  margin: 0;
+}
+.example-info ul {
+  padding-left: 20px;
+}
+.example-info a {
+  color: var(--accent-2);
+}
+.example-info details {
+  margin: 14px 0;
+}
+.example-info summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.example-info pre {
+  margin: 8px 0 0;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.example-info form {
+  position: sticky;
+  bottom: -16px; /* the padding of the window */
+  margin: 0 -20px -16px;
+  padding: 10px 20px 16px;
+  background: var(--panel);
+}
+
 /* Flux map reader (mapreader.js). */
 .map-reader {
   width: min(1100px, 96vw);

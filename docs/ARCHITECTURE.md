@@ -451,7 +451,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
 | `web/src/viewpoints.js` | viewpoints of the 3D view, read and written in `viewpoints.json` (no DOM) |
 | `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
-| `web/src/examples/` | bundled example projects + `index.js` registry |
+| `web/src/examples/` | bundled example projects, `index.js` registry, `about.js` texts of the information window (no DOM) |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | unit tests of the modules without DOM, `fixtures/` (real Solstice outputs) and the scripts that make them (`make-*`), `e2e/` |
 | `web/tests/guide-screenshots.mjs` | `npm run screenshots`: the images of the user guide and the README, from the production build |

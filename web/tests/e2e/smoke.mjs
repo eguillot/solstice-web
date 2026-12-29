@@ -171,6 +171,14 @@ try {
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.
     if (id === 'beam-down') await page.selectOption('#input-hashes', 'sha256');
+    // Its text, on the example of the project.
+    await page.click('#btn-example-info');
+    assert.equal(await page.inputValue('#info-select'), id);
+    // Without a text in about.js, the header of the scene is unfolded instead.
+    const info = await page.innerText('#info-card');
+    if (info) assert.match(info, /\S[^]*To try\n[^]*Origin\n/, id);
+    else await page.waitForFunction(() => document.querySelector('#info-header-text').textContent);
+    await page.click('#example-info form button:last-child');
     await page.click('#btn-run');
     const text = await waitStatus(page, /Simulation done|Error/);
     const sim = await page.evaluate(() => window.solsticeWeb.lastSimulation.results[0]);
@@ -208,6 +216,16 @@ try {
     }
     console.log(`ok ${id}: ${text}`);
   }
+
+  // The information window: another example, its header, opened from there.
+  await page.click('#btn-example-info');
+  await page.selectOption('#info-select', 'themis');
+  await page.click('#info-header summary');
+  await page.waitForFunction(() =>
+    document.querySelector('#info-header-text').textContent.includes('Sources\n- Places of the'),
+  );
+  assert.equal(await page.evaluate(() => window.solsticeWeb.project.scene), 'beam_down.yaml');
+  await page.keyboard.press('Escape');
 
   // Flux maps in the Results tab, before the primaries: one card per map
   // with the plant framed on the receiver (JPEG) and the 2D map; a click on
