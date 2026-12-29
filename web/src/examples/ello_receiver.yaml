@@ -1,0 +1,5 @@
+# Receivers of ello.yaml: the absorber tubes of the two fields, and the one of module
+# L14M4 (west field, not counted in tubes_west), for its flux map.
+- {name: tubes_east, side: FRONT}
+- {name: tubes_west, side: FRONT}
+- {name: tube_L14M4, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}

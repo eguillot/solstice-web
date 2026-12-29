@@ -1,0 +1,1666 @@
+# =============================================================================
+# andasol1-like.yaml - a parabolic trough plant like Andasol 1 (Granada, Spain, 50 MW):
+# 312 rows, 624 collectors of 12 modules of 28 mirrors, each turning with the sun.
+#   solstice -D 270,52.77 -n 100000 -R andasol1-like_receiver.yaml andasol1-like.yaml
+# (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up.
+# Low suns show the shadows between rows: below 19.6 degrees, seen along the rows,
+# such as 0,10 (east, 10 degrees high).
+#
+# Sources
+# - Aperture 5.77 m, focal length 1.71 m, collectors of 148.5 m and 817.5 m2, absorber
+#   radius 3.5 cm, 17.2 m between rows, 156 loops of 4 collectors, field of about
+#   1500 x 1300 m: presentation of Solar Millennium / Flagsol,
+#   https://corpora.tika.apache.org/base/docs/govdocs1/299/299469.pdf (extract)
+# - Rows along north-south, 312 rows: https://www.power-technology.com/projects/andasolsolarpower/
+#   and SAM case study, https://sam.nrel.gov (Andasol-1)
+# - 28 mirrors per module, 4 across and 7 along: Geyer et al., EuroTrough, 2002,
+#   https://www.researchgate.net/publication/242315924 (extract). Their type, RP3:
+#   1.700 m along, chords of 1.641 m (inner) and 1.501 m (outer), focal length 1.71 m,
+#   https://elib.dlr.de/98972/1/EGYPRO_Meiser_ICAE2015_final.pdf
+# - Size of the plant, checked in CSP.guru 2023-07-01 (CC BY 4.0):
+#   https://doi.org/10.5281/zenodo.1318151
+# The figures come from extracts or automatic summaries of these documents, not from a
+# full reading: check them there before you rely on them.
+# Rebuilt or assumed: THE LAYOUT IS NOT THE REAL ONE
+# - Four blocks of 78 rows, two collectors in line in each; 1296 x 1324 m. Lanes of
+#   20 m, and 60 m in the middle for the power block.
+# - Flat ground (the site is between 1090 and 1100 m high).
+# - Gaps between the mirrors: 24 mm across, what the published sizes leave; 10 mm along
+#   in a module, assumed, and 453 mm from a module to the next. This gives 813.8 m2 per
+#   collector, 0.5 % less than published.
+# - Reflectivity 0.93 and slope error 2.5 mrad: usual values, not those of the plant.
+#   Absorptivity 0.95.
+# - No glass envelope: a transmission of 0.96 is in the reflectivity. No supports.
+# - The collectors turn about the absorber tubes, which stay in place; the real axis
+#   is near the centre of mass, between the tube and the mirrors.
+# To tilt, move or remove one mirror of one collector, give that collector its own copy
+# of the template, and change the mirror there. A rotation turns a mirror about the
+# bottom line of the trough, not about its own centre.
+# The square of each clip removes nothing: it sets how finely the mirrors are drawn.
+# =============================================================================
+
+- sun: &sun {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.8928, slope_error: 0.0025}}
+    back: {matte: {reflectivity: 0}}
+- material: &absorber {matte: {reflectivity: 0.05}}
+
+# --- Collector: X along its axis -----------------------------------------------------
+- template: &trough
+    name: trough
+    primary: 1
+    transform: {translation: [0, 0, -1.71]} # the focal line on the axis of rotation
+    geometry:
+    - {material: *mirror, parabolic-cylinder: &a {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -3.97875], [-0.86, 2.90125], [6.02, 2.90125], [6.02, -3.97875]]}, {operation: AND, vertices: [[-0.85, -2.885], [-0.85, -1.63251], [0.85, -1.63251], [0.85, -2.885]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &b {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -2.53031], [-0.86, 4.3497], [6.02, 4.3497], [6.02, -2.53031]]}, {operation: AND, vertices: [[-0.85, -1.6087], [-0.85, -0.01191], [0.85, -0.01191], [0.85, -1.6087]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &c {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, -0.90969], [-0.86, 5.9703], [6.02, 5.9703], [6.02, -0.90969]]}, {operation: AND, vertices: [[-0.85, 0.01191], [-0.85, 1.6087], [0.85, 1.6087], [0.85, 0.01191]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: &d {focal: 1.71, slices: 4, clip: [{operation: AND, vertices: [[-0.86, 0.53875], [-0.86, 7.41875], [6.02, 7.41875], [6.02, 0.53875]]}, {operation: AND, vertices: [[-0.85, 1.63251], [-0.85, 2.885], [0.85, 2.885], [0.85, 1.63251]]}]}, transform: {translation: [-73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [-1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [1.0764, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [2.7864, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [4.4964, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [6.2064, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [7.9164, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [9.6264, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [11.3364, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [13.4891, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [15.1991, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [16.9091, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [18.6191, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [20.3291, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [22.0391, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [23.7491, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [25.9018, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [27.6118, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [29.3218, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [31.0318, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [32.7418, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [34.4518, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [36.1618, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [38.3145, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [40.0245, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [41.7345, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [43.4445, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [45.1545, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [46.8645, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [48.5745, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [50.7273, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [52.4373, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [54.1473, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [55.8573, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [57.5673, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [59.2773, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [60.9873, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [63.1400, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [64.8500, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [66.5600, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [68.2700, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [69.9800, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [71.6900, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *a, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *b, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *c, transform: {translation: [73.4000, 0, 0]}}
+    - {material: *mirror, parabolic-cylinder: *d, transform: {translation: [73.4000, 0, 0]}}
+- template:
+    name: shared
+    x_pivot: &track {target: {sun: *sun}}
+
+# --- Absorber tubes: one entity, so one receiver, for each block and one for a single
+# tube. One receiver for each tube would give 390,000 lines of results.
+- entity:
+    name: tubes_B1
+    primary: 0
+    geometry:
+    - {material: *absorber, cylinder: &tube {radius: 0.035, height: 148.5, slices: 24, stacks: 12}, transform: {translation: [-662.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R1S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R1N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R2S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R2N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R3S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R3N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R4S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R4N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R5S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R5N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R6S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R6N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R7S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R7N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R8S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R8N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R9S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R9N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R10S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R10N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R11S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R11N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R12S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R12N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R13S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R13N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R14S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R14N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R15S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R15N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R16S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R16N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R17S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R17N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R18S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R18N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R19S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R19N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R20S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R20N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R21S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R21N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R22S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R22N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R23S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R23N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R24S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R24N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R25S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R25N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R26S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R26N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R27S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R27N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R28S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R28N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R29S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R29N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R30S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R30N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R31S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R31N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R32S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R32N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R33S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R33N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R34S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R34N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R35S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R35N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R36S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R36N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R37S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R37N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R38S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R38N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R39S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R39N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R40S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R40N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R41S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R41N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R42S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R42N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R43S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R43N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R44S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R44N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R45S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R45N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R46S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R46N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R47S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R47N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R48S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R48N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R49S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R49N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R50S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R50N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R51S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R51N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R52S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R52N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R53S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R53N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R54S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R54N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R55S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R55N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R56S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R56N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R57S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R57N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R58S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R58N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R59S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R59N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R60S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R60N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R61S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R61N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R62S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R62N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R63S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R63N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R64S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R64N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R65S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R65N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R66S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R66N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R67S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R67N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R68S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R68N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R69S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R69N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R70S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R70N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R71S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R71N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R72S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R72N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R73S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R73N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, -573.75, 0], rotation: [90, 0, 0]}} # B1R74S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, -423.25, 0], rotation: [90, 0, 0]}} # B1R74N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, -573.75, 0], rotation: [90, 0, 0]}} # B1R75S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, -423.25, 0], rotation: [90, 0, 0]}} # B1R75N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, -573.75, 0], rotation: [90, 0, 0]}} # B1R76S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, -423.25, 0], rotation: [90, 0, 0]}} # B1R76N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, -573.75, 0], rotation: [90, 0, 0]}} # B1R77S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, -423.25, 0], rotation: [90, 0, 0]}} # B1R77N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, -573.75, 0], rotation: [90, 0, 0]}} # B1R78S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, -423.25, 0], rotation: [90, 0, 0]}} # B1R78N
+- entity:
+    name: tubes_B2
+    primary: 0
+    geometry:
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R1S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R1N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R2S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R2N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R3S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R3N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R4S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R4N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R5S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R5N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R6S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R6N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R7S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R7N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R8S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R8N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R9S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R9N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R10S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R10N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R11S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R11N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R12S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R12N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R13S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R13N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R14S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R14N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R15S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R15N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R16S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R16N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R17S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R17N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R18S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R18N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R19S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R19N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R20S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R20N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R21S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R21N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R22S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R22N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R23S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R23N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R24S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R24N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R25S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R25N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R26S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R26N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R27S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R27N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R28S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R28N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R29S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R29N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R30S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R30N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R31S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R31N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R32S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R32N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R33S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R33N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R34S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R34N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R35S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R35N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R36S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R36N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R37S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R37N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R38S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R38N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R39N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R40S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R40N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R41S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R41N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R42S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R42N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R43S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R43N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R44S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R44N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R45S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R45N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R46S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R46N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R47S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R47N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R48S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R48N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R49S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R49N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R50S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R50N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R51S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R51N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R52S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R52N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R53S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R53N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R54S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R54N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R55S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R55N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R56S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R56N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R57S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R57N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R58S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R58N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R59S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R59N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R60S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R60N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R61S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R61N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R62S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R62N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R63S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R63N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R64S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R64N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R65S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R65N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R66S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R66N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R67S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R67N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R68S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R68N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R69S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R69N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R70S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R70N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R71S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R71N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R72S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R72N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R73S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R73N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, -254.75, 0], rotation: [90, 0, 0]}} # B2R74S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, -104.25, 0], rotation: [90, 0, 0]}} # B2R74N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R75S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, -104.25, 0], rotation: [90, 0, 0]}} # B2R75N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, -254.75, 0], rotation: [90, 0, 0]}} # B2R76S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, -104.25, 0], rotation: [90, 0, 0]}} # B2R76N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, -254.75, 0], rotation: [90, 0, 0]}} # B2R77S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, -104.25, 0], rotation: [90, 0, 0]}} # B2R77N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, -254.75, 0], rotation: [90, 0, 0]}} # B2R78S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, -104.25, 0], rotation: [90, 0, 0]}} # B2R78N
+- entity:
+    name: tubes_B3
+    primary: 0
+    geometry:
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R1S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R1N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R2S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R2N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R3S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R3N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R4S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R4N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R5S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R5N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R6S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R6N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R7S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R7N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R8S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R8N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R9S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R9N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R10S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R10N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R11S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R11N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R12S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R12N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R13S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R13N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R14S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R14N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R15S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R15N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R16S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R16N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R17S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R17N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R18S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R18N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R19S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R19N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R20S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R20N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R21S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R21N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R22S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R22N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R23S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R23N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R24S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R24N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R25S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R25N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R26S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R26N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R27S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R27N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R28S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R28N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R29S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R29N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R30S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R30N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R31S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R31N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R32S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R32N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R33S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R33N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R34S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R34N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R35S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R35N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R36S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R36N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R37S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R37N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R38S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R38N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R39S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R39N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R40S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R40N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R41S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R41N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R42S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R42N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R43S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R43N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R44S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R44N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R45S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R45N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R46S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R46N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R47S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R47N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R48S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R48N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R49S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R49N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R50S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R50N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R51S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R51N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R52S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R52N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R53S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R53N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R54S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R54N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R55S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R55N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R56S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R56N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R57S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R57N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R58S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R58N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R59S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R59N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R60S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R60N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R61S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R61N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R62S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R62N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R63S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R63N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R64S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R64N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R65S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R65N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R66S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R66N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R67S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R67N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R68S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R68N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R69S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R69N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R70S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R70N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R71S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R71N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R72S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R72N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R73S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R73N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, 104.25, 0], rotation: [90, 0, 0]}} # B3R74S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, 254.75, 0], rotation: [90, 0, 0]}} # B3R74N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, 104.25, 0], rotation: [90, 0, 0]}} # B3R75S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, 254.75, 0], rotation: [90, 0, 0]}} # B3R75N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, 104.25, 0], rotation: [90, 0, 0]}} # B3R76S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, 254.75, 0], rotation: [90, 0, 0]}} # B3R76N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, 104.25, 0], rotation: [90, 0, 0]}} # B3R77S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, 254.75, 0], rotation: [90, 0, 0]}} # B3R77N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, 104.25, 0], rotation: [90, 0, 0]}} # B3R78S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, 254.75, 0], rotation: [90, 0, 0]}} # B3R78N
+- entity:
+    name: tubes_B4
+    primary: 0
+    geometry:
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R1S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-662.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R1N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R2S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-645.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R2N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R3S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-627.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R3N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R4S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-610.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R4N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R5S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-593.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R5N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R6S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-576.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R6N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R7S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-559.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R7N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R8S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-541.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R8N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R9S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-524.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R9N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R10S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-507.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R10N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R11S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-490.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R11N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R12S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-473.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R12N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R13S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-455.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R13N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R14S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-438.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R14N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R15S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-421.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R15N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R16S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-404.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R16N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R17S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-387.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R17N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R18S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-369.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R18N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R19S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-352.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R19N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R20S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-335.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R20N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R21S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-318.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R21N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R22S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-301.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R22N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R23S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-283.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R23N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R24S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-266.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R24N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R25S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-249.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R25N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R26S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-232.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R26N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R27S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-215.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R27N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R28S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-197.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R28N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R29S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-180.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R29N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R30S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-163.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R30N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R31S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-146.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R31N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R32S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-129.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R32N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R33S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-111.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R33N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R34S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-94.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R34N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R35S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-77.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R35N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R36S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-60.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R36N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R37S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-43.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R37N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R38S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-25.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R38N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R39S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R39N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R40S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [8.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R40N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R41S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [25.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R41N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R42S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [43.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R42N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R43S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [60.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R43N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R44S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [77.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R44N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R45S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [94.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R45N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R46S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [111.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R46N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R47S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [129.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R47N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R48S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [146.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R48N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R49S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [163.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R49N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R50S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [180.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R50N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R51S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [197.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R51N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R52S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [215.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R52N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R53S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [232.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R53N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R54S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [249.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R54N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R55S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [266.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R55N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R56S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [283.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R56N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R57S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [301.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R57N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R58S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [318.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R58N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R59S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [335.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R59N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R60S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [352.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R60N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R61S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [369.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R61N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R62S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [387.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R62N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R63S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [404.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R63N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R64S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [421.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R64N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R65S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [438.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R65N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R66S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [455.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R66N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R67S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [473.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R67N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R68S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [490.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R68N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R69S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [507.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R69N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R70S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [524.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R70N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R71S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [541.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R71N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R72S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [559.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R72N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R73S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [576.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R73N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, 423.25, 0], rotation: [90, 0, 0]}} # B4R74S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [593.4, 573.75, 0], rotation: [90, 0, 0]}} # B4R74N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, 423.25, 0], rotation: [90, 0, 0]}} # B4R75S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [610.6, 573.75, 0], rotation: [90, 0, 0]}} # B4R75N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, 423.25, 0], rotation: [90, 0, 0]}} # B4R76S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [627.8, 573.75, 0], rotation: [90, 0, 0]}} # B4R76N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, 423.25, 0], rotation: [90, 0, 0]}} # B4R77S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [645.0, 573.75, 0], rotation: [90, 0, 0]}} # B4R77N
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, 423.25, 0], rotation: [90, 0, 0]}} # B4R78S
+    - {material: *absorber, cylinder: *tube, transform: {translation: [662.2, 573.75, 0], rotation: [90, 0, 0]}} # B4R78N
+- entity:
+    name: tube_B2R39S
+    primary: 0
+    geometry:
+    - {material: *absorber, cylinder: *tube, transform: {translation: [-8.6, -254.75, 0], rotation: [90, 0, 0]}} # B2R39S
+
+# --- Collectors: B block, R row, S or N half -----------------------------------------
+- entity: {name: B1R1S, transform: {translation: [-662.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R1N, transform: {translation: [-662.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R2S, transform: {translation: [-645.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R2N, transform: {translation: [-645.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R3S, transform: {translation: [-627.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R3N, transform: {translation: [-627.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R4S, transform: {translation: [-610.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R4N, transform: {translation: [-610.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R5S, transform: {translation: [-593.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R5N, transform: {translation: [-593.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R6S, transform: {translation: [-576.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R6N, transform: {translation: [-576.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R7S, transform: {translation: [-559.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R7N, transform: {translation: [-559.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R8S, transform: {translation: [-541.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R8N, transform: {translation: [-541.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R9S, transform: {translation: [-524.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R9N, transform: {translation: [-524.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R10S, transform: {translation: [-507.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R10N, transform: {translation: [-507.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R11S, transform: {translation: [-490.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R11N, transform: {translation: [-490.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R12S, transform: {translation: [-473.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R12N, transform: {translation: [-473.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R13S, transform: {translation: [-455.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R13N, transform: {translation: [-455.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R14S, transform: {translation: [-438.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R14N, transform: {translation: [-438.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R15S, transform: {translation: [-421.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R15N, transform: {translation: [-421.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R16S, transform: {translation: [-404.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R16N, transform: {translation: [-404.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R17S, transform: {translation: [-387.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R17N, transform: {translation: [-387.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R18S, transform: {translation: [-369.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R18N, transform: {translation: [-369.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R19S, transform: {translation: [-352.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R19N, transform: {translation: [-352.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R20S, transform: {translation: [-335.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R20N, transform: {translation: [-335.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R21S, transform: {translation: [-318.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R21N, transform: {translation: [-318.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R22S, transform: {translation: [-301.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R22N, transform: {translation: [-301.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R23S, transform: {translation: [-283.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R23N, transform: {translation: [-283.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R24S, transform: {translation: [-266.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R24N, transform: {translation: [-266.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R25S, transform: {translation: [-249.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R25N, transform: {translation: [-249.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R26S, transform: {translation: [-232.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R26N, transform: {translation: [-232.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R27S, transform: {translation: [-215.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R27N, transform: {translation: [-215.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R28S, transform: {translation: [-197.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R28N, transform: {translation: [-197.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R29S, transform: {translation: [-180.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R29N, transform: {translation: [-180.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R30S, transform: {translation: [-163.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R30N, transform: {translation: [-163.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R31S, transform: {translation: [-146.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R31N, transform: {translation: [-146.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R32S, transform: {translation: [-129.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R32N, transform: {translation: [-129.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R33S, transform: {translation: [-111.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R33N, transform: {translation: [-111.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R34S, transform: {translation: [-94.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R34N, transform: {translation: [-94.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R35S, transform: {translation: [-77.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R35N, transform: {translation: [-77.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R36S, transform: {translation: [-60.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R36N, transform: {translation: [-60.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R37S, transform: {translation: [-43.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R37N, transform: {translation: [-43.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R38S, transform: {translation: [-25.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R38N, transform: {translation: [-25.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R39S, transform: {translation: [-8.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R39N, transform: {translation: [-8.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R40S, transform: {translation: [8.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R40N, transform: {translation: [8.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R41S, transform: {translation: [25.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R41N, transform: {translation: [25.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R42S, transform: {translation: [43.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R42N, transform: {translation: [43.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R43S, transform: {translation: [60.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R43N, transform: {translation: [60.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R44S, transform: {translation: [77.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R44N, transform: {translation: [77.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R45S, transform: {translation: [94.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R45N, transform: {translation: [94.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R46S, transform: {translation: [111.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R46N, transform: {translation: [111.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R47S, transform: {translation: [129.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R47N, transform: {translation: [129.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R48S, transform: {translation: [146.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R48N, transform: {translation: [146.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R49S, transform: {translation: [163.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R49N, transform: {translation: [163.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R50S, transform: {translation: [180.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R50N, transform: {translation: [180.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R51S, transform: {translation: [197.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R51N, transform: {translation: [197.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R52S, transform: {translation: [215.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R52N, transform: {translation: [215.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R53S, transform: {translation: [232.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R53N, transform: {translation: [232.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R54S, transform: {translation: [249.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R54N, transform: {translation: [249.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R55S, transform: {translation: [266.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R55N, transform: {translation: [266.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R56S, transform: {translation: [283.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R56N, transform: {translation: [283.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R57S, transform: {translation: [301.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R57N, transform: {translation: [301.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R58S, transform: {translation: [318.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R58N, transform: {translation: [318.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R59S, transform: {translation: [335.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R59N, transform: {translation: [335.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R60S, transform: {translation: [352.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R60N, transform: {translation: [352.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R61S, transform: {translation: [369.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R61N, transform: {translation: [369.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R62S, transform: {translation: [387.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R62N, transform: {translation: [387.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R63S, transform: {translation: [404.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R63N, transform: {translation: [404.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R64S, transform: {translation: [421.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R64N, transform: {translation: [421.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R65S, transform: {translation: [438.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R65N, transform: {translation: [438.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R66S, transform: {translation: [455.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R66N, transform: {translation: [455.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R67S, transform: {translation: [473.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R67N, transform: {translation: [473.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R68S, transform: {translation: [490.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R68N, transform: {translation: [490.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R69S, transform: {translation: [507.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R69N, transform: {translation: [507.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R70S, transform: {translation: [524.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R70N, transform: {translation: [524.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R71S, transform: {translation: [541.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R71N, transform: {translation: [541.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R72S, transform: {translation: [559.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R72N, transform: {translation: [559.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R73S, transform: {translation: [576.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R73N, transform: {translation: [576.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R74S, transform: {translation: [593.40, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R74N, transform: {translation: [593.40, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R75S, transform: {translation: [610.60, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R75N, transform: {translation: [610.60, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R76S, transform: {translation: [627.80, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R76N, transform: {translation: [627.80, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R77S, transform: {translation: [645.00, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R77N, transform: {translation: [645.00, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R78S, transform: {translation: [662.20, -573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B1R78N, transform: {translation: [662.20, -423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R1S, transform: {translation: [-662.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R1N, transform: {translation: [-662.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R2S, transform: {translation: [-645.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R2N, transform: {translation: [-645.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R3S, transform: {translation: [-627.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R3N, transform: {translation: [-627.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R4S, transform: {translation: [-610.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R4N, transform: {translation: [-610.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R5S, transform: {translation: [-593.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R5N, transform: {translation: [-593.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R6S, transform: {translation: [-576.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R6N, transform: {translation: [-576.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R7S, transform: {translation: [-559.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R7N, transform: {translation: [-559.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R8S, transform: {translation: [-541.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R8N, transform: {translation: [-541.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R9S, transform: {translation: [-524.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R9N, transform: {translation: [-524.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R10S, transform: {translation: [-507.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R10N, transform: {translation: [-507.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R11S, transform: {translation: [-490.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R11N, transform: {translation: [-490.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R12S, transform: {translation: [-473.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R12N, transform: {translation: [-473.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R13S, transform: {translation: [-455.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R13N, transform: {translation: [-455.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R14S, transform: {translation: [-438.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R14N, transform: {translation: [-438.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R15S, transform: {translation: [-421.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R15N, transform: {translation: [-421.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R16S, transform: {translation: [-404.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R16N, transform: {translation: [-404.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R17S, transform: {translation: [-387.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R17N, transform: {translation: [-387.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R18S, transform: {translation: [-369.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R18N, transform: {translation: [-369.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R19S, transform: {translation: [-352.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R19N, transform: {translation: [-352.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R20S, transform: {translation: [-335.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R20N, transform: {translation: [-335.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R21S, transform: {translation: [-318.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R21N, transform: {translation: [-318.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R22S, transform: {translation: [-301.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R22N, transform: {translation: [-301.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R23S, transform: {translation: [-283.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R23N, transform: {translation: [-283.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R24S, transform: {translation: [-266.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R24N, transform: {translation: [-266.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R25S, transform: {translation: [-249.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R25N, transform: {translation: [-249.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R26S, transform: {translation: [-232.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R26N, transform: {translation: [-232.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R27S, transform: {translation: [-215.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R27N, transform: {translation: [-215.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R28S, transform: {translation: [-197.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R28N, transform: {translation: [-197.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R29S, transform: {translation: [-180.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R29N, transform: {translation: [-180.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R30S, transform: {translation: [-163.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R30N, transform: {translation: [-163.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R31S, transform: {translation: [-146.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R31N, transform: {translation: [-146.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R32S, transform: {translation: [-129.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R32N, transform: {translation: [-129.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R33S, transform: {translation: [-111.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R33N, transform: {translation: [-111.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R34S, transform: {translation: [-94.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R34N, transform: {translation: [-94.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R35S, transform: {translation: [-77.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R35N, transform: {translation: [-77.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R36S, transform: {translation: [-60.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R36N, transform: {translation: [-60.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R37S, transform: {translation: [-43.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R37N, transform: {translation: [-43.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R38S, transform: {translation: [-25.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R38N, transform: {translation: [-25.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R39S, transform: {translation: [-8.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R39N, transform: {translation: [-8.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R40S, transform: {translation: [8.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R40N, transform: {translation: [8.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R41S, transform: {translation: [25.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R41N, transform: {translation: [25.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R42S, transform: {translation: [43.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R42N, transform: {translation: [43.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R43S, transform: {translation: [60.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R43N, transform: {translation: [60.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R44S, transform: {translation: [77.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R44N, transform: {translation: [77.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R45S, transform: {translation: [94.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R45N, transform: {translation: [94.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R46S, transform: {translation: [111.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R46N, transform: {translation: [111.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R47S, transform: {translation: [129.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R47N, transform: {translation: [129.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R48S, transform: {translation: [146.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R48N, transform: {translation: [146.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R49S, transform: {translation: [163.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R49N, transform: {translation: [163.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R50S, transform: {translation: [180.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R50N, transform: {translation: [180.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R51S, transform: {translation: [197.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R51N, transform: {translation: [197.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R52S, transform: {translation: [215.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R52N, transform: {translation: [215.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R53S, transform: {translation: [232.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R53N, transform: {translation: [232.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R54S, transform: {translation: [249.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R54N, transform: {translation: [249.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R55S, transform: {translation: [266.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R55N, transform: {translation: [266.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R56S, transform: {translation: [283.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R56N, transform: {translation: [283.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R57S, transform: {translation: [301.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R57N, transform: {translation: [301.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R58S, transform: {translation: [318.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R58N, transform: {translation: [318.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R59S, transform: {translation: [335.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R59N, transform: {translation: [335.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R60S, transform: {translation: [352.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R60N, transform: {translation: [352.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R61S, transform: {translation: [369.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R61N, transform: {translation: [369.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R62S, transform: {translation: [387.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R62N, transform: {translation: [387.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R63S, transform: {translation: [404.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R63N, transform: {translation: [404.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R64S, transform: {translation: [421.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R64N, transform: {translation: [421.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R65S, transform: {translation: [438.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R65N, transform: {translation: [438.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R66S, transform: {translation: [455.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R66N, transform: {translation: [455.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R67S, transform: {translation: [473.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R67N, transform: {translation: [473.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R68S, transform: {translation: [490.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R68N, transform: {translation: [490.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R69S, transform: {translation: [507.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R69N, transform: {translation: [507.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R70S, transform: {translation: [524.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R70N, transform: {translation: [524.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R71S, transform: {translation: [541.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R71N, transform: {translation: [541.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R72S, transform: {translation: [559.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R72N, transform: {translation: [559.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R73S, transform: {translation: [576.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R73N, transform: {translation: [576.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R74S, transform: {translation: [593.40, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R74N, transform: {translation: [593.40, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R75S, transform: {translation: [610.60, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R75N, transform: {translation: [610.60, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R76S, transform: {translation: [627.80, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R76N, transform: {translation: [627.80, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R77S, transform: {translation: [645.00, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R77N, transform: {translation: [645.00, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R78S, transform: {translation: [662.20, -254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B2R78N, transform: {translation: [662.20, -104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R1S, transform: {translation: [-662.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R1N, transform: {translation: [-662.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R2S, transform: {translation: [-645.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R2N, transform: {translation: [-645.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R3S, transform: {translation: [-627.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R3N, transform: {translation: [-627.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R4S, transform: {translation: [-610.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R4N, transform: {translation: [-610.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R5S, transform: {translation: [-593.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R5N, transform: {translation: [-593.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R6S, transform: {translation: [-576.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R6N, transform: {translation: [-576.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R7S, transform: {translation: [-559.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R7N, transform: {translation: [-559.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R8S, transform: {translation: [-541.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R8N, transform: {translation: [-541.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R9S, transform: {translation: [-524.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R9N, transform: {translation: [-524.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R10S, transform: {translation: [-507.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R10N, transform: {translation: [-507.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R11S, transform: {translation: [-490.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R11N, transform: {translation: [-490.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R12S, transform: {translation: [-473.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R12N, transform: {translation: [-473.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R13S, transform: {translation: [-455.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R13N, transform: {translation: [-455.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R14S, transform: {translation: [-438.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R14N, transform: {translation: [-438.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R15S, transform: {translation: [-421.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R15N, transform: {translation: [-421.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R16S, transform: {translation: [-404.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R16N, transform: {translation: [-404.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R17S, transform: {translation: [-387.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R17N, transform: {translation: [-387.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R18S, transform: {translation: [-369.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R18N, transform: {translation: [-369.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R19S, transform: {translation: [-352.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R19N, transform: {translation: [-352.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R20S, transform: {translation: [-335.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R20N, transform: {translation: [-335.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R21S, transform: {translation: [-318.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R21N, transform: {translation: [-318.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R22S, transform: {translation: [-301.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R22N, transform: {translation: [-301.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R23S, transform: {translation: [-283.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R23N, transform: {translation: [-283.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R24S, transform: {translation: [-266.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R24N, transform: {translation: [-266.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R25S, transform: {translation: [-249.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R25N, transform: {translation: [-249.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R26S, transform: {translation: [-232.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R26N, transform: {translation: [-232.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R27S, transform: {translation: [-215.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R27N, transform: {translation: [-215.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R28S, transform: {translation: [-197.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R28N, transform: {translation: [-197.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R29S, transform: {translation: [-180.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R29N, transform: {translation: [-180.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R30S, transform: {translation: [-163.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R30N, transform: {translation: [-163.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R31S, transform: {translation: [-146.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R31N, transform: {translation: [-146.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R32S, transform: {translation: [-129.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R32N, transform: {translation: [-129.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R33S, transform: {translation: [-111.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R33N, transform: {translation: [-111.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R34S, transform: {translation: [-94.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R34N, transform: {translation: [-94.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R35S, transform: {translation: [-77.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R35N, transform: {translation: [-77.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R36S, transform: {translation: [-60.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R36N, transform: {translation: [-60.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R37S, transform: {translation: [-43.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R37N, transform: {translation: [-43.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R38S, transform: {translation: [-25.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R38N, transform: {translation: [-25.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R39S, transform: {translation: [-8.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R39N, transform: {translation: [-8.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R40S, transform: {translation: [8.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R40N, transform: {translation: [8.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R41S, transform: {translation: [25.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R41N, transform: {translation: [25.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R42S, transform: {translation: [43.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R42N, transform: {translation: [43.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R43S, transform: {translation: [60.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R43N, transform: {translation: [60.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R44S, transform: {translation: [77.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R44N, transform: {translation: [77.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R45S, transform: {translation: [94.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R45N, transform: {translation: [94.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R46S, transform: {translation: [111.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R46N, transform: {translation: [111.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R47S, transform: {translation: [129.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R47N, transform: {translation: [129.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R48S, transform: {translation: [146.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R48N, transform: {translation: [146.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R49S, transform: {translation: [163.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R49N, transform: {translation: [163.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R50S, transform: {translation: [180.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R50N, transform: {translation: [180.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R51S, transform: {translation: [197.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R51N, transform: {translation: [197.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R52S, transform: {translation: [215.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R52N, transform: {translation: [215.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R53S, transform: {translation: [232.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R53N, transform: {translation: [232.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R54S, transform: {translation: [249.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R54N, transform: {translation: [249.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R55S, transform: {translation: [266.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R55N, transform: {translation: [266.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R56S, transform: {translation: [283.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R56N, transform: {translation: [283.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R57S, transform: {translation: [301.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R57N, transform: {translation: [301.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R58S, transform: {translation: [318.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R58N, transform: {translation: [318.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R59S, transform: {translation: [335.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R59N, transform: {translation: [335.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R60S, transform: {translation: [352.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R60N, transform: {translation: [352.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R61S, transform: {translation: [369.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R61N, transform: {translation: [369.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R62S, transform: {translation: [387.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R62N, transform: {translation: [387.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R63S, transform: {translation: [404.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R63N, transform: {translation: [404.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R64S, transform: {translation: [421.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R64N, transform: {translation: [421.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R65S, transform: {translation: [438.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R65N, transform: {translation: [438.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R66S, transform: {translation: [455.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R66N, transform: {translation: [455.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R67S, transform: {translation: [473.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R67N, transform: {translation: [473.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R68S, transform: {translation: [490.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R68N, transform: {translation: [490.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R69S, transform: {translation: [507.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R69N, transform: {translation: [507.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R70S, transform: {translation: [524.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R70N, transform: {translation: [524.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R71S, transform: {translation: [541.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R71N, transform: {translation: [541.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R72S, transform: {translation: [559.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R72N, transform: {translation: [559.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R73S, transform: {translation: [576.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R73N, transform: {translation: [576.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R74S, transform: {translation: [593.40, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R74N, transform: {translation: [593.40, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R75S, transform: {translation: [610.60, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R75N, transform: {translation: [610.60, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R76S, transform: {translation: [627.80, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R76N, transform: {translation: [627.80, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R77S, transform: {translation: [645.00, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R77N, transform: {translation: [645.00, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R78S, transform: {translation: [662.20, 104.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B3R78N, transform: {translation: [662.20, 254.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R1S, transform: {translation: [-662.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R1N, transform: {translation: [-662.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R2S, transform: {translation: [-645.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R2N, transform: {translation: [-645.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R3S, transform: {translation: [-627.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R3N, transform: {translation: [-627.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R4S, transform: {translation: [-610.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R4N, transform: {translation: [-610.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R5S, transform: {translation: [-593.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R5N, transform: {translation: [-593.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R6S, transform: {translation: [-576.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R6N, transform: {translation: [-576.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R7S, transform: {translation: [-559.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R7N, transform: {translation: [-559.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R8S, transform: {translation: [-541.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R8N, transform: {translation: [-541.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R9S, transform: {translation: [-524.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R9N, transform: {translation: [-524.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R10S, transform: {translation: [-507.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R10N, transform: {translation: [-507.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R11S, transform: {translation: [-490.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R11N, transform: {translation: [-490.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R12S, transform: {translation: [-473.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R12N, transform: {translation: [-473.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R13S, transform: {translation: [-455.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R13N, transform: {translation: [-455.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R14S, transform: {translation: [-438.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R14N, transform: {translation: [-438.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R15S, transform: {translation: [-421.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R15N, transform: {translation: [-421.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R16S, transform: {translation: [-404.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R16N, transform: {translation: [-404.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R17S, transform: {translation: [-387.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R17N, transform: {translation: [-387.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R18S, transform: {translation: [-369.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R18N, transform: {translation: [-369.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R19S, transform: {translation: [-352.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R19N, transform: {translation: [-352.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R20S, transform: {translation: [-335.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R20N, transform: {translation: [-335.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R21S, transform: {translation: [-318.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R21N, transform: {translation: [-318.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R22S, transform: {translation: [-301.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R22N, transform: {translation: [-301.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R23S, transform: {translation: [-283.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R23N, transform: {translation: [-283.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R24S, transform: {translation: [-266.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R24N, transform: {translation: [-266.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R25S, transform: {translation: [-249.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R25N, transform: {translation: [-249.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R26S, transform: {translation: [-232.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R26N, transform: {translation: [-232.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R27S, transform: {translation: [-215.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R27N, transform: {translation: [-215.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R28S, transform: {translation: [-197.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R28N, transform: {translation: [-197.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R29S, transform: {translation: [-180.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R29N, transform: {translation: [-180.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R30S, transform: {translation: [-163.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R30N, transform: {translation: [-163.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R31S, transform: {translation: [-146.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R31N, transform: {translation: [-146.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R32S, transform: {translation: [-129.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R32N, transform: {translation: [-129.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R33S, transform: {translation: [-111.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R33N, transform: {translation: [-111.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R34S, transform: {translation: [-94.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R34N, transform: {translation: [-94.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R35S, transform: {translation: [-77.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R35N, transform: {translation: [-77.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R36S, transform: {translation: [-60.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R36N, transform: {translation: [-60.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R37S, transform: {translation: [-43.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R37N, transform: {translation: [-43.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R38S, transform: {translation: [-25.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R38N, transform: {translation: [-25.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R39S, transform: {translation: [-8.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R39N, transform: {translation: [-8.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R40S, transform: {translation: [8.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R40N, transform: {translation: [8.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R41S, transform: {translation: [25.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R41N, transform: {translation: [25.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R42S, transform: {translation: [43.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R42N, transform: {translation: [43.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R43S, transform: {translation: [60.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R43N, transform: {translation: [60.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R44S, transform: {translation: [77.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R44N, transform: {translation: [77.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R45S, transform: {translation: [94.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R45N, transform: {translation: [94.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R46S, transform: {translation: [111.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R46N, transform: {translation: [111.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R47S, transform: {translation: [129.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R47N, transform: {translation: [129.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R48S, transform: {translation: [146.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R48N, transform: {translation: [146.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R49S, transform: {translation: [163.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R49N, transform: {translation: [163.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R50S, transform: {translation: [180.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R50N, transform: {translation: [180.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R51S, transform: {translation: [197.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R51N, transform: {translation: [197.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R52S, transform: {translation: [215.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R52N, transform: {translation: [215.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R53S, transform: {translation: [232.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R53N, transform: {translation: [232.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R54S, transform: {translation: [249.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R54N, transform: {translation: [249.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R55S, transform: {translation: [266.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R55N, transform: {translation: [266.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R56S, transform: {translation: [283.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R56N, transform: {translation: [283.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R57S, transform: {translation: [301.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R57N, transform: {translation: [301.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R58S, transform: {translation: [318.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R58N, transform: {translation: [318.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R59S, transform: {translation: [335.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R59N, transform: {translation: [335.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R60S, transform: {translation: [352.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R60N, transform: {translation: [352.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R61S, transform: {translation: [369.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R61N, transform: {translation: [369.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R62S, transform: {translation: [387.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R62N, transform: {translation: [387.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R63S, transform: {translation: [404.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R63N, transform: {translation: [404.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R64S, transform: {translation: [421.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R64N, transform: {translation: [421.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R65S, transform: {translation: [438.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R65N, transform: {translation: [438.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R66S, transform: {translation: [455.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R66N, transform: {translation: [455.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R67S, transform: {translation: [473.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R67N, transform: {translation: [473.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R68S, transform: {translation: [490.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R68N, transform: {translation: [490.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R69S, transform: {translation: [507.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R69N, transform: {translation: [507.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R70S, transform: {translation: [524.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R70N, transform: {translation: [524.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R71S, transform: {translation: [541.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R71N, transform: {translation: [541.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R72S, transform: {translation: [559.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R72N, transform: {translation: [559.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R73S, transform: {translation: [576.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R73N, transform: {translation: [576.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R74S, transform: {translation: [593.40, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R74N, transform: {translation: [593.40, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R75S, transform: {translation: [610.60, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R75N, transform: {translation: [610.60, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R76S, transform: {translation: [627.80, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R76N, transform: {translation: [627.80, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R77S, transform: {translation: [645.00, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R77N, transform: {translation: [645.00, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R78S, transform: {translation: [662.20, 423.25, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}
+- entity: {name: B4R78N, transform: {translation: [662.20, 573.75, 0], rotation: [0, 0, 90]}, x_pivot: *track, children: [*trough]}

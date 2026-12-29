@@ -20,6 +20,16 @@ All notable changes to this project. Format:
   things to try, and its origin, with links.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
+- Nine examples rebuilt from published figures, with one object for each real
+  mirror, so that one can be tilted, moved or removed. The header of each file
+  says what is published, fitted or assumed:
+  - solar furnaces: **PSA SF60** (632 mirrors), **PSI** (334) and one **like the
+    DLR's** (191);
+  - solar towers **like PS10, PS20, Noor III and Dunhuang**: 624 to 11,935
+    heliostats, up to 417,725 mirrors, in layouts that are not the real ones;
+  - parabolic troughs **like Andasol 1**: 624 collectors, 209,664 mirrors, in a
+    layout that is not the real one;
+  - linear Fresnel: **eLLO**, 170 modules on their slope, 24,140 mirrors.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.
 

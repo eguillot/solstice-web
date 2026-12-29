@@ -1,0 +1,2 @@
+# Receiver of dlr-like.yaml: transparent, so only its incoming flux counts.
+- {name: focus.target, side: FRONT, per_primitive: INCOMING}

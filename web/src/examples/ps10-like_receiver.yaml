@@ -1,0 +1,2 @@
+# Receiver of ps10-like.yaml: transparent, so only its incoming flux counts.
+- {name: aperture, side: FRONT, per_primitive: INCOMING}
