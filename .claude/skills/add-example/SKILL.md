@@ -28,5 +28,9 @@ description: Add a bundled example project to the web app (scene, receivers and 
    kind of plant, name, size, number of mirrors (checked by the e2e test);
    put it with the plants of the same kind.
 5. Add its `id` to the loop in `web/tests/e2e/smoke.mjs`.
-6. Mention it in the README *Features* section if it shows something new.
-7. Third-party scenes: check the license and credit the source in the header.
+6. Write its text in `web/src/examples/about.js`: what it is, what is
+   simplified, things to try, origin and licence. It agrees with the header of
+   the scene, and what it says to try has been run. Without it, the window
+   shows the header.
+7. Mention it in the README *Features* section if it shows something new.
+8. Third-party scenes: check the license and credit the source in the header.
