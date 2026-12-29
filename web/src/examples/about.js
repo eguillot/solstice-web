@@ -332,6 +332,67 @@ export const ABOUT = {
     ],
     license: OWN,
   },
+  'rooftop-troughs': {
+    summary:
+      'Four small parabolic troughs of 1 m x 2.5 m on a flat roof, for the heat of a workshop: two rows which follow the elevation of the sun, carried by open wheels centred on the tubes.',
+    simplified:
+      'It has the size of a real kind of collector, the Solaris of EMS Focus, but its optics are assumed or read by eye on a photograph: its efficiency says nothing about any product. No glass, no stands.',
+    tries: [
+      'Directions 270,46.4, then 270,23: the south row shades the north one, which absorbs about 22 % less.',
+      'Directions 270,46.4, then 225,35: the absorbed flux falls by about 27 %. Without the wheels, which now shade the mirrors, it would be 22 %.',
+    ],
+    sources: [
+      {
+        label: 'ADEME, project ARTISOL (demonstrator, pictures of the wheels)',
+        url: 'https://recherche.ademe.fr/artisol-projet-rd-apred-2025',
+      },
+      { label: 'EMS Focus, Solaris', url: 'https://www.emsfocus.fr/concentrateur-solaris.html' },
+    ],
+    license: OWN,
+  },
+  'cyi-fresnel': {
+    summary:
+      'The linear Fresnel collector of the Cyprus Institute, on a roof at Nicosia, for the heating and cooling of a building: 288 narrow mirrors in 18 rows, which follow the sun and light a tube 32 m long.',
+    simplified:
+      'The profile of the secondary reflector is computed, not the real one. The absorptivity of the tube is fitted to the published efficiency, and holds the loss in the glass.',
+    tries: [
+      'Directions 270,90: the absorbed flux divided by 184.32 m² and 1,000 W/m² gives the efficiency at normal incidence, about 72 %.',
+      'Directions 270,54.9, then 180,30, a sun in the west: the shadow loss goes from about 3 % to 14 % of the potential flux, since the rows shade each other.',
+    ],
+    sources: [
+      {
+        label: 'A. C. Montenon, C. Papanicolas, RESEE 2018',
+        url: 'https://www.researchgate.net/publication/330259976',
+      },
+      {
+        label: 'J. García-Moreno et al., Solar Energy 292, 2025 (reflectivities)',
+        url: 'https://doi.org/10.1016/j.solener.2025.113339',
+      },
+    ],
+    license: OWN,
+  },
+  'weizmann-beam-down': {
+    summary:
+      'Beam-down optics like those of the solar tower of the Weizmann Institute (Rehovot, Israel): 64 heliostats aim at a hyperbolic mirror on the side of the tower, which sends the light down to a concentrator near the ground.',
+    simplified:
+      'The places of the mirrors are read on a small plan and on photographs. The heights of the two focal points are assumed: 450 kW leave the concentrator, against about 650 published.',
+    tries: [
+      'In the 3D view, follow the paths: heliostat, tower mirror, then several reflections in the concentrator.',
+      'In Flux map, compare the entrance and the exit of the concentrator: the light of a disc of 2.2 m leaves by one of 0.44 m.',
+      'Directions 270,58, then 270,20: the shadow loss goes from nothing to about 25 % of the potential flux, a third of it from the tower.',
+    ],
+    sources: [
+      {
+        label: 'A. Segal, Renew. Energy Environ. Sustain. 1, 2016 (CC BY 4.0)',
+        url: 'https://doi.org/10.1051/rees/2016001',
+      },
+      {
+        label: 'CSP World (heliostats, height of the mirror)',
+        url: 'https://www.csp-world.com/cspworldmap/weizmann-insttute-science',
+      },
+    ],
+    license: OWN,
+  },
   'andasol1-like': {
     summary:
       'Parabolic troughs like those of Andasol 1 (50 MW, Granada, Spain): 312 rows, 624 collectors of 336 glass mirrors, which follow the sun from east to west. It takes some seconds to open; prefer a computer.',

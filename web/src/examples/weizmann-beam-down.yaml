@@ -1,0 +1,1127 @@
+# =============================================================================
+# weizmann-beam-down.yaml - beam-down optics like those of the solar tower of the Weizmann
+# Institute of Science (Rehovot, Israel): 64 heliostats, a hyperbolic mirror on the side of the tower
+# and, near the ground, a secondary concentrator (CPC).
+#   solstice -D 270,58 -n 100000 -R weizmann-beam-down_receiver.yaml weizmann-beam-down.yaml
+# (noon at the equinox, 31.9 degrees north). Units: metres, degrees. Frame: X east,
+# Y north, Z up, origin at the foot of the tower.
+#
+# Published
+# - 64 heliostats of 54 m2 north of a tower of 54 m, and their plan (figure 2); a tower
+#   mirror of about 75 m2, a hyperboloid; a CPC of 2.2 m at its entrance and 5 m high, which
+#   concentrates 25 times; about 650 kW at a mean of 4000 suns: A. Segal, 2016 (CC BY 4.0),
+#   https://doi.org/10.1051/rees/2016001
+# - Heliostats of 7 x 8 m; tower mirror at about 45 m:
+#   https://www.csp-world.com/cspworldmap/weizmann-insttute-science
+# - On the west side of the tower: https://www.researchgate.net/publication/269988024
+#   (extract)
+# Read by eye on the plan and the photographs of the first document
+# - Places of the heliostats, within about 0.5 m: rings of 50, 62, 75, 89, 105 and 123 m.
+# - Four mirrors per heliostat; gaps of 13 cm to have 54 m2.
+# - The tower mirror is a fan, 88 degrees wide, from 4.1 to 10.5 m from its axis, paved
+#   with small flat mirrors: squares of 0.30 m here, 834 of them. Their number and size
+#   were not found.
+# - CPC of 10 sides, made of flat panels, tilted by 8 degrees towards the fan. The rows of
+#   panels under the first 2.7 m are not visible: eight equal ones.
+# Computed or assumed
+# - Exit of the CPC of 0.44 m, from the 25 times. Its profile is the ideal one, cut at 5 m.
+# - Aim point at 50 m, upper focus of the hyperboloid: the height that lets this fan take
+#   most of the light of the field. Lower focus at 6.5 m, the entrance of the CPC.
+# - Axis of the hyperboloid 13.1 m west of the tower, which is a block of 11 x 10 m.
+# - Mirrors of the heliostats focused at their distance to the aim point, one value per
+#   ring; axes 5 m above the ground.
+# - Reflectivity 0.90 of all mirrors; slope errors of 1 mrad (CPC: 2 mrad).
+# 450 KW LEAVE THE CPC HERE, NOT 650: with these heights, the image of the sun at the lower
+# focus is about twice as wide as the entrance. Nothing was fitted to hide it.
+# =============================================================================
+
+- sun: &sun {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.90, slope_error: 0.001}}
+    back: {matte: {reflectivity: 0}}
+- material: &tower_mirror
+    front: {mirror: {reflectivity: 0.90, slope_error: 0.001}}
+    back: {matte: {reflectivity: 0}}
+- material: &cpc_mirror
+    front: {mirror: {reflectivity: 0.90, slope_error: 0.002}}
+    back: {matte: {reflectivity: 0}}
+- material: &black {matte: {reflectivity: 0}}
+- material: &virtual {virtual: }
+
+# --- Tower, 54 m, and the point that the heliostats aim at ------------------------------
+- entity: {name: tower, primary: 0, anchors: [{name: aim, position: [-13.1, 0, 23]}], transform: {translation: [0, 0, 27]}, geometry: [{material: *black, cuboid: {size: [11, 10, 54]}}]}
+
+# --- Tower reflector: flat mirrors that touch the hyperboloid ---------------------------
+- geometry: &fan
+  - {material: *tower_mirror, plane: &flat {clip: [{operation: AND, vertices: [[-0.15, -0.15], [-0.15, 0.15], [0.15, 0.15], [0.15, -0.15]]}]}, transform: {translation: [-2.6982, 3.0870, -6.3110], rotation: [-169.862, -8.746, -40.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4573, 3.2820, -6.3110], rotation: [-169.236, -7.960, -36.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2024, 3.4583, -6.3110], rotation: [-168.673, -7.130, -31.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9349, 3.6147, -6.3110], rotation: [-168.174, -6.260, -27.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6563, 3.7506, -6.3110], rotation: [-167.743, -5.356, -23.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3682, 3.8650, -6.3110], rotation: [-167.381, -4.422, -19.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0724, 3.9573, -6.3110], rotation: [-167.090, -3.465, -14.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7704, 4.0270, -6.3110], rotation: [-166.870, -2.488, -10.54]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4640, 4.0737, -6.3110], rotation: [-166.723, -1.498, -6.32]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 4.0971, -6.3110], rotation: [-166.650, -0.500, -2.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 4.0971, -6.3110], rotation: [-166.650, 0.500, 2.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4640, 4.0737, -6.3110], rotation: [-166.723, 1.498, 6.32]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7704, 4.0270, -6.3110], rotation: [-166.870, 2.488, 10.54]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0724, 3.9573, -6.3110], rotation: [-167.090, 3.465, 14.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3682, 3.8650, -6.3110], rotation: [-167.381, 4.422, 19.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6563, 3.7506, -6.3110], rotation: [-167.743, 5.356, 23.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9349, 3.6147, -6.3110], rotation: [-168.174, 6.260, 27.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2024, 3.4583, -6.3110], rotation: [-168.673, 7.130, 31.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4573, 3.2820, -6.3110], rotation: [-169.236, 7.960, 36.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6982, 3.0870, -6.3110], rotation: [-169.862, 8.746, 40.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9663, 3.2519, -6.2369], rotation: [-169.382, -9.541, -41.48]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7301, 3.4526, -6.2369], rotation: [-168.744, -8.775, -37.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4804, 3.6362, -6.2369], rotation: [-168.162, -7.967, -33.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2184, 3.8017, -6.2369], rotation: [-167.639, -7.120, -29.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9454, 3.9484, -6.2369], rotation: [-167.177, -6.240, -25.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6627, 4.0755, -6.2369], rotation: [-166.779, -5.331, -21.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3718, 4.1824, -6.2369], rotation: [-166.445, -4.396, -17.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0740, 4.2686, -6.2369], rotation: [-166.176, -3.441, -13.71]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7710, 4.3336, -6.2369], rotation: [-165.974, -2.469, -9.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4641, 4.3771, -6.2369], rotation: [-165.839, -1.486, -5.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 4.3989, -6.2369], rotation: [-165.771, -0.496, -1.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 4.3989, -6.2369], rotation: [-165.771, 0.496, 1.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4641, 4.3771, -6.2369], rotation: [-165.839, 1.486, 5.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7710, 4.3336, -6.2369], rotation: [-165.974, 2.469, 9.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0740, 4.2686, -6.2369], rotation: [-166.176, 3.441, 13.71]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3718, 4.1824, -6.2369], rotation: [-166.445, 4.396, 17.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6627, 4.0755, -6.2369], rotation: [-166.779, 5.331, 21.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9454, 3.9484, -6.2369], rotation: [-167.177, 6.240, 25.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2184, 3.8017, -6.2369], rotation: [-167.639, 7.120, 29.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4804, 3.6362, -6.2369], rotation: [-168.162, 7.967, 33.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7301, 3.4526, -6.2369], rotation: [-168.744, 8.775, 37.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9663, 3.2519, -6.2369], rotation: [-169.382, 9.541, 41.48]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1189, 3.5189, -6.1583], rotation: [-168.590, -9.946, -40.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8803, 3.7167, -6.1583], rotation: [-167.966, -9.178, -36.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6291, 3.8984, -6.1583], rotation: [-167.396, -8.372, -33.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3666, 4.0631, -6.1583], rotation: [-166.882, -7.531, -29.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.0938, 4.2102, -6.1583], rotation: [-166.424, -6.658, -25.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8119, 4.3390, -6.1583], rotation: [-166.025, -5.759, -21.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5221, 4.4489, -6.1583], rotation: [-165.685, -4.835, -18.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2257, 4.5395, -6.1583], rotation: [-165.406, -3.892, -14.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9239, 4.6104, -6.1583], rotation: [-165.188, -2.933, -10.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6182, 4.6613, -6.1583], rotation: [-165.032, -1.962, -7.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3098, 4.6919, -6.1583], rotation: [-164.938, -0.983, -3.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 4.7021, -6.1583], rotation: [-164.907, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3098, 4.6919, -6.1583], rotation: [-164.938, 0.983, 3.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6182, 4.6613, -6.1583], rotation: [-165.032, 1.962, 7.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9239, 4.6104, -6.1583], rotation: [-165.188, 2.933, 10.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2257, 4.5395, -6.1583], rotation: [-165.406, 3.892, 14.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5221, 4.4489, -6.1583], rotation: [-165.685, 4.835, 18.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8119, 4.3390, -6.1583], rotation: [-166.025, 5.759, 21.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.0938, 4.2102, -6.1583], rotation: [-166.424, 6.658, 25.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3666, 4.0631, -6.1583], rotation: [-166.882, 7.531, 29.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6291, 3.8984, -6.1583], rotation: [-167.396, 8.372, 33.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8803, 3.7167, -6.1583], rotation: [-167.966, 9.178, 36.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1189, 3.5189, -6.1583], rotation: [-168.590, 9.946, 40.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3864, 3.6806, -6.0752], rotation: [-168.141, -10.707, -41.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1519, 3.8833, -6.0752], rotation: [-167.508, -9.958, -37.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9053, 4.0710, -6.0752], rotation: [-166.924, -9.171, -34.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6475, 4.2432, -6.0752], rotation: [-166.392, -8.352, -30.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3796, 4.3990, -6.0752], rotation: [-165.911, -7.501, -27.48]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1026, 4.5380, -6.0752], rotation: [-165.485, -6.624, -24.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8174, 4.6595, -6.0752], rotation: [-165.113, -5.722, -20.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5253, 4.7631, -6.0752], rotation: [-164.797, -4.800, -17.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2273, 4.8485, -6.0752], rotation: [-164.538, -3.861, -13.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9246, 4.9152, -6.0752], rotation: [-164.336, -2.908, -10.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6184, 4.9630, -6.0752], rotation: [-164.191, -1.944, -6.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3098, 4.9918, -6.0752], rotation: [-164.104, -0.974, -3.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 5.0014, -6.0752], rotation: [-164.075, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3098, 4.9918, -6.0752], rotation: [-164.104, 0.974, 3.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6184, 4.9630, -6.0752], rotation: [-164.191, 1.944, 6.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9246, 4.9152, -6.0752], rotation: [-164.336, 2.908, 10.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2273, 4.8485, -6.0752], rotation: [-164.538, 3.861, 13.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5253, 4.7631, -6.0752], rotation: [-164.797, 4.800, 17.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8174, 4.6595, -6.0752], rotation: [-165.113, 5.722, 20.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1026, 4.5380, -6.0752], rotation: [-165.485, 6.624, 24.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3796, 4.3990, -6.0752], rotation: [-165.911, 7.501, 27.48]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6475, 4.2432, -6.0752], rotation: [-166.392, 8.352, 30.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9053, 4.0710, -6.0752], rotation: [-166.924, 9.171, 34.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1519, 3.8833, -6.0752], rotation: [-167.508, 9.958, 37.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3864, 3.6806, -6.0752], rotation: [-168.141, 10.707, 41.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.5388, 3.9448, -5.9879], rotation: [-167.385, -11.085, -40.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3021, 4.1449, -5.9879], rotation: [-166.766, -10.336, -37.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0542, 4.3309, -5.9879], rotation: [-166.195, -9.552, -34.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7957, 4.5021, -5.9879], rotation: [-165.672, -8.737, -30.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5278, 4.6578, -5.9879], rotation: [-165.197, -7.894, -27.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2511, 4.7976, -5.9879], rotation: [-164.773, -7.025, -24.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9668, 4.9210, -5.9879], rotation: [-164.400, -6.134, -20.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6757, 5.0276, -5.9879], rotation: [-164.080, -5.224, -17.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3789, 5.1170, -5.9879], rotation: [-163.811, -4.297, -14.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0774, 5.1888, -5.9879], rotation: [-163.596, -3.356, -11.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7722, 5.2429, -5.9879], rotation: [-163.434, -2.405, -8.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4644, 5.2791, -5.9879], rotation: [-163.326, -1.446, -4.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 5.2972, -5.9879], rotation: [-163.272, -0.482, -1.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 5.2972, -5.9879], rotation: [-163.272, 0.482, 1.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4644, 5.2791, -5.9879], rotation: [-163.326, 1.446, 4.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7722, 5.2429, -5.9879], rotation: [-163.434, 2.405, 8.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0774, 5.1888, -5.9879], rotation: [-163.596, 3.356, 11.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3789, 5.1170, -5.9879], rotation: [-163.811, 4.297, 14.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6757, 5.0276, -5.9879], rotation: [-164.080, 5.224, 17.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9668, 4.9210, -5.9879], rotation: [-164.400, 6.134, 20.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2511, 4.7976, -5.9879], rotation: [-164.773, 7.025, 24.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5278, 4.6578, -5.9879], rotation: [-165.197, 7.894, 27.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7957, 4.5021, -5.9879], rotation: [-165.672, 8.737, 30.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0542, 4.3309, -5.9879], rotation: [-166.195, 9.552, 34.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3021, 4.1449, -5.9879], rotation: [-166.766, 10.336, 37.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.5388, 3.9448, -5.9879], rotation: [-167.385, 11.085, 40.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8057, 4.1032, -5.8964], rotation: [-166.968, -11.813, -41.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.5727, 4.3076, -5.8964], rotation: [-166.343, -11.080, -38.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3287, 4.4988, -5.8964], rotation: [-165.761, -10.315, -35.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0746, 4.6762, -5.8964], rotation: [-165.224, -9.520, -32.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8109, 4.8392, -5.8964], rotation: [-164.732, -8.697, -28.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5387, 4.9874, -5.8964], rotation: [-164.287, -7.849, -25.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2587, 5.1203, -5.8964], rotation: [-163.890, -6.979, -22.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9717, 5.2375, -5.8964], rotation: [-163.541, -6.088, -19.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6787, 5.3386, -5.8964], rotation: [-163.241, -5.181, -16.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3806, 5.4234, -5.8964], rotation: [-162.990, -4.259, -13.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0782, 5.4915, -5.8964], rotation: [-162.789, -3.325, -10.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7725, 5.5428, -5.8964], rotation: [-162.638, -2.382, -7.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4645, 5.5771, -5.8964], rotation: [-162.537, -1.432, -4.54]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 5.5942, -5.8964], rotation: [-162.486, -0.478, -1.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 5.5942, -5.8964], rotation: [-162.486, 0.478, 1.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4645, 5.5771, -5.8964], rotation: [-162.537, 1.432, 4.54]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7725, 5.5428, -5.8964], rotation: [-162.638, 2.382, 7.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0782, 5.4915, -5.8964], rotation: [-162.789, 3.325, 10.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3806, 5.4234, -5.8964], rotation: [-162.990, 4.259, 13.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6787, 5.3386, -5.8964], rotation: [-163.241, 5.181, 16.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9717, 5.2375, -5.8964], rotation: [-163.541, 6.088, 19.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2587, 5.1203, -5.8964], rotation: [-163.890, 6.979, 22.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5387, 4.9874, -5.8964], rotation: [-164.287, 7.849, 25.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8109, 4.8392, -5.8964], rotation: [-164.732, 8.697, 28.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0746, 4.6762, -5.8964], rotation: [-165.224, 9.520, 32.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3287, 4.4988, -5.8964], rotation: [-165.761, 10.315, 35.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.5727, 4.3076, -5.8964], rotation: [-166.343, 11.080, 38.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8057, 4.1032, -5.8964], rotation: [-166.968, 11.813, 41.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9581, 4.3646, -5.8009], rotation: [-166.249, -12.165, -40.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7230, 4.5667, -5.8009], rotation: [-165.638, -11.433, -37.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4777, 4.7561, -5.8009], rotation: [-165.068, -10.670, -34.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.2228, 4.9325, -5.8009], rotation: [-164.540, -9.880, -31.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9589, 5.0951, -5.8009], rotation: [-164.056, -9.064, -28.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6869, 5.2437, -5.8009], rotation: [-163.616, -8.224, -25.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4074, 5.3777, -5.8009], rotation: [-163.220, -7.364, -23.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1213, 5.4969, -5.8009], rotation: [-162.870, -6.485, -20.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8293, 5.6008, -5.8009], rotation: [-162.566, -5.589, -17.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5322, 5.6893, -5.8009], rotation: [-162.307, -4.679, -14.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2309, 5.7620, -5.8009], rotation: [-162.096, -3.757, -11.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9261, 5.8187, -5.8009], rotation: [-161.931, -2.826, -8.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6189, 5.8594, -5.8009], rotation: [-161.813, -1.888, -5.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 5.8838, -5.8009], rotation: [-161.742, -0.945, -2.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 5.8920, -5.8009], rotation: [-161.718, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 5.8838, -5.8009], rotation: [-161.742, 0.945, 2.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6189, 5.8594, -5.8009], rotation: [-161.813, 1.888, 5.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9261, 5.8187, -5.8009], rotation: [-161.931, 2.826, 8.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2309, 5.7620, -5.8009], rotation: [-162.096, 3.757, 11.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5322, 5.6893, -5.8009], rotation: [-162.307, 4.679, 14.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8293, 5.6008, -5.8009], rotation: [-162.566, 5.589, 17.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1213, 5.4969, -5.8009], rotation: [-162.870, 6.485, 20.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4074, 5.3777, -5.8009], rotation: [-163.220, 7.364, 23.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6869, 5.2437, -5.8009], rotation: [-163.616, 8.224, 25.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9589, 5.0951, -5.8009], rotation: [-164.056, 9.064, 28.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.2228, 4.9325, -5.8009], rotation: [-164.540, 9.880, 31.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4777, 4.7561, -5.8009], rotation: [-165.068, 10.670, 34.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7230, 4.5667, -5.8009], rotation: [-165.638, 11.433, 37.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9581, 4.3646, -5.8009], rotation: [-166.249, 12.165, 40.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.2243, 4.5195, -5.7015], rotation: [-165.865, -12.858, -41.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9927, 4.7254, -5.7015], rotation: [-165.248, -12.142, -38.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7510, 4.9195, -5.7015], rotation: [-164.670, -11.397, -35.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4998, 5.1012, -5.7015], rotation: [-164.132, -10.625, -32.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.2399, 5.2701, -5.7015], rotation: [-163.634, -9.827, -30.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9719, 5.4257, -5.7015], rotation: [-163.178, -9.007, -27.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6964, 5.5678, -5.7015], rotation: [-162.763, -8.166, -24.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4141, 5.6959, -5.7015], rotation: [-162.391, -7.306, -21.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1258, 5.8096, -5.7015], rotation: [-162.062, -6.430, -19.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8321, 5.9088, -5.7015], rotation: [-161.775, -5.539, -16.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5338, 5.9932, -5.7015], rotation: [-161.533, -4.635, -13.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2317, 6.0625, -5.7015], rotation: [-161.334, -3.720, -10.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9265, 6.1166, -5.7015], rotation: [-161.179, -2.798, -8.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6190, 6.1553, -5.7015], rotation: [-161.068, -1.869, -5.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 6.1786, -5.7015], rotation: [-161.002, -0.935, -2.71]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 6.1863, -5.7015], rotation: [-160.980, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 6.1786, -5.7015], rotation: [-161.002, 0.935, 2.71]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6190, 6.1553, -5.7015], rotation: [-161.068, 1.869, 5.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9265, 6.1166, -5.7015], rotation: [-161.179, 2.798, 8.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2317, 6.0625, -5.7015], rotation: [-161.334, 3.720, 10.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5338, 5.9932, -5.7015], rotation: [-161.533, 4.635, 13.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8321, 5.9088, -5.7015], rotation: [-161.775, 5.539, 16.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1258, 5.8096, -5.7015], rotation: [-162.062, 6.430, 19.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4141, 5.6959, -5.7015], rotation: [-162.391, 7.306, 21.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6964, 5.5678, -5.7015], rotation: [-162.763, 8.166, 24.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9719, 5.4257, -5.7015], rotation: [-163.178, 9.007, 27.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.2399, 5.2701, -5.7015], rotation: [-163.634, 9.827, 30.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4998, 5.1012, -5.7015], rotation: [-164.132, 10.625, 32.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7510, 4.9195, -5.7015], rotation: [-164.670, 11.397, 35.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9927, 4.7254, -5.7015], rotation: [-165.248, 12.142, 38.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.2243, 4.5195, -5.7015], rotation: [-165.865, 12.858, 41.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3765, 4.7779, -5.5984], rotation: [-165.182, -13.184, -40.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1430, 4.9818, -5.5984], rotation: [-164.580, -12.469, -38.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9000, 5.1742, -5.5984], rotation: [-164.014, -11.727, -35.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6481, 5.3548, -5.5984], rotation: [-163.486, -10.960, -32.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3878, 5.5232, -5.5984], rotation: [-162.996, -10.169, -30.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1198, 5.6789, -5.5984], rotation: [-162.546, -9.357, -27.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8446, 5.8216, -5.5984], rotation: [-162.135, -8.525, -24.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5630, 5.9510, -5.5984], rotation: [-161.763, -7.676, -22.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2754, 6.0667, -5.5984], rotation: [-161.433, -6.810, -19.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9827, 6.1686, -5.5984], rotation: [-161.143, -5.931, -16.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6854, 6.2564, -5.5984], rotation: [-160.894, -5.039, -14.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3842, 6.3298, -5.5984], rotation: [-160.686, -4.137, -11.63]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0799, 6.3888, -5.5984], rotation: [-160.520, -3.226, -9.04]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7732, 6.4331, -5.5984], rotation: [-160.395, -2.309, -6.45]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4646, 6.4627, -5.5984], rotation: [-160.312, -1.387, -3.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 6.4776, -5.5984], rotation: [-160.270, -0.463, -1.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 6.4776, -5.5984], rotation: [-160.270, 0.463, 1.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4646, 6.4627, -5.5984], rotation: [-160.312, 1.387, 3.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7732, 6.4331, -5.5984], rotation: [-160.395, 2.309, 6.45]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0799, 6.3888, -5.5984], rotation: [-160.520, 3.226, 9.04]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3842, 6.3298, -5.5984], rotation: [-160.686, 4.137, 11.63]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6854, 6.2564, -5.5984], rotation: [-160.894, 5.039, 14.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9827, 6.1686, -5.5984], rotation: [-161.143, 5.931, 16.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2754, 6.0667, -5.5984], rotation: [-161.433, 6.810, 19.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5630, 5.9510, -5.5984], rotation: [-161.763, 7.676, 22.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8446, 5.8216, -5.5984], rotation: [-162.135, 8.525, 24.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1198, 5.6789, -5.5984], rotation: [-162.546, 9.357, 27.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3878, 5.5232, -5.5984], rotation: [-162.996, 10.169, 30.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6481, 5.3548, -5.5984], rotation: [-163.486, 10.960, 32.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9000, 5.1742, -5.5984], rotation: [-164.014, 11.727, 35.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1430, 4.9818, -5.5984], rotation: [-164.580, 12.469, 38.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3765, 4.7779, -5.5984], rotation: [-165.182, 13.184, 40.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6422, 4.9294, -5.4917], rotation: [-164.830, -13.844, -41.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4118, 5.1367, -5.4917], rotation: [-164.223, -13.144, -38.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1721, 5.3332, -5.4917], rotation: [-163.651, -12.418, -36.24]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9236, 5.5186, -5.4917], rotation: [-163.115, -11.668, -33.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6669, 5.6924, -5.4917], rotation: [-162.615, -10.895, -31.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4026, 5.8542, -5.4917], rotation: [-162.151, -10.101, -28.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1311, 6.0038, -5.4917], rotation: [-161.725, -9.288, -26.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8530, 6.1408, -5.4917], rotation: [-161.337, -8.457, -23.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5690, 6.2649, -5.4917], rotation: [-160.986, -7.609, -21.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2796, 6.3760, -5.4917], rotation: [-160.674, -6.748, -18.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9854, 6.4736, -5.4917], rotation: [-160.400, -5.874, -16.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6870, 6.5577, -5.4917], rotation: [-160.166, -4.989, -13.55]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3852, 6.6280, -5.4917], rotation: [-159.970, -4.094, -11.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0804, 6.6845, -5.4917], rotation: [-159.813, -3.192, -8.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7733, 6.7269, -5.4917], rotation: [-159.695, -2.284, -6.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4646, 6.7552, -5.4917], rotation: [-159.617, -1.372, -3.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 6.7694, -5.4917], rotation: [-159.577, -0.458, -1.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 6.7694, -5.4917], rotation: [-159.577, 0.458, 1.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4646, 6.7552, -5.4917], rotation: [-159.617, 1.372, 3.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7733, 6.7269, -5.4917], rotation: [-159.695, 2.284, 6.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0804, 6.6845, -5.4917], rotation: [-159.813, 3.192, 8.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3852, 6.6280, -5.4917], rotation: [-159.970, 4.094, 11.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6870, 6.5577, -5.4917], rotation: [-160.166, 4.989, 13.55]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9854, 6.4736, -5.4917], rotation: [-160.400, 5.874, 16.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2796, 6.3760, -5.4917], rotation: [-160.674, 6.748, 18.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5690, 6.2649, -5.4917], rotation: [-160.986, 7.609, 21.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8530, 6.1408, -5.4917], rotation: [-161.337, 8.457, 23.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1311, 6.0038, -5.4917], rotation: [-161.725, 9.288, 26.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4026, 5.8542, -5.4917], rotation: [-162.151, 10.101, 28.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6669, 5.6924, -5.4917], rotation: [-162.615, 10.895, 31.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9236, 5.5186, -5.4917], rotation: [-163.115, 11.668, 33.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1721, 5.3332, -5.4917], rotation: [-163.651, 12.418, 36.24]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4118, 5.1367, -5.4917], rotation: [-164.223, 13.144, 38.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6422, 4.9294, -5.4917], rotation: [-164.830, 13.844, 41.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7943, 5.1849, -5.3816], rotation: [-164.184, -14.145, -40.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.5621, 5.3903, -5.3816], rotation: [-163.591, -13.447, -38.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3212, 5.5853, -5.3816], rotation: [-163.031, -12.724, -35.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0719, 5.7695, -5.3816], rotation: [-162.505, -11.979, -33.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8148, 5.9427, -5.3816], rotation: [-162.013, -11.212, -30.92]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.5503, 6.1043, -5.3816], rotation: [-161.556, -10.426, -28.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.2790, 6.2543, -5.3816], rotation: [-161.135, -9.621, -26.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0014, 6.3921, -5.3816], rotation: [-160.749, -8.800, -23.66]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7180, 6.5177, -5.3816], rotation: [-160.400, -7.963, -21.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4293, 6.6307, -5.3816], rotation: [-160.087, -7.113, -18.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1360, 6.7309, -5.3816], rotation: [-159.810, -6.251, -16.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8386, 6.8182, -5.3816], rotation: [-159.569, -5.377, -14.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5376, 6.8923, -5.3816], rotation: [-159.366, -4.495, -11.76]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2336, 6.9531, -5.3816], rotation: [-159.199, -3.605, -9.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9273, 7.0006, -5.3816], rotation: [-159.070, -2.709, -7.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6192, 7.0345, -5.3816], rotation: [-158.977, -1.809, -4.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 7.0549, -5.3816], rotation: [-158.921, -0.905, -2.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 7.0617, -5.3816], rotation: [-158.903, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 7.0549, -5.3816], rotation: [-158.921, 0.905, 2.35]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6192, 7.0345, -5.3816], rotation: [-158.977, 1.809, 4.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9273, 7.0006, -5.3816], rotation: [-159.070, 2.709, 7.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2336, 6.9531, -5.3816], rotation: [-159.199, 3.605, 9.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5376, 6.8923, -5.3816], rotation: [-159.366, 4.495, 11.76]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8386, 6.8182, -5.3816], rotation: [-159.569, 5.377, 14.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1360, 6.7309, -5.3816], rotation: [-159.810, 6.251, 16.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4293, 6.6307, -5.3816], rotation: [-160.087, 7.113, 18.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7180, 6.5177, -5.3816], rotation: [-160.400, 7.963, 21.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0014, 6.3921, -5.3816], rotation: [-160.749, 8.800, 23.66]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.2790, 6.2543, -5.3816], rotation: [-161.135, 9.621, 26.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.5503, 6.1043, -5.3816], rotation: [-161.556, 10.426, 28.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8148, 5.9427, -5.3816], rotation: [-162.013, 11.212, 30.92]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0719, 5.7695, -5.3816], rotation: [-162.505, 11.979, 33.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3212, 5.5853, -5.3816], rotation: [-163.031, 12.724, 35.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.5621, 5.3903, -5.3816], rotation: [-163.591, 13.447, 38.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7943, 5.1849, -5.3816], rotation: [-164.184, 14.145, 40.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9458, 5.4383, -5.2681], rotation: [-163.560, -14.433, -40.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7121, 5.6420, -5.2681], rotation: [-162.979, -13.738, -37.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4701, 5.8356, -5.2681], rotation: [-162.431, -13.019, -35.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.2201, 6.0189, -5.2681], rotation: [-161.914, -12.279, -33.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9626, 6.1915, -5.2681], rotation: [-161.431, -11.520, -30.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6980, 6.3530, -5.2681], rotation: [-160.981, -10.741, -28.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4269, 6.5033, -5.2681], rotation: [-160.564, -9.945, -26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1497, 6.6420, -5.2681], rotation: [-160.182, -9.133, -23.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8668, 6.7689, -5.2681], rotation: [-159.834, -8.307, -21.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5789, 6.8837, -5.2681], rotation: [-159.520, -7.468, -19.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2864, 6.9863, -5.2681], rotation: [-159.240, -6.617, -16.91]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9899, 7.0765, -5.2681], rotation: [-158.995, -5.755, -14.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6898, 7.1541, -5.2681], rotation: [-158.786, -4.885, -12.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3866, 7.2190, -5.2681], rotation: [-158.610, -4.007, -10.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0811, 7.2710, -5.2681], rotation: [-158.470, -3.123, -7.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7736, 7.3101, -5.2681], rotation: [-158.365, -2.234, -5.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4647, 7.3362, -5.2681], rotation: [-158.295, -1.342, -3.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 7.3493, -5.2681], rotation: [-158.260, -0.448, -1.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 7.3493, -5.2681], rotation: [-158.260, 0.448, 1.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4647, 7.3362, -5.2681], rotation: [-158.295, 1.342, 3.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7736, 7.3101, -5.2681], rotation: [-158.365, 2.234, 5.61]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0811, 7.2710, -5.2681], rotation: [-158.470, 3.123, 7.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3866, 7.2190, -5.2681], rotation: [-158.610, 4.007, 10.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6898, 7.1541, -5.2681], rotation: [-158.786, 4.885, 12.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9899, 7.0765, -5.2681], rotation: [-158.995, 5.755, 14.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2864, 6.9863, -5.2681], rotation: [-159.240, 6.617, 16.91]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5789, 6.8837, -5.2681], rotation: [-159.520, 7.468, 19.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8668, 6.7689, -5.2681], rotation: [-159.834, 8.307, 21.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1497, 6.6420, -5.2681], rotation: [-160.182, 9.133, 23.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4269, 6.5033, -5.2681], rotation: [-160.564, 9.945, 26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6980, 6.3530, -5.2681], rotation: [-160.981, 10.741, 28.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9626, 6.1915, -5.2681], rotation: [-161.431, 11.520, 30.73]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.2201, 6.0189, -5.2681], rotation: [-161.914, 12.279, 33.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4701, 5.8356, -5.2681], rotation: [-162.431, 13.019, 35.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7121, 5.6420, -5.2681], rotation: [-162.979, 13.738, 37.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9458, 5.4383, -5.2681], rotation: [-163.560, 14.433, 40.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.2112, 5.5853, -5.1514], rotation: [-163.253, -15.048, -40.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9803, 5.7921, -5.1514], rotation: [-162.669, -14.367, -38.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7412, 5.9894, -5.1514], rotation: [-162.116, -13.663, -36.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4943, 6.1768, -5.1514], rotation: [-161.593, -12.939, -33.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.2400, 6.3541, -5.1514], rotation: [-161.102, -12.195, -31.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9788, 6.5209, -5.1514], rotation: [-160.643, -11.433, -29.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7109, 6.6769, -5.1514], rotation: [-160.215, -10.655, -27.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4370, 6.8220, -5.1514], rotation: [-159.819, -9.860, -24.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1574, 6.9558, -5.1514], rotation: [-159.456, -9.051, -22.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8726, 7.0782, -5.1514], rotation: [-159.126, -8.228, -20.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5831, 7.1889, -5.1514], rotation: [-158.828, -7.394, -18.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2893, 7.2878, -5.1514], rotation: [-158.563, -6.549, -16.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9917, 7.3747, -5.1514], rotation: [-158.331, -5.695, -14.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6909, 7.4494, -5.1514], rotation: [-158.132, -4.832, -11.85]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3873, 7.5119, -5.1514], rotation: [-157.966, -3.963, -9.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0814, 7.5619, -5.1514], rotation: [-157.833, -3.088, -7.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7737, 7.5996, -5.1514], rotation: [-157.734, -2.209, -5.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4647, 7.6247, -5.1514], rotation: [-157.667, -1.327, -3.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 7.6373, -5.1514], rotation: [-157.634, -0.442, -1.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 7.6373, -5.1514], rotation: [-157.634, 0.442, 1.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4647, 7.6247, -5.1514], rotation: [-157.667, 1.327, 3.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7737, 7.5996, -5.1514], rotation: [-157.734, 2.209, 5.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0814, 7.5619, -5.1514], rotation: [-157.833, 3.088, 7.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3873, 7.5119, -5.1514], rotation: [-157.966, 3.963, 9.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6909, 7.4494, -5.1514], rotation: [-158.132, 4.832, 11.85]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9917, 7.3747, -5.1514], rotation: [-158.331, 5.695, 14.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2893, 7.2878, -5.1514], rotation: [-158.563, 6.549, 16.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5831, 7.1889, -5.1514], rotation: [-158.828, 7.394, 18.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8726, 7.0782, -5.1514], rotation: [-159.126, 8.228, 20.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1574, 6.9558, -5.1514], rotation: [-159.456, 9.051, 22.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4370, 6.8220, -5.1514], rotation: [-159.819, 9.860, 24.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7109, 6.6769, -5.1514], rotation: [-160.215, 10.655, 27.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9788, 6.5209, -5.1514], rotation: [-160.643, 11.433, 29.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.2400, 6.3541, -5.1514], rotation: [-161.102, 12.195, 31.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4943, 6.1768, -5.1514], rotation: [-161.593, 12.939, 33.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7412, 5.9894, -5.1514], rotation: [-162.116, 13.663, 36.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9803, 5.7921, -5.1514], rotation: [-162.669, 14.367, 38.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.2112, 5.5853, -5.1514], rotation: [-163.253, 15.048, 40.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.3626, 5.8358, -5.0317], rotation: [-162.664, -15.313, -40.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1303, 6.0411, -5.0317], rotation: [-162.092, -14.635, -38.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.8901, 6.2370, -5.0317], rotation: [-161.550, -13.935, -35.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6425, 6.4235, -5.0317], rotation: [-161.037, -13.217, -33.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3878, 6.6001, -5.0317], rotation: [-160.555, -12.479, -31.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1263, 6.7667, -5.0317], rotation: [-160.102, -11.725, -29.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8586, 6.9228, -5.0317], rotation: [-159.680, -10.954, -27.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.5849, 7.0684, -5.0317], rotation: [-159.289, -10.169, -25.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3058, 7.2032, -5.0317], rotation: [-158.928, -9.370, -22.91]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0216, 7.3270, -5.0317], rotation: [-158.599, -8.558, -20.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7327, 7.4395, -5.0317], rotation: [-158.300, -7.734, -18.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4397, 7.5407, -5.0317], rotation: [-158.033, -6.901, -16.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1430, 7.6303, -5.0317], rotation: [-157.797, -6.058, -14.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8430, 7.7083, -5.0317], rotation: [-157.593, -5.207, -12.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5401, 7.7745, -5.0317], rotation: [-157.420, -4.350, -10.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2349, 7.8287, -5.0317], rotation: [-157.278, -3.487, -8.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9279, 7.8710, -5.0317], rotation: [-157.168, -2.619, -6.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6194, 7.9013, -5.0317], rotation: [-157.089, -1.748, -4.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 7.9195, -5.0317], rotation: [-157.042, -0.875, -2.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 7.9255, -5.0317], rotation: [-157.026, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 7.9195, -5.0317], rotation: [-157.042, 0.875, 2.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6194, 7.9013, -5.0317], rotation: [-157.089, 1.748, 4.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9279, 7.8710, -5.0317], rotation: [-157.168, 2.619, 6.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2349, 7.8287, -5.0317], rotation: [-157.278, 3.487, 8.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5401, 7.7745, -5.0317], rotation: [-157.420, 4.350, 10.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8430, 7.7083, -5.0317], rotation: [-157.593, 5.207, 12.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1430, 7.6303, -5.0317], rotation: [-157.797, 6.058, 14.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4397, 7.5407, -5.0317], rotation: [-158.033, 6.901, 16.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7327, 7.4395, -5.0317], rotation: [-158.300, 7.734, 18.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0216, 7.3270, -5.0317], rotation: [-158.599, 8.558, 20.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3058, 7.2032, -5.0317], rotation: [-158.928, 9.370, 22.91]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.5849, 7.0684, -5.0317], rotation: [-159.289, 10.169, 25.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8586, 6.9228, -5.0317], rotation: [-159.680, 10.954, 27.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1263, 6.7667, -5.0317], rotation: [-160.102, 11.725, 29.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3878, 6.6001, -5.0317], rotation: [-160.555, 12.479, 31.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6425, 6.4235, -5.0317], rotation: [-161.037, 13.217, 33.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.8901, 6.2370, -5.0317], rotation: [-161.550, 13.935, 35.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1303, 6.0411, -5.0317], rotation: [-162.092, 14.635, 38.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.3626, 5.8358, -5.0317], rotation: [-162.664, 15.313, 40.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.6274, 5.9793, -4.9090], rotation: [-162.385, -15.897, -40.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.3977, 6.1875, -4.9090], rotation: [-161.812, -15.232, -38.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1603, 6.3868, -4.9090], rotation: [-161.266, -14.547, -36.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9156, 6.5770, -4.9090], rotation: [-160.749, -13.843, -34.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6638, 6.7579, -4.9090], rotation: [-160.260, -13.121, -32.32]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4054, 6.9291, -4.9090], rotation: [-159.799, -12.382, -30.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1407, 7.0904, -4.9090], rotation: [-159.368, -11.628, -28.16]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8701, 7.2417, -4.9090], rotation: [-158.966, -10.858, -26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.5940, 7.3826, -4.9090], rotation: [-158.594, -10.075, -24.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3128, 7.5130, -4.9090], rotation: [-158.251, -9.280, -22.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0269, 7.6327, -4.9090], rotation: [-157.937, -8.472, -19.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7366, 7.7415, -4.9090], rotation: [-157.653, -7.655, -17.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4425, 7.8393, -4.9090], rotation: [-157.399, -6.828, -15.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1448, 7.9259, -4.9090], rotation: [-157.175, -5.993, -13.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8441, 8.0012, -4.9090], rotation: [-156.981, -5.150, -11.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5408, 8.0651, -4.9090], rotation: [-156.816, -4.301, -9.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2353, 8.1175, -4.9090], rotation: [-156.682, -3.447, -7.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9280, 8.1583, -4.9090], rotation: [-156.577, -2.589, -5.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6194, 8.1876, -4.9090], rotation: [-156.502, -1.728, -3.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 8.2051, -4.9090], rotation: [-156.457, -0.864, -1.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 8.2110, -4.9090], rotation: [-156.442, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 8.2051, -4.9090], rotation: [-156.457, 0.864, 1.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6194, 8.1876, -4.9090], rotation: [-156.502, 1.728, 3.97]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9280, 8.1583, -4.9090], rotation: [-156.577, 2.589, 5.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2353, 8.1175, -4.9090], rotation: [-156.682, 3.447, 7.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5408, 8.0651, -4.9090], rotation: [-156.816, 4.301, 9.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8441, 8.0012, -4.9090], rotation: [-156.981, 5.150, 11.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1448, 7.9259, -4.9090], rotation: [-157.175, 5.993, 13.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4425, 7.8393, -4.9090], rotation: [-157.399, 6.828, 15.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7366, 7.7415, -4.9090], rotation: [-157.653, 7.655, 17.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0269, 7.6327, -4.9090], rotation: [-157.937, 8.472, 19.98]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3128, 7.5130, -4.9090], rotation: [-158.251, 9.280, 22.01]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.5940, 7.3826, -4.9090], rotation: [-158.594, 10.075, 24.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8701, 7.2417, -4.9090], rotation: [-158.966, 10.858, 26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1407, 7.0904, -4.9090], rotation: [-159.368, 11.628, 28.16]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4054, 6.9291, -4.9090], rotation: [-159.799, 12.382, 30.23]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6638, 6.7579, -4.9090], rotation: [-160.260, 13.121, 32.32]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9156, 6.5770, -4.9090], rotation: [-160.749, 13.843, 34.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1603, 6.3868, -4.9090], rotation: [-161.266, 14.547, 36.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.3977, 6.1875, -4.9090], rotation: [-161.812, 15.232, 38.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.6274, 5.9793, -4.9090], rotation: [-162.385, 15.897, 40.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.7786, 6.2269, -4.7834], rotation: [-161.830, -16.140, -40.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.5476, 6.4336, -4.7834], rotation: [-161.268, -15.478, -38.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.3092, 6.6317, -4.7834], rotation: [-160.733, -14.797, -36.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.0637, 6.8210, -4.7834], rotation: [-160.226, -14.099, -34.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.8115, 7.0012, -4.7834], rotation: [-159.745, -13.383, -32.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.5529, 7.1721, -4.7834], rotation: [-159.292, -12.651, -30.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.2882, 7.3334, -4.7834], rotation: [-158.867, -11.905, -28.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0178, 7.4850, -4.7834], rotation: [-158.470, -11.144, -26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7420, 7.6266, -4.7834], rotation: [-158.101, -10.370, -24.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4613, 7.7580, -4.7834], rotation: [-157.760, -9.585, -22.16]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1759, 7.8791, -4.7834], rotation: [-157.447, -8.788, -20.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8864, 7.9897, -4.7834], rotation: [-157.163, -7.981, -18.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.5930, 8.0897, -4.7834], rotation: [-156.907, -7.165, -16.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.2961, 8.1789, -4.7834], rotation: [-156.679, -6.342, -14.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9962, 8.2573, -4.7834], rotation: [-156.480, -5.510, -12.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6936, 8.3246, -4.7834], rotation: [-156.310, -4.673, -10.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3887, 8.3808, -4.7834], rotation: [-156.167, -3.831, -8.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0821, 8.4259, -4.7834], rotation: [-156.053, -2.984, -6.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7739, 8.4598, -4.7834], rotation: [-155.968, -2.134, -4.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4648, 8.4824, -4.7834], rotation: [-155.911, -1.281, -2.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 8.4937, -4.7834], rotation: [-155.883, -0.427, -0.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 8.4937, -4.7834], rotation: [-155.883, 0.427, 0.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4648, 8.4824, -4.7834], rotation: [-155.911, 1.281, 2.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7739, 8.4598, -4.7834], rotation: [-155.968, 2.134, 4.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0821, 8.4259, -4.7834], rotation: [-156.053, 2.984, 6.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3887, 8.3808, -4.7834], rotation: [-156.167, 3.831, 8.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6936, 8.3246, -4.7834], rotation: [-156.310, 4.673, 10.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9962, 8.2573, -4.7834], rotation: [-156.480, 5.510, 12.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.2961, 8.1789, -4.7834], rotation: [-156.679, 6.342, 14.37]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.5930, 8.0897, -4.7834], rotation: [-156.907, 7.165, 16.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8864, 7.9897, -4.7834], rotation: [-157.163, 7.981, 18.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1759, 7.8791, -4.7834], rotation: [-157.447, 8.788, 20.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4613, 7.7580, -4.7834], rotation: [-157.760, 9.585, 22.16]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7420, 7.6266, -4.7834], rotation: [-158.101, 10.370, 24.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0178, 7.4850, -4.7834], rotation: [-158.470, 11.144, 26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.2882, 7.3334, -4.7834], rotation: [-158.867, 11.905, 28.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.5529, 7.1721, -4.7834], rotation: [-159.292, 12.651, 30.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.8115, 7.0012, -4.7834], rotation: [-159.745, 13.383, 32.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.0637, 6.8210, -4.7834], rotation: [-160.226, 14.099, 34.12]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.3092, 6.6317, -4.7834], rotation: [-160.733, 14.797, 36.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.5476, 6.4336, -4.7834], rotation: [-161.268, 15.478, 38.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.7786, 6.2269, -4.7834], rotation: [-161.830, 16.140, 40.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.9294, 6.4727, -4.6551], rotation: [-161.294, -16.373, -39.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.6972, 6.6780, -4.6551], rotation: [-160.744, -15.714, -37.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.4579, 6.8750, -4.6551], rotation: [-160.219, -15.038, -35.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.2117, 7.0634, -4.6551], rotation: [-159.721, -14.345, -33.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9591, 7.2431, -4.6551], rotation: [-159.248, -13.636, -31.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7002, 7.4136, -4.6551], rotation: [-158.803, -12.912, -29.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4356, 7.5750, -4.6551], rotation: [-158.383, -12.173, -28.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1653, 7.7269, -4.6551], rotation: [-157.991, -11.421, -26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8899, 7.8691, -4.6551], rotation: [-157.626, -10.657, -24.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6096, 8.0015, -4.6551], rotation: [-157.287, -9.881, -22.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3249, 8.1240, -4.6551], rotation: [-156.975, -9.094, -20.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0360, 8.2363, -4.6551], rotation: [-156.691, -8.298, -18.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7433, 8.3384, -4.6551], rotation: [-156.433, -7.493, -16.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4471, 8.4300, -4.6551], rotation: [-156.203, -6.681, -14.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1480, 8.5112, -4.6551], rotation: [-156.000, -5.861, -12.92]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8461, 8.5817, -4.6551], rotation: [-155.823, -5.035, -11.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5420, 8.6416, -4.6551], rotation: [-155.674, -4.204, -9.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2359, 8.6906, -4.6551], rotation: [-155.552, -3.368, -7.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9283, 8.7288, -4.6551], rotation: [-155.457, -2.529, -5.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6195, 8.7562, -4.6551], rotation: [-155.390, -1.688, -3.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 8.7726, -4.6551], rotation: [-155.349, -0.844, -1.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 8.7781, -4.6551], rotation: [-155.336, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 8.7726, -4.6551], rotation: [-155.349, 0.844, 1.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6195, 8.7562, -4.6551], rotation: [-155.390, 1.688, 3.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9283, 8.7288, -4.6551], rotation: [-155.457, 2.529, 5.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2359, 8.6906, -4.6551], rotation: [-155.552, 3.368, 7.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5420, 8.6416, -4.6551], rotation: [-155.674, 4.204, 9.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8461, 8.5817, -4.6551], rotation: [-155.823, 5.035, 11.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1480, 8.5112, -4.6551], rotation: [-156.000, 5.861, 12.92]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4471, 8.4300, -4.6551], rotation: [-156.203, 6.681, 14.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7433, 8.3384, -4.6551], rotation: [-156.433, 7.493, 16.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0360, 8.2363, -4.6551], rotation: [-156.691, 8.298, 18.52]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3249, 8.1240, -4.6551], rotation: [-156.975, 9.094, 20.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6096, 8.0015, -4.6551], rotation: [-157.287, 9.881, 22.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8899, 7.8691, -4.6551], rotation: [-157.626, 10.657, 24.19]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1653, 7.7269, -4.6551], rotation: [-157.991, 11.421, 26.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4356, 7.5750, -4.6551], rotation: [-158.383, 12.173, 28.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7002, 7.4136, -4.6551], rotation: [-158.803, 12.912, 29.95]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9591, 7.2431, -4.6551], rotation: [-159.248, 13.636, 31.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.2117, 7.0634, -4.6551], rotation: [-159.721, 14.345, 33.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.4579, 6.8750, -4.6551], rotation: [-160.219, 15.038, 35.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.6972, 6.6780, -4.6551], rotation: [-160.744, 15.714, 37.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.9294, 6.4727, -4.6551], rotation: [-161.294, 16.373, 39.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.1939, 6.6118, -4.5241], rotation: [-161.055, -16.916, -40.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.9641, 6.8198, -4.5241], rotation: [-160.504, -16.271, -38.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.7273, 7.0198, -4.5241], rotation: [-159.977, -15.608, -36.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.4838, 7.2116, -4.5241], rotation: [-159.475, -14.929, -34.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.2338, 7.3950, -4.5241], rotation: [-158.998, -14.233, -32.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9778, 7.5697, -4.5241], rotation: [-158.546, -13.524, -30.76]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7159, 7.7356, -4.5241], rotation: [-158.120, -12.800, -28.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4485, 7.8924, -4.5241], rotation: [-157.720, -12.063, -27.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.1759, 8.0400, -4.5241], rotation: [-157.345, -11.313, -25.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.8984, 8.1781, -4.5241], rotation: [-156.996, -10.553, -23.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6163, 8.3067, -4.5241], rotation: [-156.672, -9.781, -21.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3301, 8.4256, -4.5241], rotation: [-156.375, -9.000, -19.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0399, 8.5346, -4.5241], rotation: [-156.103, -8.210, -17.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7461, 8.6336, -4.5241], rotation: [-155.858, -7.412, -16.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4491, 8.7225, -4.5241], rotation: [-155.638, -6.607, -14.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1493, 8.8011, -4.5241], rotation: [-155.444, -5.795, -12.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8470, 8.8695, -4.5241], rotation: [-155.276, -4.978, -10.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5424, 8.9275, -4.5241], rotation: [-155.134, -4.155, -8.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2361, 8.9750, -4.5241], rotation: [-155.018, -3.329, -7.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9284, 9.0121, -4.5241], rotation: [-154.927, -2.500, -5.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6195, 9.0386, -4.5241], rotation: [-154.863, -1.668, -3.55]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 9.0545, -4.5241], rotation: [-154.824, -0.834, -1.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 9.0598, -4.5241], rotation: [-154.811, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 9.0545, -4.5241], rotation: [-154.824, 0.834, 1.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6195, 9.0386, -4.5241], rotation: [-154.863, 1.668, 3.55]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9284, 9.0121, -4.5241], rotation: [-154.927, 2.500, 5.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2361, 8.9750, -4.5241], rotation: [-155.018, 3.329, 7.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5424, 8.9275, -4.5241], rotation: [-155.134, 4.155, 8.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8470, 8.8695, -4.5241], rotation: [-155.276, 4.978, 10.67]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1493, 8.8011, -4.5241], rotation: [-155.444, 5.795, 12.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4491, 8.7225, -4.5241], rotation: [-155.638, 6.607, 14.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7461, 8.6336, -4.5241], rotation: [-155.858, 7.412, 16.06]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0399, 8.5346, -4.5241], rotation: [-156.103, 8.210, 17.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3301, 8.4256, -4.5241], rotation: [-156.375, 9.000, 19.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6163, 8.3067, -4.5241], rotation: [-156.672, 9.781, 21.50]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.8984, 8.1781, -4.5241], rotation: [-156.996, 10.553, 23.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.1759, 8.0400, -4.5241], rotation: [-157.345, 11.313, 25.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4485, 7.8924, -4.5241], rotation: [-157.720, 12.063, 27.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7159, 7.7356, -4.5241], rotation: [-158.120, 12.800, 28.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9778, 7.5697, -4.5241], rotation: [-158.546, 13.524, 30.76]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.2338, 7.3950, -4.5241], rotation: [-158.998, 14.233, 32.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.4838, 7.2116, -4.5241], rotation: [-159.475, 14.929, 34.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.7273, 7.0198, -4.5241], rotation: [-159.977, 15.608, 36.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.9641, 6.8198, -4.5241], rotation: [-160.504, 16.271, 38.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.1939, 6.6118, -4.5241], rotation: [-161.055, 16.916, 40.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.3446, 6.8548, -4.3907], rotation: [-160.551, -17.129, -39.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.1136, 7.0615, -4.3907], rotation: [-160.010, -16.487, -37.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.8759, 7.2605, -4.3907], rotation: [-159.493, -15.829, -36.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.6317, 7.4515, -4.3907], rotation: [-159.000, -15.155, -34.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.3814, 7.6343, -4.3907], rotation: [-158.531, -14.466, -32.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1251, 7.8086, -4.3907], rotation: [-158.087, -13.763, -30.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.8631, 7.9744, -4.3907], rotation: [-157.667, -13.047, -28.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.5958, 8.1314, -4.3907], rotation: [-157.272, -12.318, -26.99]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3235, 8.2794, -4.3907], rotation: [-156.901, -11.578, -25.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0464, 8.4183, -4.3907], rotation: [-156.555, -10.827, -23.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7648, 8.5479, -4.3907], rotation: [-156.234, -10.065, -21.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4791, 8.6682, -4.3907], rotation: [-155.937, -9.294, -19.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1895, 8.7788, -4.3907], rotation: [-155.665, -8.515, -18.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8964, 8.8798, -4.3907], rotation: [-155.418, -7.727, -16.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6002, 8.9711, -4.3907], rotation: [-155.196, -6.933, -14.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3011, 9.0524, -4.3907], rotation: [-154.999, -6.132, -12.90]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.9994, 9.1238, -4.3907], rotation: [-154.826, -5.326, -11.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6955, 9.1851, -4.3907], rotation: [-154.678, -4.514, -9.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3898, 9.2363, -4.3907], rotation: [-154.554, -3.699, -7.72]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0826, 9.2773, -4.3907], rotation: [-154.456, -2.881, -6.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7741, 9.3082, -4.3907], rotation: [-154.382, -2.059, -4.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4648, 9.3287, -4.3907], rotation: [-154.332, -1.236, -2.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 9.3390, -4.3907], rotation: [-154.308, -0.412, -0.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 9.3390, -4.3907], rotation: [-154.308, 0.412, 0.86]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4648, 9.3287, -4.3907], rotation: [-154.332, 1.236, 2.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7741, 9.3082, -4.3907], rotation: [-154.382, 2.059, 4.29]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0826, 9.2773, -4.3907], rotation: [-154.456, 2.881, 6.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3898, 9.2363, -4.3907], rotation: [-154.554, 3.699, 7.72]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6955, 9.1851, -4.3907], rotation: [-154.678, 4.514, 9.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.9994, 9.1238, -4.3907], rotation: [-154.826, 5.326, 11.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3011, 9.0524, -4.3907], rotation: [-154.999, 6.132, 12.90]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6002, 8.9711, -4.3907], rotation: [-155.196, 6.933, 14.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8964, 8.8798, -4.3907], rotation: [-155.418, 7.727, 16.38]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1895, 8.7788, -4.3907], rotation: [-155.665, 8.515, 18.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4791, 8.6682, -4.3907], rotation: [-155.937, 9.294, 19.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7648, 8.5479, -4.3907], rotation: [-156.234, 10.065, 21.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0464, 8.4183, -4.3907], rotation: [-156.555, 10.827, 23.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3235, 8.2794, -4.3907], rotation: [-156.901, 11.578, 25.20]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.5958, 8.1314, -4.3907], rotation: [-157.272, 12.318, 26.99]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.8631, 7.9744, -4.3907], rotation: [-157.667, 13.047, 28.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1251, 7.8086, -4.3907], rotation: [-158.087, 13.763, 30.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.3814, 7.6343, -4.3907], rotation: [-158.531, 14.466, 32.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.6317, 7.4515, -4.3907], rotation: [-159.000, 15.155, 34.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.8759, 7.2605, -4.3907], rotation: [-159.493, 15.829, 36.10]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.1136, 7.0615, -4.3907], rotation: [-160.010, 16.487, 37.96]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.3446, 6.8548, -4.3907], rotation: [-160.551, 17.129, 39.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.6084, 6.9905, -4.2548], rotation: [-160.337, -17.645, -40.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.3797, 7.1998, -4.2548], rotation: [-159.795, -17.016, -38.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.1444, 7.4016, -4.2548], rotation: [-159.277, -16.370, -36.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.9027, 7.5957, -4.2548], rotation: [-158.781, -15.709, -34.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.6549, 7.7820, -4.2548], rotation: [-158.308, -15.034, -33.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.4013, 7.9601, -4.2548], rotation: [-157.859, -14.345, -31.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1420, 8.1300, -4.2548], rotation: [-157.434, -13.642, -29.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.8774, 8.2915, -4.2548], rotation: [-157.032, -12.928, -27.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6077, 8.4443, -4.2548], rotation: [-156.653, -12.202, -26.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3332, 8.5884, -4.2548], rotation: [-156.299, -11.465, -24.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0542, 8.7236, -4.2548], rotation: [-155.968, -10.718, -22.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7711, 8.8497, -4.2548], rotation: [-155.660, -9.961, -20.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4840, 8.9666, -4.2548], rotation: [-155.377, -9.196, -19.22]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1932, 9.0742, -4.2548], rotation: [-155.117, -8.423, -17.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.8992, 9.1723, -4.2548], rotation: [-154.881, -7.642, -15.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6022, 9.2610, -4.2548], rotation: [-154.668, -6.855, -14.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3024, 9.3400, -4.2548], rotation: [-154.479, -6.062, -12.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.0003, 9.4094, -4.2548], rotation: [-154.314, -5.264, -10.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6961, 9.4689, -4.2548], rotation: [-154.173, -4.462, -9.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3901, 9.5187, -4.2548], rotation: [-154.055, -3.656, -7.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0827, 9.5585, -4.2548], rotation: [-153.961, -2.847, -5.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7742, 9.5884, -4.2548], rotation: [-153.890, -2.035, -4.14]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4648, 9.6084, -4.2548], rotation: [-153.843, -1.222, -2.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 9.6184, -4.2548], rotation: [-153.819, -0.407, -0.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 9.6184, -4.2548], rotation: [-153.819, 0.407, 0.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4648, 9.6084, -4.2548], rotation: [-153.843, 1.222, 2.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7742, 9.5884, -4.2548], rotation: [-153.890, 2.035, 4.14]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0827, 9.5585, -4.2548], rotation: [-153.961, 2.847, 5.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3901, 9.5187, -4.2548], rotation: [-154.055, 3.656, 7.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6961, 9.4689, -4.2548], rotation: [-154.173, 4.462, 9.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.0003, 9.4094, -4.2548], rotation: [-154.314, 5.264, 10.80]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3024, 9.3400, -4.2548], rotation: [-154.479, 6.062, 12.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6022, 9.2610, -4.2548], rotation: [-154.668, 6.855, 14.15]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.8992, 9.1723, -4.2548], rotation: [-154.881, 7.642, 15.84]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1932, 9.0742, -4.2548], rotation: [-155.117, 8.423, 17.53]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4840, 8.9666, -4.2548], rotation: [-155.377, 9.196, 19.22]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7711, 8.8497, -4.2548], rotation: [-155.660, 9.961, 20.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0542, 8.7236, -4.2548], rotation: [-155.968, 10.718, 22.64]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3332, 8.5884, -4.2548], rotation: [-156.299, 11.465, 24.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6077, 8.4443, -4.2548], rotation: [-156.653, 12.202, 26.09]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.8774, 8.2915, -4.2548], rotation: [-157.032, 12.928, 27.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1420, 8.1300, -4.2548], rotation: [-157.434, 13.642, 29.58]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.4013, 7.9601, -4.2548], rotation: [-157.859, 14.345, 31.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.6549, 7.7820, -4.2548], rotation: [-158.308, 15.034, 33.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.9027, 7.5957, -4.2548], rotation: [-158.781, 15.709, 34.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.1444, 7.4016, -4.2548], rotation: [-159.277, 16.370, 36.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.3797, 7.1998, -4.2548], rotation: [-159.795, 17.016, 38.49]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.6084, 6.9905, -4.2548], rotation: [-160.337, 17.645, 40.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.7589, 7.2308, -4.1166], rotation: [-159.862, -17.839, -39.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.5292, 7.4389, -4.1166], rotation: [-159.331, -17.213, -38.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.2930, 7.6397, -4.1166], rotation: [-158.821, -16.573, -36.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.0507, 7.8330, -4.1166], rotation: [-158.335, -15.917, -34.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.8024, 8.0187, -4.1166], rotation: [-157.870, -15.248, -32.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.5485, 8.1964, -4.1166], rotation: [-157.428, -14.565, -31.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.2891, 8.3662, -4.1166], rotation: [-157.009, -13.870, -29.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.0245, 8.5277, -4.1166], rotation: [-156.613, -13.164, -27.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.7550, 8.6808, -4.1166], rotation: [-156.239, -12.446, -26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.4808, 8.8255, -4.1166], rotation: [-155.888, -11.718, -24.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.2023, 8.9615, -4.1166], rotation: [-155.559, -10.980, -22.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.9196, 9.0887, -4.1166], rotation: [-155.254, -10.233, -21.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.6330, 9.2070, -4.1166], rotation: [-154.971, -9.478, -19.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.3429, 9.3162, -4.1166], rotation: [-154.711, -8.715, -17.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.0496, 9.4163, -4.1166], rotation: [-154.473, -7.945, -16.14]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.7532, 9.5072, -4.1166], rotation: [-154.259, -7.169, -14.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.4541, 9.5888, -4.1166], rotation: [-154.067, -6.386, -12.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.1527, 9.6609, -4.1166], rotation: [-153.898, -5.599, -11.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.8491, 9.7236, -4.1166], rotation: [-153.751, -4.808, -9.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.5437, 9.7767, -4.1166], rotation: [-153.627, -4.012, -8.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.2368, 9.8203, -4.1166], rotation: [-153.525, -3.213, -6.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.9286, 9.8542, -4.1166], rotation: [-153.446, -2.412, -4.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.6196, 9.8784, -4.1166], rotation: [-153.390, -1.609, -3.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.3099, 9.8930, -4.1166], rotation: [-153.356, -0.805, -1.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.0000, 9.8978, -4.1166], rotation: [-153.345, 0.000, 0.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.3099, 9.8930, -4.1166], rotation: [-153.356, 0.805, 1.60]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.6196, 9.8784, -4.1166], rotation: [-153.390, 1.609, 3.21]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.9286, 9.8542, -4.1166], rotation: [-153.446, 2.412, 4.81]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.2368, 9.8203, -4.1166], rotation: [-153.525, 3.213, 6.42]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.5437, 9.7767, -4.1166], rotation: [-153.627, 4.012, 8.03]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.8491, 9.7236, -4.1166], rotation: [-153.751, 4.808, 9.65]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.1527, 9.6609, -4.1166], rotation: [-153.898, 5.599, 11.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.4541, 9.5888, -4.1166], rotation: [-154.067, 6.386, 12.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.7532, 9.5072, -4.1166], rotation: [-154.259, 7.169, 14.51]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.0496, 9.4163, -4.1166], rotation: [-154.473, 7.945, 16.14]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.3429, 9.3162, -4.1166], rotation: [-154.711, 8.715, 17.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.6330, 9.2070, -4.1166], rotation: [-154.971, 9.478, 19.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.9196, 9.0887, -4.1166], rotation: [-155.254, 10.233, 21.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.2023, 8.9615, -4.1166], rotation: [-155.559, 10.980, 22.74]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.4808, 8.8255, -4.1166], rotation: [-155.888, 11.718, 24.41]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.7550, 8.6808, -4.1166], rotation: [-156.239, 12.446, 26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.0245, 8.5277, -4.1166], rotation: [-156.613, 13.164, 27.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.2891, 8.3662, -4.1166], rotation: [-157.009, 13.870, 29.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.5485, 8.1964, -4.1166], rotation: [-157.428, 14.565, 31.17]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.8024, 8.0187, -4.1166], rotation: [-157.870, 15.248, 32.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.0507, 7.8330, -4.1166], rotation: [-158.335, 15.917, 34.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.2930, 7.6397, -4.1166], rotation: [-158.821, 16.573, 36.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.5292, 7.4389, -4.1166], rotation: [-159.331, 17.213, 38.11]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.7589, 7.2308, -4.1166], rotation: [-159.862, 17.839, 39.88]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.9091, 7.4694, -3.9761], rotation: [-159.403, -18.025, -39.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.6783, 7.6764, -3.9761], rotation: [-158.882, -17.403, -37.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.4414, 7.8763, -3.9761], rotation: [-158.382, -16.767, -36.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.1985, 8.0689, -3.9761], rotation: [-157.904, -16.117, -34.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.9498, 8.2540, -3.9761], rotation: [-157.447, -15.454, -32.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.6956, 8.4314, -3.9761], rotation: [-157.013, -14.779, -31.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.4361, 8.6010, -3.9761], rotation: [-156.600, -14.091, -29.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1716, 8.7626, -3.9761], rotation: [-156.208, -13.392, -27.72]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9023, 8.9161, -3.9761], rotation: [-155.839, -12.683, -26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6284, 9.0612, -3.9761], rotation: [-155.492, -11.963, -24.45]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3502, 9.1980, -3.9761], rotation: [-155.166, -11.235, -22.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0680, 9.3263, -3.9761], rotation: [-154.862, -10.497, -21.22]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7820, 9.4459, -3.9761], rotation: [-154.580, -9.752, -19.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4925, 9.5567, -3.9761], rotation: [-154.320, -8.999, -18.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.1998, 9.6587, -3.9761], rotation: [-154.082, -8.239, -16.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9041, 9.7516, -3.9761], rotation: [-153.866, -7.473, -14.85]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6056, 9.8356, -3.9761], rotation: [-153.671, -6.701, -13.27]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3048, 9.9104, -3.9761], rotation: [-153.498, -5.925, -11.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.0019, 9.9760, -3.9761], rotation: [-153.347, -5.144, -10.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6970, 10.0324, -3.9761], rotation: [-153.217, -4.359, -8.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3906, 10.0794, -3.9761], rotation: [-153.109, -3.571, -7.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0829, 10.1171, -3.9761], rotation: [-153.023, -2.780, -5.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7743, 10.1454, -3.9761], rotation: [-152.958, -1.987, -3.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4648, 10.1643, -3.9761], rotation: [-152.915, -1.193, -2.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 10.1737, -3.9761], rotation: [-152.893, -0.398, -0.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 10.1737, -3.9761], rotation: [-152.893, 0.398, 0.78]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4648, 10.1643, -3.9761], rotation: [-152.915, 1.193, 2.33]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7743, 10.1454, -3.9761], rotation: [-152.958, 1.987, 3.89]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0829, 10.1171, -3.9761], rotation: [-153.023, 2.780, 5.44]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3906, 10.0794, -3.9761], rotation: [-153.109, 3.571, 7.00]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6970, 10.0324, -3.9761], rotation: [-153.217, 4.359, 8.56]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.0019, 9.9760, -3.9761], rotation: [-153.347, 5.144, 10.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3048, 9.9104, -3.9761], rotation: [-153.498, 5.925, 11.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6056, 9.8356, -3.9761], rotation: [-153.671, 6.701, 13.27]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9041, 9.7516, -3.9761], rotation: [-153.866, 7.473, 14.85]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.1998, 9.6587, -3.9761], rotation: [-154.082, 8.239, 16.43]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4925, 9.5567, -3.9761], rotation: [-154.320, 8.999, 18.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7820, 9.4459, -3.9761], rotation: [-154.580, 9.752, 19.62]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0680, 9.3263, -3.9761], rotation: [-154.862, 10.497, 21.22]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3502, 9.1980, -3.9761], rotation: [-155.166, 11.235, 22.83]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6284, 9.0612, -3.9761], rotation: [-155.492, 11.963, 24.45]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9023, 8.9161, -3.9761], rotation: [-155.839, 12.683, 26.08]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1716, 8.7626, -3.9761], rotation: [-156.208, 13.392, 27.72]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.4361, 8.6010, -3.9761], rotation: [-156.600, 14.091, 29.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.6956, 8.4314, -3.9761], rotation: [-157.013, 14.779, 31.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.9498, 8.2540, -3.9761], rotation: [-157.447, 15.454, 32.69]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.1985, 8.0689, -3.9761], rotation: [-157.904, 16.117, 34.36]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.4414, 7.8763, -3.9761], rotation: [-158.382, 16.767, 36.05]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.6783, 7.6764, -3.9761], rotation: [-158.882, 17.403, 37.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.9091, 7.4694, -3.9761], rotation: [-159.403, 18.025, 39.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-7.1725, 7.6010, -3.8335], rotation: [-159.224, -18.507, -39.92]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.9439, 7.8104, -3.8335], rotation: [-158.702, -17.896, -38.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.7092, 8.0129, -3.8335], rotation: [-158.201, -17.272, -36.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.4686, 8.2084, -3.8335], rotation: [-157.721, -16.634, -34.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-6.2223, 8.3966, -3.8335], rotation: [-157.261, -15.984, -33.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.9705, 8.5774, -3.8335], rotation: [-156.823, -15.321, -31.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.7135, 8.7507, -3.8335], rotation: [-156.405, -14.646, -30.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.4515, 8.9163, -3.8335], rotation: [-156.009, -13.960, -28.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-5.1846, 9.0741, -3.8335], rotation: [-155.633, -13.264, -26.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.9132, 9.2239, -3.8335], rotation: [-155.279, -12.558, -25.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.6375, 9.3655, -3.8335], rotation: [-154.946, -11.843, -23.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.3577, 9.4990, -3.8335], rotation: [-154.633, -11.119, -22.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-4.0740, 9.6240, -3.8335], rotation: [-154.342, -10.387, -20.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.7868, 9.7406, -3.8335], rotation: [-154.072, -9.647, -19.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.4963, 9.8486, -3.8335], rotation: [-153.822, -8.901, -17.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-3.2026, 9.9480, -3.8335], rotation: [-153.594, -8.148, -15.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.9062, 10.0386, -3.8335], rotation: [-153.386, -7.389, -14.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.6072, 10.1204, -3.8335], rotation: [-153.200, -6.625, -12.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.3059, 10.1933, -3.8335], rotation: [-153.034, -5.857, -11.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-2.0025, 10.2572, -3.8335], rotation: [-152.889, -5.084, -9.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.6974, 10.3120, -3.8335], rotation: [-152.765, -4.308, -8.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.3909, 10.3579, -3.8335], rotation: [-152.661, -3.529, -6.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-1.0831, 10.3946, -3.8335], rotation: [-152.579, -2.747, -5.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.7743, 10.4221, -3.8335], rotation: [-152.517, -1.964, -3.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.4648, 10.4405, -3.8335], rotation: [-152.475, -1.179, -2.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [-0.1550, 10.4497, -3.8335], rotation: [-152.454, -0.393, -0.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.1550, 10.4497, -3.8335], rotation: [-152.454, 0.393, 0.75]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.4648, 10.4405, -3.8335], rotation: [-152.475, 1.179, 2.26]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [0.7743, 10.4221, -3.8335], rotation: [-152.517, 1.964, 3.77]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.0831, 10.3946, -3.8335], rotation: [-152.579, 2.747, 5.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.3909, 10.3579, -3.8335], rotation: [-152.661, 3.529, 6.79]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [1.6974, 10.3120, -3.8335], rotation: [-152.765, 4.308, 8.30]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.0025, 10.2572, -3.8335], rotation: [-152.889, 5.084, 9.82]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.3059, 10.1933, -3.8335], rotation: [-153.034, 5.857, 11.34]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.6072, 10.1204, -3.8335], rotation: [-153.200, 6.625, 12.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [2.9062, 10.0386, -3.8335], rotation: [-153.386, 7.389, 14.40]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.2026, 9.9480, -3.8335], rotation: [-153.594, 8.148, 15.93]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.4963, 9.8486, -3.8335], rotation: [-153.822, 8.901, 17.47]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [3.7868, 9.7406, -3.8335], rotation: [-154.072, 9.647, 19.02]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.0740, 9.6240, -3.8335], rotation: [-154.342, 10.387, 20.57]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.3577, 9.4990, -3.8335], rotation: [-154.633, 11.119, 22.13]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.6375, 9.3655, -3.8335], rotation: [-154.946, 11.843, 23.70]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [4.9132, 9.2239, -3.8335], rotation: [-155.279, 12.558, 25.28]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.1846, 9.0741, -3.8335], rotation: [-155.633, 13.264, 26.87]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.4515, 8.9163, -3.8335], rotation: [-156.009, 13.960, 28.46]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.7135, 8.7507, -3.8335], rotation: [-156.405, 14.646, 30.07]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [5.9705, 8.5774, -3.8335], rotation: [-156.823, 15.321, 31.68]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.2223, 8.3966, -3.8335], rotation: [-157.261, 15.984, 33.31]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.4686, 8.2084, -3.8335], rotation: [-157.721, 16.634, 34.94]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.7092, 8.0129, -3.8335], rotation: [-158.201, 17.272, 36.59]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [6.9439, 7.8104, -3.8335], rotation: [-158.702, 17.896, 38.25]}}
+  - {material: *tower_mirror, plane: *flat, transform: {translation: [7.1725, 7.6010, -3.8335], rotation: [-159.224, 18.507, 39.92]}}
+- entity: {name: tower_reflector, primary: 0, transform: {translation: [-13.1, 0, 50]}, geometry: *fan}
+
+# --- Secondary concentrator (CPC): 10 sides and 13 rings of flat panels, origin at its exit --
+- geometry: &cpc
+  - {material: *cpc_mirror, plane: &ring1 {clip: [{operation: AND, vertices: [[-0.34618, -0.25013], [-0.35145, 0.25013], [0.35145, 0.25013], [0.34618, -0.25013]]}]}, transform: {translation: [1.0735, 0.0000, 4.7500], rotation: [0.000, -88.143, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [0.8685, 0.6310, 4.7500], rotation: [86.843, -53.959, -2.553]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [0.3317, 1.0210, 4.7500], rotation: [88.048, -17.990, -0.603]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [-0.3317, 1.0210, 4.7500], rotation: [88.048, 17.990, 0.603]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [-0.8685, 0.6310, 4.7500], rotation: [86.843, 53.959, 2.553]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [-1.0735, 0.0000, 4.7500], rotation: [0.000, 88.143, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [-0.8685, -0.6310, 4.7500], rotation: [-86.843, 53.959, 177.447]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [-0.3317, -1.0210, 4.7500], rotation: [-88.048, 17.990, 179.397]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [0.3317, -1.0210, 4.7500], rotation: [-88.048, -17.990, -179.397]}}
+  - {material: *cpc_mirror, plane: *ring1, transform: {translation: [0.8685, -0.6310, 4.7500], rotation: [-86.843, -53.959, -177.447]}}
+  - {material: *cpc_mirror, plane: &ring2 {clip: [{operation: AND, vertices: [[-0.33329, -0.40049], [-0.34618, 0.40049], [0.34618, 0.40049], [0.33329, -0.40049]]}]}, transform: {translation: [1.0456, 0.0000, 4.1000], rotation: [0.000, -87.161, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [0.8459, 0.6146, 4.1000], rotation: [85.178, -53.903, -3.900]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [0.3231, 0.9944, 4.1000], rotation: [87.015, -17.977, -0.922]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [-0.3231, 0.9944, 4.1000], rotation: [87.015, 17.977, 0.922]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [-0.8459, 0.6146, 4.1000], rotation: [85.178, 53.903, 3.900]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [-1.0456, 0.0000, 4.1000], rotation: [0.000, 87.161, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [-0.8459, -0.6146, 4.1000], rotation: [-85.178, 53.903, 176.100]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [-0.3231, -0.9944, 4.1000], rotation: [-87.015, 17.977, 179.078]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [0.3231, -0.9944, 4.1000], rotation: [-87.015, -17.977, -179.078]}}
+  - {material: *cpc_mirror, plane: *ring2, transform: {translation: [0.8459, -0.6146, 4.1000], rotation: [-85.178, -53.903, -176.100]}}
+  - {material: *cpc_mirror, plane: &ring3 {clip: [{operation: AND, vertices: [[-0.31335, -0.40118], [-0.33329, 0.40118], [0.33329, 0.40118], [0.31335, -0.40118]]}]}, transform: {translation: [0.9951, 0.0000, 3.3000], rotation: [0.000, -85.612, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [0.8050, 0.5849, 3.3000], rotation: [82.562, -53.770, -6.011]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [0.3075, 0.9464, 3.3000], rotation: [85.387, -17.945, -1.424]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [-0.3075, 0.9464, 3.3000], rotation: [85.387, 17.945, 1.424]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [-0.8050, 0.5849, 3.3000], rotation: [82.562, 53.770, 6.011]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [-0.9951, 0.0000, 3.3000], rotation: [0.000, 85.612, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [-0.8050, -0.5849, 3.3000], rotation: [-82.562, 53.770, 173.989]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [-0.3075, -0.9464, 3.3000], rotation: [-85.387, 17.945, 178.576]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [0.3075, -0.9464, 3.3000], rotation: [-85.387, -17.945, -178.576]}}
+  - {material: *cpc_mirror, plane: *ring3, transform: {translation: [0.8050, -0.5849, 3.3000], rotation: [-82.562, -53.770, -173.989]}}
+  - {material: *cpc_mirror, plane: &ring4 {clip: [{operation: AND, vertices: [[-0.30352, -0.15076], [-0.31335, 0.15076], [0.31335, 0.15076], [0.30352, -0.15076]]}]}, transform: {translation: [0.9493, 0.0000, 2.7500], rotation: [0.000, -84.241, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [0.7680, 0.5580, 2.7500], rotation: [80.264, -53.604, -7.864]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [0.2933, 0.9028, 2.7500], rotation: [83.947, -17.906, -1.867]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [-0.2933, 0.9028, 2.7500], rotation: [83.947, 17.906, 1.867]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [-0.7680, 0.5580, 2.7500], rotation: [80.264, 53.604, 7.864]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [-0.9493, 0.0000, 2.7500], rotation: [0.000, 84.241, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [-0.7680, -0.5580, 2.7500], rotation: [-80.264, 53.604, 172.136]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [-0.2933, -0.9028, 2.7500], rotation: [-83.947, 17.906, 178.133]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [0.2933, -0.9028, 2.7500], rotation: [-83.947, -17.906, -178.133]}}
+  - {material: *cpc_mirror, plane: *ring4, transform: {translation: [0.7680, -0.5580, 2.7500], rotation: [-80.264, -53.604, -172.136]}}
+  - {material: *cpc_mirror, plane: &ring5 {clip: [{operation: AND, vertices: [[-0.29209, -0.15103], [-0.30352, 0.15103], [0.30352, 0.15103], [0.29209, -0.15103]]}]}, transform: {translation: [0.9165, 0.0000, 2.4500], rotation: [0.000, -83.312, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [0.7415, 0.5387, 2.4500], rotation: [78.718, -53.467, -9.107]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [0.2832, 0.8717, 2.4500], rotation: [82.971, -17.873, -2.167]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [-0.2832, 0.8717, 2.4500], rotation: [82.971, 17.873, 2.167]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [-0.7415, 0.5387, 2.4500], rotation: [78.718, 53.467, 9.107]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [-0.9165, 0.0000, 2.4500], rotation: [0.000, 83.312, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [-0.7415, -0.5387, 2.4500], rotation: [-78.718, 53.467, 170.893]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [-0.2832, -0.8717, 2.4500], rotation: [-82.971, 17.873, 177.833]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [0.2832, -0.8717, 2.4500], rotation: [-82.971, -17.873, -177.833]}}
+  - {material: *cpc_mirror, plane: *ring5, transform: {translation: [0.7415, -0.5387, 2.4500], rotation: [-78.718, -53.467, -170.893]}}
+  - {material: *cpc_mirror, plane: &ring6 {clip: [{operation: AND, vertices: [[-0.27936, -0.14508], [-0.29209, 0.14508], [0.29209, 0.14508], [0.27936, -0.14508]]}]}, transform: {translation: [0.8794, 0.0000, 2.1562], rotation: [0.000, -82.245, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [0.7114, 0.5169, 2.1562], rotation: [76.955, -53.285, -10.521]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [0.2717, 0.8363, 2.1562], rotation: [81.851, -17.830, -2.510]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [-0.2717, 0.8363, 2.1562], rotation: [81.851, 17.830, 2.510]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [-0.7114, 0.5169, 2.1562], rotation: [76.955, 53.285, 10.521]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [-0.8794, 0.0000, 2.1562], rotation: [0.000, 82.245, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [-0.7114, -0.5169, 2.1562], rotation: [-76.955, 53.285, 169.479]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [-0.2717, -0.8363, 2.1562], rotation: [-81.851, 17.830, 177.490]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [0.2717, -0.8363, 2.1562], rotation: [-81.851, -17.830, -177.490]}}
+  - {material: *cpc_mirror, plane: *ring6, transform: {translation: [0.7114, -0.5169, 2.1562], rotation: [-76.955, -53.285, -169.479]}}
+  - {material: *cpc_mirror, plane: &ring7 {clip: [{operation: AND, vertices: [[-0.26457, -0.14554], [-0.27936, 0.14554], [0.27936, 0.14554], [0.26457, -0.14554]]}]}, transform: {translation: [0.8370, 0.0000, 1.8687], rotation: [0.000, -81.000, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [0.6772, 0.4920, 1.8687], rotation: [74.919, -53.040, -12.151]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [0.2587, 0.7961, 1.8687], rotation: [80.545, -17.771, -2.910]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [-0.2587, 0.7961, 1.8687], rotation: [80.545, 17.771, 2.910]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [-0.6772, 0.4920, 1.8687], rotation: [74.919, 53.040, 12.151]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [-0.8370, 0.0000, 1.8687], rotation: [0.000, 81.000, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [-0.6772, -0.4920, 1.8687], rotation: [-74.919, 53.040, 167.849]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [-0.2587, -0.7961, 1.8687], rotation: [-80.545, 17.771, 177.090]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [0.2587, -0.7961, 1.8687], rotation: [-80.545, -17.771, -177.090]}}
+  - {material: *cpc_mirror, plane: *ring7, transform: {translation: [0.6772, -0.4920, 1.8687], rotation: [-74.919, -53.040, -167.849]}}
+  - {material: *cpc_mirror, plane: &ring8 {clip: [{operation: AND, vertices: [[-0.24723, -0.1462], [-0.26457, 0.1462], [0.26457, 0.1462], [0.24723, -0.1462]]}]}, transform: {translation: [0.7876, 0.0000, 1.5812], rotation: [0.000, -79.485, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [0.6372, 0.4629, 1.5812], rotation: [72.476, -52.696, -14.099]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [0.2434, 0.7490, 1.5812], rotation: [78.957, -17.688, -3.393]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [-0.2434, 0.7490, 1.5812], rotation: [78.957, 17.688, 3.393]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [-0.6372, 0.4629, 1.5812], rotation: [72.476, 52.696, 14.099]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [-0.7876, 0.0000, 1.5812], rotation: [0.000, 79.485, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [-0.6372, -0.4629, 1.5812], rotation: [-72.476, 52.696, 165.901]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [-0.2434, -0.7490, 1.5812], rotation: [-78.957, 17.688, 176.607]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [0.2434, -0.7490, 1.5812], rotation: [-78.957, -17.688, -176.607]}}
+  - {material: *cpc_mirror, plane: *ring8, transform: {translation: [0.6372, -0.4629, 1.5812], rotation: [-72.476, -52.696, -165.901]}}
+  - {material: *cpc_mirror, plane: &ring9 {clip: [{operation: AND, vertices: [[-0.22667, -0.14719], [-0.24723, 0.14719], [0.24723, 0.14719], [0.22667, -0.14719]]}]}, transform: {translation: [0.7293, 0.0000, 1.2937], rotation: [0.000, -77.589, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [0.5900, 0.4287, 1.2937], rotation: [69.475, -52.196, -16.479]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [0.2254, 0.6936, 1.2937], rotation: [76.972, -17.566, -3.995]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [-0.2254, 0.6936, 1.2937], rotation: [76.972, 17.566, 3.995]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [-0.5900, 0.4287, 1.2937], rotation: [69.475, 52.196, 16.479]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [-0.7293, 0.0000, 1.2937], rotation: [0.000, 77.589, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [-0.5900, -0.4287, 1.2937], rotation: [-69.475, 52.196, 163.521]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [-0.2254, -0.6936, 1.2937], rotation: [-76.972, 17.566, 176.005]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [0.2254, -0.6936, 1.2937], rotation: [-76.972, -17.566, -176.005]}}
+  - {material: *cpc_mirror, plane: *ring9, transform: {translation: [0.5900, -0.4287, 1.2937], rotation: [-69.475, -52.196, -163.521]}}
+  - {material: *cpc_mirror, plane: &ring10 {clip: [{operation: AND, vertices: [[-0.20186, -0.14874], [-0.22667, 0.14874], [0.22667, 0.14874], [0.20186, -0.14874]]}]}, transform: {translation: [0.6594, 0.0000, 1.0062], rotation: [0.000, -75.121, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [0.5335, 0.3876, 1.0062], rotation: [65.677, -51.434, -19.464]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [0.2038, 0.6272, 1.0062], rotation: [74.392, -17.377, -4.769]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [-0.2038, 0.6272, 1.0062], rotation: [74.392, 17.377, 4.769]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [-0.5335, 0.3876, 1.0062], rotation: [65.677, 51.434, 19.464]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [-0.6594, 0.0000, 1.0062], rotation: [0.000, 75.121, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [-0.5335, -0.3876, 1.0062], rotation: [-65.677, 51.434, 160.536]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [-0.2038, -0.6272, 1.0062], rotation: [-74.392, 17.377, 175.231]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [0.2038, -0.6272, 1.0062], rotation: [-74.392, -17.377, -175.231]}}
+  - {material: *cpc_mirror, plane: *ring10, transform: {translation: [0.5335, -0.3876, 1.0062], rotation: [-65.677, -51.434, -160.536]}}
+  - {material: *cpc_mirror, plane: &ring11 {clip: [{operation: AND, vertices: [[-0.17101, -0.15139], [-0.20186, 0.15139], [0.20186, 0.15139], [0.17101, -0.15139]]}]}, transform: {translation: [0.5738, 0.0000, 0.7188], rotation: [0.000, -71.725, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [0.4642, 0.3373, 0.7188], rotation: [60.671, -50.194, -23.345]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [0.1773, 0.5457, 0.7188], rotation: [70.851, -17.063, -5.818]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [-0.1773, 0.5457, 0.7188], rotation: [70.851, 17.063, 5.818]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [-0.4642, 0.3373, 0.7188], rotation: [60.671, 50.194, 23.345]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [-0.5738, 0.0000, 0.7188], rotation: [0.000, 71.725, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [-0.4642, -0.3373, 0.7188], rotation: [-60.671, 50.194, 156.655]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [-0.1773, -0.5457, 0.7188], rotation: [-70.851, 17.063, 174.182]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [0.1773, -0.5457, 0.7188], rotation: [-70.851, -17.063, -174.182]}}
+  - {material: *cpc_mirror, plane: *ring11, transform: {translation: [0.4642, -0.3373, 0.7188], rotation: [-60.671, -50.194, -156.655]}}
+  - {material: *cpc_mirror, plane: &ring12 {clip: [{operation: AND, vertices: [[-0.13064, -0.1566], [-0.17101, 0.1566], [0.17101, 0.1566], [0.13064, -0.1566]]}]}, transform: {translation: [0.4642, 0.0000, 0.4312], rotation: [0.000, -66.628, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [0.3755, 0.2728, 0.4312], rotation: [53.675, -47.956, -28.635]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [0.1434, 0.4415, 0.4312], rotation: [65.563, -16.479, -7.345]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [-0.1434, 0.4415, 0.4312], rotation: [65.563, 16.479, 7.345]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [-0.3755, 0.2728, 0.4312], rotation: [53.675, 47.956, 28.635]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [-0.4642, 0.0000, 0.4312], rotation: [0.000, 66.628, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [-0.3755, -0.2728, 0.4312], rotation: [-53.675, 47.956, 151.365]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [-0.1434, -0.4415, 0.4312], rotation: [-65.563, 16.479, 172.655]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [0.1434, -0.4415, 0.4312], rotation: [-65.563, -16.479, -172.655]}}
+  - {material: *cpc_mirror, plane: *ring12, transform: {translation: [0.3755, -0.2728, 0.4312], rotation: [-53.675, -47.956, -151.365]}}
+  - {material: *cpc_mirror, plane: &ring13 {clip: [{operation: AND, vertices: [[-0.07148, -0.17015], [-0.13064, 0.17015], [0.13064, 0.17015], [0.07148, -0.17015]]}]}, transform: {translation: [0.3110, 0.0000, 0.1437], rotation: [0.000, -57.657, -90.000]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [0.2516, 0.1828, 0.1437], rotation: [42.868, -43.118, -36.366]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [0.0961, 0.2958, 0.1437], rotation: [56.343, -15.134, -9.861]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [-0.0961, 0.2958, 0.1437], rotation: [56.343, 15.134, 9.861]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [-0.2516, 0.1828, 0.1437], rotation: [42.868, 43.118, 36.366]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [-0.3110, 0.0000, 0.1437], rotation: [0.000, 57.657, 90.000]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [-0.2516, -0.1828, 0.1437], rotation: [-42.868, 43.118, 143.634]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [-0.0961, -0.2958, 0.1437], rotation: [-56.343, 15.134, 170.139]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [0.0961, -0.2958, 0.1437], rotation: [-56.343, -15.134, -170.139]}}
+  - {material: *cpc_mirror, plane: *ring13, transform: {translation: [0.2516, -0.1828, 0.1437], rotation: [-42.868, -43.118, -143.634]}}
+- entity:
+    name: ground
+    transform: {translation: [-13.1, -0.6959, 1.5487], rotation: [-8, 0, 0]}
+    children:
+    - {name: cpc, primary: 0, geometry: *cpc}
+    - {name: entrance, primary: 0, transform: {translation: [0, 0, 5.01]}, geometry: [{material: *virtual, plane: {slices: 40, clip: [{operation: AND, vertices: [[1.08164, -0.35145], [0.66849, -0.9201], [-0, -1.13731], [-0.66849, -0.9201], [-1.08164, -0.35145], [-1.08164, 0.35145], [-0.66849, 0.9201], [0, 1.13731], [0.66849, 0.9201], [1.08164, 0.35145]]}]}}]}
+    - {name: exit, primary: 0, transform: {translation: [0, 0, -0.001]}, geometry: [{material: *black, plane: {slices: 24, clip: [{operation: AND, vertices: [[0.22, -0.07148], [0.13597, -0.18714], [-0, -0.23132], [-0.13597, -0.18714], [-0.22, -0.07148], [-0.22, 0.07148], [-0.13597, 0.18714], [0, 0.23132], [0.13597, 0.18714], [0.22, 0.07148]]}]}}]}
+
+# --- Heliostats: four mirrors each, one geometry per ring --------------------------------
+- geometry: &f1
+  - {material: *mirror, parabol: &p1 {focal: 68, slices: 4, clip: [&around {operation: AND, vertices: [[-5.73365, -2.01635], [-5.73365, 27.98365], [24.26635, 27.98365], [24.26635, -2.01635]]}, &panel {operation: AND, vertices: [[-1.71635, -1.96635], [-1.71635, 1.96635], [1.71635, 1.96635], [1.71635, -1.96635]]}]}, transform: {translation: [-1.7836, -2.0337, 0.02690], rotation: [-0.8567, 0.7513, 0]}}
+  - {material: *mirror, parabol: *p1, transform: {translation: [1.7836, -2.0337, 0.02690], rotation: [-0.8567, -0.7513, 0]}}
+  - {material: *mirror, parabol: *p1, transform: {translation: [-1.7836, 2.0337, 0.02690], rotation: [0.8567, 0.7513, 0]}}
+  - {material: *mirror, parabol: *p1, transform: {translation: [1.7836, 2.0337, 0.02690], rotation: [0.8567, -0.7513, 0]}}
+- geometry: &f2
+  - {material: *mirror, parabol: &p2 {focal: 78, slices: 4, clip: [*around, *panel]}, transform: {translation: [-1.7836, -2.0337, 0.02345], rotation: [-0.7469, 0.6550, 0]}}
+  - {material: *mirror, parabol: *p2, transform: {translation: [1.7836, -2.0337, 0.02345], rotation: [-0.7469, -0.6550, 0]}}
+  - {material: *mirror, parabol: *p2, transform: {translation: [-1.7836, 2.0337, 0.02345], rotation: [0.7469, 0.6550, 0]}}
+  - {material: *mirror, parabol: *p2, transform: {translation: [1.7836, 2.0337, 0.02345], rotation: [0.7469, -0.6550, 0]}}
+- geometry: &f3
+  - {material: *mirror, parabol: &p3 {focal: 88, slices: 4, clip: [*around, *panel]}, transform: {translation: [-1.7836, -2.0337, 0.02079], rotation: [-0.6620, 0.5806, 0]}}
+  - {material: *mirror, parabol: *p3, transform: {translation: [1.7836, -2.0337, 0.02079], rotation: [-0.6620, -0.5806, 0]}}
+  - {material: *mirror, parabol: *p3, transform: {translation: [-1.7836, 2.0337, 0.02079], rotation: [0.6620, 0.5806, 0]}}
+  - {material: *mirror, parabol: *p3, transform: {translation: [1.7836, 2.0337, 0.02079], rotation: [0.6620, -0.5806, 0]}}
+- geometry: &f4
+  - {material: *mirror, parabol: &p4 {focal: 100, slices: 4, clip: [*around, *panel]}, transform: {translation: [-1.7836, -2.0337, 0.01829], rotation: [-0.5826, 0.5109, 0]}}
+  - {material: *mirror, parabol: *p4, transform: {translation: [1.7836, -2.0337, 0.01829], rotation: [-0.5826, -0.5109, 0]}}
+  - {material: *mirror, parabol: *p4, transform: {translation: [-1.7836, 2.0337, 0.01829], rotation: [0.5826, 0.5109, 0]}}
+  - {material: *mirror, parabol: *p4, transform: {translation: [1.7836, 2.0337, 0.01829], rotation: [0.5826, -0.5109, 0]}}
+- geometry: &f5
+  - {material: *mirror, parabol: &p5 {focal: 115, slices: 4, clip: [*around, *panel]}, transform: {translation: [-1.7836, -2.0337, 0.01591], rotation: [-0.5066, 0.4443, 0]}}
+  - {material: *mirror, parabol: *p5, transform: {translation: [1.7836, -2.0337, 0.01591], rotation: [-0.5066, -0.4443, 0]}}
+  - {material: *mirror, parabol: *p5, transform: {translation: [-1.7836, 2.0337, 0.01591], rotation: [0.5066, 0.4443, 0]}}
+  - {material: *mirror, parabol: *p5, transform: {translation: [1.7836, 2.0337, 0.01591], rotation: [0.5066, -0.4443, 0]}}
+- geometry: &f6
+  - {material: *mirror, parabol: &p6 {focal: 132, slices: 4, clip: [*around, *panel]}, transform: {translation: [-1.7836, -2.0337, 0.01386], rotation: [-0.4414, 0.3871, 0]}}
+  - {material: *mirror, parabol: *p6, transform: {translation: [1.7836, -2.0337, 0.01386], rotation: [-0.4414, -0.3871, 0]}}
+  - {material: *mirror, parabol: *p6, transform: {translation: [-1.7836, 2.0337, 0.01386], rotation: [0.4414, 0.3871, 0]}}
+  - {material: *mirror, parabol: *p6, transform: {translation: [1.7836, 2.0337, 0.01386], rotation: [0.4414, -0.3871, 0]}}
+- entity: {name: H1, transform: {translation: [-31.36, 38.94, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H2, transform: {translation: [-21.84, 44.98, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H3, transform: {translation: [-11.21, 48.73, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H4, transform: {translation: [0.00, 50.00, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H5, transform: {translation: [11.21, 48.73, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H6, transform: {translation: [21.84, 44.98, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H7, transform: {translation: [31.36, 38.94, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f1}]}
+- entity: {name: H8, transform: {translation: [-45.43, 42.19, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H9, transform: {translation: [-37.01, 49.75, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H10, transform: {translation: [-27.35, 55.64, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H11, transform: {translation: [-16.78, 59.69, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H12, transform: {translation: [-5.66, 61.74, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H13, transform: {translation: [5.66, 61.74, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H14, transform: {translation: [16.78, 59.69, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H15, transform: {translation: [27.35, 55.64, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H16, transform: {translation: [37.01, 49.75, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H17, transform: {translation: [45.43, 42.19, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f2}]}
+- entity: {name: H18, transform: {translation: [-55.31, 50.65, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H19, transform: {translation: [-47.08, 58.38, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H20, transform: {translation: [-37.77, 64.79, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H21, transform: {translation: [-27.61, 69.73, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H22, transform: {translation: [-16.82, 73.09, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H23, transform: {translation: [-5.65, 74.79, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H24, transform: {translation: [5.65, 74.79, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H25, transform: {translation: [16.82, 73.09, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H26, transform: {translation: [27.61, 69.73, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H27, transform: {translation: [37.77, 64.79, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H28, transform: {translation: [47.08, 58.38, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H29, transform: {translation: [55.31, 50.65, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f3}]}
+- entity: {name: H30, transform: {translation: [-61.60, 64.24, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H31, transform: {translation: [-52.94, 71.54, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H32, transform: {translation: [-43.42, 77.69, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H33, transform: {translation: [-33.20, 82.58, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H34, transform: {translation: [-22.43, 86.13, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H35, transform: {translation: [-11.31, 88.28, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H36, transform: {translation: [0.00, 89.00, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H37, transform: {translation: [11.31, 88.28, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H38, transform: {translation: [22.43, 86.13, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H39, transform: {translation: [33.20, 82.58, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H40, transform: {translation: [43.42, 77.69, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H41, transform: {translation: [52.94, 71.54, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H42, transform: {translation: [61.60, 64.24, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f4}]}
+- entity: {name: H43, transform: {translation: [-71.86, 76.55, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H44, transform: {translation: [-63.22, 83.83, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H45, transform: {translation: [-53.84, 90.14, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H46, transform: {translation: [-43.84, 95.41, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H47, transform: {translation: [-33.33, 99.57, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H48, transform: {translation: [-22.44, 102.57, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H49, transform: {translation: [-11.29, 104.39, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H50, transform: {translation: [0.00, 105.00, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H51, transform: {translation: [11.29, 104.39, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H52, transform: {translation: [22.44, 102.57, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H53, transform: {translation: [33.33, 99.57, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H54, transform: {translation: [43.84, 95.41, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H55, transform: {translation: [53.84, 90.14, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H56, transform: {translation: [63.22, 83.83, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H57, transform: {translation: [71.86, 76.55, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f5}]}
+- entity: {name: H58, transform: {translation: [-28.09, 119.75, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H59, transform: {translation: [-16.95, 121.83, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H60, transform: {translation: [-5.67, 122.87, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H61, transform: {translation: [5.67, 122.87, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H62, transform: {translation: [16.95, 121.83, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H63, transform: {translation: [28.09, 119.75, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
+- entity: {name: H64, transform: {translation: [38.99, 116.66, 5]}, zx_pivot: {target: {anchor: tower.aim}}, children: [{name: m, primary: 1, transform: {rotation: [-90, 0, 180]}, geometry: *f6}]}
