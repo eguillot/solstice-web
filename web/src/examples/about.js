@@ -236,7 +236,7 @@ export const ABOUT = {
   },
   'psi-furnace': {
     summary:
-      'The solar furnace of the Paul Scherrer Institute (Villigen, Switzerland): a flat heliostat and, on its axis, a paraboloid 8.5 m in diameter covered with rectangular mirrors.',
+      'The solar furnace of the Paul Scherrer Institute (Villigen, Switzerland), no longer in service: a flat heliostat and, on its axis, a paraboloid 8.5 m in diameter covered with rectangular mirrors.',
     simplified:
       'The heliostat is one flat plane: its mirrors are not known. The layout of those of the concentrator is assumed. The reflectivity and the slope error are fitted to 40 kW and 5,000 suns.',
     tries: [
