@@ -276,6 +276,24 @@ export const ABOUT = {
     ],
     license: OWN,
   },
+  'rooftop-troughs': {
+    summary:
+      'Four small parabolic troughs of 1 m x 2.5 m on a flat roof, for the heat of a workshop: two rows which follow the elevation of the sun.',
+    simplified:
+      'It has the size of a real kind of collector, the Solaris of EMS Focus, but its optics are assumed: its efficiency says nothing about any product. No glass, no supports.',
+    tries: [
+      'Directions 270,46.4, then 270,23: the south row shades the north one, which absorbs about 22 % less.',
+      'Directions 270,46.4, then 225,35: the absorbed flux falls by about 22 %, and one end of each tube stays dark.',
+    ],
+    sources: [
+      {
+        label: 'ADEME, project ARTISOL (demonstrator on a roof)',
+        url: 'https://recherche.ademe.fr/artisol-projet-rd-apred-2025',
+      },
+      { label: 'EMS Focus, Solaris', url: 'https://www.emsfocus.fr/concentrateur-solaris.html' },
+    ],
+    license: OWN,
+  },
   'andasol1-like': {
     summary:
       'Parabolic troughs like those of Andasol 1 (50 MW, Granada, Spain): 312 rows, 624 collectors of 336 glass mirrors, which follow the sun from east to west. It takes some seconds to open; prefer a computer.',
