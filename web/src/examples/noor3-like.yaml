@@ -2,9 +2,11 @@
 # noor3-like.yaml - a solar tower like Noor III (Ouarzazate, Morocco, 150 MW): 7,400
 # heliostats around a cylindrical receiver.
 # NEITHER THE LAYOUT NOR THE RECEIVER ARE THE REAL ONES: they are not published.
-#   solstice -D 270,58.94 -n 100000 -R noor3-like_receiver.yaml noor3-like.yaml
+#   solstice -D 270,58.94 -n 20000 -R noor3-like_receiver.yaml noor3-like.yaml
 # (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up,
 # origin at the foot of the tower.
+# In a browser, the memory (4 GB) grows with the threads and the realisations: for more
+# than 20,000 realisations, use fewer threads.
 #
 # Sources
 # - 7,400 heliostats, tower of 250 m, field of 550 ha: SENER,

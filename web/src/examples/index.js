@@ -75,7 +75,7 @@ export const EXAMPLES = [
     receivers: 'noor3-like_receiver.yaml',
     files: ['noor3-like.yaml', 'noor3-like_receiver.yaml'],
     sun: '270,58.94',
-    realisations: 100000,
+    realisations: 20000, // 100,000 can need over 4 GB from 4 threads on
   },
   {
     id: 'dunhuang-like',
@@ -84,7 +84,7 @@ export const EXAMPLES = [
     receivers: 'dunhuang-like_receiver.yaml',
     files: ['dunhuang-like.yaml', 'dunhuang-like_receiver.yaml'],
     sun: '270,49.86',
-    realisations: 100000,
+    realisations: 20000, // 100,000 can need over 4 GB from 4 threads on
   },
   {
     id: 'beam-down',

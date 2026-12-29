@@ -2,9 +2,11 @@
 # dunhuang-like.yaml - a solar tower like Shouhang Dunhuang (Gansu, China, 100 MW):
 # 11,935 heliostats around a cylindrical receiver.
 # THE LAYOUT IS NOT THE REAL ONE: no source with the coordinates was found.
-#   solstice -D 270,49.86 -n 100000 -R dunhuang-like_receiver.yaml dunhuang-like.yaml
+#   solstice -D 270,49.86 -n 20000 -R dunhuang-like_receiver.yaml dunhuang-like.yaml
 # (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up,
 # origin at the foot of the tower.
+# In a browser, the memory (4 GB) grows with the threads and the realisations: for more
+# than 20,000 realisations, use fewer threads.
 #
 # Sources
 # - W. Huang et al., Development, Construction, Operation and Maintenance of
