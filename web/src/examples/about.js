@@ -8,6 +8,7 @@ const LABEX = {
   url: 'https://www.labex-solstice.fr/solstice-software/',
 };
 const GPL = 'GNU GPL v3 or later';
+const OWN = `Written for Solstice Web, ${GPL}`;
 
 export const ABOUT = {
   'heliostat-field': {
@@ -28,7 +29,7 @@ export const ABOUT = {
       'Multiply Realisations by 100: the standard errors are divided by about 10, and the flux map is smoother.',
     ],
     sources: [],
-    license: `Written for Solstice Web, ${GPL}`,
+    license: OWN,
   },
   'solar-tower': {
     summary:
@@ -85,7 +86,7 @@ export const ABOUT = {
   },
   odeillo: {
     summary:
-      'The 1 MW solar furnace of Odeillo (France, PROMES-CNRS): 63 flat heliostats send the light south to a fixed concentrator 54 m wide and 40 m high, which focuses it 18 m in front of it. The largest example: it takes some seconds to open.',
+      'The 1 MW solar furnace of Odeillo (France, PROMES-CNRS): 63 flat heliostats send the light south to a fixed concentrator 54 m wide and 40 m high, which focuses it 18 m in front of it. It takes some seconds to open.',
     simplified:
       'The slope error of the concentrator is fitted to the peak flux of the real furnace, about 10 MW/m², not measured. The reflectivities date from the 1980s. The buildings are plain blocks which reflect nothing.',
     tries: [
@@ -139,6 +140,183 @@ export const ABOUT = {
       },
     ],
     license: `© CNRS 2018, ${GPL}`,
+  },
+  'ps10-like': {
+    summary:
+      'A solar tower like PS10 (11 MW, near Seville, Spain), the first commercial one: 624 heliostats of 28 curved mirrors, north of a tower, aim at the opening of a cavity receiver.',
+    simplified:
+      'The places of the heliostats are computed, not the real ones. All aim at the centre of the opening, so the peak flux is far above the real one. No tower, no cavity.',
+    tries: [
+      'Directions 270,52.56, then 270,15: the shadow loss goes from nothing to about 9 % of the potential flux.',
+      'Directions 270,15, then 180,20, a sun in the west: the cosine factor falls from 0.96 to 0.73.',
+    ],
+    sources: [
+      {
+        label: 'R. Osuna et al., SolarPACES 2006 (heliostats, tower)',
+        url: 'https://valerianoruiz.wordpress.com/wp-content/uploads/2014/07/15_2006_solarpaces_ps10construction_a4-s3.pdf',
+      },
+      {
+        label: 'C. J. Noone, thesis, MIT (optics, opening)',
+        url: 'https://core.ac.uk/download/4434144.pdf',
+      },
+    ],
+    license: OWN,
+  },
+  'ps20-like': {
+    summary:
+      'A solar tower like PS20 (20 MW), beside PS10 and twice as large: 1,255 heliostats of 28 curved mirrors and a tower of 165 m.',
+    simplified:
+      'The places of the heliostats are computed, and the receiver is the opening of PS10 scaled to twice the power. All the heliostats aim at its centre: the peak flux is far above the real one.',
+    tries: [
+      'Directions 270,52.56, then 270,15: the shadow loss goes from nothing to about 7 % of the potential flux.',
+      'Compare with PS10-like at noon: about 113 MW reach the receiver, against 55 MW.',
+    ],
+    sources: [
+      {
+        label: 'SolarPACES, NREL (size of the plant)',
+        url: 'https://solarpaces.nrel.gov/project/planta-solar-20-ps20',
+      },
+    ],
+    license: OWN,
+  },
+  'noor3-like': {
+    summary:
+      'A solar tower like Noor III (150 MW, Ouarzazate, Morocco): 7,400 heliostats of 54 mirrors, 399,600 in all, around a cylindrical receiver at the top of a tower of 250 m. It takes some seconds to open; prefer a computer.',
+    simplified:
+      'Neither the layout nor the receiver are published: both are computed or assumed. All the heliostats aim at the centre: the peak flux is far above the real one.',
+    tries: [
+      'Open the flux map in Results: the cylinder is unrolled, and its north side receives the most.',
+      'Directions 270,58.94, then 270,15: the shadow loss goes from nothing to about 12 % of the potential flux.',
+    ],
+    sources: [
+      {
+        label: 'SENER (size of the plant)',
+        url: 'https://group.sener/wp-content/uploads/2022/05/nooroIII-thermosolar-plant.pdf',
+      },
+      {
+        label: 'Roadmap to Advance Heliostat Technologies, NREL, 2022 (mirrors)',
+        url: 'https://docs.nlr.gov/docs/fy22osti/83041.pdf',
+      },
+    ],
+    license: OWN,
+  },
+  'dunhuang-like': {
+    summary:
+      'A solar tower like Shouhang Dunhuang (100 MW, Gansu, China): 11,935 heliostats of 35 mirrors around a cylindrical receiver. With 417,725 mirrors, the largest example: it takes some seconds to open; prefer a computer.',
+    simplified:
+      'The places of the heliostats are computed, not the real ones. All aim at the centre of the receiver: the peak flux is far above the real one.',
+    tries: [
+      'Directions 270,49.86, then 270,15: the shadow loss goes from nothing to about 15 % of the potential flux.',
+      'Tilt one mirror of one heliostat: the header of the scene says how.',
+    ],
+    sources: [
+      {
+        label: 'W. Huang et al., SolarPACES 2023 (CC BY 4.0)',
+        url: 'https://doi.org/10.52825/solarpaces.v2i.771',
+      },
+    ],
+    license: OWN,
+  },
+  'psa-sf60': {
+    summary:
+      'The solar furnace SF60 of the Plataforma Solar de Almería (Spain): a flat heliostat of 169 mirrors sends the light to a concentrator of 463 spherical hexagons.',
+    simplified:
+      'The reflectivity and the slope error are fitted to the measured power and peak flux. The distance of the heliostat is assumed. No shutter, no building.',
+    tries: [
+      'Open the flux map of the focus in Results: about half of the power is within 5 cm of its centre.',
+      'In the material of the concentrator, change slope_error from 0.0021 to 0.001: the peak flux doubles, and the power stays the same.',
+    ],
+    sources: [
+      {
+        label: 'J. Rodriguez et al., SolarPACES 2022 (CC BY 4.0)',
+        url: 'https://doi.org/10.52825/solarpaces.v1i.657',
+      },
+    ],
+    license: OWN,
+  },
+  'psi-furnace': {
+    summary:
+      'The solar furnace of the Paul Scherrer Institute (Villigen, Switzerland): a flat heliostat and, on its axis, a paraboloid 8.5 m in diameter covered with rectangular mirrors.',
+    simplified:
+      'The heliostat is one flat plane: its mirrors are not known. The layout of those of the concentrator is assumed. The reflectivity and the slope error are fitted to 40 kW and 5,000 suns.',
+    tries: [
+      'Directions 270,20, then 270,65: the power at the focus stays the same, since the heliostat is larger than the concentrator.',
+      'In the material of the concentrator, change slope_error from 0.00269 to 0.001: the peak flux is nearly three times higher.',
+    ],
+    sources: [
+      {
+        label: 'PSI, leaflet of the solar furnace',
+        url: 'https://www.psi.ch/industry/DienstleistungenTabelle/ENE-F26-C-10_en1.pdf',
+      },
+      {
+        label: 'SFERA, access to the PSI (mirrors)',
+        url: 'https://sfera.sollab.eu/index.php?page=access_psi',
+      },
+    ],
+    license: OWN,
+  },
+  'dlr-like': {
+    summary:
+      'A solar furnace like the one of the DLR (Cologne, Germany): a flat heliostat of 32 mirrors and a concentrator of 159 spherical hexagons, whose focus is beside the beam, not in it.',
+    simplified:
+      'The angle between the beam and the focus and the layout of the mirrors are assumed. The reflectivity and the slope error are fitted to the published power and flux.',
+    tries: [
+      'In the 3D view, follow the paths: nothing placed at the focus would shade the concentrator.',
+      'In the material of the concentrator, change slope_error from 0.00094 to 0.003: the peak flux is more than three times lower.',
+    ],
+    sources: [
+      {
+        label: 'A. Neumann, U. Groer, Solar Energy 58, 1996 (abstract)',
+        url: 'https://doi.org/10.1016/S0038-092X(96)00079-5',
+      },
+      {
+        label: 'K.-H. Funken, Solar chemistry using concentrating solar facilities (mirrors)',
+        url: 'https://elib.dlr.de/107156/',
+      },
+    ],
+    license: OWN,
+  },
+  'andasol1-like': {
+    summary:
+      'Parabolic troughs like those of Andasol 1 (50 MW, Granada, Spain): 312 rows, 624 collectors of 336 glass mirrors, which follow the sun from east to west. It takes some seconds to open; prefer a computer.',
+    simplified:
+      'The layout of the blocks is not the real one, and the ground is flat. No glass around the tubes: its loss is in the reflectivity of the mirrors.',
+    tries: [
+      'Directions 0,30, then 0,10, a sun in the east: the rows shade each other, and the shadow loss goes from about 1 % to 43 % of the potential flux.',
+      'Directions 270,52.77, then 0,30: the absorbed flux is higher in the morning than at noon at the equinox, since the rows run north to south.',
+    ],
+    sources: [
+      {
+        label: 'Solar Millennium, Flagsol (size of the plant)',
+        url: 'https://corpora.tika.apache.org/base/docs/govdocs1/299/299469.pdf',
+      },
+      {
+        label: 'DLR (mirrors)',
+        url: 'https://elib.dlr.de/98972/1/EGYPRO_Meiser_ICAE2015_final.pdf',
+      },
+    ],
+    license: OWN,
+  },
+  ello: {
+    summary:
+      'The linear Fresnel plant eLLO (9 MW, Llo, France) on its slope: 27 lines and 170 modules, each with 14 rows of 10 mirrors and a secondary reflector above its tube.',
+    simplified:
+      'The lines are placed from a published map, within a few metres. The same profile of slopes is used for all. No glass, no masts, no mountains on the horizon.',
+    tries: [
+      'Directions 270,47.53, then 270,20: the shadow loss goes from about 1 % to 16 % of the potential flux.',
+      'In the 3D view, look at the paths near a tube: some reach it after the secondary reflector.',
+    ],
+    sources: [
+      {
+        label: 'E. Montanet et al., Energy 274, 2023',
+        url: 'https://doi.org/10.1016/j.energy.2023.127310',
+      },
+      {
+        label: 'V. Grange et al., Data in Brief 69, 2026 (modules)',
+        url: 'https://doi.org/10.1016/j.dib.2026.113278',
+      },
+    ],
+    license: OWN,
   },
 };
 
