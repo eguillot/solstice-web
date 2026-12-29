@@ -24,8 +24,8 @@ remain the reference for the scene format.
 
 - **Example**: a bundled project: solar towers (Thémis among them), a beam
   down, solar furnaces (Odeillo, PSA SF60, PSI and one like the
-  DLR's), parabolic troughs (one plant like Andasol 1), linear Fresnel plants
-  (eLLO). The header of each scene
+  DLR's), parabolic troughs (one plant like Andasol 1, small ones on a roof),
+  linear Fresnel plants (eLLO). The header of each scene
   says what is measured, rebuilt or assumed. The name gives the size and the number of mirrors, secondary ones
   included. Its geometry is shown at once. Odeillo is by far the largest: it
   takes some seconds to open in the **Scene editor**, and several hundred

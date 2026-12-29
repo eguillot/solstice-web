@@ -147,6 +147,15 @@ export const EXAMPLES = [
     realisations: 100000,
   },
   {
+    id: 'rooftop-troughs',
+    title: 'Parabolic troughs: small rooftop, 4 modules, 4 mirrors',
+    scene: 'rooftop-troughs.yaml',
+    receivers: 'rooftop-troughs_receiver.yaml',
+    files: ['rooftop-troughs.yaml', 'rooftop-troughs_receiver.yaml'],
+    sun: '270,46.4',
+    realisations: 100000,
+  },
+  {
     id: 'andasol1-like',
     title: 'Parabolic troughs: Andasol 1-like, 7,488 modules, 624 mirrors',
     scene: 'andasol1-like.yaml',

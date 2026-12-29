@@ -1,0 +1,66 @@
+# =============================================================================
+# rooftop-troughs.yaml - small parabolic troughs on a flat roof, for the heat of a
+# workshop: 2 rows of 2 modules of 1 x 2.5 m, 10 m2, turning with the sun's elevation.
+#   solstice -D 270,46.4 -n 100000 -R rooftop-troughs_receiver.yaml rooftop-troughs.yaml
+# (noon at the equinox, 43.6 degrees north). Units: metres, degrees. Frame: X east,
+# Y north, Z up; the origin is on the ground, under the middle of the roof.
+# Below 30 degrees the south row shades the north one: try 270,23 (noon in December).
+# Sun aside, such as 225,35: the light goes past the end of the tubes.
+#
+# THIS IS NOT THE MODEL OF A PRODUCT. It has the size of a real kind of collector, but
+# the optics are assumed: its efficiency says nothing about any existing one.
+#
+# Published, for the Solaris collector of EMS Focus (France)
+# - Modules of 1 x 2.5 m, put together on a roof or on the ground:
+#   http://www.plein-soleil.info/actualites/ems-lance-sa-filiale-ems-focus-dedie-a-la-production-de-chaleur-par-concentration-solaire/
+# - They follow the elevation of the sun: https://www.emsfocus.fr/concentrateur-solaris.html
+# - A demonstrator of 10 m2 on the roof of a brewery at Pujaudran (43.6 degrees north):
+#   https://recherche.ademe.fr/artisol-projet-rd-apred-2025
+# Assumed: everything else
+# - The aperture is the side of 1 m, and the axis is east-west.
+# - Focal length 0.30 m (rim angle 80 degrees), absorber tube of 28 mm.
+# - 2 rows, 2 m apart, 10 cm between the modules of a row; the building.
+# - Reflectivity 0.90 and slope error 4 mrad; absorptivity 0.93.
+# - No glass envelope: a transmission of 0.92 is in the reflectivity. No supports.
+# - The modules turn about the tubes, which stay in place.
+# =============================================================================
+
+- sun: &sun {dni: 1000, pillbox: {half_angle: 0.2664}}
+
+- material: &mirror
+    front: {mirror: {reflectivity: 0.828, slope_error: 0.004}} # 0.90 x 0.92
+    back: {matte: {reflectivity: 0}}
+- material: &absorber {matte: {reflectivity: 0.07}}
+- material: &wall {matte: {reflectivity: 0}}
+
+# --- Module: X along its axis, the focal line on the axis of rotation -----------------
+- template: &module
+    name: module
+    primary: 1
+    transform: {translation: [0, 0, -0.30]}
+    geometry:
+    - material: *mirror
+      parabolic-cylinder:
+        focal: 0.30
+        slices: 32
+        clip: [{operation: AND, vertices: [[-1.25, -0.5], [-1.25, 0.5], [1.25, 0.5], [1.25, -0.5]]}]
+
+# --- Rows: tubes 5 m above the ground, 1 m above the roof ------------------------------
+- entity: {name: south_1, transform: {translation: [-1.3, -1, 5]}, x_pivot: &track {target: {sun: *sun}}, children: [*module]}
+- entity: {name: south_2, transform: {translation: [1.3, -1, 5]}, x_pivot: *track, children: [*module]}
+- entity: {name: north_1, transform: {translation: [-1.3, 1, 5]}, x_pivot: *track, children: [*module]}
+- entity: {name: north_2, transform: {translation: [1.3, 1, 5]}, x_pivot: *track, children: [*module]}
+
+- geometry: &tube
+  - material: *absorber
+    transform: {rotation: [0, 90, 0]}
+    cylinder: {radius: 0.014, height: 5.1, slices: 48, stacks: 51}
+- entity: {name: tube_south, primary: 0, transform: {translation: [0, -1, 5]}, geometry: *tube}
+- entity: {name: tube_north, primary: 0, transform: {translation: [0, 1, 5]}, geometry: *tube}
+
+# --- Building, 9 x 6 m and 4 m high ----------------------------------------------------
+- entity:
+    name: building
+    primary: 0
+    transform: {translation: [0, 0, 2]}
+    geometry: [{material: *wall, cuboid: {size: [9, 6, 4]}}]

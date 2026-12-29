@@ -144,6 +144,7 @@ try {
     'ps20-like',
     'noor3-like',
     'dunhuang-like',
+    'rooftop-troughs',
     'andasol1-like',
     'ello',
     'beam-down',
@@ -174,9 +175,9 @@ try {
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
-    // Scenes rebuilt from published figures: the power (W) at the receivers and
-    // the share of it within 5 cm of the focus, computed by a separate tracer
-    // (which leaves out the shadows between the facets of a furnace).
+    // Scenes rebuilt from published figures or assumed ones: the power (W) at the
+    // receivers and the share of it within 5 cm of the focus, computed by a
+    // separate tracer (which leaves out the shadows between a furnace's facets).
     const expected = {
       'psa-sf60': { power: 82900, share: 0.472 },
       'psi-furnace': { power: 40000, share: 0.629 },
@@ -185,6 +186,7 @@ try {
       'ps20-like': { power: 113.3e6 },
       'noor3-like': { power: 836e6 },
       'dunhuang-like': { power: 869e6 },
+      'rooftop-troughs': { power: 7481, absorbed: true },
       'andasol1-like': { power: 332.7e6, absorbed: true },
       ello: { power: 92.5e6, absorbed: true },
     }[id];
