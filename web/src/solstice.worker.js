@@ -9,6 +9,15 @@
 
 const WORKDIR = '/project';
 
+// The memory of the module, for its size at the end of the run: it is not
+// exported, so it is caught as it is created. One module per worker.
+let memory = null;
+const { Memory } = WebAssembly;
+WebAssembly.Memory = function (descriptor) {
+  memory = new Memory(descriptor);
+  return memory;
+};
+
 function mkdirs(FS, filePath) {
   const parts = filePath.split('/').slice(0, -1);
   let dir = '';
@@ -69,6 +78,8 @@ self.onmessage = async ({ data }) => {
           code,
           files: result,
           elapsed: now - started,
+          // Bytes: the most the run used, a WebAssembly memory never shrinks.
+          memory: memory?.buffer.byteLength,
           // Start-up (worker message to main(): import, compile, instantiate,
           // thread pool) and run (main() to exit: scene, computation).
           timings: { startup: running - received, run: now - running },

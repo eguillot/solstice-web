@@ -1054,6 +1054,31 @@ try {
   await page.selectOption('#sun-algo', 'spa');
   console.log('ok local times and solar noon');
 
+  // A failure that is not located in a file says why (AUD-25): a direction
+  // refused before the run, then Solstice's own words. The log has the memory.
+  await page.selectOption('#sun-mode', 'direction');
+  await chooseExample(page, 'linear-fresnel');
+  await waitStatus(page, /Geometry loaded|Error/);
+  const sunBefore = await page.inputValue('#sun');
+  await page.fill('#sun', '270,-10');
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /"270,-10": the elevation/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  await page.fill('#sun', sunBefore);
+  await page.evaluate(() => {
+    const { files } = window.solsticeWeb.project;
+    delete files[Object.keys(files).find((f) => f.endsWith('.stl'))];
+  });
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /Solstice failed: .*\.stl.*No such file/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.match(await page.textContent('#log'), /→ exit code -?\d+, [\d.]+ s, 0\.\d GB of memory/);
+  console.log(`ok reason of a failed run: ${await page.textContent(STATUS)}`);
+
   // Editor (CodeMirror): typed text reaches the project, YAML highlighting
   // and line numbers; a Solstice error is located in the editor (file, line,
   // marker), and cleared once the file is fixed.

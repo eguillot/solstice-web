@@ -68,7 +68,11 @@ invocation (ADR 0004). Cancelling a run is `worker.terminate()`.
 2. in `preRun`, writes every project file under `/project` (subdirectories
    included, so a scene can reference `assets/room.stl`) and `chdir`s there;
 3. streams stdout/stderr lines to the page;
-4. in `onExit`, reads the requested output files (`-o …`) and posts them.
+4. in `onExit`, reads the requested output files (`-o …`) and posts them,
+   with the size of the memory. It never shrinks, so this is the most the run
+   used: near 4 GB, a failure is one of memory, which Solstice does not say
+   (`failureMessage()` in `runs.js`). The module does not export its memory:
+   the worker catches it as it is created.
 
 **Progress** (`progress.js`): Solstice prints nothing during a computation,
 one per sun direction (`-D`) or time (`-T`). The simulation and the rendering

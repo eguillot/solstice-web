@@ -1083,8 +1083,10 @@ const runs = createRuns(runSolstice, {
   command: (args) => logLine(`$ solstice ${args.join(' ')}`, 'cmd'),
   status,
   line: (stream, line) => logLine(line, stream === 'stderr' ? 'err' : ''),
-  exit: ({ code, elapsed }) =>
-    logLine(`→ exit code ${code}, ${(elapsed / 1000).toFixed(2)} s`, code ? 'err' : 'ok'),
+  exit: ({ code, elapsed, memory }) => {
+    const used = memory ? `, ${(memory / 2 ** 30).toFixed(1)} GB of memory` : '';
+    logLine(`→ exit code ${code}, ${(elapsed / 1000).toFixed(2)} s${used}`, code ? 'err' : 'ok');
+  },
   errors: showRunErrors,
   progress: showProgress,
   failed: reportError,

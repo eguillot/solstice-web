@@ -21,6 +21,31 @@ export function snapshot({ files, scene, receivers, modified }) {
   });
 }
 
+// The memory of the build goes up to 4 GB (wasm/build.sh). It never shrinks: a
+// run that failed for lack of memory ends within a growth step of that limit.
+const MEMORY_FULL = 3.5 * 2 ** 30;
+
+/** The first reason in the standard error of a failed run, '' without one. */
+function reason(stderr) {
+  const line = stderr.map((l) => l.trim()).find((l) => l && !/^warning\b/i.test(l)) ?? '';
+  // "error: …", "./this.program: …" (options): not for the user.
+  return line.replace(/^(error|\S*this\.program):\s*/i, '');
+}
+
+/**
+ * What to say of a run that failed without an error located in a file:
+ * Solstice's own reason, and the memory when it was full, which Solstice
+ * does not say ("Error in integrating the solar flux.").
+ */
+export function failureMessage({ code, memory }, stderr) {
+  const why = reason(stderr);
+  const message = why
+    ? `Solstice failed: ${why}`
+    : `Solstice failed (exit code ${code}), see the log.`;
+  if (!(memory >= MEMORY_FULL)) return message;
+  return `${message} The run had filled the 4 GB of memory it can use: try fewer Threads first, then fewer Realisations.`;
+}
+
 const cancelled = () => Object.assign(new Error('Cancelled'), { cancelled: true });
 
 /**
@@ -30,7 +55,7 @@ const cancelled = () => Object.assign(new Error('Cancelled'), { cancelled: true 
  * - command(args): an invocation starts;
  * - status(text): what is being computed;
  * - line(stream, text): a line Solstice printed;
- * - exit(result): an invocation ended ({ code, elapsed });
+ * - exit(result): an invocation ended ({ code, elapsed, memory });
  * - errors(list, project): errors located in files of the project so far;
  * - progress(state | null): sun positions done, null when over;
  * - failed(error): the action failed, or was stopped (`error.cancelled`).
@@ -84,9 +109,7 @@ export function createRuns(runSolstice, hooks = {}, { interval = 500 } = {}) {
       if (result.code !== 0) {
         const [e] = errors;
         throw new Error(
-          e
-            ? `${e.file}:${e.line}:${e.column}: ${e.message}`
-            : `solstice failed (exit code ${result.code}), see the log.`,
+          e ? `${e.file}:${e.line}:${e.column}: ${e.message}` : failureMessage(result, stderr),
         );
       }
       return result;
