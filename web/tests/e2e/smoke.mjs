@@ -87,6 +87,25 @@ function savedOption(page, name) {
   }, name);
 }
 
+/** Share of a map's power in the triangles centred within `radius` of the origin. */
+function shareNearOrigin({ points, polygons, cellData }, radius) {
+  let near = 0;
+  let total = 0;
+  polygons.forEach((ids, cell) => {
+    const [a, b, c] = ids.map((i) => [points[3 * i], points[3 * i + 1], points[3 * i + 2]]);
+    const u = b.map((x, k) => x - a[k]);
+    const v = c.map((x, k) => x - a[k]);
+    const area =
+      Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) /
+      2;
+    // Two components per cell: the estimate and its standard error.
+    const power = cellData[0].values[2 * cell] * area;
+    total += power;
+    if (Math.hypot(...a.map((x, k) => (x + b[k] + c[k]) / 3)) < radius) near += power;
+  });
+  return near / total;
+}
+
 /** Change run options of the saved project behind the app's back. */
 function tamperSavedOptions(page, options) {
   return page.evaluate(async (patch) => {
@@ -121,6 +140,15 @@ try {
     'solar-tower',
     'odeillo',
     'themis',
+    'psa-sf60',
+    'psi-furnace',
+    'dlr-like',
+    'ps10-like',
+    'ps20-like',
+    'noor3-like',
+    'dunhuang-like',
+    'andasol1-like',
+    'ello',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -129,15 +157,24 @@ try {
     // The same form for every title, with the number of mirrors in the scene.
     const { title, mirrors } = await page.evaluate((value) => {
       const { objects } = window.solsticeWeb.viewer;
+      const mirrors = objects.filter((o) => o.material === 'mirror');
+      // Each half of a secondary reflector of eLLO is drawn in 10 arcs.
+      const arcs = value === 'ello' ? mirrors.filter((o) => o.name.endsWith('.cpc')).length : 0;
       return {
         title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
-        mirrors: objects.filter((o) => o.material === 'mirror').length,
+        mirrors: mirrors.length - arcs + arcs / 10,
       };
     }, id);
-    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules?), [\d,]+ mirrors?$/);
+    assert.match(
+      title,
+      /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules?|collectors), [\d,]+ mirrors?$/,
+    );
     const count = `, ${mirrors.toLocaleString('en')} mirror${mirrors > 1 ? 's' : ''}`;
     assert.ok(title.endsWith(count), `${title}: ${mirrors}`);
-    await page.fill('#realisations', '20000');
+    // The largest plants keep their preset: more would not fit in the memory.
+    const preset = (await page.inputValue('#realisations')).replace(/\D/g, '');
+    if (['noor3-like', 'dunhuang-like'].includes(id)) assert.equal(preset, '20000', id);
+    else await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.
     if (id === 'beam-down') await page.selectOption('#input-hashes', 'sha256');
@@ -169,6 +206,32 @@ try {
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
+    // Scenes rebuilt from published figures: the power (W) at the receivers and
+    // the share of it within 5 cm of the focus, by a native build of the same
+    // Solstice, 4 million realisations. A separate tracer gave the same within
+    // 1 % for these plants with fewer mirrors (3 % for dlr-like).
+    const expected = {
+      'psa-sf60': { power: 83010, share: 0.485 },
+      'psi-furnace': { power: 39980, share: 0.638 },
+      'dlr-like': { power: 23530, share: 0.846 },
+      'ps10-like': { power: 55.05e6 },
+      'ps20-like': { power: 113.3e6 },
+      'noor3-like': { power: 836.5e6 },
+      'dunhuang-like': { power: 865.2e6 },
+      'andasol1-like': { power: 332.2e6, absorbed: true },
+      ello: { power: 91.6e6, absorbed: true },
+    }[id];
+    if (expected) {
+      // Through the transparent target, or absorbed by all the tubes.
+      const power = expected.absorbed
+        ? sim.receivers.reduce((sum, { front }) => sum + front.absorbedFlux.E, 0)
+        : sim.receivers[0].front.incomingFlux.E;
+      const share = shareNearOrigin(sim.maps[0], 0.05);
+      console.log(`${id}: ${power.toFixed(0)} W, ${share.toFixed(3)} within 5 cm`);
+      const close = (a, b, tolerance) => Math.abs(a / b - 1) < tolerance;
+      assert.ok(close(power, expected.power, 0.05), `${id}: ${power} W`);
+      if (expected.share) assert.ok(close(share, expected.share, 0.08), `${id}: share ${share}`);
+    }
     console.log(`ok ${id}: ${text}`);
   }
 

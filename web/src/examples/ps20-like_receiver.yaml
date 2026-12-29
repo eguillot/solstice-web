@@ -1,0 +1,2 @@
+# Receiver of ps20-like.yaml: transparent, so only its incoming flux counts.
+- {name: receiver, side: FRONT, per_primitive: INCOMING}

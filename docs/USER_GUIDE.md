@@ -23,11 +23,14 @@ remain the reference for the scene format.
 ## Open a project
 
 - **Example**: a bundled project: solar towers (Thémis among them), a beam
-  down, solar furnaces (Odeillo, NREL), a parabolic dish, parabolic troughs, a
-  linear Fresnel plant. The name gives the size and the number of mirrors, secondary ones
-  included. Its geometry is shown at once. Odeillo is by far the largest: it
-  takes some seconds to open in the **Scene editor**, and several hundred
-  megabytes of memory there. An example replaces the current project, after
+  down, solar furnaces (Odeillo, NREL, PSA SF60, PSI and one like the
+  DLR's), a parabolic dish, parabolic troughs (one plant like Andasol 1), linear
+  Fresnel plants (eLLO). The header of each scene says what is measured, rebuilt
+  or assumed. The name gives the size and the number of mirrors, secondary ones
+  included. Its geometry is shown at once. The largest are the plants like
+  Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000): they
+  take several seconds to open, and more than 10 in the **Scene editor**, with
+  up to 1 GB of memory there; prefer a computer to a phone. An example replaces the current project, after
   a question if its files were changed. A wheel turns when loading takes
   more than 1 second.
 - The **i** button next to it says, for each example, what it is, what is
@@ -234,7 +237,9 @@ works: the text editor, simulations, results, image renderings.
 Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
-WebAssembly).
+WebAssembly); what a run needs grows with the threads and the realisations.
+If a run of one of the largest scenes stops with "Error in integrating the
+solar flux", lower one of the two.
 
 ## Privacy: what leaves the browser
 

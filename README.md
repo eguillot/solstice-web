@@ -51,14 +51,19 @@ every source pinned by commit ([WebAssembly build](docs/WASM_BUILD.md)).
   on it; usable on phones and tablets (touch 3D view, one area at a time on
   small screens).
 
-Eleven examples are bundled: a small tower plant with a flux map, the heliostat
+Twenty examples are bundled: a small tower plant with a flux map, the heliostat
 field with an STL file from [solstice-gui](https://github.com/eguillot/solstice-gui),
 the Solstice *beam down* reference case, the solar furnace of Odeillo
 (20,666 mirrors) and the solar tower of Thémis (107 heliostats of 52
 mirrors), two installations of PROMES-CNRS rebuilt from published plans in
 solstice-gui; from solstice-gui too, a small solar furnace of NREL, a field of
 1,971 pentagonal heliostats (benchmark of Tonatiuh++) and an ideal parabolic dish,
-whose power is known; and three tutorials of the
+whose power is known; nine plants rebuilt from published figures, mirror by mirror: the solar
+furnaces SF60 of the PSA (632 mirrors), of the PSI (334) and like the one of the
+DLR (191), towers like PS10, PS20, Noor III and Dunhuang (624 to 11,935
+heliostats, 17,472 to 417,725 mirrors) and parabolic troughs like Andasol 1 (624
+collectors, 209,664 mirrors), in layouts that are not the real ones, and the
+linear Fresnel plant eLLO on its slope (170 modules, 24,140 mirrors); and three tutorials of the
 [LABEX SOLSTICE Solstice page](https://www.labex-solstice.fr/solstice-software/)
 (PROMES-CNRS): the MICROSOL-R parabolic troughs, a linear Fresnel system with
 secondary concentrators, and 393 heliostats around a solar tower.

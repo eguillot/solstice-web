@@ -1,0 +1,7 @@
+# Receivers of andasol1-like.yaml: the absorber tubes of each block, and the one of
+# collector B2R39S (not counted in tubes_B2), for its flux map.
+- {name: tubes_B1, side: FRONT}
+- {name: tubes_B2, side: FRONT}
+- {name: tubes_B3, side: FRONT}
+- {name: tubes_B4, side: FRONT}
+- {name: tube_B2R39S, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}
