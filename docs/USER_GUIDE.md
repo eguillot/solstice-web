@@ -22,11 +22,12 @@ remain the reference for the scene format.
 
 ## Open a project
 
-- **Example**: a bundled project: solar towers (Thémis among them), a beam
-  down, solar furnaces (Odeillo, PSA SF60, PSI and one like the
-  DLR's), parabolic troughs (one plant like Andasol 1, small ones on a roof),
-  linear Fresnel plants (eLLO). The header of each scene
-  says what is measured, rebuilt or assumed. The name gives the size and the number of mirrors, secondary ones
+- **Example**: a bundled project: solar towers (Thémis among them), beam downs
+  (a test case and the Weizmann Institute), solar furnaces (Odeillo, PSA SF60,
+  PSI and one like the DLR's), parabolic troughs (one plant like Andasol 1,
+  small ones on a roof), linear Fresnel collectors (eLLO, the roof of the
+  Cyprus Institute). The header of each scene says what is measured, rebuilt or
+  assumed. The name gives the size and the number of mirrors, secondary ones
   included. Its geometry is shown at once. The largest are the plants like
   Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000): they
   take several seconds to open, and more than 10 in the **Scene editor**, with

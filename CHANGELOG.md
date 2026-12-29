@@ -33,6 +33,10 @@ All notable changes to this project. Format:
 - Example of small **parabolic troughs on a roof**, for industrial heat: 2 rows
   of 2 modules of 1 x 2.5 m (10 m²), on wheels that shade them. Its
   optics are assumed: it is not the model of a product.
+- Example of the **linear Fresnel collector of the Cyprus Institute**, on a roof:
+  288 mirrors in 18 rows, a tube and its secondary concentrator.
+- Example of the **beam-down optics of the Weizmann Institute**: 64 heliostats, a
+  hyperbolic mirror of 834 small mirrors on the tower, and a CPC near the ground.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.
 

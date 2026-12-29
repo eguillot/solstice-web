@@ -96,6 +96,15 @@ export const EXAMPLES = [
     realisations: 10000,
   },
   {
+    id: 'weizmann-beam-down',
+    title: 'Beam down: Weizmann Institute, 64 heliostats, 1,220 mirrors',
+    scene: 'weizmann-beam-down.yaml',
+    receivers: 'weizmann-beam-down_receiver.yaml',
+    files: ['weizmann-beam-down.yaml', 'weizmann-beam-down_receiver.yaml'],
+    sun: '270,58',
+    realisations: 100000,
+  },
+  {
     id: 'odeillo',
     title: 'Solar furnace: Odeillo, 63 heliostats, 20,666 mirrors',
     scene: 'odeillo.yaml',
@@ -175,6 +184,15 @@ export const EXAMPLES = [
       'assets/linear-fresnel/dampers.stl',
     ],
     sun: '270,40',
+    realisations: 100000,
+  },
+  {
+    id: 'cyi-fresnel',
+    title: 'Linear Fresnel: Cyprus Institute, 18 rows, 290 mirrors',
+    scene: 'cyi-fresnel.yaml',
+    receivers: 'cyi-fresnel_receiver.yaml',
+    files: ['cyi-fresnel.yaml', 'cyi-fresnel_receiver.yaml'],
+    sun: '270,54.9',
     realisations: 100000,
   },
   {

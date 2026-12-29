@@ -145,6 +145,8 @@ try {
     'noor3-like',
     'dunhuang-like',
     'rooftop-troughs',
+    'cyi-fresnel',
+    'weizmann-beam-down',
     'andasol1-like',
     'ello',
     'beam-down',
@@ -156,16 +158,17 @@ try {
     const { title, mirrors } = await page.evaluate((value) => {
       const { objects } = window.solsticeWeb.viewer;
       const mirrors = objects.filter((o) => o.material === 'mirror');
-      // Each half of a secondary reflector of eLLO is drawn in 10 arcs.
-      const arcs = value === 'ello' ? mirrors.filter((o) => o.name.endsWith('.cpc')).length : 0;
+      // Each half of a linear secondary reflector is drawn in several arcs.
+      const perHalf = { ello: 10, 'cyi-fresnel': 15 }[value];
+      const arcs = perHalf ? mirrors.filter((o) => o.name.endsWith('.cpc')).length : 0;
       return {
         title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
-        mirrors: mirrors.length - arcs + arcs / 10,
+        mirrors: mirrors.length - arcs + (arcs / perHalf || 0),
       };
     }, id);
     assert.match(
       title,
-      /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules|collectors), [\d,]+ mirrors$/,
+      /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules|collectors|rows), [\d,]+ mirrors$/,
     );
     assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
     await page.fill('#realisations', '20000');
@@ -202,6 +205,8 @@ try {
       'noor3-like': { power: 836.5e6 },
       'dunhuang-like': { power: 865.2e6 },
       'rooftop-troughs': { power: 7490, absorbed: true },
+      'cyi-fresnel': { power: 93630, absorbed: true },
+      'weizmann-beam-down': { power: 451800 },
       'andasol1-like': { power: 332.2e6, absorbed: true },
       ello: { power: 91.6e6, absorbed: true },
     }[id];
