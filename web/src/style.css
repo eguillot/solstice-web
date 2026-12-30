@@ -892,6 +892,18 @@ table.data tr:hover td {
   margin: 0;
   overflow-wrap: anywhere;
 }
+#error {
+  border-top: 3px solid var(--ko);
+}
+#error-text {
+  margin: 0 0 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#status[data-level='error'] {
+  color: var(--ko);
+}
 .about form {
   display: flex;
   justify-content: flex-end;

@@ -48,6 +48,8 @@ All notable changes to this project. Format:
 - Without WebGL 2, the app starts: a note takes the place of the 3D view and
   of the scene editor, and the rest works. Another failure at the start is
   said in the status bar, instead of *Ready.*
+- An error is shown in a window over the page, in every layout, with a button to
+  the *Log* when Solstice ran. It stays in the status bar, now in red.
 - A run that fails without an error located in a file says why in the status
   bar, in Solstice's words (e.g. a missing STL file), not only *see the log*.
   When the memory was full, as large fields with many threads can do, it says

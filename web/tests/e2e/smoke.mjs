@@ -82,6 +82,15 @@ async function chooseExample(page, id, { accept = true } = {}) {
   return asked;
 }
 
+/** The error shown over the page: its text, once closed. */
+async function closeError(page) {
+  await page.waitForSelector('#error[open]');
+  const text = await page.textContent('#error-text');
+  await page.click('#error .primary');
+  assert.equal(await page.locator('#error').isVisible(), false);
+  return text;
+}
+
 /** A run option of the project saved in the browser, once saves are done. */
 function savedOption(page, name) {
   return page.evaluate(async (key) => {
@@ -492,6 +501,7 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
   // A status while the run panel is hidden puts a dot on its button.
   await page.evaluate(() => window.solsticeWeb.status('Error: test', 'error'));
+  assert.equal(await closeError(page), 'test');
   const runButton = page.locator('.layout-switch button[data-focus="run"]');
   const dot = (await runButton.getAttribute('class')) ?? '';
   assert.ok(/\bnotify\b/.test(dot) && /\berror\b/.test(dot), dot);
@@ -781,6 +791,7 @@ try {
   });
   await phone.locator('#status').waitFor({ timeout: 5000 });
   assert.notEqual(await phone.getAttribute('#status', 'data-level'), 'info');
+  assert.match(await closeError(phone), /realisations/i);
   await phone.fill('#realisations', '1000');
   await phone.tap('#btn-settings');
   await phone.setViewportSize({ width: 375, height: 812 });
@@ -816,6 +827,10 @@ try {
       (sel) => document.querySelector(sel).textContent.includes('nonsense'),
       STATUS,
     );
+    // Over the page, whole, then settled in the status bar.
+    const box = await phone.locator('#error .primary').boundingBox();
+    assert.ok(box.y > 0 && box.y + box.height <= height, `Close at ${box.y} of ${height}`);
+    assert.match(await closeError(phone), /nonsense/);
     assert.equal(await phone.locator('#sun-times').isVisible(), true, 'settings shown again');
     const seen = await phone.evaluate((sel) => {
       const { left, top, height: h } = document.querySelector(sel).getBoundingClientRect();
@@ -1019,6 +1034,7 @@ try {
     (sel) => /Invalid time "2026-06-31T12:00"/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  assert.match(await closeError(page), /^Invalid time/);
   assert.equal(await page.inputValue('#sun-times'), '2026-06-31');
   // The UTC times of an IANA zone are saved with the project. Reopened with
   // other time zone rules (simulated by tampering with the saved value), the
@@ -1054,6 +1070,7 @@ try {
     (sel) => /Unknown time zone/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  assert.match(await closeError(page), /^Unknown time zone/);
   await page.fill('#sun-tz', 'UTC');
   await page.selectOption('#sun-algo', 'spa');
   console.log('ok local times and solar noon');
@@ -1070,6 +1087,10 @@ try {
     (sel) => /"270,-10": the elevation/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  // Solstice did not run: nothing about it in the log.
+  await page.waitForSelector('#error[open]');
+  assert.equal(await page.locator('#error-log').isVisible(), false);
+  assert.match(await closeError(page), /^Invalid sun direction "270,-10"/);
   await page.fill('#sun', sunBefore);
   await page.evaluate(() => {
     const { files } = window.solsticeWeb.project;
@@ -1081,6 +1102,12 @@ try {
     STATUS,
   );
   assert.match(await page.textContent('#log'), /→ exit code -?\d+, [\d.]+ s, 0\.\d GB of memory/);
+  // Over the page, with a way to the log.
+  assert.match(await page.textContent('#error-text'), /^Solstice failed: /);
+  await page.click('#error-log');
+  assert.equal(await page.locator('#error').isVisible(), false);
+  assert.equal(await page.locator('#log').isVisible(), true);
+  await page.click('.result-tabs [data-tab="view"]');
   console.log(`ok reason of a failed run: ${await page.textContent(STATUS)}`);
 
   // Editor (CodeMirror): typed text reaches the project, YAML highlighting
@@ -1120,6 +1147,12 @@ try {
   );
   const message = await page.textContent(STATUS);
   assert.match(message, new RegExp(`tower-plant\\.yaml:${dniLine + 1}:\\d+: `), message);
+  assert.equal(`Error: ${await closeError(page)}`, message);
+  assert.equal(
+    await page.evaluate(() => document.activeElement.closest('#editor') !== null),
+    true,
+    'in the editor, at the reported line, once the error is closed',
+  );
   await page.waitForSelector('#editor .cm-lintRange-error');
   assert.deepEqual(
     await page.evaluate(() => [
@@ -1314,6 +1347,7 @@ try {
     (sel) => /Error: tower-plant\.yaml:\d+:\d+: /.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(gui);
   await gui.click('.layout-switch button[data-focus="scene"]');
   const failed = tree.locator('.sg-diag', { hasText: 'Solstice' });
   await failed.waitFor();
@@ -1398,6 +1432,7 @@ try {
   ]) {
     await newFile(bad);
     assert.match(await waitStatus(page, /New file refused/), /New file refused/, bad);
+    await closeError(page);
     assert.deepEqual(await projectFiles(page), beforeNew, bad);
   }
   await newFile('  notes/readme.txt ');
@@ -1426,6 +1461,7 @@ try {
     await waitStatus(page, /Not imported/),
     /Not imported: assets and assets\/empty\.txt cannot be both a file and a folder\. Warning: Extra\.TXT differs from extra\.txt only by case/,
   );
+  await closeError(page);
   const imported = await page.evaluate(() => {
     const { files, modified } = window.solsticeWeb.project;
     return { assets: 'assets' in files, extra: 'extra.txt' in files, date: modified['extra.txt'] };
@@ -1674,6 +1710,7 @@ try {
     (sel) => /Options: remove -oout\.txt/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(page);
   // Sun options too: the Sun selector owns the positions.
   await page.fill('#extra', '-D 10,20');
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -1683,6 +1720,7 @@ try {
       /Options: remove -D; set the sun positions/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(page);
   await page.fill('#extra', '');
   console.log('ok -o and sun options refused in Options');
 

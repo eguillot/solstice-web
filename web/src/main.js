@@ -986,8 +986,12 @@ function logLine(text, cls = '') {
 
 const STATUS_LEVELS = ['info', 'warning', 'error'];
 
-/** Show a status: level 'info', 'warning' or 'error' (colour of the dot). */
-function status(text, level = 'info') {
+/**
+ * Show a status: level 'info', 'warning' or 'error' (colour of the dot). An
+ * error, always the answer to an action, is also shown over the page; `log`:
+ * the log tells more.
+ */
+function status(text, level = 'info', { log = false } = {}) {
   $('status').textContent = text;
   $('status').dataset.level = level;
   // A problem has to be seen: back from the 3D view only.
@@ -999,7 +1003,21 @@ function status(text, level = 'info') {
     for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
     button.title = `${text} (show the 3D view and results)`;
   }
+  if (level === 'error') {
+    $('error-text').textContent = text.replace(/^Error: /, '');
+    $('error-log').hidden = !log;
+    if (!$('error').open) $('error').showModal();
+  }
 }
+
+$('error-log').onclick = () => {
+  $('error').close();
+  if (['editor', 'scene'].includes(document.querySelector('.layout').dataset.focus)) {
+    // Shown, not remembered: the user's layout choice stays.
+    setLayout(COMPACT.matches ? 'run' : 'both', { remember: false });
+  }
+  showTab('log');
+};
 
 function setBusy(busy) {
   $('btn-run').disabled = busy;
@@ -1170,8 +1188,8 @@ function reportError(err) {
     logLine('Cancelled by the user.', 'err');
     return;
   }
-  status(`Error: ${err.message}`, 'error');
   logLine(String(err.message), 'err');
+  status(`Error: ${err.message}`, 'error', { log: Boolean(err.solstice) });
 }
 
 $('btn-stop').onclick = () => runs.stop();

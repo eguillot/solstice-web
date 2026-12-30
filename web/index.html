@@ -538,6 +538,21 @@
       </form>
     </dialog>
 
+    <dialog
+      id="error"
+      class="about"
+      role="alertdialog"
+      aria-labelledby="error-title"
+      aria-describedby="error-text"
+    >
+      <h2 id="error-title">Error</h2>
+      <p id="error-text"></p>
+      <form method="dialog">
+        <button type="button" id="error-log">Show the log</button>
+        <button class="primary" autofocus>Close</button>
+      </form>
+    </dialog>
+
     <dialog id="about" class="about" aria-labelledby="about-title">
       <h2 id="about-title" tabindex="-1" autofocus>Solstice Web</h2>
       <dl id="about-entries"></dl>

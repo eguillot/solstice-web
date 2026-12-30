@@ -58,7 +58,8 @@ const cancelled = () => Object.assign(new Error('Cancelled'), { cancelled: true 
  * - exit(result): an invocation ended ({ code, elapsed, memory });
  * - errors(list, project): errors located in files of the project so far;
  * - progress(state | null): sun positions done, null when over;
- * - failed(error): the action failed, or was stopped (`error.cancelled`).
+ * - failed(error): the action failed, or was stopped (`error.cancelled`);
+ *   `error.solstice`: while Solstice ran, the log tells more.
  */
 export function createRuns(runSolstice, hooks = {}, { interval = 500 } = {}) {
   let active = null;
@@ -94,6 +95,9 @@ export function createRuns(runSolstice, hooks = {}, { interval = 500 } = {}) {
       let result;
       try {
         result = await invocation.promise;
+      } catch (error) {
+        error.solstice = true;
+        throw error;
       } finally {
         invocation = null;
       }
@@ -108,9 +112,10 @@ export function createRuns(runSolstice, hooks = {}, { interval = 500 } = {}) {
       tell('errors', located, { project, first: result.code ? (errors[0] ?? null) : null });
       if (result.code !== 0) {
         const [e] = errors;
-        throw new Error(
-          e ? `${e.file}:${e.line}:${e.column}: ${e.message}` : failureMessage(result, stderr),
-        );
+        const message = e
+          ? `${e.file}:${e.line}:${e.column}: ${e.message}`
+          : failureMessage(result, stderr);
+        throw Object.assign(new Error(message), { solstice: true });
       }
       return result;
     }
