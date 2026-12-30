@@ -19,9 +19,10 @@ test('examples: texts complete, their links among those of the headers', () => {
     .filter((name) => name.endsWith('.yaml'))
     .map((name) => sceneHeader(read(name)))
     .join('\n');
-  for (const [id, { summary, tries, sources, license }] of Object.entries(ABOUT)) {
+  for (const [id, { summary, tries, table, sources, license }] of Object.entries(ABOUT)) {
     assert.ok(index.includes(`id: '${id}'`), id);
     assert.ok(summary && tries.length && license, id);
+    for (const row of table?.rows ?? []) assert.equal(row.length, table.head.length, id);
     for (const { label, url } of sources) {
       assert.ok(label, id);
       if (!url || url === 'https://gitlab.com/meso-star/solstice') continue; // beam_down: its origin

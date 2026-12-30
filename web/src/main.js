@@ -631,7 +631,7 @@ for (const ex of EXAMPLES) $('info-select').add(new Option(ex.title, ex.id));
 const shownInfo = () => EXAMPLES.find((ex) => ex.id === $('info-select').value);
 
 function showExampleInfo() {
-  const { summary, simplified, tries, sources, license } = ABOUT[shownInfo().id] ?? {};
+  const { summary, simplified, tries, table, sources, license } = ABOUT[shownInfo().id] ?? {};
   const make = (tag, ...children) => {
     const element = document.createElement(tag);
     element.append(...children);
@@ -644,6 +644,11 @@ function showExampleInfo() {
   if (summary) card.push(make('p', summary));
   if (simplified) card.push(make('h3', 'Simplified'), make('p', simplified));
   if (tries) card.push(make('h3', 'To try'), list(tries));
+  if (table) {
+    const row = (tag, cells) => make('tr', ...cells.map((cell) => make(tag, cell)));
+    const rows = [row('th', table.head), ...table.rows.map((cells) => row('td', cells))];
+    card.push(make('h3', table.title), make('table', ...rows), make('p', table.note));
+  }
   if (license) card.push(make('h3', 'Origin'), list([...sources.map(link), license]));
   $('info-card').replaceChildren(...card);
   $('info-header').open = !card.length; // an example without a text here

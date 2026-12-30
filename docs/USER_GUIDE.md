@@ -240,8 +240,22 @@ Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
 WebAssembly); what a run needs grows with the threads and the realisations.
-If a run fills that memory, the status bar says so: lower **Threads** first,
+If a run fills that memory, the error says so: lower **Threads** first,
 then **Realisations**. The **Log** tab gives the memory each run used.
+
+Only the largest scenes come near the limit. Memory of a run of the largest
+example, Dunhuang (417,725 mirrors), for one sun position; indicative:
+
+| Realisations | 1 thread | 2 threads | 3 threads | 4 or more |
+| ---: | ---: | ---: | ---: | ---: |
+| 10,000 | 1.2 GB | 1.4 GB | 1.4 GB | 1.5 GB |
+| 20,000 | 1.7 GB | 2.0 GB | 2.2 GB | 2.2 GB |
+| 50,000 | 2.2 GB | 2.7 GB | 3.2 GB | 3.5 GB |
+| 100,000 | 2.2 GB | 3.0 GB | 3.7 GB | fails |
+| 1,000,000 | 2.2 GB | 3.0 GB | 4.0 GB | fails |
+
+With 4 threads or more, it fails between 80,000 and 90,000 realisations.
+With 2 threads, it holds up to 1,000,000 at least.
 
 ## Privacy: what leaves the browser
 
