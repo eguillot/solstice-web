@@ -116,9 +116,10 @@ compressed, 560 kB with its *YAML* tab).
    the random generator from a state file of the project). `-o`
    and the sun options are refused: the app names the output files and the
    *Sun* selector owns the sun positions.
-4. **Simulate**. The status bar shows the sun positions done, the elapsed
-   time and the time left; **Stop** cancels. The **Log** tab holds every
-   command line and what Solstice printed. An error is shown over the page:
+4. **Simulate**. The status bar, at the bottom of the page, shows the sun
+   positions done, the elapsed time and the time left; **Stop** cancels.
+   The **Log** tab holds every command line and what Solstice printed. An
+   error is shown over the page:
    **Show the log** opens that tab, and the message stays in the status bar.
    The files may be edited during a run: it uses them as they were when it
    started. Opening another project ends it.

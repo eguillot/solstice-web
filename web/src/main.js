@@ -356,11 +356,6 @@ function setLayout(focus, { remember = true } = {}) {
   }
   // What was edited in one editor, shown in the other.
   if (projectShown && (value === 'scene') !== (before === 'scene')) refreshFileUi();
-  if (value === 'both' || value === 'run') {
-    const run = document.querySelector('.layout-switch button[data-focus="run"]');
-    run.classList.remove('notify', 'info', 'warning', 'error');
-    run.title = 'Show the 3D view, results and renderings only';
-  }
   if (!remember) return;
   try {
     localStorage.setItem(LAYOUT_KEY, layoutChoice);
@@ -989,10 +984,8 @@ function logLine(text, cls = '') {
   log.scrollTop = log.scrollHeight;
 }
 
-const STATUS_LEVELS = ['info', 'warning', 'error'];
-
 /**
- * Show a status: level 'info', 'warning' or 'error' (colour of the dot). An
+ * Show a status: level 'info', 'warning' or 'error' (its colour). An
  * error, always the answer to an action, is also shown over the page; `log`:
  * the log tells more.
  */
@@ -1001,13 +994,6 @@ function status(text, level = 'info', { log = false } = {}) {
   $('status').dataset.level = level;
   // A problem has to be seen: back from the 3D view only.
   if (level !== 'info') setViewOnly(false);
-  // In both editor layouts the status bar is hidden: flag the other area.
-  if (['editor', 'scene'].includes(document.querySelector('.layout').dataset.focus)) {
-    const button = document.querySelector('.layout-switch button[data-focus="run"]');
-    button.classList.add('notify');
-    for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
-    button.title = `${text} (show the 3D view and results)`;
-  }
   if (level === 'error') {
     $('error-text').textContent = text.replace(/^Error: /, '');
     $('error-log').hidden = !log;
@@ -1024,11 +1010,23 @@ $('error-log').onclick = () => {
   showTab('log');
 };
 
+// The button that started the action: disabled during it, it loses the
+// keyboard focus, given back once the action and its error window are closed.
+let startedFrom = null;
 function setBusy(busy) {
-  $('btn-run').disabled = busy;
-  $('btn-render').disabled = busy;
+  const buttons = [$('btn-run'), $('btn-render')];
+  if (busy) startedFrom = buttons.find((button) => button === document.activeElement) ?? null;
+  for (const button of buttons) button.disabled = busy;
   $('btn-stop').disabled = !busy;
+  if (!busy) giveFocusBack();
 }
+function giveFocusBack() {
+  if (!startedFrom || startedFrom.disabled || $('error').open) return;
+  // Not taken from what the user went to since.
+  if (document.activeElement === document.body) startedFrom.focus({ preventScroll: true });
+  startedFrom = null;
+}
+$('error').addEventListener('close', giveFocusBack);
 
 /**
  * Sun positioning of one action (run, render, preview), read once from the
