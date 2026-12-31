@@ -118,9 +118,10 @@ compressed, 560 kB with its *YAML* tab).
    *Sun* selector owns the sun positions.
 4. **Simulate**. The status bar shows the sun positions done, the elapsed
    time and the time left; **Stop** cancels. The **Log** tab holds every
-   command line and what Solstice printed. The files may be edited during
-   a run: it uses them as they were when it started. Opening another
-   project ends it.
+   command line and what Solstice printed. An error is shown over the page:
+   **Show the log** opens that tab, and the message stays in the status bar.
+   The files may be edited during a run: it uses them as they were when it
+   started. Opening another project ends it.
 
 Several sun positions are run in a few invocations of Solstice, whose
 outputs are byte for byte those of a single invocation.
@@ -239,8 +240,24 @@ Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
 WebAssembly); what a run needs grows with the threads and the realisations.
-If a run of one of the largest scenes stops with "Error in integrating the
-solar flux", lower one of the two.
+If a run fills that memory, the error says so: lower **Threads** first,
+then **Realisations**. The **Log** tab gives the memory each run used.
+
+Only the largest scenes come near the limit. Memory of a run of the largest
+example, Dunhuang (417,725 mirrors), in GB, for one sun position; indicative:
+
+| Threads | 1 | 2 | 3 | 4 | 8 | 16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 realisations | 1.2 | 1.4 | 1.4 | 1.4 | 1.5 | 1.6 |
+| 20,000 realisations | 1.7 | 2.0 | 2.2 | 2.2 | 2.5 | 2.5 |
+| 50,000 realisations | 2.2 | 2.7 | 3.2 | 3.5 | 4.0 | fails |
+| 100,000 realisations | 2.2 | 3.0 | 3.7 | fails | fails | fails |
+| 1,000,000 realisations | 2.2 | 3.0 | 4.0 | fails | fails | fails |
+
+Its 20,000 realisations fit with every number of threads tried, up to 32.
+Above, set **Threads** to 2: it holds up to 1,000,000 at least. With 4
+threads, a run fails from 90,000 realisations; with 10 or more, from 50,000,
+and now and then before.
 
 ## Privacy: what leaves the browser
 

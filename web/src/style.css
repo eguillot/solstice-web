@@ -892,6 +892,18 @@ table.data tr:hover td {
   margin: 0;
   overflow-wrap: anywhere;
 }
+#error {
+  border-top: 3px solid var(--ko);
+}
+#error-text {
+  margin: 0 0 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#status[data-level='error'] {
+  color: var(--ko);
+}
 .about form {
   display: flex;
   justify-content: flex-end;
@@ -929,6 +941,21 @@ table.data tr:hover td {
 }
 .example-info ul {
   padding-left: 20px;
+}
+.example-info table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.example-info :is(th, td) {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.example-info th {
+  color: var(--muted);
+  font-weight: normal;
 }
 .example-info a {
   color: var(--accent-2);

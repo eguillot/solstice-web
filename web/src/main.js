@@ -631,7 +631,7 @@ for (const ex of EXAMPLES) $('info-select').add(new Option(ex.title, ex.id));
 const shownInfo = () => EXAMPLES.find((ex) => ex.id === $('info-select').value);
 
 function showExampleInfo() {
-  const { summary, simplified, tries, sources, license } = ABOUT[shownInfo().id] ?? {};
+  const { summary, simplified, tries, table, sources, license } = ABOUT[shownInfo().id] ?? {};
   const make = (tag, ...children) => {
     const element = document.createElement(tag);
     element.append(...children);
@@ -644,6 +644,11 @@ function showExampleInfo() {
   if (summary) card.push(make('p', summary));
   if (simplified) card.push(make('h3', 'Simplified'), make('p', simplified));
   if (tries) card.push(make('h3', 'To try'), list(tries));
+  if (table) {
+    const row = (tag, cells) => make('tr', ...cells.map((cell) => make(tag, cell)));
+    const rows = [row('th', table.head), ...table.rows.map((cells) => row('td', cells))];
+    card.push(make('h3', table.title), make('table', ...rows), make('p', table.note));
+  }
   if (license) card.push(make('h3', 'Origin'), list([...sources.map(link), license]));
   $('info-card').replaceChildren(...card);
   $('info-header').open = !card.length; // an example without a text here
@@ -986,8 +991,12 @@ function logLine(text, cls = '') {
 
 const STATUS_LEVELS = ['info', 'warning', 'error'];
 
-/** Show a status: level 'info', 'warning' or 'error' (colour of the dot). */
-function status(text, level = 'info') {
+/**
+ * Show a status: level 'info', 'warning' or 'error' (colour of the dot). An
+ * error, always the answer to an action, is also shown over the page; `log`:
+ * the log tells more.
+ */
+function status(text, level = 'info', { log = false } = {}) {
   $('status').textContent = text;
   $('status').dataset.level = level;
   // A problem has to be seen: back from the 3D view only.
@@ -999,7 +1008,21 @@ function status(text, level = 'info') {
     for (const l of STATUS_LEVELS) button.classList.toggle(l, l === level);
     button.title = `${text} (show the 3D view and results)`;
   }
+  if (level === 'error') {
+    $('error-text').textContent = text.replace(/^Error: /, '');
+    $('error-log').hidden = !log;
+    if (!$('error').open) $('error').showModal();
+  }
 }
+
+$('error-log').onclick = () => {
+  $('error').close();
+  if (['editor', 'scene'].includes(document.querySelector('.layout').dataset.focus)) {
+    // Shown, not remembered: the user's layout choice stays.
+    setLayout(COMPACT.matches ? 'run' : 'both', { remember: false });
+  }
+  showTab('log');
+};
 
 function setBusy(busy) {
   $('btn-run').disabled = busy;
@@ -1083,8 +1106,10 @@ const runs = createRuns(runSolstice, {
   command: (args) => logLine(`$ solstice ${args.join(' ')}`, 'cmd'),
   status,
   line: (stream, line) => logLine(line, stream === 'stderr' ? 'err' : ''),
-  exit: ({ code, elapsed }) =>
-    logLine(`→ exit code ${code}, ${(elapsed / 1000).toFixed(2)} s`, code ? 'err' : 'ok'),
+  exit: ({ code, elapsed, memory }) => {
+    const used = memory ? `, ${(memory / 2 ** 30).toFixed(1)} GB of memory` : '';
+    logLine(`→ exit code ${code}, ${(elapsed / 1000).toFixed(2)} s${used}`, code ? 'err' : 'ok');
+  },
   errors: showRunErrors,
   progress: showProgress,
   failed: reportError,
@@ -1168,8 +1193,8 @@ function reportError(err) {
     logLine('Cancelled by the user.', 'err');
     return;
   }
-  status(`Error: ${err.message}`, 'error');
   logLine(String(err.message), 'err');
+  status(`Error: ${err.message}`, 'error', { log: Boolean(err.solstice) });
 }
 
 $('btn-stop').onclick = () => runs.stop();

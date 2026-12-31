@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { editFile, emptyProject, replaceProject } from '../src/project.js';
-import { createRuns } from '../src/runs.js';
+import { createRuns, failureMessage } from '../src/runs.js';
 
 const bytes = (text) => new TextEncoder().encode(text);
 const text = (b) => new TextDecoder().decode(b);
@@ -147,9 +147,32 @@ test('runs: commands and located errors belong to their action', async () => {
   assert.equal(located.length, 1);
   assert.equal(first.line, 9);
   assert.equal(project.scene, 'plant.yaml');
-  assert.match(await fail('no luck'), /exit code 1.*see the log/);
+  assert.equal(await fail('no luck'), 'Solstice failed: no luck');
+  assert.match(await fail(''), /exit code 1.*see the log/);
   assert.deepEqual(of('errors')[1][0], []);
   assert.deepEqual(commands, [['-n', '1']]);
   await runs.start(emptyProject(), (a) => a.solstice('Run', [], ['out']));
   assert.match(of('failed').at(-1)[0].message, /No scene file/);
+});
+
+// Lines printed by Solstice (AUD-25, #119).
+test('runs: a failure gives the reason of Solstice, and the memory when it is full', () => {
+  const said = (lines, memory = 2 ** 28) => failureMessage({ code: -1, memory }, lines);
+  assert.equal(
+    said([
+      'error: Error opening file meshes/dampers.stl -- No such file or directory',
+      'Could not setup the entity node.',
+    ]),
+    'Solstice failed: Error opening file meshes/dampers.stl -- No such file or directory',
+  );
+  assert.equal(
+    said(["./this.program: invalid option argument '0' -- 'n'"]),
+    "Solstice failed: invalid option argument '0' -- 'n'",
+  );
+  assert.equal(said(['', 'warning: odd', 'no luck']), 'Solstice failed: no luck');
+  assert.match(said([]), /exit code -1.*see the log/);
+  const flux = 'Error in integrating the solar flux.';
+  assert.equal(said([flux]), `Solstice failed: ${flux}`);
+  assert.equal(said([flux], undefined), `Solstice failed: ${flux}`);
+  assert.match(said([flux], 4 * 2 ** 30), /solar flux\. The run had filled .* Threads first/);
 });

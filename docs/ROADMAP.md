@@ -132,10 +132,12 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
       (AUD-18)
 - [x] 5. Guide linked from the app, new screenshots (AUD-32)
 - [x] 6. Release 0.3.0 (AUD-20)
-- [ ] Then: messages (AUD-25, AUD-28), both sides in the primaries table
-      and CSV (AUD-26), keyboard and announcements (AUD-27), STL in
-      subfolders (AUD-24), map reader on phones (AUD-30), refused options
-      (AUD-21), units and formats (AUD-31), run form (AUD-33)
+- [x] The reason of a failed run in the status bar (AUD-25)
+- [x] Errors over the page, in every layout (part of AUD-28)
+- [ ] Then: the other messages in sight in every layout (AUD-28), both sides
+      in the primaries table and CSV (AUD-26), keyboard and announcements
+      (AUD-27), STL in subfolders (AUD-24), map reader on phones (AUD-30),
+      refused options (AUD-21), units and formats (AUD-31), run form (AUD-33)
 - [ ] Finished sun positions kept by *Stop*, before the day and year series
       (AUD-29)
 - [ ] From the [2026-12-07 audit](audits/2026-12-07-audit.md), no order set:

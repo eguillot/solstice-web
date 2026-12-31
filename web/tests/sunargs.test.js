@@ -18,7 +18,13 @@ test('sun args: directions', () => {
   assert.throws(() => directionArgs('1.2.3,4'), /Invalid sun direction/);
   // Forms strtod reads, accepted before the Sun selector (old projects, links).
   assert.deepEqual(directionArgs('.5,90.'), ['-D', '.5,90.']);
-  assert.deepEqual(directionArgs('-.5,-0.'), ['-D', '-.5,-0.']);
+  assert.deepEqual(directionArgs('0,-0.'), ['-D', '0,-0.']);
+  // The range of solstice_args.c (AUD-25).
+  assert.deepEqual(directionArgs('359.9,90;0,0'), ['-D', '359.9,90', '-D', '0,0']);
+  assert.throws(() => directionArgs('270,-10'), /"270,-10": the elevation/);
+  assert.throws(() => directionArgs('270,45;0,90.1'), /"0,90.1": the elevation/);
+  assert.throws(() => directionArgs('360,10'), /"360,10": the azimuth/);
+  assert.throws(() => directionArgs('-.5,10'), /the azimuth/);
   assert.throws(() => directionArgs('.,45'), /Invalid sun direction/);
   assert.throws(() => directionArgs(' '), /No sun direction/);
 });
@@ -194,7 +200,7 @@ test('sunargs: the single direction of -D arguments', () => {
   assert.equal(singleDirection(['-A', 'psa', '-L', '43,1', '-T', '2026-06-21T12:00:00']), null);
   // Out of the bounds of -D.
   for (const d of ['360,10', '-1,10', '10,-1', '10,91']) {
-    assert.equal(singleDirection(directionArgs(d)), null, d);
+    assert.equal(singleDirection(['-D', d]), null, d);
   }
 });
 

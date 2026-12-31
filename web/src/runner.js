@@ -30,7 +30,7 @@ function explain(message, phase) {
  * @param {string[]} opts.args command line arguments
  * @param {string[]} [opts.outputs] files to read back once solstice exits
  * @param {(stream: 'stdout'|'stderr', line: string) => void} [opts.onLine]
- * @returns {{ promise: Promise<{code: number, files: Record<string,string>, elapsed: number}>, cancel: () => void }}
+ * @returns {{ promise: Promise<{code: number, files: Record<string,string>, elapsed: number, memory?: number}>, cancel: () => void }}
  */
 export function runSolstice({ files, args, outputs = [], onLine = () => {} }) {
   const worker = new SolsticeWorker();

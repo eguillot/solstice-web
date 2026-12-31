@@ -48,6 +48,16 @@ All notable changes to this project. Format:
 - Without WebGL 2, the app starts: a note takes the place of the 3D view and
   of the scene editor, and the rest works. Another failure at the start is
   said in the status bar, instead of *Ready.*
+- Dunhuang example: a table of the memory a run needs, by threads and
+  realisations, in *About the examples* and the user guide.
+- An error is shown in a window over the page, in every layout, with a button to
+  the *Log* when Solstice ran. It stays in the status bar, now in red.
+- A run that fails without an error located in a file says why in the status
+  bar, in Solstice's words (e.g. a missing STL file), not only *see the log*.
+  When the memory was full, as large fields with many threads can do, it says
+  so and what to lower. A sun direction Solstice would refuse is refused
+  before the run (AUD-25).
+- *Log*: the memory used by each run.
 - The version of the app shows at every screen width, phones included; a
   click opens a window with every version, to copy into a bug report.
 - 3D view: *Fit view* is now a *home* icon.

@@ -1,7 +1,7 @@
 // What the information window says of each example, by id: what it is, what is
 // simplified, things to try, origin. A summary of the header of the scene
 // file, the first source, which the window shows too; the figures of `tries`
-// come from runs (Results, Global results). No DOM, no import: unit tested.
+// come from runs (Results, Global results); `table`, optional, is shown after them. No DOM, no import: unit tested.
 const GUI = { label: 'solstice-gui', url: 'https://github.com/eguillot/solstice-gui' };
 const LABEX = {
   label: 'Solstice tutorials of the LABEX SOLSTICE (PROMES-CNRS)',
@@ -263,8 +263,19 @@ export const ABOUT = {
     tries: [
       'Directions 270,49.86, then 270,15: the shadow loss goes from nothing to about 15 % of the potential flux.',
       'Tilt one mirror of one heliostat: the header of the scene says how.',
-      'For more than 20,000 realisations, use fewer threads: the memory grows with both, up to a limit of 4 GB, and the simulation then fails. 1,000,000 take 1 thread.',
     ],
+    table: {
+      title: 'Memory of a run, in GB, by realisations and threads',
+      head: ['Threads', '1', '2', '3', '4', '8', '16'],
+      rows: [
+        ['10,000', '1.2', '1.4', '1.4', '1.4', '1.5', '1.6'],
+        ['20,000', '1.7', '2.0', '2.2', '2.2', '2.5', '2.5'],
+        ['50,000', '2.2', '2.7', '3.2', '3.5', '4.0', 'fails'],
+        ['100,000', '2.2', '3.0', '3.7', 'fails', 'fails', 'fails'],
+        ['1,000,000', '2.2', '3.0', '4.0', 'fails', 'fails', 'fails'],
+      ],
+      note: 'Indicative, for one sun position. A run cannot use more than 4 GB: above 20,000 realisations, set Threads to 2.',
+    },
     sources: [
       {
         label: 'W. Huang et al., SolarPACES 2023 (CC BY 4.0)',
