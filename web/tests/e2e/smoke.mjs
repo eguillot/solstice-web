@@ -499,15 +499,24 @@ try {
   assert.equal(await page.locator('#editor').isVisible(), true);
   assert.equal(await page.locator('#viewer').isVisible(), false);
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
-  // A status while the run panel is hidden puts a dot on its button.
+  // The status line belongs to the page: seen in every layout.
+  for (const focus of ['scene', 'run', 'both', 'editor']) {
+    await page.click(`.layout-switch button[data-focus="${focus}"]`);
+    await page.evaluate(() => window.solsticeWeb.status('Said.'));
+    assert.deepEqual(
+      await page.evaluate((sel) => {
+        const { left, top, bottom, height } = document.querySelector(sel).getBoundingClientRect();
+        const seen = document.elementFromPoint(left + 4, top + height / 2);
+        return { seen: seen?.id, inside: bottom <= innerHeight };
+      }, STATUS),
+      { seen: 'status', inside: true },
+      focus,
+    );
+  }
   await page.evaluate(() => window.solsticeWeb.status('Error: test', 'error'));
   assert.equal(await closeError(page), 'test');
-  const runButton = page.locator('.layout-switch button[data-focus="run"]');
-  const dot = (await runButton.getAttribute('class')) ?? '';
-  assert.ok(/\bnotify\b/.test(dot) && /\berror\b/.test(dot), dot);
   await page.click('.layout-switch button[data-focus="both"]');
   assert.equal(await page.locator('#viewer').isVisible(), true);
-  assert.doesNotMatch((await runButton.getAttribute('class')) ?? '', /notify/);
   await page.waitForFunction(
     (w) => Math.abs(document.querySelector('#viewer canvas').clientWidth - w) < 2,
     bothWidth,
@@ -1091,6 +1100,10 @@ try {
   await page.waitForSelector('#error[open]');
   assert.equal(await page.locator('#error-log').isVisible(), false);
   assert.match(await closeError(page), /^Invalid sun direction "270,-10"/);
+  // The keyboard goes on from Simulate, disabled during the action.
+  await page.waitForFunction(() => document.activeElement.id === 'btn-run', null, {
+    timeout: 5000,
+  });
   await page.fill('#sun', sunBefore);
   await page.evaluate(() => {
     const { files } = window.solsticeWeb.project;

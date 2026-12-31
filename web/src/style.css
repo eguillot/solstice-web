@@ -250,23 +250,6 @@ input.count {
 .layout-switch button + button {
   margin-left: -1px;
 }
-/* New status while the run panel is hidden: dot on its button. */
-.layout-switch button.notify::after {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 6px;
-  border-radius: 50%;
-  background: var(--ok);
-  vertical-align: middle;
-}
-.layout-switch button.notify.warning::after {
-  background: var(--accent);
-}
-.layout-switch button.notify.error::after {
-  background: var(--ko);
-}
 .layout-switch button.active {
   background: var(--panel-2);
   color: var(--text);
@@ -1155,6 +1138,15 @@ table.data tr:hover td {
   background: var(--panel);
   color: var(--muted);
   font-size: 12px;
+  max-height: 30dvh; /* a long warning on a phone in landscape */
+  overflow: auto;
+}
+#status {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#status[data-level='warning'] {
+  color: var(--accent);
 }
 
 /* Small screens (phones): the top bar wraps, the layout switch gets its own
@@ -1264,7 +1256,7 @@ table.data tr:hover td {
   }
   .run-panel {
     display: grid;
-    grid-template: auto fit-content(60%) minmax(0, 1fr) auto / auto 1fr;
+    grid-template: auto fit-content(60%) minmax(0, 1fr) / auto 1fr;
   }
   .run-actions {
     grid-area: 1 / 1;
@@ -1278,9 +1270,6 @@ table.data tr:hover td {
   }
   .run-panel .tab-content {
     grid-area: 3 / 1 / auto / span 2;
-  }
-  .statusbar {
-    grid-area: 4 / 1 / auto / span 2;
   }
 }
 

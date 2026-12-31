@@ -183,6 +183,10 @@ itself and moves it at a speed set by the distance to what is in sight;
 *orbit* is three.js's `OrbitControls`. Changing mode keeps the view; `place()`
 puts the camera for both.
 
+The status bar is one line under every area (`status()`), whatever the layout
+(AUD-28). An error also opens the window `#error`; once it is closed, the
+keyboard focus goes back to the button that started the action.
+
 The 3D view can fill the page (`setViewOnly()`): a class on `body` hides the
 rest by style, without the browser's full screen. A warning or an error
 brings the rest back, since the status line is hidden with it.
