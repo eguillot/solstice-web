@@ -10,12 +10,22 @@ const splitList = (text) => text.split(/[;\s]+/).filter(Boolean);
 const DECIMAL = String.raw`-?(?:\d+\.?\d*|\.\d+)`;
 const DIRECTION_RE = new RegExp(`^${DECIMAL},${DECIMAL}$`);
 
-/** "az,el;az,el" -> ['-D', 'az,el', …]. Throws on a malformed direction. */
+/**
+ * "az,el;az,el" -> ['-D', 'az,el', …]. Throws on a direction Solstice would
+ * refuse: malformed, or out of its range.
+ */
 export function directionArgs(text) {
   const dirs = splitList(text);
   for (const d of dirs) {
     if (!DIRECTION_RE.test(d)) {
       throw new Error(`Invalid sun direction "${d}" (expected azimuth,elevation)`);
+    }
+    const [azimuth, elevation] = d.split(',').map(Number);
+    if (!(azimuth >= 0 && azimuth < 360)) {
+      throw new Error(`Invalid sun direction "${d}": the azimuth goes from 0 to less than 360°.`);
+    }
+    if (!(elevation >= 0 && elevation <= 90)) {
+      throw new Error(`Invalid sun direction "${d}": the elevation goes from 0 to 90°.`);
     }
   }
   if (!dirs.length) throw new Error('No sun direction given.');

@@ -51,6 +51,51 @@ export const EXAMPLES = [
     realisations: 100000,
   },
   {
+    id: 'pentagonal-field',
+    title: 'Solar tower: pentagonal mirrors, 1,971 heliostats, 1,971 mirrors',
+    scene: 'pentagonal-field.yaml',
+    receivers: 'pentagonal-field_receiver.yaml',
+    files: ['pentagonal-field.yaml', 'pentagonal-field_receiver.yaml'],
+    sun: '270,67',
+    realisations: 100000,
+  },
+  {
+    id: 'ps10-like',
+    title: 'Solar tower: PS10-like, 624 heliostats, 17,472 mirrors',
+    scene: 'ps10-like.yaml',
+    receivers: 'ps10-like_receiver.yaml',
+    files: ['ps10-like.yaml', 'ps10-like_receiver.yaml'],
+    sun: '270,52.56',
+    realisations: 100000,
+  },
+  {
+    id: 'ps20-like',
+    title: 'Solar tower: PS20-like, 1,255 heliostats, 35,140 mirrors',
+    scene: 'ps20-like.yaml',
+    receivers: 'ps20-like_receiver.yaml',
+    files: ['ps20-like.yaml', 'ps20-like_receiver.yaml'],
+    sun: '270,52.56',
+    realisations: 100000,
+  },
+  {
+    id: 'noor3-like',
+    title: 'Solar tower: Noor III-like, 7,400 heliostats, 399,600 mirrors',
+    scene: 'noor3-like.yaml',
+    receivers: 'noor3-like_receiver.yaml',
+    files: ['noor3-like.yaml', 'noor3-like_receiver.yaml'],
+    sun: '270,58.94',
+    realisations: 20000, // 100,000 can need over 4 GB from 4 threads on
+  },
+  {
+    id: 'dunhuang-like',
+    title: 'Solar tower: Dunhuang-like, 11,935 heliostats, 417,725 mirrors',
+    scene: 'dunhuang-like.yaml',
+    receivers: 'dunhuang-like_receiver.yaml',
+    files: ['dunhuang-like.yaml', 'dunhuang-like_receiver.yaml'],
+    sun: '270,49.86',
+    realisations: 20000, // 100,000 can need over 4 GB from 4 threads on
+  },
+  {
     id: 'beam-down',
     title: 'Beam down: Solstice reference case, 5 heliostats, 6 mirrors',
     scene: 'beam_down.yaml',
@@ -60,12 +105,66 @@ export const EXAMPLES = [
     realisations: 10000,
   },
   {
+    id: 'weizmann-beam-down',
+    title: 'Beam down: Weizmann-like, 64 heliostats, 1,220 mirrors',
+    scene: 'weizmann-beam-down.yaml',
+    receivers: 'weizmann-beam-down_receiver.yaml',
+    files: ['weizmann-beam-down.yaml', 'weizmann-beam-down_receiver.yaml'],
+    sun: '270,58',
+    realisations: 100000,
+  },
+  {
     id: 'odeillo',
     title: 'Solar furnace: Odeillo, 63 heliostats, 20,666 mirrors',
     scene: 'odeillo.yaml',
     receivers: 'odeillo_receiver.yaml',
     files: ['odeillo.yaml', 'odeillo_receiver.yaml'],
     viewpoints: 'odeillo_viewpoints.json',
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'nrel-furnace',
+    title: 'Solar furnace: NREL, 1 heliostat, 26 mirrors',
+    scene: 'nrel-furnace.yaml',
+    receivers: 'nrel-furnace_receiver.yaml',
+    files: ['nrel-furnace.yaml', 'nrel-furnace_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'psa-sf60',
+    title: 'Solar furnace: PSA SF60, 1 heliostat, 632 mirrors',
+    scene: 'psa-sf60.yaml',
+    receivers: 'psa-sf60_receiver.yaml',
+    files: ['psa-sf60.yaml', 'psa-sf60_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'psi-furnace',
+    title: 'Solar furnace: PSI, 1 heliostat, 334 mirrors',
+    scene: 'psi-furnace.yaml',
+    receivers: 'psi-furnace_receiver.yaml',
+    files: ['psi-furnace.yaml', 'psi-furnace_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'dlr-like',
+    title: 'Solar furnace: DLR-like, 1 heliostat, 191 mirrors',
+    scene: 'dlr-like.yaml',
+    receivers: 'dlr-like_receiver.yaml',
+    files: ['dlr-like.yaml', 'dlr-like_receiver.yaml'],
+    sun: '270,45',
+    realisations: 100000,
+  },
+  {
+    id: 'parabolic-dish',
+    title: 'Parabolic dish: ideal dish, 1 module, 1 mirror',
+    scene: 'parabolic-dish.yaml',
+    receivers: 'parabolic-dish_receiver.yaml',
+    files: ['parabolic-dish.yaml', 'parabolic-dish_receiver.yaml'],
     sun: '270,45',
     realisations: 100000,
   },
@@ -84,6 +183,24 @@ export const EXAMPLES = [
     realisations: 100000,
   },
   {
+    id: 'rooftop-troughs',
+    title: 'Parabolic troughs: small rooftop, 4 modules, 4 mirrors',
+    scene: 'rooftop-troughs.yaml',
+    receivers: 'rooftop-troughs_receiver.yaml',
+    files: ['rooftop-troughs.yaml', 'rooftop-troughs_receiver.yaml'],
+    sun: '270,46.4',
+    realisations: 100000,
+  },
+  {
+    id: 'andasol1-like',
+    title: 'Parabolic troughs: Andasol 1-like, 624 collectors, 209,664 mirrors',
+    scene: 'andasol1-like.yaml',
+    receivers: 'andasol1-like_receiver.yaml',
+    files: ['andasol1-like.yaml', 'andasol1-like_receiver.yaml'],
+    sun: '270,52.77',
+    realisations: 100000,
+  },
+  {
     id: 'linear-fresnel',
     title: 'Linear Fresnel: one line, 4 modules, 408 mirrors',
     scene: 'linear-fresnel.yaml',
@@ -96,7 +213,32 @@ export const EXAMPLES = [
     sun: '270,40',
     realisations: 100000,
   },
+  {
+    id: 'cyi-fresnel',
+    title: 'Linear Fresnel: Cyprus Institute, 18 rows, 290 mirrors',
+    scene: 'cyi-fresnel.yaml',
+    receivers: 'cyi-fresnel_receiver.yaml',
+    files: ['cyi-fresnel.yaml', 'cyi-fresnel_receiver.yaml'],
+    sun: '270,54.9',
+    realisations: 100000,
+  },
+  {
+    id: 'ello',
+    title: 'Linear Fresnel: eLLO, 170 modules, 24,140 mirrors',
+    scene: 'ello.yaml',
+    receivers: 'ello_receiver.yaml',
+    files: ['ello.yaml', 'ello_receiver.yaml'],
+    sun: '270,47.53',
+    realisations: 100000,
+  },
 ];
+
+/** The text of the scene of an example, whose header gives its sources. */
+export async function exampleScene({ scene }) {
+  const response = await fetch(urls[`./${scene}`]);
+  if (!response.ok) throw new Error(`${scene}: ${response.status}`);
+  return response.text();
+}
 
 export async function loadExample(example) {
   const files = {};

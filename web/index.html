@@ -134,6 +134,18 @@
             >Example
             <select id="example-select"></select>
           </label>
+          <button
+            id="btn-example-info"
+            class="icon"
+            aria-label="About the examples"
+            aria-haspopup="dialog"
+            title="About the examples: what they are, things to try, origin"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.3" />
+              <path d="M8 7.3v4M8 4.6v.6" />
+            </svg>
+          </button>
           <button id="btn-new" title="Empty project">New</button>
           <label
             class="button"
@@ -511,6 +523,35 @@
         </div>
       </div>
     </main>
+
+    <dialog id="example-info" class="about example-info" aria-labelledby="info-title">
+      <h2 id="info-title" tabindex="-1" autofocus>About the examples</h2>
+      <select id="info-select" aria-label="Example"></select>
+      <div id="info-card"></div>
+      <details id="info-header">
+        <summary>Header of the scene file: every source and assumption</summary>
+        <pre id="info-header-text"></pre>
+      </details>
+      <form method="dialog">
+        <button type="button" id="info-open" class="primary">Open this example</button>
+        <button>Close</button>
+      </form>
+    </dialog>
+
+    <dialog
+      id="error"
+      class="about"
+      role="alertdialog"
+      aria-labelledby="error-title"
+      aria-describedby="error-text"
+    >
+      <h2 id="error-title">Error</h2>
+      <p id="error-text"></p>
+      <form method="dialog">
+        <button type="button" id="error-log">Show the log</button>
+        <button class="primary" autofocus>Close</button>
+      </form>
+    </dialog>
 
     <dialog id="about" class="about" aria-labelledby="about-title">
       <h2 id="about-title" tabindex="-1" autofocus>Solstice Web</h2>

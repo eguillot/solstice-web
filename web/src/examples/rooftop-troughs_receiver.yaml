@@ -1,0 +1,4 @@
+# Receivers of rooftop-troughs.yaml: the absorber tube of each row, incoming and
+# absorbed flux maps.
+- {name: tube_south, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}
+- {name: tube_north, side: FRONT, per_primitive: INCOMING_AND_ABSORBED}

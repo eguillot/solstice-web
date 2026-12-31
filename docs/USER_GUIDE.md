@@ -22,14 +22,21 @@ remain the reference for the scene format.
 
 ## Open a project
 
-- **Example**: a bundled project: solar towers (Thémis among them), a beam
-  down, the Odeillo solar furnace, parabolic troughs, a linear Fresnel
-  plant. The name gives the size and the number of mirrors, secondary ones
-  included. Its geometry is shown at once. Odeillo is by far the largest: it
-  takes some seconds to open in the **Scene editor**, and several hundred
-  megabytes of memory there. An example replaces the current project, after
+- **Example**: a bundled project: solar towers (Thémis among them), beam downs
+  (a test case and the Weizmann Institute), solar furnaces (Odeillo, NREL,
+  PSA SF60, PSI and one like the DLR's), a parabolic dish, parabolic troughs
+  (one plant like Andasol 1, small ones on a roof), linear Fresnel collectors
+  (eLLO, the roof of the Cyprus Institute). The header of each scene says what is
+  measured, rebuilt or assumed. The name gives the size and the number of mirrors, secondary ones
+  included. Its geometry is shown at once. The largest are the plants like
+  Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000): they
+  take several seconds to open, and more than 10 in the **Scene editor**, with
+  up to 1 GB of memory there; prefer a computer to a phone. An example replaces the current project, after
   a question if its files were changed. A wheel turns when loading takes
   more than 1 second.
+- The **i** button next to it says, for each example, what it is, what is
+  simplified, things to try and where it comes from, with links; the header of
+  the scene file has every detail. **Open this example** opens it from there.
 - **Import**: add files from disk (YAML, STL, spectra…), or open a project
   saved as a `.zip`. Files referenced by the scene must be imported with the
   same relative path as in the scene.
@@ -111,9 +118,10 @@ compressed, 560 kB with its *YAML* tab).
    *Sun* selector owns the sun positions.
 4. **Simulate**. The status bar shows the sun positions done, the elapsed
    time and the time left; **Stop** cancels. The **Log** tab holds every
-   command line and what Solstice printed. The files may be edited during
-   a run: it uses them as they were when it started. Opening another
-   project ends it.
+   command line and what Solstice printed. An error is shown over the page:
+   **Show the log** opens that tab, and the message stays in the status bar.
+   The files may be edited during a run: it uses them as they were when it
+   started. Opening another project ends it.
 
 Several sun positions are run in a few invocations of Solstice, whose
 outputs are byte for byte those of a single invocation.
@@ -231,7 +239,25 @@ works: the text editor, simulations, results, image renderings.
 Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of
 the scene. A scene and its run must fit in 4 GB of memory (32-bit
-WebAssembly).
+WebAssembly); what a run needs grows with the threads and the realisations.
+If a run fills that memory, the error says so: lower **Threads** first,
+then **Realisations**. The **Log** tab gives the memory each run used.
+
+Only the largest scenes come near the limit. Memory of a run of the largest
+example, Dunhuang (417,725 mirrors), in GB, for one sun position; indicative:
+
+| Threads | 1 | 2 | 3 | 4 | 8 | 16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 realisations | 1.2 | 1.4 | 1.4 | 1.4 | 1.5 | 1.6 |
+| 20,000 realisations | 1.7 | 2.0 | 2.2 | 2.2 | 2.5 | 2.5 |
+| 50,000 realisations | 2.2 | 2.7 | 3.2 | 3.5 | 4.0 | fails |
+| 100,000 realisations | 2.2 | 3.0 | 3.7 | fails | fails | fails |
+| 1,000,000 realisations | 2.2 | 3.0 | 4.0 | fails | fails | fails |
+
+Its 20,000 realisations fit with every number of threads tried, up to 32.
+Above, set **Threads** to 2: it holds up to 1,000,000 at least. With 4
+threads, a run fails from 90,000 realisations; with 10 or more, from 50,000,
+and now and then before.
 
 ## Privacy: what leaves the browser
 

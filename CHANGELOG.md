@@ -16,8 +16,30 @@ All notable changes to this project. Format:
 - 3D view: named viewpoints, kept with the project in `viewpoints.json`
   (saved in the browser, in the `.zip` and in share links). The Odeillo
   example comes with three, the front of its focus building included.
+- Three examples of solstice-gui: a small **solar furnace of NREL** (from
+  Tonatiuh), a **field of 1,971 pentagonal heliostats** (benchmark of
+  Tonatiuh++) and an ideal **parabolic dish**, whose power is known.
+- An **i** button next to *Example*: what each example is, what is simplified,
+  things to try, and its origin, with links.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
+- Nine examples rebuilt from published figures, with one object for each real
+  mirror, so that one can be tilted, moved or removed. The header of each file
+  says what is published, fitted or assumed:
+  - solar furnaces: **PSA SF60** (632 mirrors), **PSI** (334) and one **like the
+    DLR's** (191);
+  - solar towers **like PS10, PS20, Noor III and Dunhuang**: 624 to 11,935
+    heliostats, up to 417,725 mirrors, in layouts that are not the real ones;
+  - parabolic troughs **like Andasol 1**: 624 collectors, 209,664 mirrors, in a
+    layout that is not the real one;
+  - linear Fresnel: **eLLO**, 170 modules on their slope, 24,140 mirrors.
+- Example of small **parabolic troughs on a roof**, for industrial heat: 2 rows
+  of 2 modules of 1 x 2.5 m (10 m²), on wheels that shade them. Its
+  optics are assumed: it is not the model of a product.
+- Example of the **linear Fresnel collector of the Cyprus Institute**, on a roof:
+  288 mirrors in 18 rows, a tube and its secondary concentrator.
+- Example of **beam-down optics like the Weizmann Institute's**: 64 heliostats, a
+  hyperbolic mirror of 834 small mirrors on the tower, and a CPC near the ground.
 - A waiting wheel when opening a project or an example, or its geometry, takes
   more than 1 second.
 
@@ -26,6 +48,16 @@ All notable changes to this project. Format:
 - Without WebGL 2, the app starts: a note takes the place of the 3D view and
   of the scene editor, and the rest works. Another failure at the start is
   said in the status bar, instead of *Ready.*
+- Dunhuang example: a table of the memory a run needs, by threads and
+  realisations, in *About the examples* and the user guide.
+- An error is shown in a window over the page, in every layout, with a button to
+  the *Log* when Solstice ran. It stays in the status bar, now in red.
+- A run that fails without an error located in a file says why in the status
+  bar, in Solstice's words (e.g. a missing STL file), not only *see the log*.
+  When the memory was full, as large fields with many threads can do, it says
+  so and what to lower. A sun direction Solstice would refuse is refused
+  before the run (AUD-25).
+- *Log*: the memory used by each run.
 - The version of the app shows at every screen width, phones included; a
   click opens a window with every version, to copy into a bug report.
 - 3D view: *Fit view* is now a *home* icon.

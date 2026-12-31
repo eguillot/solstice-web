@@ -72,10 +72,23 @@ async function chooseExample(page, id, { accept = true } = {}) {
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
   page.on('dialog', answer);
   await page.selectOption('#example-select', id);
-  const asking = page.waitForEvent('dialog', { timeout: 1500 }).catch(() => {});
-  await Promise.race([asking, waitStatus(page, /Geometry loaded/)]);
+  // Until either comes, however slow the machine: without a listener,
+  // Playwright answers no.
+  await Promise.race([
+    page.waitForEvent('dialog', { timeout: 120000 }),
+    waitStatus(page, /Geometry loaded/),
+  ]);
   page.off('dialog', answer);
   return asked;
+}
+
+/** The error shown over the page: its text, once closed. */
+async function closeError(page) {
+  await page.waitForSelector('#error[open]');
+  const text = await page.textContent('#error-text');
+  await page.click('#error .primary');
+  assert.equal(await page.locator('#error').isVisible(), false);
+  return text;
 }
 
 /** A run option of the project saved in the browser, once saves are done. */
@@ -85,6 +98,25 @@ function savedOption(page, name) {
     await store.flush();
     return (await store.load()).options[key];
   }, name);
+}
+
+/** Share of a map's power in the triangles centred within `radius` of the origin. */
+function shareNearOrigin({ points, polygons, cellData }, radius) {
+  let near = 0;
+  let total = 0;
+  polygons.forEach((ids, cell) => {
+    const [a, b, c] = ids.map((i) => [points[3 * i], points[3 * i + 1], points[3 * i + 2]]);
+    const u = b.map((x, k) => x - a[k]);
+    const v = c.map((x, k) => x - a[k]);
+    const area =
+      Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) /
+      2;
+    // Two components per cell: the estimate and its standard error.
+    const power = cellData[0].values[2 * cell] * area;
+    total += power;
+    if (Math.hypot(...a.map((x, k) => (x + b[k] + c[k]) / 3)) < radius) near += power;
+  });
+  return near / total;
 }
 
 /** Change run options of the saved project behind the app's back. */
@@ -115,9 +147,24 @@ try {
     'heliostat-field',
     'microsolr',
     'linear-fresnel',
+    'pentagonal-field',
+    'nrel-furnace',
+    'parabolic-dish',
     'solar-tower',
     'odeillo',
     'themis',
+    'psa-sf60',
+    'psi-furnace',
+    'dlr-like',
+    'ps10-like',
+    'ps20-like',
+    'noor3-like',
+    'dunhuang-like',
+    'rooftop-troughs',
+    'cyi-fresnel',
+    'weizmann-beam-down',
+    'andasol1-like',
+    'ello',
     'beam-down',
   ]) {
     await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -126,28 +173,97 @@ try {
     // The same form for every title, with the number of mirrors in the scene.
     const { title, mirrors } = await page.evaluate((value) => {
       const { objects } = window.solsticeWeb.viewer;
+      const mirrors = objects.filter((o) => o.material === 'mirror');
+      // Each half of a linear secondary reflector is drawn in several arcs.
+      const perHalf = { ello: 10, 'cyi-fresnel': 15 }[value];
+      const arcs = perHalf ? mirrors.filter((o) => o.name.endsWith('.cpc')).length : 0;
       return {
         title: document.querySelector(`#example-select option[value="${value}"]`).textContent,
-        mirrors: objects.filter((o) => o.material === 'mirror').length,
+        mirrors: mirrors.length - arcs + (arcs / perHalf || 0),
       };
     }, id);
-    assert.match(title, /^[A-Z][^:]+: .+, [\d,]+ (heliostats|modules), [\d,]+ mirrors$/);
-    assert.ok(title.endsWith(`, ${mirrors.toLocaleString('en')} mirrors`), `${title}: ${mirrors}`);
-    await page.fill('#realisations', '20000');
+    assert.match(
+      title,
+      /^[A-Z][^:]+: .+, [\d,]+ (heliostats?|modules?|collectors|rows), [\d,]+ mirrors?$/,
+    );
+    const count = `, ${mirrors.toLocaleString('en')} mirror${mirrors > 1 ? 's' : ''}`;
+    assert.ok(title.endsWith(count), `${title}: ${mirrors}`);
+    // The largest plants keep their preset: more would not fit in the memory.
+    const preset = (await page.inputValue('#realisations')).replace(/\D/g, '');
+    if (['noor3-like', 'dunhuang-like'].includes(id)) assert.equal(preset, '20000', id);
+    else await page.fill('#realisations', '20000');
     await page.fill('#paths', '20');
     // Input checksums (off by default) for the last run, whose map is saved below.
     if (id === 'beam-down') await page.selectOption('#input-hashes', 'sha256');
+    // Its text, on the example of the project.
+    await page.click('#btn-example-info');
+    assert.equal(await page.inputValue('#info-select'), id);
+    // Without a text in about.js, the header of the scene is unfolded instead.
+    const info = await page.innerText('#info-card');
+    if (info) assert.match(info, /\S[^]*To try\n[^]*Origin\n/, id);
+    else await page.waitForFunction(() => document.querySelector('#info-header-text').textContent);
+    await page.click('#example-info form button:last-child');
     await page.click('#btn-run');
     const text = await waitStatus(page, /Simulation done|Error/);
     const sim = await page.evaluate(() => window.solsticeWeb.lastSimulation.results[0]);
     assert.equal(sim.counts.realisations, 20000);
     assert.equal(sim.counts.failed, 0);
     assert.ok(sim.global.potentialFlux.E > 0);
+    // Absorbed by the receiver (W): known for the dish, π (5² − 0.06²) × 1000,
+    // by longer runs of Solstice for the others.
+    const known = {
+      'parabolic-dish': [78529, 0.005],
+      'nrel-furnace': [8700, 0.05],
+      'pentagonal-field': [48.7e6, 0.03],
+    }[id];
+    if (known) {
+      const { E } = sim.receivers[0].front.absorbedFlux;
+      assert.ok(Math.abs(E / known[0] - 1) < known[1], `${id}: ${E} W`);
+    }
     // Every bundled example requests at least one receiver flux map.
     assert.ok(sim.maps.length > 0, `${id}: no flux map`);
     assert.equal(await page.locator('#map-hint').isHidden(), true);
+    // Scenes rebuilt from published figures: the power (W) at the receivers and
+    // the share of it within 5 cm of the focus, by a native build of the same
+    // Solstice, 4 million realisations. A separate tracer gave the same within
+    // 1 % for these plants with fewer mirrors (3 % for dlr-like).
+    const expected = {
+      'psa-sf60': { power: 83010, share: 0.485 },
+      'psi-furnace': { power: 39980, share: 0.638 },
+      'dlr-like': { power: 23530, share: 0.846 },
+      'ps10-like': { power: 55.05e6 },
+      'ps20-like': { power: 113.3e6 },
+      'noor3-like': { power: 836.5e6 },
+      'dunhuang-like': { power: 865.2e6 },
+      'rooftop-troughs': { power: 7490, absorbed: true },
+      'cyi-fresnel': { power: 93630, absorbed: true },
+      'weizmann-beam-down': { power: 451800 },
+      'andasol1-like': { power: 332.2e6, absorbed: true },
+      ello: { power: 91.6e6, absorbed: true },
+    }[id];
+    if (expected) {
+      // Through the transparent target, or absorbed by all the tubes.
+      const power = expected.absorbed
+        ? sim.receivers.reduce((sum, { front }) => sum + front.absorbedFlux.E, 0)
+        : sim.receivers[0].front.incomingFlux.E;
+      const share = shareNearOrigin(sim.maps[0], 0.05);
+      console.log(`${id}: ${power.toFixed(0)} W, ${share.toFixed(3)} within 5 cm`);
+      const close = (a, b, tolerance) => Math.abs(a / b - 1) < tolerance;
+      assert.ok(close(power, expected.power, 0.05), `${id}: ${power} W`);
+      if (expected.share) assert.ok(close(share, expected.share, 0.08), `${id}: share ${share}`);
+    }
     console.log(`ok ${id}: ${text}`);
   }
+
+  // The information window: another example, its header, opened from there.
+  await page.click('#btn-example-info');
+  await page.selectOption('#info-select', 'themis');
+  await page.click('#info-header summary');
+  await page.waitForFunction(() =>
+    document.querySelector('#info-header-text').textContent.includes('Sources\n- Places of the'),
+  );
+  assert.equal(await page.evaluate(() => window.solsticeWeb.project.scene), 'beam_down.yaml');
+  await page.keyboard.press('Escape');
 
   // Flux maps in the Results tab, before the primaries: one card per map
   // with the plant framed on the receiver (JPEG) and the 2D map; a click on
@@ -385,6 +501,7 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('solstice-web-layout')), 'editor');
   // A status while the run panel is hidden puts a dot on its button.
   await page.evaluate(() => window.solsticeWeb.status('Error: test', 'error'));
+  assert.equal(await closeError(page), 'test');
   const runButton = page.locator('.layout-switch button[data-focus="run"]');
   const dot = (await runButton.getAttribute('class')) ?? '';
   assert.ok(/\bnotify\b/.test(dot) && /\berror\b/.test(dot), dot);
@@ -674,6 +791,7 @@ try {
   });
   await phone.locator('#status').waitFor({ timeout: 5000 });
   assert.notEqual(await phone.getAttribute('#status', 'data-level'), 'info');
+  assert.match(await closeError(phone), /realisations/i);
   await phone.fill('#realisations', '1000');
   await phone.tap('#btn-settings');
   await phone.setViewportSize({ width: 375, height: 812 });
@@ -709,6 +827,10 @@ try {
       (sel) => document.querySelector(sel).textContent.includes('nonsense'),
       STATUS,
     );
+    // Over the page, whole, then settled in the status bar.
+    const box = await phone.locator('#error .primary').boundingBox();
+    assert.ok(box.y > 0 && box.y + box.height <= height, `Close at ${box.y} of ${height}`);
+    assert.match(await closeError(phone), /nonsense/);
     assert.equal(await phone.locator('#sun-times').isVisible(), true, 'settings shown again');
     const seen = await phone.evaluate((sel) => {
       const { left, top, height: h } = document.querySelector(sel).getBoundingClientRect();
@@ -912,6 +1034,7 @@ try {
     (sel) => /Invalid time "2026-06-31T12:00"/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  assert.match(await closeError(page), /^Invalid time/);
   assert.equal(await page.inputValue('#sun-times'), '2026-06-31');
   // The UTC times of an IANA zone are saved with the project. Reopened with
   // other time zone rules (simulated by tampering with the saved value), the
@@ -947,9 +1070,45 @@ try {
     (sel) => /Unknown time zone/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  assert.match(await closeError(page), /^Unknown time zone/);
   await page.fill('#sun-tz', 'UTC');
   await page.selectOption('#sun-algo', 'spa');
   console.log('ok local times and solar noon');
+
+  // A failure that is not located in a file says why (AUD-25): a direction
+  // refused before the run, then Solstice's own words. The log has the memory.
+  await page.selectOption('#sun-mode', 'direction');
+  await chooseExample(page, 'heliostat-field');
+  await waitStatus(page, /Geometry loaded|Error/);
+  const sunBefore = await page.inputValue('#sun');
+  await page.fill('#sun', '270,-10');
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /"270,-10": the elevation/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  // Solstice did not run: nothing about it in the log.
+  await page.waitForSelector('#error[open]');
+  assert.equal(await page.locator('#error-log').isVisible(), false);
+  assert.match(await closeError(page), /^Invalid sun direction "270,-10"/);
+  await page.fill('#sun', sunBefore);
+  await page.evaluate(() => {
+    const { files } = window.solsticeWeb.project;
+    delete files[Object.keys(files).find((f) => f.endsWith('.stl'))];
+  });
+  await page.click('#btn-run');
+  await page.waitForFunction(
+    (sel) => /Solstice failed: .*\.stl.*No such file/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.match(await page.textContent('#log'), /→ exit code -?\d+, [\d.]+ s, 0\.\d GB of memory/);
+  // Over the page, with a way to the log.
+  assert.match(await page.textContent('#error-text'), /^Solstice failed: /);
+  await page.click('#error-log');
+  assert.equal(await page.locator('#error').isVisible(), false);
+  assert.equal(await page.locator('#log').isVisible(), true);
+  await page.click('.result-tabs [data-tab="view"]');
+  console.log(`ok reason of a failed run: ${await page.textContent(STATUS)}`);
 
   // Editor (CodeMirror): typed text reaches the project, YAML highlighting
   // and line numbers; a Solstice error is located in the editor (file, line,
@@ -988,6 +1147,12 @@ try {
   );
   const message = await page.textContent(STATUS);
   assert.match(message, new RegExp(`tower-plant\\.yaml:${dniLine + 1}:\\d+: `), message);
+  assert.equal(`Error: ${await closeError(page)}`, message);
+  assert.equal(
+    await page.evaluate(() => document.activeElement.closest('#editor') !== null),
+    true,
+    'in the editor, at the reported line, once the error is closed',
+  );
   await page.waitForSelector('#editor .cm-lintRange-error');
   assert.deepEqual(
     await page.evaluate(() => [
@@ -1182,6 +1347,7 @@ try {
     (sel) => /Error: tower-plant\.yaml:\d+:\d+: /.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(gui);
   await gui.click('.layout-switch button[data-focus="scene"]');
   const failed = tree.locator('.sg-diag', { hasText: 'Solstice' });
   await failed.waitFor();
@@ -1266,6 +1432,7 @@ try {
   ]) {
     await newFile(bad);
     assert.match(await waitStatus(page, /New file refused/), /New file refused/, bad);
+    await closeError(page);
     assert.deepEqual(await projectFiles(page), beforeNew, bad);
   }
   await newFile('  notes/readme.txt ');
@@ -1294,6 +1461,7 @@ try {
     await waitStatus(page, /Not imported/),
     /Not imported: assets and assets\/empty\.txt cannot be both a file and a folder\. Warning: Extra\.TXT differs from extra\.txt only by case/,
   );
+  await closeError(page);
   const imported = await page.evaluate(() => {
     const { files, modified } = window.solsticeWeb.project;
     return { assets: 'assets' in files, extra: 'extra.txt' in files, date: modified['extra.txt'] };
@@ -1542,6 +1710,7 @@ try {
     (sel) => /Options: remove -oout\.txt/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(page);
   // Sun options too: the Sun selector owns the positions.
   await page.fill('#extra', '-D 10,20');
   await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
@@ -1551,6 +1720,7 @@ try {
       /Options: remove -D; set the sun positions/.test(document.querySelector(sel).textContent),
     STATUS,
   );
+  await closeError(page);
   await page.fill('#extra', '');
   console.log('ok -o and sun options refused in Options');
 
