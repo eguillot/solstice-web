@@ -1008,15 +1008,15 @@ function logLine(text, cls = '') {
 
 /**
  * Show a status: level 'info', 'warning' or 'error' (its colour). An
- * error, always the answer to an action, is also shown over the page; `log`:
- * the log tells more.
+ * error, the answer to an action, is also shown over the page, but for `over`
+ * false: nothing was asked yet. `log`: the log tells more.
  */
-function status(text, level = 'info', { log = false } = {}) {
+function status(text, level = 'info', { log = false, over = true } = {}) {
   $('status').textContent = text;
   $('status').dataset.level = level;
   // A problem has to be seen: back from the 3D view only.
   if (level !== 'info') setViewOnly(false);
-  if (level === 'error') {
+  if (level === 'error' && over) {
     $('error-text').textContent = text.replace(/^Error: /, '');
     $('error-log').hidden = !log;
     if (!$('error').open) $('error').showModal();
@@ -1182,26 +1182,31 @@ function showError(error) {
   editor.goTo(error.line, error.column);
 }
 
-function runGeometryPreview() {
-  return whileLoading(() =>
-    runs.start(
-      project,
-      async ({ project: { scene }, solstice }) => {
-        const args = geometryArgs({ sun: readSun().args, scene });
-        const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
-        const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
-        viewer.setGeometry(first.mesh);
-        viewFitted = true;
-        viewer.setSun(first.sun?.vector);
-        viewer.setPaths(null);
-        viewer.setReceiverMaps([], '');
-        updateMapFields(null);
-        status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
-        pendingNotice = '';
-      },
-      { stoppable: false },
-    ),
-  );
+async function previewGeometry({ project: { scene }, solstice }) {
+  const args = geometryArgs({ sun: readSun().args, scene });
+  const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
+  const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
+  viewer.setGeometry(first.mesh);
+  viewFitted = true;
+  viewer.setSun(first.sun?.vector);
+  viewer.setPaths(null);
+  viewer.setReceiverMaps([], '');
+  updateMapFields(null);
+  status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+  pendingNotice = '';
+}
+
+/** `atStart`: of the project found in the browser, which nobody asked to run. */
+function runGeometryPreview({ atStart = false } = {}) {
+  const body = async (action) => {
+    try {
+      await previewGeometry(action);
+    } catch (error) {
+      error.atStart = atStart;
+      throw error;
+    }
+  };
+  return whileLoading(() => runs.start(project, body, { stoppable: false }));
 }
 
 /** Solstice computes blocks whose sun is below the horizon: flag them. */
@@ -1219,7 +1224,10 @@ function reportError(err) {
     return;
   }
   logLine(String(err.message), 'err');
-  status(`Error: ${err.message}`, 'error', { log: Boolean(err.solstice) });
+  status(`Error: ${err.message}`, 'error', {
+    log: Boolean(err.solstice),
+    over: !err.atStart,
+  });
 }
 
 $('btn-stop').onclick = () => runs.stop();
@@ -1803,7 +1811,7 @@ async function start() {
   if (restored) {
     enableAutosave();
     refreshFileUi();
-    runGeometryPreview();
+    runGeometryPreview({ atStart: true });
   } else if (readError) {
     // Not saved over: the next start may read it. Saving resumes once the
     // user opens a project (example, New, Import, share link).

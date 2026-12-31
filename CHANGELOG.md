@@ -51,7 +51,9 @@ All notable changes to this project. Format:
 - Dunhuang example: a table of the memory a run needs, by threads and
   realisations, in *About the examples* and the user guide.
 - An error is shown in a window over the page, in every layout, with a button to
-  the *Log* when Solstice ran. It stays in the status bar, now in red.
+  the *Log* when Solstice ran. It stays in the status bar, now in red. When the
+  project saved in the browser is already in error as the page opens, only the
+  status bar says so.
 - The status bar is shown in every layout: in the editors, the result of *Share*
   or *Import* and the progress of a run are in sight (AUD-28). It replaces the
   dot on the **3D & results** button.

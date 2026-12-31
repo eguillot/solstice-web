@@ -122,6 +122,7 @@ compressed, 560 kB with its *YAML* tab).
    The **Log** tab holds every command line and what Solstice printed. An
    error is shown over the page:
    **Show the log** opens that tab, and the message stays in the status bar.
+   Only there for a project already in error when the page opens.
    The files may be edited during a run: it uses them as they were when it
    started. Opening another project ends it.
 

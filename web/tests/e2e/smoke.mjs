@@ -1905,8 +1905,14 @@ try {
   assert.deepEqual(Object.keys(await projectFiles(legacy)).sort(), ['legacy.yaml', 'x.bin']);
   assert.deepEqual((await projectFiles(legacy))['x.bin'], [0, 255]);
   assert.equal(await legacy.inputValue('#realisations'), '4\u202f242');
-  // Nothing to draw in this project: the window of that error, which opens once
-  // Solstice has run, would keep the field from being filled.
+  // Nothing to draw in this project: said in the status bar only at the start,
+  // where nobody asked for anything; over the page once asked for.
+  await legacy.waitForFunction(
+    (sel) => /^Error: .*No entity is defined/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.equal(await legacy.locator('#error').isVisible(), false);
+  await legacy.click('#btn-run');
   assert.match(await closeError(legacy), /No entity is defined/);
   await legacy.fill('#realisations', '4343');
   await legacy.dispatchEvent('#realisations', 'change');
