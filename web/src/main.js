@@ -909,6 +909,7 @@ function showTab(name) {
 }
 for (const b of resultTabs) b.onclick = () => showTab(b.dataset.tab);
 $('result-tabs').onkeydown = (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return; // the browser's, e.g. Back
   const at = resultTabs.indexOf(event.target);
   const last = resultTabs.length - 1;
   const to = {

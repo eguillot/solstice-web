@@ -135,9 +135,9 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
 - [x] The reason of a failed run in the status bar (AUD-25)
 - [x] Errors over the page, the status bar in every layout (AUD-28)
 - [x] Keyboard and announcements to screen readers (AUD-27)
-- [ ] Then: both sides in the primaries table and CSV (AUD-26), STL in subfolders (AUD-24), map reader on
-      phones (AUD-30), refused options (AUD-21), units and formats (AUD-31),
-      run form (AUD-33)
+- [ ] Then: both sides in the primaries table and CSV (AUD-26), STL in
+      subfolders (AUD-24), map reader on phones (AUD-30), refused options
+      (AUD-21), units and formats (AUD-31), run form (AUD-33)
 - [ ] Finished sun positions kept by *Stop*, before the day and year series
       (AUD-29)
 - [ ] From the [2026-12-07 audit](audits/2026-12-07-audit.md), no order set:

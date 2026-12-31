@@ -550,6 +550,15 @@ try {
     assert.equal(await page.getByRole('tabpanel', { name, exact: true }).isVisible(), true, name);
   }
   assert.equal(await page.locator('#result-tabs [tabindex="0"]').count(), 1);
+  // With a modifier, the arrows stay the browser's (Alt+Left: Back).
+  const leftAlone = await page.evaluate(() =>
+    ['altKey', 'ctrlKey', 'metaKey'].map((modifier) => {
+      const init = { key: 'ArrowLeft', [modifier]: true, bubbles: true, cancelable: true };
+      return document.activeElement.dispatchEvent(new KeyboardEvent('keydown', init));
+    }),
+  );
+  assert.deepEqual(leftAlone, [true, true, true], 'not cancelled');
+  await tab('3D view').waitFor({ timeout: 5000 });
   await page.evaluate(() => window.solsticeWeb.status('Said.'));
   await page.getByRole('status').filter({ hasText: 'Said.' }).waitFor({ timeout: 5000 });
   console.log('ok keyboard: Import, tabs of the results; status announced');
