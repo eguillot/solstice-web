@@ -244,18 +244,20 @@ If a run fills that memory, the error says so: lower **Threads** first,
 then **Realisations**. The **Log** tab gives the memory each run used.
 
 Only the largest scenes come near the limit. Memory of a run of the largest
-example, Dunhuang (417,725 mirrors), for one sun position; indicative:
+example, Dunhuang (417,725 mirrors), in GB, for one sun position; indicative:
 
-| Realisations | 1 thread | 2 threads | 3 threads | 4 or more |
-| ---: | ---: | ---: | ---: | ---: |
-| 10,000 | 1.2 GB | 1.4 GB | 1.4 GB | 1.5 GB |
-| 20,000 | 1.7 GB | 2.0 GB | 2.2 GB | 2.2 GB |
-| 50,000 | 2.2 GB | 2.7 GB | 3.2 GB | 3.5 GB |
-| 100,000 | 2.2 GB | 3.0 GB | 3.7 GB | fails |
-| 1,000,000 | 2.2 GB | 3.0 GB | 4.0 GB | fails |
+| Threads | 1 | 2 | 3 | 4 | 8 | 16 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10,000 realisations | 1.2 | 1.4 | 1.4 | 1.4 | 1.5 | 1.6 |
+| 20,000 realisations | 1.7 | 2.0 | 2.2 | 2.2 | 2.5 | 2.5 |
+| 50,000 realisations | 2.2 | 2.7 | 3.2 | 3.5 | 4.0 | fails |
+| 100,000 realisations | 2.2 | 3.0 | 3.7 | fails | fails | fails |
+| 1,000,000 realisations | 2.2 | 3.0 | 4.0 | fails | fails | fails |
 
-With 4 threads or more, it fails between 80,000 and 90,000 realisations.
-With 2 threads, it holds up to 1,000,000 at least.
+Its 20,000 realisations fit with every number of threads tried, up to 32.
+Above, set **Threads** to 2: it holds up to 1,000,000 at least. With 4
+threads, a run fails from 90,000 realisations; with 10 or more, from 50,000,
+and now and then before.
 
 ## Privacy: what leaves the browser
 

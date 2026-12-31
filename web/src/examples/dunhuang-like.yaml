@@ -6,7 +6,7 @@
 # (noon at the equinox). Units: metres, degrees. Frame: X east, Y north, Z up,
 # origin at the foot of the tower.
 # In a browser, the memory (4 GB) grows with the threads and the realisations: for more
-# than 50,000 realisations, use 2 threads (measured: see "About the examples").
+# than 20,000 realisations, use 2 threads (measured: see "About the examples").
 #
 # Sources
 # - W. Huang et al., Development, Construction, Operation and Maintenance of

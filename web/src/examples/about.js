@@ -265,16 +265,16 @@ export const ABOUT = {
       'Tilt one mirror of one heliostat: the header of the scene says how.',
     ],
     table: {
-      title: 'Threads and realisations: memory of a run, in GB',
-      head: ['Realisations', '1 thread', '2 threads', '3 threads', '4 or more'],
+      title: 'Memory of a run, in GB, by realisations and threads',
+      head: ['Threads', '1', '2', '3', '4', '8', '16'],
       rows: [
-        ['10,000', '1.2', '1.4', '1.4', '1.5'],
-        ['20,000', '1.7', '2.0', '2.2', '2.2'],
-        ['50,000', '2.2', '2.7', '3.2', '3.5'],
-        ['100,000', '2.2', '3.0', '3.7', 'fails'],
-        ['1,000,000', '2.2', '3.0', '4.0', 'fails'],
+        ['10,000', '1.2', '1.4', '1.4', '1.4', '1.5', '1.6'],
+        ['20,000', '1.7', '2.0', '2.2', '2.2', '2.5', '2.5'],
+        ['50,000', '2.2', '2.7', '3.2', '3.5', '4.0', 'fails'],
+        ['100,000', '2.2', '3.0', '3.7', 'fails', 'fails', 'fails'],
+        ['1,000,000', '2.2', '3.0', '4.0', 'fails', 'fails', 'fails'],
       ],
-      note: 'Indicative, measured for one sun position. A run cannot use more than 4 GB: above 50,000 realisations, set Threads to 2.',
+      note: 'Indicative, for one sun position. A run cannot use more than 4 GB: above 20,000 realisations, set Threads to 2.',
     },
     sources: [
       {
