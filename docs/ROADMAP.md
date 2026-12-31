@@ -134,8 +134,8 @@ From the audits of 2026-12-24, [repository](audits/2026-12-24-audit.md) and
 - [x] 6. Release 0.3.0 (AUD-20)
 - [x] The reason of a failed run in the status bar (AUD-25)
 - [x] Errors over the page, the status bar in every layout (AUD-28)
-- [ ] Then: both sides in the primaries table and CSV (AUD-26), keyboard and
-      announcements (AUD-27), STL in subfolders (AUD-24), map reader on
+- [x] Keyboard and announcements to screen readers (AUD-27)
+- [ ] Then: both sides in the primaries table and CSV (AUD-26), STL in subfolders (AUD-24), map reader on
       phones (AUD-30), refused options (AUD-21), units and formats (AUD-31),
       run form (AUD-33)
 - [ ] Finished sun positions kept by *Stop*, before the day and year series

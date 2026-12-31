@@ -797,6 +797,7 @@ async function openSharedProject() {
   }
 }
 
+$('btn-import').onclick = () => $('file-input').click();
 $('file-input').onchange = async (event) => {
   // Project zips: by name, or by signature for a file without extension (a
   // download may lose it; .docx, .ods… are zips too, and stay plain files).
@@ -895,13 +896,33 @@ function download(content, name, type = 'application/octet-stream') {
 /* ------------------------------------------------------------------------ */
 /* Tabs                                                                     */
 /* ------------------------------------------------------------------------ */
+const resultTabs = [...$('result-tabs').querySelectorAll('button')];
 function showTab(name) {
-  for (const b of $('result-tabs').querySelectorAll('button'))
-    b.classList.toggle('active', b.dataset.tab === name);
+  for (const b of resultTabs) {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+    b.setAttribute('aria-controls', `panel-${b.dataset.tab}`);
+    b.tabIndex = active ? 0 : -1; // Tab goes to the tab shown, the arrows to the others
+  }
   for (const c of document.querySelectorAll('.tab-content')) c.hidden = c.dataset.tab !== name;
 }
-for (const b of $('result-tabs').querySelectorAll('button'))
-  b.onclick = () => showTab(b.dataset.tab);
+for (const b of resultTabs) b.onclick = () => showTab(b.dataset.tab);
+$('result-tabs').onkeydown = (event) => {
+  const at = resultTabs.indexOf(event.target);
+  const last = resultTabs.length - 1;
+  const to = {
+    ArrowRight: at === last ? 0 : at + 1,
+    ArrowLeft: at === 0 ? last : at - 1,
+    Home: 0,
+    End: last,
+  }[event.key];
+  if (at < 0 || to === undefined) return;
+  event.preventDefault();
+  showTab(resultTabs[to].dataset.tab);
+  resultTabs[to].focus();
+};
+showTab('view');
 
 /* ------------------------------------------------------------------------ */
 /* Running                                                                  */
@@ -1016,6 +1037,11 @@ let startedFrom = null;
 function setBusy(busy) {
   const buttons = [$('btn-run'), $('btn-render')];
   if (busy) startedFrom = buttons.find((button) => button === document.activeElement) ?? null;
+  // Stop pressed, or the end of the action while it had the focus.
+  if (!busy && document.activeElement === $('btn-stop')) {
+    startedFrom ??= $('btn-run');
+    $('btn-stop').blur();
+  }
   for (const button of buttons) button.disabled = busy;
   $('btn-stop').disabled = !busy;
   if (!busy) giveFocusBack();

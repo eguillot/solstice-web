@@ -523,6 +523,34 @@ try {
   );
   console.log(`ok layout switch: 3D view ${bothWidth} px wide with the editor, wider alone`);
 
+  // Keyboard and screen readers: Import after New, the arrows in the tabs of
+  // the results, their roles, and the status announced.
+  await page.focus('#btn-new');
+  await page.keyboard.press('Tab');
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser', { timeout: 5000 }),
+    page.keyboard.press('Enter'),
+  ]);
+  assert.equal(chooser.isMultiple(), true);
+  await page.focus('#tab-view');
+  const tab = (name) => page.getByRole('tab', { name, exact: true, selected: true });
+  for (const [key, name] of [
+    ['ArrowRight', 'Results'],
+    ['End', 'Log'],
+    ['ArrowRight', '3D view'],
+    ['ArrowLeft', 'Log'],
+    ['Home', '3D view'],
+  ]) {
+    await page.keyboard.press(key);
+    await tab(name).waitFor({ timeout: 5000 });
+    assert.equal(await tab(name).evaluate((t) => t === document.activeElement), true, name);
+    assert.equal(await page.getByRole('tabpanel', { name, exact: true }).isVisible(), true, name);
+  }
+  assert.equal(await page.locator('#result-tabs [tabindex="0"]').count(), 1);
+  await page.evaluate(() => window.solsticeWeb.status('Said.'));
+  await page.getByRole('status').filter({ hasText: 'Said.' }).waitFor({ timeout: 5000 });
+  console.log('ok keyboard: Import, tabs of the results; status announced');
+
   // The legend over the 3D view folds down to its toggle, and back.
   await page.click('#btn-overlay');
   assert.equal(await page.locator('#map-field').isVisible(), false);
@@ -1689,8 +1717,10 @@ try {
     (sel) => /Monte Carlo/.test(document.querySelector(sel).textContent),
     STATUS,
   );
-  await page.click('#btn-stop');
+  await page.focus('#btn-stop');
+  await page.keyboard.press('Enter');
   await waitStatus(page, /Cancelled\./, 5000);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-run', 'focus after Stop');
   await ended();
   // Simulate during the preview of a project just opened: the view is framed
   // on it all the same.

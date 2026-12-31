@@ -60,7 +60,6 @@ a {
 }
 
 button,
-.button,
 select,
 input {
   font: inherit;
@@ -70,13 +69,11 @@ input {
   border-radius: 6px;
   padding: 4px 10px;
 }
-button,
-.button {
+button {
   cursor: pointer;
   white-space: nowrap;
 }
-button:hover:not(:disabled),
-.button:hover {
+button:hover:not(:disabled) {
   border-color: var(--accent);
 }
 button:disabled {
@@ -1277,14 +1274,9 @@ table.data tr:hover td {
    16 px so that Safari on iOS does not zoom in when one gets the focus. */
 @media (pointer: coarse) {
   button,
-  .button,
   select,
   input {
     min-height: 40px;
-  }
-  .button {
-    display: inline-flex;
-    align-items: center;
   }
   select,
   input,
