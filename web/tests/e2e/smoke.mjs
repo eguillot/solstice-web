@@ -131,6 +131,9 @@ function tamperSavedOptions(page, options) {
 
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  // Playwright catches the file chooser some time after the first listener is
+  // added, not at once: one from the start, for the Import step.
+  page.on('filechooser', () => {});
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
