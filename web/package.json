@@ -22,19 +22,19 @@
     "@codemirror/lint": "^6.9.8",
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.3",
+    "@codemirror/view": "^6.44.5",
     "@lezer/highlight": "^1.2.5",
     "solstice-gui": "https://github.com/eguillot/solstice-gui/releases/download/v0.5.1/solstice-gui-0.5.1.tar.gz",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
