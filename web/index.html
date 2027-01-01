@@ -282,11 +282,11 @@
             </label>
             <label title="Number of threads (-t)">
               Threads
-              <input id="threads" type="number" min="1" step="1" value="4" />
+              <input id="threads" type="number" inputmode="numeric" min="1" step="1" value="4" />
             </label>
             <label title="Number of radiative paths drawn in the 3D view (-p), 0 for none">
               Paths
-              <input id="paths" type="number" min="0" step="1" value="100" />
+              <input id="paths" type="number" inputmode="numeric" min="0" step="1" value="100" />
             </label>
             <label
               title="Add a SHA-256 of every project file, with its date when imported, to the provenance of results (export headers)"
@@ -360,25 +360,12 @@
               <select
                 id="navigation"
                 aria-label="Navigation in the 3D view"
-                title="Fly: move through the scene. Orbit: turn around a point."
+                title="Fly: move through the scene, with a joystick over the view for touch screens. Orbit: turn around a point."
               >
                 <option value="fly">Fly</option>
+                <option value="joystick">Fly + joystick</option>
                 <option value="orbit">Orbit</option>
               </select>
-              <button
-                id="btn-pad"
-                class="icon"
-                aria-label="Fly pad"
-                aria-pressed="false"
-                aria-controls="fly-pad"
-                title="Show or hide the pad: a stick to move, buttons to go up and down"
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path
-                    d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"
-                  />
-                </svg>
-              </button>
               <button
                 id="btn-overlay"
                 class="overlay-toggle"
@@ -499,7 +486,10 @@
         >
           <form class="run-form" onsubmit="return false;">
             <label>Image <input id="img-size" value="800x600" size="9" /></label>
-            <label>Samples/pixel <input id="img-spp" type="number" value="16" min="1" /></label>
+            <label
+              >Samples/pixel
+              <input id="img-spp" type="number" inputmode="numeric" value="16" min="1"
+            /></label>
             <label
               >Mode
               <select id="img-mode">

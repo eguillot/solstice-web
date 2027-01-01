@@ -180,7 +180,8 @@ one, from the farthest.
 The camera moves in one of two modes (`setNavigation()`, kept in
 `localStorage`): *fly* (`flycontrols.js`, the default) turns the camera on
 itself and moves it at a speed set by the distance to what is in sight;
-*orbit* is three.js's `OrbitControls`. Changing mode keeps the view; `place()`
+*orbit* is three.js's `OrbitControls`. *Fly + joystick*, the default on touch
+screens, is *fly* with the pad (`flypad.js`), as in solstice-gui. Changing mode keeps the view; `place()`
 puts the camera for both.
 
 The status bar is one line under every area (`status()`), whatever the layout
@@ -461,7 +462,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/mergedmesh.js` | objects of one material drawn in one call, hidden one by one (three.js only) |
 | `web/src/flycontrols.js` | fly mode of the 3D view: mouse, touch and keys move the camera (three.js only) |
 | `web/src/viewpoints.js` | viewpoints of the 3D view, read and written in `viewpoints.json` (no DOM) |
-| `web/src/flypad.js` | pad of the fly mode on touch screens: a stick and two buttons |
+| `web/src/flypad.js` | pad of *Fly + joystick*: a stick and two buttons |
 | `web/src/examples/` | bundled example projects, `index.js` registry, `about.js` texts of the information window (no DOM) |
 | `web/public/coi-serviceworker.js` | adds COOP/COEP headers on static hosts |
 | `web/tests/` | unit tests of the modules without DOM, `fixtures/` (real Solstice outputs) and the scripts that make them (`make-*`), `e2e/` |

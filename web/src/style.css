@@ -581,14 +581,8 @@ body.view-only .layout {
   border-left: 0;
   border-radius: 0 6px 6px 0;
 }
-/* Pad of the fly mode (flypad.js), offered where there is a touch screen; the
-   view between the stick and the buttons still takes the touches. */
-@media not (any-pointer: coarse) {
-  #btn-pad,
-  .fly-pad {
-    display: none;
-  }
-}
+/* Pad of the fly mode (flypad.js); the view between the stick and the buttons
+   still takes the touches. */
 .fly-pad {
   position: absolute;
   inset: auto 14px 14px;

@@ -792,7 +792,14 @@ try {
   assert.equal(layout.smallTargets, 0, 'controls under 32 px high');
   // Touch: a one-finger flick turns the view, a double tap fits it again
   // (the inertia of the flick around a point included), in both modes.
-  assert.equal(await phone.inputValue('#navigation'), 'fly');
+  // On a touch screen, the joystick from the start, in sight.
+  assert.equal(await phone.inputValue('#navigation'), 'joystick');
+  await phone.locator('#pad-stick').waitFor({ timeout: 5000 });
+  await phone.selectOption('#navigation', 'fly');
+  assert.equal(await phone.locator('#fly-pad').isVisible(), false);
+  for (const id of ['threads', 'paths', 'realisations', 'img-spp']) {
+    assert.equal(await phone.getAttribute(`#${id}`, 'inputmode'), 'numeric', id);
+  }
   const canvas = phone.locator('#viewer canvas');
   const camera = () =>
     phone.evaluate(() => {
@@ -832,7 +839,7 @@ try {
   await phone.tap('#btn-home');
   assert.equal(await camera(), fitted);
   // The pad: a thumb on the stick moves while another finger looks around.
-  await phone.tap('#btn-pad');
+  await phone.selectOption('#navigation', 'joystick');
   const stick = await phone.locator('#pad-stick').boundingBox();
   const thumb = { x: stick.x + stick.width / 2, y: stick.y + 5, id: 1 };
   const eye = (x) => ({ x: box.x + x, y: box.y + 200, id: 2 });
@@ -857,6 +864,7 @@ try {
   await phone.tap('#btn-overlay');
   await phone.locator('#fly-pad').waitFor({ state: 'hidden', timeout: 5000 });
   await phone.tap('#btn-overlay');
+  await phone.locator('#fly-pad').waitFor({ timeout: 5000 });
   await phone.tap('#btn-home');
   // The view takes the touches, so nothing has to scroll: the settings fold,
   // at first and by a run, in portrait and in landscape.
