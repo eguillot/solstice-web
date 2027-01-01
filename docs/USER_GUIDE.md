@@ -190,10 +190,11 @@ outputs are byte for byte those of a single invocation.
   The primaries table gives the flux from each primary to each receiving
   side, *front* and *back*: **To the receivers** chooses the absorbed or the
   incoming flux, shown first when the receivers absorb nothing, as the
-  transparent targets of Odeillo and Thémis. **CSV** exports the tables, with
-  every quantity from each primary to each side (rows `receiver_x_primary`,
-  the primary in the last column); **Raw output** downloads the file written by
-  Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
+  transparent targets of Odeillo and Thémis. The choice stays until another
+  scene or project is opened. **CSV** exports the tables, with every quantity
+  from each primary to each side (rows `receiver_x_primary`, the primary in
+  the last column); **Raw output** downloads the file written by Solstice,
+  unchanged (for `solpp` and the other tools of Méso-Star).
 - **Provenance**: every export says how it was made. CSV files start with
   `# ` lines, PNG files carry text chunks, and **Provenance** downloads a
   sidecar of the raw output. They give the version and commit of the app,

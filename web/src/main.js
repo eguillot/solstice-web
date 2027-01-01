@@ -101,7 +101,7 @@ import {
   versionLabel,
   withCsvHeader,
 } from './provenance.js';
-import { renderMapCards, renderResults } from './results.js';
+import { forgetFlux, renderMapCards, renderResults } from './results.js';
 import {
   createProjectStore,
   indexedDbBackend,
@@ -563,6 +563,7 @@ function saveSoon() {
 }
 $('scene-select').onchange = (e) => {
   project.scene = e.target.value;
+  forgetFlux();
   saveProject();
 };
 $('receivers-select').onchange = (e) => {
@@ -986,6 +987,7 @@ function markResults() {
 /** Another project: nothing of the previous one stays, 3D view included. */
 function clearResults() {
   lastSimulation = null;
+  forgetFlux();
   $('results').innerHTML = NO_OUTPUT.results;
   $('render-output').innerHTML = NO_OUTPUT.render;
   showRun('results', null);

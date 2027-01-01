@@ -99,6 +99,11 @@ export function resultRows(r) {
 /** The flux chosen in the primaries table; null: none yet, see primaryFlux. */
 let chosenFlux = null;
 
+/** Another scene: the flux chosen for the previous one may say nothing of it. */
+export function forgetFlux() {
+  chosenFlux = null;
+}
+
 /**
  * The flux the primaries table shows first: the one absorbed by the receivers,
  * or the incoming one when they absorb nothing (transparent targets).

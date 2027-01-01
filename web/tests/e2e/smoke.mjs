@@ -1792,6 +1792,23 @@ try {
     return [shown, viewer.sceneSize];
   });
   assert.equal(shownSize, fittedSize, 'view not framed on the new project');
+  // The flux chosen for the primaries: kept by the next run, not by another scene.
+  const runFast = async () => {
+    await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await page.fill('#realisations', '1000');
+    await page.click('#btn-run');
+    await waitStatus(page, /Simulation done/);
+    return page.inputValue('.primaries-flux');
+  };
+  await page.click('#result-tabs button[data-tab=results]');
+  assert.equal(await page.inputValue('.primaries-flux'), 'absorbedFlux');
+  await page.selectOption('.primaries-flux', 'incomingFlux');
+  assert.equal(await runFast(), 'incomingFlux');
+  await page.selectOption('.primaries-flux', 'absorbedFlux');
+  // A transparent target: with the former choice, only zeros.
+  await chooseExample(page, 'heliostat-field');
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(await runFast(), 'incomingFlux', 'the flux chosen for another scene');
   console.log('ok results: scene and time of the run, marked after an edit, cleared by a project');
   console.log('ok run: an edit during it changes nothing, another project ends it, Stop stops it');
 
