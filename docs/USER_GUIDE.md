@@ -70,12 +70,15 @@ or hides the settings of a run described below.
 ([solstice-gui](https://github.com/eguillot/solstice-gui)): the tree of the
 scene on the left, its 3D view, and the properties of the selected node on
 the right. It loads when first opened (about 440 kB
-compressed, 560 kB with its *YAML* tab).
+compressed, 570 kB with its *YAML* tab).
 
 - An edit changes the YAML of that value only: comments and formatting stay.
   It is saved with the project, and **Editor** shows it. Undo and redo are in
   the bar at the top; they start again if the scene is edited in **Editor**.
 - Its **YAML** tab shows the same file as text, following the tree.
+- The menu over its 3D view chooses how to move: **Fly**, through the scene,
+  **Fly + joystick**, the one chosen at first on a touch screen, or
+  **Orbit**, around a point. The house button shows the whole scene again.
 - The field above the tree finds a node by its name or anchor, closed lines
   included: Enter goes to the next one, Shift+Enter to the previous one.
 - In a large scene, the tree and the 3D view follow what you type after a
@@ -242,8 +245,9 @@ top bar shows *multi-threaded* and the number of cores when the page is
 isolated; otherwise reload it.
 
 Without WebGL 2 (an old browser, or hardware acceleration turned off in its
-settings), the 3D view and the scene editor are replaced by a note. The rest
-works: the text editor, simulations, results, image renderings.
+settings), the 3D view is replaced by a note, in the scene editor too. The
+rest works: the text editor, the tree, forms and text of the scene editor,
+simulations, results, image renderings.
 
 Hardware: any recent computer. The computation uses every core given in
 **Threads**; its time grows with the number of realisations and the size of

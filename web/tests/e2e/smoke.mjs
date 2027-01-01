@@ -669,8 +669,26 @@ try {
   release();
   await waitStatus(waiting, /Geometry loaded|Error/);
   await waiting.locator('#loading').waitFor({ state: 'hidden', timeout: 10000 });
+  // In the scene editor, which has its own: not for the geometry of the 3D view,
+  // hidden then, but still for a file (the attributes createLoading sets).
+  const displayed = (focus, view) =>
+    waiting.evaluate(
+      ([focus, view]) => {
+        document.querySelector(`.layout-switch [data-focus="${focus}"]`).click();
+        const box = document.querySelector('#loading');
+        box.hidden = false;
+        box.toggleAttribute('data-view', view);
+        const { display } = getComputedStyle(box);
+        box.hidden = true;
+        return display !== 'none';
+      },
+      [focus, view],
+    );
+  assert.equal(await displayed('scene', true), false, 'two wheels in the scene editor');
+  assert.equal(await displayed('scene', false), true);
+  assert.equal(await displayed('run', true), true);
   await waiting.close();
-  console.log('ok waiting wheel: shown after 1 s, gone with the example loaded');
+  console.log('ok waiting wheel: after 1 s, gone with the example loaded, one at a time');
 
   // A file of the app that does not arrive: said, not "Ready.".
   const broken = await browser.newPage();
@@ -717,7 +735,17 @@ try {
     assert.equal(await flat.locator('.map-card .map-2d').first().isVisible(), true);
     assert.equal(await flat.locator('.map-card .map-scene').first().isVisible(), false);
     await flat.click('.layout-switch button[data-focus="scene"]');
-    assert.match(await flat.innerText('#scene-note'), /needs WebGL 2/);
+    // The scene editor too, without its 3D view: an edit reaches the project.
+    const flatEditor = flat.locator('#scene-editor');
+    await flatEditor.getByText('does not offer WebGL 2', { exact: false }).waitFor();
+    await flatEditor.getByRole('button', { name: 'Text', exact: true }).click();
+    await flatEditor.getByText('dni 900', { exact: false }).first().click();
+    await flatEditor.getByLabel('dni', { exact: true }).fill('450');
+    await flatEditor.getByLabel('dni', { exact: true }).press('Enter');
+    await flat.waitForFunction(() => {
+      const { project } = window.solsticeWeb;
+      return /dni: 450/.test(new TextDecoder().decode(project.files[project.scene]));
+    });
   } finally {
     await flatBrowser.close();
   }

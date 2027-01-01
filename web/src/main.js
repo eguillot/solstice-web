@@ -305,10 +305,6 @@ const whileLoading = createLoading($('loading'));
  */
 const sceneEditor = createSceneEditor($('scene-editor'), $('scene-note'), {
   load: () => whileLoading(loadSolsticeGui),
-  unavailable: () =>
-    viewer.hasWebGL
-      ? null
-      : 'The scene editor needs WebGL 2, which this browser does not have or has turned off. The Editor works without it.',
   onEdit(path, text) {
     // Not the scene any more: the project was replaced while it was edited.
     if (path !== project.scene) return;
@@ -1208,7 +1204,7 @@ function runGeometryPreview({ atStart = false } = {}) {
       throw error;
     }
   };
-  return whileLoading(() => runs.start(project, body, { stoppable: false }));
+  return whileLoading(() => runs.start(project, body, { stoppable: false }), { view: true });
 }
 
 /** Solstice computes blocks whose sun is below the horizon: flag them. */

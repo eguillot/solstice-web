@@ -45,8 +45,8 @@ All notable changes to this project. Format:
 
 ### Changed
 
-- Without WebGL 2, the app starts: a note takes the place of the 3D view and
-  of the scene editor, and the rest works. Another failure at the start is
+- Without WebGL 2, the app starts: a note takes the place of the 3D view, in
+  the scene editor too, and the rest works. Another failure at the start is
   said in the status bar, instead of *Ready.*
 - Dunhuang example: a table of the memory a run needs, by threads and
   realisations, in *About the examples* and the user guide.
@@ -73,8 +73,10 @@ All notable changes to this project. Format:
 - 3D view: *Fit view* is now a *home* icon.
 - *Example*: the names follow one order, that of solstice-gui: kind of plant,
   name, size, number of mirrors.
-- *Scene editor*: solstice-gui 0.5.1. Large scenes (Odeillo) turn more
-  smoothly.
+- *Scene editor*: solstice-gui 0.6.0. Its 3D view has the same **Fly** mode,
+  the default, with a joystick on touch screens, and a *Home view* button; large
+  scenes (Odeillo) turn more smoothly. The editor, with the edits, stays when
+  its 3D view or its *YAML* tab cannot be loaded.
 - 3D view: the objects of a plant are drawn together, by material (Odeillo:
   7 draws instead of 20,576). Large plants turn more smoothly.
 
