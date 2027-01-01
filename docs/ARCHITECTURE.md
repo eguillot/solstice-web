@@ -439,7 +439,7 @@ points to it). Update it when a module is added, renamed or changes role.
 | `web/src/editor.js` | CodeMirror 6 editor (ADR 0009): YAML warnings, Solstice error locations |
 | `web/src/sceneeditor.js` | scene editor mode: solstice-gui loaded on demand and kept in step with the project (ADR 0012) |
 | `web/src/parsers.js` | pure parsers: simulation output, OBJ, VTK, PPM, error locations (no DOM) |
-| `web/src/results.js` | HTML tables of simulation results |
+| `web/src/results.js` | HTML tables of simulation results, flux map cards, CSV rows |
 | `web/src/fluxmap.js` | flux maps in 2D: totals, layouts (plane, unwrapped cylinder, projected), raster, point lookup, region of interest, CSV rows (no DOM) |
 | `web/src/fluxmap-png.js` | flux map PNG on a canvas: every map of a field, or the reader's view (turns, region); colour bar, rulers in metres, captions |
 | `web/src/mapreader.js`, `colormap.js`, `units.js` | flux map reader dialog (receiver and map, palette, range, turns, mirrors, zoom, axes marker, value under the pointer, region of interest); colour palettes and flux units, W/m² or suns (no DOM) |

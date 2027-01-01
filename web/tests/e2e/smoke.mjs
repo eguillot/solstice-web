@@ -268,10 +268,37 @@ try {
   assert.equal(await page.evaluate(() => window.solsticeWeb.project.scene), 'beam_down.yaml');
   await page.keyboard.press('Escape');
 
+  // Primaries: a column for each side of a receiver, named (AUD-26), with the
+  // flux chosen above the table.
+  await page.click('#result-tabs button[data-tab=results]');
+  const toReceivers = () =>
+    page.evaluate(() => {
+      const table = document.querySelector('#res-primaries table');
+      const names = [...table.querySelectorAll('th')].map((th) => th.textContent);
+      const first = [...table.querySelectorAll('tbody tr:first-child td')].map((td) =>
+        parseFloat(td.textContent.replaceAll(',', '')),
+      );
+      return names.map((name, i) => [name, first[i] > 0]).filter(([name]) => name.startsWith('→'));
+    });
+  const SIDES_LIT = [
+    ['receptor (front)', true, true],
+    ['secondary.hyperbol (front)', false, true], // a mirror: it absorbs nothing
+    ['secondary.hyperbol (back)', false, false],
+  ];
+  assert.deepEqual(
+    await toReceivers(),
+    SIDES_LIT.map(([side, absorbed]) => [`→ tower.${side} absorbed (W)`, absorbed]),
+  );
+  await page.selectOption('.primaries-flux', 'incomingFlux');
+  assert.deepEqual(
+    await toReceivers(),
+    SIDES_LIT.map(([side, , incoming]) => [`→ tower.${side} incoming (W)`, incoming]),
+  );
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'primaries-flux');
+
   // Flux maps in the Results tab, before the primaries: one card per map
   // with the plant framed on the receiver (JPEG) and the 2D map; a click on
   // the scene shows the receiver in the 3D view.
-  await page.click('#result-tabs button[data-tab=results]');
   const cards = await page.evaluate(() =>
     [...document.querySelectorAll('#res-maps .map-card')].map((c) => ({
       scene: c.querySelector('.map-scene img').src.slice(0, 23),
@@ -470,6 +497,17 @@ try {
     provenance.bytes.toString(),
     /^solstice-web: [^]*\ncommand: solstice -t \d+ -n 20000 /,
   );
+  // The CSV: the same sides, primary by primary, after the run's header.
+  const table = (await saved('#res-csv')).bytes.toString().split('\n');
+  const estimates = table.filter((line) => !line.startsWith('#'));
+  assert.equal(estimates[0], 'section,name,side,quantity,E,SE,primary');
+  const countRows = (start) => estimates.filter((line) => line.startsWith(start)).length;
+  assert.ok(countRows('receiver_x_primary,tower.secondary.hyperbol,front,incomingFlux,') > 0);
+  assert.equal(
+    countRows('receiver_x_primary,tower.secondary.hyperbol,back,incomingFlux,'),
+    countRows('receiver_x_primary,tower.secondary.hyperbol,front,incomingFlux,'),
+  );
+  assert.equal(countRows('receiver_x_primary,tower.receptor,back,'), 0);
   const raw = await saved('#res-dl');
   assert.doesNotMatch(raw.bytes.toString().split('\n')[0], /solstice-web/);
   await page.click('[data-tab=view]');
@@ -1754,6 +1792,23 @@ try {
     return [shown, viewer.sceneSize];
   });
   assert.equal(shownSize, fittedSize, 'view not framed on the new project');
+  // The flux chosen for the primaries: kept by the next run, not by another scene.
+  const runFast = async () => {
+    await page.evaluate((sel) => (document.querySelector(sel).textContent = ''), STATUS);
+    await page.fill('#realisations', '1000');
+    await page.click('#btn-run');
+    await waitStatus(page, /Simulation done/);
+    return page.inputValue('.primaries-flux');
+  };
+  await page.click('#result-tabs button[data-tab=results]');
+  assert.equal(await page.inputValue('.primaries-flux'), 'absorbedFlux');
+  await page.selectOption('.primaries-flux', 'incomingFlux');
+  assert.equal(await runFast(), 'incomingFlux');
+  await page.selectOption('.primaries-flux', 'absorbedFlux');
+  // A transparent target: with the former choice, only zeros.
+  await chooseExample(page, 'heliostat-field');
+  await waitStatus(page, /Geometry loaded/);
+  assert.equal(await runFast(), 'incomingFlux', 'the flux chosen for another scene');
   console.log('ok results: scene and time of the run, marked after an edit, cleared by a project');
   console.log('ok run: an edit during it changes nothing, another project ends it, Stop stops it');
 

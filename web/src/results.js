@@ -51,6 +51,110 @@ function csv(rows) {
     .join('\n');
 }
 
+const SIDES = ['front', 'back'];
+
+/**
+ * The receiving sides of a result's receivers, in order: [{ receiver, side }],
+ * side 'front' or 'back'. Solstice counts the two sides of a receiver apart.
+ */
+export function receiverSides({ receivers }) {
+  return receivers.flatMap((receiver) =>
+    SIDES.filter((side) => receiver[side].valid).map((side) => ({ receiver, side })),
+  );
+}
+
+/** The estimates from a primary to a receiver, { front, back }, by their ids. */
+function pairs({ receiverXprimary }) {
+  const byPair = new Map(receiverXprimary.map((x) => [`${x.receiverId}:${x.primaryId}`, x]));
+  return (receiver, primary) => byPair.get(`${receiver.id}:${primary.id}`);
+}
+
+/**
+ * The rows of the CSV export, header included. `primary` names the primary in
+ * the receiver_x_primary rows: what this side of the receiver gets from it.
+ */
+export function resultRows(r) {
+  const rows = [['section', 'name', 'side', 'quantity', 'E', 'SE', 'primary']];
+  const add = (section, name, side, quantity, { E, SE }, primary = '') =>
+    rows.push([section, name, side, quantity, E, SE, primary]);
+  const estimates = (side) => Object.entries(side).filter(([, v]) => typeof v === 'object');
+  for (const [k, v] of Object.entries(r.global)) add('global', '', '', k, v);
+  const sides = receiverSides(r);
+  for (const { receiver, side } of sides)
+    for (const [k, v] of estimates(receiver[side])) add('receiver', receiver.name, side, k, v);
+  for (const p of r.primaries) {
+    add('primary', p.name, '', 'area', { E: p.area, SE: 0 });
+    add('primary', p.name, '', 'samples', { E: p.samples, SE: 0 });
+    add('primary', p.name, '', 'cosFactor', p.cosFactor);
+    add('primary', p.name, '', 'shadowLoss', p.shadowLoss);
+  }
+  const pair = pairs(r);
+  for (const { receiver, side } of sides)
+    for (const p of r.primaries)
+      for (const [k, v] of estimates(pair(receiver, p)?.[side] ?? {}))
+        add('receiver_x_primary', receiver.name, side, k, v, p.name);
+  return rows;
+}
+
+/** The flux chosen in the primaries table; null: none yet, see primaryFlux. */
+let chosenFlux = null;
+
+/** Another scene: the flux chosen for the previous one may say nothing of it. */
+export function forgetFlux() {
+  chosenFlux = null;
+}
+
+/**
+ * The flux the primaries table shows first: the one absorbed by the receivers,
+ * or the incoming one when they absorb nothing (transparent targets).
+ */
+export function primaryFlux(r) {
+  const some = (key) => receiverSides(r).some(({ receiver, side }) => receiver[side][key].E > 0);
+  return !some('absorbedFlux') && some('incomingFlux') ? 'incomingFlux' : 'absorbedFlux';
+}
+
+/** The primaries table, with the flux from each one to each receiving side. */
+function renderPrimaries(container, r) {
+  const sides = receiverSides(r);
+  const pair = pairs(r);
+  const flux = chosenFlux ?? primaryFlux(r);
+  const word = { incomingFlux: 'incoming', absorbedFlux: 'absorbed' };
+  let html = `<h3>Primaries (${r.primaries.length})</h3>`;
+  if (sides.length) {
+    const options = Object.keys(word)
+      .map((k) => `<option value="${k}" ${k === flux ? 'selected' : ''}>${SIDE_LABELS[k]}</option>`)
+      .join('');
+    html += `<div class="maps-head"><label title="From each primary to each side of the receivers">To the receivers
+      <select class="primaries-flux">${options}</select></label></div>`;
+  }
+  html += `<table class="data"><thead><tr>
+    <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
+  for (const { receiver, side } of sides)
+    html += `<th>→ ${esc(receiver.name)} (${side}) ${word[flux]} (W)</th>`;
+  html += '</tr></thead><tbody>';
+  const primaries = [...r.primaries].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { numeric: true }),
+  );
+  for (const p of primaries) {
+    html +=
+      `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('en-US')}</td>` +
+      `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
+    for (const { receiver, side } of sides) {
+      const v = pair(receiver, p)?.[side][flux];
+      html += `<td>${v ? est(v) : '—'}</td>`;
+    }
+    html += '</tr>';
+  }
+  container.innerHTML = html + '</tbody></table>';
+  const select = container.querySelector('.primaries-flux');
+  if (!select) return;
+  select.onchange = () => {
+    chosenFlux = select.value;
+    renderPrimaries(container, r);
+    container.querySelector('.primaries-flux').focus();
+  };
+}
+
 export function renderResults(
   container,
   simulation,
@@ -108,21 +212,16 @@ export function renderResults(
     <p class="muted small">Energy balance: potential × cosine = ${fmt(lhs)} W;
       absorbed + losses = ${fmt(rhs)} W (difference ${lhs ? ((100 * (rhs - lhs)) / lhs).toFixed(3) : 0} %).</p>`;
 
+  const sides = receiverSides(r);
   if (r.receivers.length) {
     html +=
       '<h3>Receivers</h3><table class="data"><thead><tr><th>Receiver</th><th>Side</th><th>Area (m²)</th>';
     for (const label of Object.values(SIDE_LABELS)) html += `<th>${label}</th>`;
     html += '</tr></thead><tbody>';
-    for (const rcv of r.receivers) {
-      for (const [sideName, side] of [
-        ['front', rcv.front],
-        ['back', rcv.back],
-      ]) {
-        if (!side.valid) continue;
-        html += `<tr><td>${esc(rcv.name)}</td><td>${sideName}</td><td>${fmt(rcv.area)}</td>`;
-        for (const key of Object.keys(SIDE_LABELS)) html += `<td>${est(side[key])}</td>`;
-        html += '</tr>';
-      }
+    for (const { receiver, side } of sides) {
+      html += `<tr><td>${esc(receiver.name)}</td><td>${side}</td><td>${fmt(receiver.area)}</td>`;
+      for (const key of Object.keys(SIDE_LABELS)) html += `<td>${est(receiver[side][key])}</td>`;
+      html += '</tr>';
     }
     html += '</tbody></table>';
   }
@@ -130,53 +229,15 @@ export function renderResults(
   // Flux maps before the (long) primaries table, filled by renderMapCards().
   if (r.maps.length) html += '<div id="res-maps"></div>';
 
-  if (r.primaries.length) {
-    html += `<h3>Primaries (${r.primaries.length})</h3><table class="data"><thead><tr>
-      <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
-    for (const rcv of r.receivers) html += `<th>→ ${esc(rcv.name)} absorbed (W)</th>`;
-    html += '</tr></thead><tbody>';
-    const byPair = new Map(r.receiverXprimary.map((x) => [`${x.receiverId}:${x.primaryId}`, x]));
-    const primaries = [...r.primaries].sort((a, b) =>
-      a.name.localeCompare(b.name, 'en', { numeric: true }),
-    );
-    for (const p of primaries) {
-      html +=
-        `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('en-US')}</td>` +
-        `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
-      for (const rcv of r.receivers) {
-        const x = byPair.get(`${rcv.id}:${p.id}`);
-        const v = x ? (rcv.front.valid ? x.front : x.back).absorbedFlux : null;
-        html += `<td>${v ? est(v) : '—'}</td>`;
-      }
-      html += '</tr>';
-    }
-    html += '</tbody></table>';
-  }
+  if (r.primaries.length) html += '<div id="res-primaries"></div>';
 
   container.innerHTML = html;
+  if (r.primaries.length) renderPrimaries(container.querySelector('#res-primaries'), r);
   container.querySelector('#res-sun').onchange = (e) => onSelectSun(Number(e.target.value));
   container.querySelector('#res-dl').onclick = onDownload;
   container.querySelector('#res-prov').onclick = onProvenance;
   container.querySelector('#res-csv').onclick = () => {
-    const rows = [['section', 'name', 'side', 'quantity', 'E', 'SE']];
-    for (const [k, v] of Object.entries(g)) rows.push(['global', '', '', k, v.E, v.SE]);
-    for (const rcv of r.receivers) {
-      for (const [sideName, side] of [
-        ['front', rcv.front],
-        ['back', rcv.back],
-      ]) {
-        if (!side.valid) continue;
-        for (const [k, v] of Object.entries(side))
-          if (v && typeof v === 'object') rows.push(['receiver', rcv.name, sideName, k, v.E, v.SE]);
-      }
-    }
-    for (const p of r.primaries) {
-      rows.push(['primary', p.name, '', 'area', p.area, 0]);
-      rows.push(['primary', p.name, '', 'samples', p.samples, 0]);
-      rows.push(['primary', p.name, '', 'cosFactor', p.cosFactor.E, p.cosFactor.SE]);
-      rows.push(['primary', p.name, '', 'shadowLoss', p.shadowLoss.E, p.shadowLoss.SE]);
-    }
-    download(csvHeader(csv(rows)), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
+    download(csvHeader(csv(resultRows(r))), `solstice-${sunSlug(r.sun)}.csv`, 'text/csv');
   };
 }
 
