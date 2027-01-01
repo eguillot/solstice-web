@@ -199,6 +199,10 @@ input.count {
   border-radius: 50%;
   animation: loading-turn 1s linear infinite;
 }
+/* The app's 3D view is not on screen; solstice-gui turns its own wheel. */
+.layout[data-focus='scene'] .loading-box[data-view] {
+  display: none;
+}
 @keyframes loading-appear {
   to {
     opacity: 1;

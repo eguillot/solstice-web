@@ -315,11 +315,3 @@ test('what is typed and waits for a pause is handed over on leaving, once', asyn
   await opened();
   await syncing;
 });
-
-test('scene editor: not loaded where it cannot be used, the reason shown', async () => {
-  const { scene, host, note, take } = setup({ unavailable: () => 'No WebGL 2.' });
-  await scene.sync(project());
-  assert.deepEqual(take(), []);
-  assert.equal(note.textContent, 'No WebGL 2.');
-  assert.deepEqual([note.hidden, host.hidden], [false, true]);
-});

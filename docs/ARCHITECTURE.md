@@ -196,15 +196,17 @@ What opens a project, an example or its geometry runs in `whileLoading()`
 (`loading.js`), which puts a waiting wheel on the page. Reading a large scene
 blocks the page, so no script could show or turn it: its delay of 1 second
 and its turning are CSS animations of `opacity` and `transform`, which
-browsers run apart. Same principle as solstice-gui. Runs keep their own
-progress, in the status bar.
+browsers run apart. Same principle as solstice-gui, which has its own wheel:
+in the scene editor mode, the app's is not shown for the geometry preview
+(`data-view`), whose 3D view is hidden then. Runs keep their own progress, in
+the status bar.
 
 Without WebGL 2, `PlantViewer` gets a renderer that draws nothing: the scene,
 the camera and the flux map ranges are still computed, so `main.js` calls it
 as usual. `onDrawing` says that the view cannot draw, or that the browser took
 its context back: `main.js` sets the class `no-3d` on `body` and shows
-`#no-3d`; `thumbnails()` gives null. solstice-gui, which needs WebGL 2, is not
-loaded then. The status bar says *Starting…* until `start()`: a small script
+`#no-3d`; `thumbnails()` gives null. solstice-gui does the same on its side: a
+message in place of its 3D view. The status bar says *Starting…* until `start()`: a small script
 of `index.html` writes there any error met before.
 
 Viewpoints (`viewpoints.js`) are a file of the project, `viewpoints.json`:
