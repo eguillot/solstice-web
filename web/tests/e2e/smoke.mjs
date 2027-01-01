@@ -268,10 +268,22 @@ try {
   assert.equal(await page.evaluate(() => window.solsticeWeb.project.scene), 'beam_down.yaml');
   await page.keyboard.press('Escape');
 
+  // Primaries: a column for each side of a receiver, named (AUD-26).
+  await page.click('#result-tabs button[data-tab=results]');
+  assert.deepEqual(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('#results table.data:last-of-type th')]
+        .map((th) => th.textContent)
+        .filter((text) => text.startsWith('→')),
+    ),
+    ['receptor (front)', 'secondary.hyperbol (front)', 'secondary.hyperbol (back)'].map(
+      (side) => `→ tower.${side} absorbed (W)`,
+    ),
+  );
+
   // Flux maps in the Results tab, before the primaries: one card per map
   // with the plant framed on the receiver (JPEG) and the 2D map; a click on
   // the scene shows the receiver in the 3D view.
-  await page.click('#result-tabs button[data-tab=results]');
   const cards = await page.evaluate(() =>
     [...document.querySelectorAll('#res-maps .map-card')].map((c) => ({
       scene: c.querySelector('.map-scene img').src.slice(0, 23),
@@ -470,6 +482,17 @@ try {
     provenance.bytes.toString(),
     /^solstice-web: [^]*\ncommand: solstice -t \d+ -n 20000 /,
   );
+  // The CSV: the same sides, primary by primary, after the run's header.
+  const table = (await saved('#res-csv')).bytes.toString().split('\n');
+  const estimates = table.filter((line) => !line.startsWith('#'));
+  assert.equal(estimates[0], 'section,name,side,quantity,E,SE,primary');
+  const countRows = (start) => estimates.filter((line) => line.startsWith(start)).length;
+  assert.ok(countRows('receiver_x_primary,tower.secondary.hyperbol,front,incomingFlux,') > 0);
+  assert.equal(
+    countRows('receiver_x_primary,tower.secondary.hyperbol,back,incomingFlux,'),
+    countRows('receiver_x_primary,tower.secondary.hyperbol,front,incomingFlux,'),
+  );
+  assert.equal(countRows('receiver_x_primary,tower.receptor,back,'), 0);
   const raw = await saved('#res-dl');
   assert.doesNotMatch(raw.bytes.toString().split('\n')[0], /solstice-web/);
   await page.click('[data-tab=view]');

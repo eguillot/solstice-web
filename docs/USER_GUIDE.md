@@ -187,7 +187,10 @@ outputs are byte for byte those of a single invocation.
   and the region drawn and measured.
   **Flux unit**, at the top of the page, shows flux densities in W/m² or in
   suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
-  **CSV** exports the tables; **Raw output** downloads the file written by
+  The primaries table gives the flux absorbed by each receiving side,
+  *front* and *back*, from each primary. **CSV** exports the tables, with
+  every quantity from each primary to each side (rows `receiver_x_primary`,
+  the primary in the last column); **Raw output** downloads the file written by
   Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
 - **Provenance**: every export says how it was made. CSV files start with
   `# ` lines, PNG files carry text chunks, and **Provenance** downloads a

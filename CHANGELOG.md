@@ -80,6 +80,10 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Results, primaries table: a receiver with two sides had one column, of its
+  front side only, without saying so. Each side has its own, *front* and
+  *back*. The **CSV** has what each side gets from each primary, in new rows
+  `receiver_x_primary` and a new last column `primary` (AUD-26).
 - Phones: the settings of a run could hardly be reached once the 3D view
   filled the screen, as it takes every touch. They now fold under a bar with
   *Settings*, *Simulate* and *Stop*, always in sight; a run folds them again.
