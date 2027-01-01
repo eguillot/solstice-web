@@ -147,12 +147,13 @@
             </svg>
           </button>
           <button id="btn-new" title="Empty project">New</button>
-          <label
-            class="button"
+          <button
+            id="btn-import"
             title="Add files (YAML, STL, spectra...), or open a project saved as a .zip"
           >
-            Import<input type="file" id="file-input" multiple hidden />
-          </label>
+            Import
+          </button>
+          <input type="file" id="file-input" multiple hidden />
           <button id="btn-download" title="Download the current file">Download</button>
           <button
             id="btn-save-zip"
@@ -316,14 +317,20 @@
           </div>
         </form>
 
-        <div class="tabs result-tabs" id="result-tabs">
-          <button data-tab="view" class="active">3D view</button>
-          <button data-tab="results">Results</button>
-          <button data-tab="render">Image rendering</button>
-          <button data-tab="log">Log</button>
+        <div class="tabs result-tabs" id="result-tabs" role="tablist" aria-label="Run">
+          <button id="tab-view" role="tab" data-tab="view" class="active">3D view</button>
+          <button id="tab-results" role="tab" data-tab="results">Results</button>
+          <button id="tab-render" role="tab" data-tab="render">Image rendering</button>
+          <button id="tab-log" role="tab" data-tab="log">Log</button>
         </div>
 
-        <div class="tab-content" data-tab="view">
+        <div
+          id="panel-view"
+          role="tabpanel"
+          aria-labelledby="tab-view"
+          class="tab-content"
+          data-tab="view"
+        >
           <div id="viewer" class="viewer"></div>
           <button id="btn-view-only" class="icon" aria-label="3D view only" aria-pressed="false">
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -467,7 +474,14 @@
           </div>
         </div>
 
-        <div class="tab-content scroll" data-tab="results" hidden>
+        <div
+          id="panel-results"
+          role="tabpanel"
+          aria-labelledby="tab-results"
+          class="tab-content scroll"
+          data-tab="results"
+          hidden
+        >
           <div id="results-note" class="run-note" hidden>
             <p class="muted small"></p>
             <p class="warning" role="status"></p>
@@ -475,7 +489,14 @@
           <div id="results"><p class="muted">Run a simulation to display the results.</p></div>
         </div>
 
-        <div class="tab-content scroll" data-tab="render" hidden>
+        <div
+          id="panel-render"
+          role="tabpanel"
+          aria-labelledby="tab-render"
+          class="tab-content scroll"
+          data-tab="render"
+          hidden
+        >
           <form class="run-form" onsubmit="return false;">
             <label>Image <input id="img-size" value="800x600" size="9" /></label>
             <label>Samples/pixel <input id="img-spp" type="number" value="16" min="1" /></label>
@@ -503,8 +524,15 @@
           </div>
         </div>
 
-        <div class="tab-content" data-tab="log" hidden>
-          <pre id="log" class="log"></pre>
+        <div
+          id="panel-log"
+          role="tabpanel"
+          aria-labelledby="tab-log"
+          class="tab-content"
+          data-tab="log"
+          hidden
+        >
+          <pre id="log" class="log" tabindex="0"></pre>
         </div>
       </section>
 
@@ -517,9 +545,9 @@
     </main>
 
     <div class="statusbar">
-      <span id="status">Starting…</span>
+      <span id="status" role="status">Starting…</span>
       <span id="progress" class="progress" hidden>
-        <progress id="progress-bar"></progress>
+        <progress id="progress-bar" aria-label="Progress of the run"></progress>
         <span id="progress-text"></span>
       </span>
     </div>

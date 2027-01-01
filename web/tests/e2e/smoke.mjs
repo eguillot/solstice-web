@@ -131,6 +131,9 @@ function tamperSavedOptions(page, options) {
 
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  // Playwright catches the file chooser some time after the first listener is
+  // added, not at once: one from the start, for the Import step.
+  page.on('filechooser', () => {});
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
@@ -522,6 +525,43 @@ try {
     bothWidth,
   );
   console.log(`ok layout switch: 3D view ${bothWidth} px wide with the editor, wider alone`);
+
+  // Keyboard and screen readers: Import after New, the arrows in the tabs of
+  // the results, their roles, and the status announced.
+  await page.focus('#btn-new');
+  await page.keyboard.press('Tab');
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser', { timeout: 5000 }),
+    page.keyboard.press('Enter'),
+  ]);
+  assert.equal(chooser.isMultiple(), true);
+  await page.focus('#tab-view');
+  const tab = (name) => page.getByRole('tab', { name, exact: true, selected: true });
+  for (const [key, name] of [
+    ['ArrowRight', 'Results'],
+    ['End', 'Log'],
+    ['ArrowRight', '3D view'],
+    ['ArrowLeft', 'Log'],
+    ['Home', '3D view'],
+  ]) {
+    await page.keyboard.press(key);
+    await tab(name).waitFor({ timeout: 5000 });
+    assert.equal(await tab(name).evaluate((t) => t === document.activeElement), true, name);
+    assert.equal(await page.getByRole('tabpanel', { name, exact: true }).isVisible(), true, name);
+  }
+  assert.equal(await page.locator('#result-tabs [tabindex="0"]').count(), 1);
+  // With a modifier, the arrows stay the browser's (Alt+Left: Back).
+  const leftAlone = await page.evaluate(() =>
+    ['altKey', 'ctrlKey', 'metaKey'].map((modifier) => {
+      const init = { key: 'ArrowLeft', [modifier]: true, bubbles: true, cancelable: true };
+      return document.activeElement.dispatchEvent(new KeyboardEvent('keydown', init));
+    }),
+  );
+  assert.deepEqual(leftAlone, [true, true, true], 'not cancelled');
+  await tab('3D view').waitFor({ timeout: 5000 });
+  await page.evaluate(() => window.solsticeWeb.status('Said.'));
+  await page.getByRole('status').filter({ hasText: 'Said.' }).waitFor({ timeout: 5000 });
+  console.log('ok keyboard: Import, tabs of the results; status announced');
 
   // The legend over the 3D view folds down to its toggle, and back.
   await page.click('#btn-overlay');
@@ -1689,8 +1729,10 @@ try {
     (sel) => /Monte Carlo/.test(document.querySelector(sel).textContent),
     STATUS,
   );
-  await page.click('#btn-stop');
+  await page.focus('#btn-stop');
+  await page.keyboard.press('Enter');
   await waitStatus(page, /Cancelled\./, 5000);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'btn-run', 'focus after Stop');
   await ended();
   // Simulate during the preview of a project just opened: the view is framed
   // on it all the same.
@@ -1863,6 +1905,15 @@ try {
   assert.deepEqual(Object.keys(await projectFiles(legacy)).sort(), ['legacy.yaml', 'x.bin']);
   assert.deepEqual((await projectFiles(legacy))['x.bin'], [0, 255]);
   assert.equal(await legacy.inputValue('#realisations'), '4\u202f242');
+  // Nothing to draw in this project: said in the status bar only at the start,
+  // where nobody asked for anything; over the page once asked for.
+  await legacy.waitForFunction(
+    (sel) => /^Error: .*No entity is defined/.test(document.querySelector(sel).textContent),
+    STATUS,
+  );
+  assert.equal(await legacy.locator('#error').isVisible(), false);
+  await legacy.click('#btn-run');
+  assert.match(await closeError(legacy), /No entity is defined/);
   await legacy.fill('#realisations', '4343');
   await legacy.dispatchEvent('#realisations', 'change');
   assert.equal(await savedOption(legacy, 'realisations'), '4343');

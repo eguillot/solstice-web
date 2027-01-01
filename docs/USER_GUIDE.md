@@ -55,7 +55,8 @@ The editor highlights YAML and warns on its syntax while you type; Solstice
 checks the rest at each run, and its errors are marked on their lines.
 
 With the keyboard, **Tab** indents in the text editor: press **Escape**,
-then **Tab**, to move on to the next control.
+then **Tab**, to move on to the next control. In the tabs of the results
+(**3D view**, **Results**…), the arrow keys go from one to the next.
 
 **Scene editor**, **Editor**, **Both** and **3D & results** (top bar)
 choose what is shown; on a phone, one area at a time, and **Settings** shows
@@ -121,6 +122,7 @@ compressed, 560 kB with its *YAML* tab).
    The **Log** tab holds every command line and what Solstice printed. An
    error is shown over the page:
    **Show the log** opens that tab, and the message stays in the status bar.
+   Only there for a project already in error when the page opens.
    The files may be edited during a run: it uses them as they were when it
    started. Opening another project ends it.
 

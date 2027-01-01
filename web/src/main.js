@@ -797,6 +797,7 @@ async function openSharedProject() {
   }
 }
 
+$('btn-import').onclick = () => $('file-input').click();
 $('file-input').onchange = async (event) => {
   // Project zips: by name, or by signature for a file without extension (a
   // download may lose it; .docx, .ods… are zips too, and stay plain files).
@@ -895,13 +896,34 @@ function download(content, name, type = 'application/octet-stream') {
 /* ------------------------------------------------------------------------ */
 /* Tabs                                                                     */
 /* ------------------------------------------------------------------------ */
+const resultTabs = [...$('result-tabs').querySelectorAll('button')];
 function showTab(name) {
-  for (const b of $('result-tabs').querySelectorAll('button'))
-    b.classList.toggle('active', b.dataset.tab === name);
+  for (const b of resultTabs) {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+    b.setAttribute('aria-controls', `panel-${b.dataset.tab}`);
+    b.tabIndex = active ? 0 : -1; // Tab goes to the tab shown, the arrows to the others
+  }
   for (const c of document.querySelectorAll('.tab-content')) c.hidden = c.dataset.tab !== name;
 }
-for (const b of $('result-tabs').querySelectorAll('button'))
-  b.onclick = () => showTab(b.dataset.tab);
+for (const b of resultTabs) b.onclick = () => showTab(b.dataset.tab);
+$('result-tabs').onkeydown = (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return; // the browser's, e.g. Back
+  const at = resultTabs.indexOf(event.target);
+  const last = resultTabs.length - 1;
+  const to = {
+    ArrowRight: at === last ? 0 : at + 1,
+    ArrowLeft: at === 0 ? last : at - 1,
+    Home: 0,
+    End: last,
+  }[event.key];
+  if (at < 0 || to === undefined) return;
+  event.preventDefault();
+  showTab(resultTabs[to].dataset.tab);
+  resultTabs[to].focus();
+};
+showTab('view');
 
 /* ------------------------------------------------------------------------ */
 /* Running                                                                  */
@@ -986,15 +1008,15 @@ function logLine(text, cls = '') {
 
 /**
  * Show a status: level 'info', 'warning' or 'error' (its colour). An
- * error, always the answer to an action, is also shown over the page; `log`:
- * the log tells more.
+ * error, the answer to an action, is also shown over the page, but for `over`
+ * false: nothing was asked yet. `log`: the log tells more.
  */
-function status(text, level = 'info', { log = false } = {}) {
+function status(text, level = 'info', { log = false, over = true } = {}) {
   $('status').textContent = text;
   $('status').dataset.level = level;
   // A problem has to be seen: back from the 3D view only.
   if (level !== 'info') setViewOnly(false);
-  if (level === 'error') {
+  if (level === 'error' && over) {
     $('error-text').textContent = text.replace(/^Error: /, '');
     $('error-log').hidden = !log;
     if (!$('error').open) $('error').showModal();
@@ -1016,6 +1038,11 @@ let startedFrom = null;
 function setBusy(busy) {
   const buttons = [$('btn-run'), $('btn-render')];
   if (busy) startedFrom = buttons.find((button) => button === document.activeElement) ?? null;
+  // Stop pressed, or the end of the action while it had the focus.
+  if (!busy && document.activeElement === $('btn-stop')) {
+    startedFrom ??= $('btn-run');
+    $('btn-stop').blur();
+  }
   for (const button of buttons) button.disabled = busy;
   $('btn-stop').disabled = !busy;
   if (!busy) giveFocusBack();
@@ -1155,26 +1182,31 @@ function showError(error) {
   editor.goTo(error.line, error.column);
 }
 
-function runGeometryPreview() {
-  return whileLoading(() =>
-    runs.start(
-      project,
-      async ({ project: { scene }, solstice }) => {
-        const args = geometryArgs({ sun: readSun().args, scene });
-        const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
-        const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
-        viewer.setGeometry(first.mesh);
-        viewFitted = true;
-        viewer.setSun(first.sun?.vector);
-        viewer.setPaths(null);
-        viewer.setReceiverMaps([], '');
-        updateMapFields(null);
-        status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
-        pendingNotice = '';
-      },
-      { stoppable: false },
-    ),
-  );
+async function previewGeometry({ project: { scene }, solstice }) {
+  const args = geometryArgs({ sun: readSun().args, scene });
+  const result = await solstice('Geometry', args, [OUTPUTS.geometry]);
+  const [first] = parseGeometry(result.files[OUTPUTS.geometry] ?? '');
+  viewer.setGeometry(first.mesh);
+  viewFitted = true;
+  viewer.setSun(first.sun?.vector);
+  viewer.setPaths(null);
+  viewer.setReceiverMaps([], '');
+  updateMapFields(null);
+  status(`Geometry loaded.${pendingNotice}`, pendingNotice ? 'warning' : 'info');
+  pendingNotice = '';
+}
+
+/** `atStart`: of the project found in the browser, which nobody asked to run. */
+function runGeometryPreview({ atStart = false } = {}) {
+  const body = async (action) => {
+    try {
+      await previewGeometry(action);
+    } catch (error) {
+      error.atStart = atStart;
+      throw error;
+    }
+  };
+  return whileLoading(() => runs.start(project, body, { stoppable: false }));
 }
 
 /** Solstice computes blocks whose sun is below the horizon: flag them. */
@@ -1192,7 +1224,10 @@ function reportError(err) {
     return;
   }
   logLine(String(err.message), 'err');
-  status(`Error: ${err.message}`, 'error', { log: Boolean(err.solstice) });
+  status(`Error: ${err.message}`, 'error', {
+    log: Boolean(err.solstice),
+    over: !err.atStart,
+  });
 }
 
 $('btn-stop').onclick = () => runs.stop();
@@ -1776,7 +1811,7 @@ async function start() {
   if (restored) {
     enableAutosave();
     refreshFileUi();
-    runGeometryPreview();
+    runGeometryPreview({ atStart: true });
   } else if (readError) {
     // Not saved over: the next start may read it. Saving resumes once the
     // user opens a project (example, New, Import, share link).

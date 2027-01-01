@@ -184,8 +184,9 @@ itself and moves it at a speed set by the distance to what is in sight;
 puts the camera for both.
 
 The status bar is one line under every area (`status()`), whatever the layout
-(AUD-28). An error also opens the window `#error`; once it is closed, the
-keyboard focus goes back to the button that started the action.
+(AUD-28). An error also opens the window `#error`, but for the preview of the
+project restored at the start, which nobody asked for; once the window is
+closed, the keyboard focus goes back to the button that started the action.
 
 The 3D view can fill the page (`setViewOnly()`): a class on `body` hides the
 rest by style, without the browser's full screen. A warning or an error

@@ -51,11 +51,17 @@ All notable changes to this project. Format:
 - Dunhuang example: a table of the memory a run needs, by threads and
   realisations, in *About the examples* and the user guide.
 - An error is shown in a window over the page, in every layout, with a button to
-  the *Log* when Solstice ran. It stays in the status bar, now in red.
+  the *Log* when Solstice ran. It stays in the status bar, now in red. When the
+  project saved in the browser is already in error as the page opens, only the
+  status bar says so.
 - The status bar is shown in every layout: in the editors, the result of *Share*
   or *Import* and the progress of a run are in sight (AUD-28). It replaces the
   dot on the **3D & results** button.
-- Keyboard: after a run or its error window, the focus is back on **Simulate**.
+- Keyboard: after a run, **Stop** or an error window, the focus is back on
+  **Simulate**; **Import** is reached with Tab, and the arrow keys change the
+  tab of the results (AUD-27).
+- Screen readers: the status is announced, and the tabs of the results say
+  which one is selected (AUD-27).
 - A run that fails without an error located in a file says why in the status
   bar, in Solstice's words (e.g. a missing STL file), not only *see the log*.
   When the memory was full, as large fields with many threads can do, it says
