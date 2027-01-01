@@ -96,6 +96,60 @@ export function resultRows(r) {
   return rows;
 }
 
+/** The flux chosen in the primaries table; null: none yet, see primaryFlux. */
+let chosenFlux = null;
+
+/**
+ * The flux the primaries table shows first: the one absorbed by the receivers,
+ * or the incoming one when they absorb nothing (transparent targets).
+ */
+export function primaryFlux(r) {
+  const some = (key) => receiverSides(r).some(({ receiver, side }) => receiver[side][key].E > 0);
+  return !some('absorbedFlux') && some('incomingFlux') ? 'incomingFlux' : 'absorbedFlux';
+}
+
+/** The primaries table, with the flux from each one to each receiving side. */
+function renderPrimaries(container, r) {
+  const sides = receiverSides(r);
+  const pair = pairs(r);
+  const flux = chosenFlux ?? primaryFlux(r);
+  const word = { incomingFlux: 'incoming', absorbedFlux: 'absorbed' };
+  let html = `<h3>Primaries (${r.primaries.length})</h3>`;
+  if (sides.length) {
+    const options = Object.keys(word)
+      .map((k) => `<option value="${k}" ${k === flux ? 'selected' : ''}>${SIDE_LABELS[k]}</option>`)
+      .join('');
+    html += `<div class="maps-head"><label title="From each primary to each side of the receivers">To the receivers
+      <select class="primaries-flux">${options}</select></label></div>`;
+  }
+  html += `<table class="data"><thead><tr>
+    <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
+  for (const { receiver, side } of sides)
+    html += `<th>→ ${esc(receiver.name)} (${side}) ${word[flux]} (W)</th>`;
+  html += '</tr></thead><tbody>';
+  const primaries = [...r.primaries].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { numeric: true }),
+  );
+  for (const p of primaries) {
+    html +=
+      `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('en-US')}</td>` +
+      `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
+    for (const { receiver, side } of sides) {
+      const v = pair(receiver, p)?.[side][flux];
+      html += `<td>${v ? est(v) : '—'}</td>`;
+    }
+    html += '</tr>';
+  }
+  container.innerHTML = html + '</tbody></table>';
+  const select = container.querySelector('.primaries-flux');
+  if (!select) return;
+  select.onchange = () => {
+    chosenFlux = select.value;
+    renderPrimaries(container, r);
+    container.querySelector('.primaries-flux').focus();
+  };
+}
+
 export function renderResults(
   container,
   simulation,
@@ -170,30 +224,10 @@ export function renderResults(
   // Flux maps before the (long) primaries table, filled by renderMapCards().
   if (r.maps.length) html += '<div id="res-maps"></div>';
 
-  if (r.primaries.length) {
-    html += `<h3>Primaries (${r.primaries.length})</h3><table class="data"><thead><tr>
-      <th>Primary</th><th>Area (m²)</th><th>Samples</th><th>Cosine factor</th><th>Shadow loss (W)</th>`;
-    for (const { receiver, side } of sides)
-      html += `<th>→ ${esc(receiver.name)} (${side}) absorbed (W)</th>`;
-    html += '</tr></thead><tbody>';
-    const pair = pairs(r);
-    const primaries = [...r.primaries].sort((a, b) =>
-      a.name.localeCompare(b.name, 'en', { numeric: true }),
-    );
-    for (const p of primaries) {
-      html +=
-        `<tr><td>${esc(p.name)}</td><td>${fmt(p.area)}</td><td>${p.samples.toLocaleString('en-US')}</td>` +
-        `<td>${est(p.cosFactor)}</td><td>${est(p.shadowLoss)}</td>`;
-      for (const { receiver, side } of sides) {
-        const v = pair(receiver, p)?.[side].absorbedFlux;
-        html += `<td>${v ? est(v) : '—'}</td>`;
-      }
-      html += '</tr>';
-    }
-    html += '</tbody></table>';
-  }
+  if (r.primaries.length) html += '<div id="res-primaries"></div>';
 
   container.innerHTML = html;
+  if (r.primaries.length) renderPrimaries(container.querySelector('#res-primaries'), r);
   container.querySelector('#res-sun').onchange = (e) => onSelectSun(Number(e.target.value));
   container.querySelector('#res-dl').onclick = onDownload;
   container.querySelector('#res-prov').onclick = onProvenance;

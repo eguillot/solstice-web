@@ -268,18 +268,33 @@ try {
   assert.equal(await page.evaluate(() => window.solsticeWeb.project.scene), 'beam_down.yaml');
   await page.keyboard.press('Escape');
 
-  // Primaries: a column for each side of a receiver, named (AUD-26).
+  // Primaries: a column for each side of a receiver, named (AUD-26), with the
+  // flux chosen above the table.
   await page.click('#result-tabs button[data-tab=results]');
+  const toReceivers = () =>
+    page.evaluate(() => {
+      const table = document.querySelector('#res-primaries table');
+      const names = [...table.querySelectorAll('th')].map((th) => th.textContent);
+      const first = [...table.querySelectorAll('tbody tr:first-child td')].map((td) =>
+        parseFloat(td.textContent.replaceAll(',', '')),
+      );
+      return names.map((name, i) => [name, first[i] > 0]).filter(([name]) => name.startsWith('→'));
+    });
+  const SIDES_LIT = [
+    ['receptor (front)', true, true],
+    ['secondary.hyperbol (front)', false, true], // a mirror: it absorbs nothing
+    ['secondary.hyperbol (back)', false, false],
+  ];
   assert.deepEqual(
-    await page.evaluate(() =>
-      [...document.querySelectorAll('#results table.data:last-of-type th')]
-        .map((th) => th.textContent)
-        .filter((text) => text.startsWith('→')),
-    ),
-    ['receptor (front)', 'secondary.hyperbol (front)', 'secondary.hyperbol (back)'].map(
-      (side) => `→ tower.${side} absorbed (W)`,
-    ),
+    await toReceivers(),
+    SIDES_LIT.map(([side, absorbed]) => [`→ tower.${side} absorbed (W)`, absorbed]),
   );
+  await page.selectOption('.primaries-flux', 'incomingFlux');
+  assert.deepEqual(
+    await toReceivers(),
+    SIDES_LIT.map(([side, , incoming]) => [`→ tower.${side} incoming (W)`, incoming]),
+  );
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'primaries-flux');
 
   // Flux maps in the Results tab, before the primaries: one card per map
   // with the plant framed on the receiver (JPEG) and the 2D map; a click on

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSimulation } from '../src/parsers.js';
-import { receiverSides, resultRows } from '../src/results.js';
+import { primaryFlux, receiverSides, resultRows } from '../src/results.js';
 
 const [result] = parseSimulation(
   readFileSync(new URL('fixtures/simulation.txt', import.meta.url), 'utf8'),
@@ -17,6 +17,17 @@ test('receiver sides: every valid one, and only those', () => {
   const backOnly = { ...receiver, front: { ...receiver.front, valid: false } };
   assert.deepEqual(sidesOf({ receivers: [backOnly] }), ['tower.receiver back']);
   assert.deepEqual(receiverSides({ receivers: [] }), []);
+});
+
+test('primaries table: the incoming flux first when the receivers absorb nothing', () => {
+  assert.equal(primaryFlux(result), 'incomingFlux'); // a transparent target
+  const back = { ...receiver.back, absorbedFlux: { E: 1, SE: 0 } };
+  assert.equal(primaryFlux({ receivers: [{ ...receiver, back }] }), 'absorbedFlux');
+  // Nothing at all, or a side that is not a receiver (-1): absorbed.
+  const none = { E: 0, SE: 0 };
+  const dark = { valid: true, incomingFlux: none, absorbedFlux: none };
+  assert.equal(primaryFlux({ receivers: [{ front: dark, back: dark }] }), 'absorbedFlux');
+  assert.equal(primaryFlux({ receivers: [] }), 'absorbedFlux');
 });
 
 test('CSV: what each side of a receiver gets from each primary', () => {

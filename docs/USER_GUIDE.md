@@ -187,8 +187,10 @@ outputs are byte for byte those of a single invocation.
   and the region drawn and measured.
   **Flux unit**, at the top of the page, shows flux densities in W/m² or in
   suns (1 sun = 1000 W/m²); the CSV files stay in W/m².
-  The primaries table gives the flux absorbed by each receiving side,
-  *front* and *back*, from each primary. **CSV** exports the tables, with
+  The primaries table gives the flux from each primary to each receiving
+  side, *front* and *back*: **To the receivers** chooses the absorbed or the
+  incoming flux, shown first when the receivers absorb nothing, as the
+  transparent targets of Odeillo and Thémis. **CSV** exports the tables, with
   every quantity from each primary to each side (rows `receiver_x_primary`,
   the primary in the last column); **Raw output** downloads the file written by
   Solstice, unchanged (for `solpp` and the other tools of Méso-Star).
