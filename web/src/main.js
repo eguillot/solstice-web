@@ -121,7 +121,7 @@ const cores = navigator.hardwareConcurrency || 4;
 const isolated = window.crossOriginIsolated === true;
 $('threads').value = String(Math.max(1, cores));
 $('env').innerHTML = isolated
-  ? `<span class="ok">● multi-threaded</span> ${cores} cores`
+  ? `<span class="ok">●<span class="env-word"> multi-threaded</span></span> ${cores} cores`
   : '<span class="ko">● cross-origin isolation unavailable</span> (reload the page)';
 
 /* ------------------------------------------------------------------------ */
@@ -590,7 +590,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', flushEditorSave);
 
 const exampleSelect = $('example-select');
-exampleSelect.add(new Option('— choose —', ''));
+exampleSelect.add(new Option('Examples…', ''));
 for (const ex of EXAMPLES) exampleSelect.add(new Option(ex.title, ex.id));
 exampleSelect.onchange = () => {
   const ex = EXAMPLES.find((e) => e.id === exampleSelect.value);

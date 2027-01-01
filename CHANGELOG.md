@@ -19,7 +19,7 @@ All notable changes to this project. Format:
 - Three examples of solstice-gui: a small **solar furnace of NREL** (from
   Tonatiuh), a **field of 1,971 pentagonal heliostats** (benchmark of
   Tonatiuh++) and an ideal **parabolic dish**, whose power is known.
-- An **i** button next to *Example*: what each example is, what is simplified,
+- An **i** button next to *Examples…*: what each example is, what is simplified,
   things to try, and its origin, with links.
 - 3D view: a button to hide everything else, for phones first; the same
   button, or Esc, brings it back.
@@ -45,6 +45,8 @@ All notable changes to this project. Format:
 
 ### Changed
 
+- The list of examples is at the top of the page, in every layout, and no longer
+  in the **Editor** only.
 - Without WebGL 2, the app starts: a note takes the place of the 3D view, in
   the scene editor too, and the rest works. Another failure at the start is
   said in the status bar, instead of *Ready.*

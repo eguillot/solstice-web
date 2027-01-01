@@ -22,18 +22,19 @@ remain the reference for the scene format.
 
 ## Open a project
 
-- **Example**: a bundled project: solar towers (Thémis among them), beam downs
-  (a test case and the Weizmann Institute), solar furnaces (Odeillo, NREL,
-  PSA SF60, PSI and one like the DLR's), a parabolic dish, parabolic troughs
-  (one plant like Andasol 1, small ones on a roof), linear Fresnel collectors
-  (eLLO, the roof of the Cyprus Institute). The header of each scene says what is
-  measured, rebuilt or assumed. The name gives the size and the number of mirrors, secondary ones
+- **Examples…**, at the top of the page: a bundled project: solar towers
+  (Thémis among them), beam downs (a test case and the Weizmann Institute),
+  solar furnaces (Odeillo, NREL, PSA SF60, PSI and one like the DLR's), a
+  parabolic dish, parabolic troughs (one plant like Andasol 1, small ones on
+  a roof), linear Fresnel collectors (eLLO, the roof of the Cyprus
+  Institute). The header of each scene says what is measured, rebuilt or
+  assumed. The name gives the size and the number of mirrors, secondary ones
   included. Its geometry is shown at once. The largest are the plants like
-  Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000): they
-  take several seconds to open, and more than 10 in the **Scene editor**, with
-  up to 1 GB of memory there; prefer a computer to a phone. An example replaces the current project, after
-  a question if its files were changed. A wheel turns when loading takes
-  more than 1 second.
+  Noor III, Dunhuang (some 400,000 mirrors each) and Andasol 1 (210,000):
+  they take several seconds to open, and more than 10 in the **Scene
+  editor**, with up to 1 GB of memory there; prefer a computer to a phone.
+  An example replaces the current project, after a question if its files
+  were changed. A wheel turns when loading takes more than 1 second.
 - The **i** button next to it says, for each example, what it is, what is
   simplified, things to try and where it comes from, with links; the header of
   the scene file has every detail. **Open this example** opens it from there.
