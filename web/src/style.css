@@ -153,6 +153,15 @@ input.count {
   display: flex;
   gap: 14px;
 }
+.example-pick {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+/* Its names are long: the list shows them, the field only says what it is. */
+.example-pick select {
+  width: 8.5em;
+}
 .unit-pick {
   display: flex;
   gap: 6px;
@@ -1198,6 +1207,16 @@ table.data tr:hover td {
     gap: 10px;
     font-size: 12px;
   }
+  /* Lines: title and cores, examples and unit, links, layout. */
+  .env-word {
+    display: none;
+  }
+  .topbar .unit-pick {
+    margin-left: auto;
+  }
+  .topbar nav {
+    width: 100%;
+  }
   .layout-switch {
     order: 3;
     width: 100%;
@@ -1287,6 +1306,13 @@ table.data tr:hover td {
   .topbar .env {
     display: none;
   }
+  .brand strong {
+    position: absolute; /* read aloud only, as the next one */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .run-panel {
     display: grid;
     grid-template: auto fit-content(60%) minmax(0, 1fr) / auto 1fr;
@@ -1303,6 +1329,15 @@ table.data tr:hover td {
   }
   .run-panel .tab-content {
     grid-area: 3 / 1 / auto / span 2;
+  }
+}
+@media (max-width: 360px), (min-width: 601px) and (max-height: 500px) and (pointer: coarse) {
+  .unit-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1338,18 +1373,28 @@ table.data tr:hover td {
   }
 }
 
-/* The top bar no longer fits on one line, its title and buttons whole, in
-   a wide fallback font (DejaVu Sans, 128 cores: about 1260 px). */
-@media (max-width: 1270px) {
+/* The top bar may no longer fit on one line, its title and buttons whole (in
+   a wide fallback font, DejaVu Sans, with 128 cores: about 1450 px and the
+   version): it then takes two. */
+@media (max-width: 1600px) {
   .topbar {
     flex-wrap: wrap;
-    row-gap: 6px;
+    gap: 6px 14px;
   }
   .version-full {
     display: none;
   }
   .version-short {
     display: inline;
+  }
+}
+/* Phones on their side: one line, on an iPhone SE too; the version is cut if
+   need be. */
+@media (min-width: 601px) and (max-height: 500px) and (pointer: coarse) {
+  .topbar {
+    flex-wrap: nowrap;
+    column-gap: 8px;
+    padding-inline: 10px;
   }
 }
 

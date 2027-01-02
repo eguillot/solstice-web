@@ -511,11 +511,15 @@ try {
   const raw = await saved('#res-dl');
   assert.doesNotMatch(raw.bytes.toString().split('\n')[0], /solstice-web/);
   await page.click('[data-tab=view]');
-  // The top bar shows the version and commit of this build.
+  // A wide top bar shows the version and commit of this build, a narrower one
+  // the version only.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 1800, height: size.height });
   assert.match(
     await page.innerText('#version'),
     /^solstice-web \d+\.\d+\.\d+\S* \([0-9a-f]{7}\) · Solstice \d+\.\d+\.\d+$/,
   );
+  await page.setViewportSize(size);
   // The rest is in the About window.
   await page.click('#version');
   const about = await page.innerText('#about-entries');
@@ -786,6 +790,10 @@ try {
   assert.ok(layout.scrollWidth <= layout.innerWidth, JSON.stringify(layout));
   assert.equal(layout.focus, 'run');
   assert.equal(layout.both, 'none');
+  for (const focus of ['scene', 'editor', 'run']) {
+    await phone.tap(`.layout-switch button[data-focus="${focus}"]`);
+    assert.equal(await phone.locator('#example-select').isVisible(), true, `examples in ${focus}`);
+  }
   assert.equal(layout.stored, null, 'the compact layout is not remembered');
   assert.equal(layout.overlay, true, 'legend folded on phones');
   assert.equal(layout.smallFonts, 0, 'fields under 16 px');
@@ -943,6 +951,7 @@ try {
   const fits = { pad: true, note: false, apart: true, inside: true };
   assert.deepEqual(await padAt(874, 330, '0 59px 21px'), fits);
   assert.deepEqual(await padAt(402, 681, '0'), fits);
+  assert.deepEqual(await padAt(667, 331, '0'), fits, 'the top bar takes two lines');
   assert.deepEqual(await padAt(874, 290, '0 59px 21px'), { ...fits, pad: false, note: true });
   await phone.evaluate(() => (document.body.style.padding = ''));
   // The open legend stays inside the view, in landscape too, and scrolls.
@@ -1366,7 +1375,7 @@ try {
   // item (cores: the widest label).
   await gui.evaluate(() => document.querySelector('#env').lastChild.replaceWith(' 128 cores'));
   // In the page's font, then in a wide one that a Linux without it falls back to.
-  const widths = [1400, 1280, 1271, 1270, 1200, 1180, 1115, 1024, 961, 900, 800, 601, 375];
+  const widths = [1601, 1600, 1440, 1400, 1280, 1200, 1180, 1115, 1024, 961, 900, 800, 601, 375];
   for (const [font, width] of ['', 'DejaVu Sans'].flatMap((f) => widths.map((w) => [f, w]))) {
     await gui.setViewportSize({ width, height: 900 });
     await gui.evaluate((f) => (document.body.style.fontFamily = f), font);
@@ -1375,7 +1384,7 @@ try {
       if (document.documentElement.scrollWidth > innerWidth) found.push('overflow');
       const items = [
         ...document.querySelectorAll(
-          '.brand strong, #version, #env, .layout-switch, .unit-pick, .topbar nav',
+          '.brand strong, #version, #env, .example-pick, .layout-switch, .unit-pick, .topbar nav',
         ),
       ].filter((e) => e.offsetWidth);
       const boxes = items.map((e) => {
