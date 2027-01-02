@@ -11,8 +11,8 @@ All notable changes to this project. Format:
 - 3D view: a **Fly** mode, the default, to move through the scene with the
   mouse, the keys or the fingers, e.g. between the concentrator and the
   focus building of Odeillo; **Orbit** keeps the former view around a point.
-- 3D view, touch screens: a pad for the fly mode (a stick to move, buttons to
-  go up and down), shown by its button.
+- 3D view: **Fly + joystick**, a stick to move and buttons to go up and down,
+  chosen at first on a touch screen, as in the scene editor.
 - 3D view: named viewpoints, kept with the project in `viewpoints.json`
   (saved in the browser, in the `.zip` and in share links). The Odeillo
   example comes with three, the front of its focus building included.
@@ -82,6 +82,7 @@ All notable changes to this project. Format:
 
 ### Fixed
 
+- Phones: the numeric keypad for **Threads**, **Paths** and **Samples/pixel**.
 - Results, primaries table: a receiver with two sides had one column, of its
   front side only, without saying so. Each side has its own, *front* and
   *back*. **To the receivers** chooses the absorbed or the incoming flux, the

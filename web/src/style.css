@@ -512,7 +512,16 @@ input.count {
   overflow: auto;
 }
 .no-3d
-  :is(.viewer, .fly-pad, .overlay-head, .viewpoints, .navigation-hint, .path-legend, #btn-camera),
+  :is(
+    .viewer,
+    .fly-pad,
+    .pad-note,
+    .overlay-head,
+    .viewpoints,
+    .navigation-hint,
+    .path-legend,
+    #btn-camera
+  ),
 .no-3d #btn-view-only,
 .no-3d #viewer-overlay:not(:has(#map-field option + option)) {
   display: none;
@@ -581,14 +590,8 @@ body.view-only .layout {
   border-left: 0;
   border-radius: 0 6px 6px 0;
 }
-/* Pad of the fly mode (flypad.js), offered where there is a touch screen; the
-   view between the stick and the buttons still takes the touches. */
-@media not (any-pointer: coarse) {
-  #btn-pad,
-  .fly-pad {
-    display: none;
-  }
-}
+/* Pad of the fly mode (flypad.js); the view between the stick and the buttons
+   still takes the touches. */
 .fly-pad {
   position: absolute;
   inset: auto 14px 14px;
@@ -633,6 +636,34 @@ body.view-only .layout {
   padding: 0;
   border-radius: 50%;
 }
+/* A low view (main.js, PAD_FULL): all under the buttons at the top, 56 px. */
+.fly-pad.low {
+  inset: auto 8px 8px;
+}
+.fly-pad.low .stick {
+  width: 88px;
+  height: 88px;
+}
+.fly-pad.low .stick span {
+  width: 34px;
+  height: 34px;
+}
+.fly-pad.low .lifts {
+  grid-auto-flow: column;
+}
+.pad-note {
+  position: absolute;
+  bottom: 6px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(18, 22, 30, 0.82);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
 .navigation-hint {
   margin: 0;
   color: var(--muted);
@@ -659,6 +690,7 @@ body.view-only .layout {
 }
 /* Collapsed: only its first line stays over the 3D view. */
 .viewer-overlay.collapsed {
+  max-width: none;
   padding: 4px;
 }
 .viewer-overlay.collapsed .overlay-body {

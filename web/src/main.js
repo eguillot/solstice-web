@@ -1546,64 +1546,57 @@ const TOUCH = window.matchMedia('(pointer: coarse)');
 const NAVIGATION_HINTS = {
   fly: [
     'Drag: look around. Wheel: forward, back. Right drag: slide. After a click: W A S D (Z Q S D on AZERTY) or arrows; E and Q (A on AZERTY) up and down; Shift faster.',
-    'One finger: look around. Pinch: forward, back. Two fingers: slide. The button with four arrows shows a pad to move with one thumb and look with the other.',
+    'One finger: look around. Pinch: forward, back. Two fingers: slide. Fly + joystick: a stick to move with one thumb and look with the other, and buttons to go up and down.',
   ],
   orbit: [
     'Drag: turn. Wheel: zoom. Right drag: slide.',
     'One finger: turn. Pinch: zoom. Two fingers: slide.',
   ],
 };
-// The pad of the fly mode, for touch screens: shown on demand, remembered.
-const PAD_KEY = 'solstice-web-fly-pad';
+// "Fly + joystick", the default on touch screens: the fly mode with its pad.
 const releasePad = bindFlyPad(
   { stick: $('pad-stick'), knob: $('pad-knob'), up: $('pad-up'), down: $('pad-down') },
   viewer.fly.push,
 );
-let padWanted = false;
-try {
-  padWanted = localStorage.getItem(PAD_KEY) === 'shown';
-} catch {
-  /* private mode: hidden */
-}
+// Heights of the view, in px: under the first one the pad is smaller, as on a
+// phone on its side; under the second one, a note says that it has no room
+// under the buttons (sizes in style.css).
+const PAD_FULL = 190;
+const PAD_LEAST = 152;
+/** The open legend would cover the stick: one or the other. */
 function showPad() {
-  const fly = $('navigation').value === 'fly';
-  releasePad();
-  $('btn-pad').hidden = !fly;
-  $('btn-pad').setAttribute('aria-pressed', String(padWanted));
-  $('fly-pad').hidden = !fly || !padWanted;
+  const height = $('viewer').clientHeight;
+  const wanted =
+    $('navigation').value === 'joystick' && $('viewer-overlay').classList.contains('collapsed');
+  const shown = wanted && height >= PAD_LEAST;
+  if (!shown) releasePad();
+  $('fly-pad').hidden = !shown;
+  $('fly-pad').classList.toggle('low', height < PAD_FULL);
+  $('pad-note').hidden = !wanted || shown;
 }
-function setPad(shown) {
-  padWanted = shown;
-  showPad();
-  try {
-    localStorage.setItem(PAD_KEY, padWanted ? 'shown' : 'hidden');
-  } catch {
-    /* private mode: not remembered */
-  }
-}
-// The open legend may cover the stick: one or the other.
-$('btn-pad').onclick = () => {
-  setPad(!padWanted);
-  if (padWanted) setOverlay(false);
-};
-function setNavigation(mode) {
-  $('navigation').value = mode;
+new ResizeObserver(showPad).observe($('viewer'));
+function setNavigation(choice) {
+  const mode = choice === 'orbit' ? 'orbit' : 'fly';
+  $('navigation').value = choice;
   $('navigation-hint').textContent = NAVIGATION_HINTS[mode][TOUCH.matches ? 1 : 0];
   viewer.setNavigation(mode);
   showPad();
 }
 $('navigation').onchange = (event) => {
   setNavigation(event.target.value);
+  if (event.target.value === 'joystick') setOverlay(false);
   try {
     localStorage.setItem(NAVIGATION_KEY, event.target.value);
   } catch {
     /* private mode: not remembered */
   }
 };
+setNavigation(TOUCH.matches ? 'joystick' : 'fly');
 try {
-  setNavigation(localStorage.getItem(NAVIGATION_KEY) === 'orbit' ? 'orbit' : 'fly');
+  const stored = localStorage.getItem(NAVIGATION_KEY);
+  if (['fly', 'joystick', 'orbit'].includes(stored)) setNavigation(stored);
 } catch {
-  setNavigation('fly');
+  /* private mode: the default */
 }
 
 // Viewpoints (viewpoints.js): kept in a file of the project.
@@ -1694,6 +1687,7 @@ function setOverlay(open) {
     ? 'Hide the legend and controls over the 3D view'
     : 'Show the legend and controls (flux map, paths, navigation)';
   $('btn-overlay').setAttribute('aria-expanded', String(open));
+  showPad();
   try {
     localStorage.setItem(OVERLAY_KEY, open ? 'open' : 'collapsed');
   } catch {
@@ -1701,16 +1695,15 @@ function setOverlay(open) {
   }
 }
 $('btn-overlay').onclick = () => {
-  const open = $('viewer-overlay').classList.contains('collapsed');
-  setOverlay(open);
-  if (open && padWanted) setPad(false);
+  setOverlay($('viewer-overlay').classList.contains('collapsed'));
 };
-// Folded by default on compact screens, where it would hide most of the view.
+// Folded by default on compact screens, where it would hide most of the view,
+// and on touch screens, for the joystick.
 try {
   const stored = localStorage.getItem(OVERLAY_KEY);
-  setOverlay(stored ? stored !== 'collapsed' : !COMPACT.matches);
+  setOverlay(stored ? stored !== 'collapsed' : !(COMPACT.matches || TOUCH.matches));
 } catch {
-  setOverlay(!COMPACT.matches);
+  setOverlay(!(COMPACT.matches || TOUCH.matches));
 }
 
 /* ------------------------------------------------------------------------ */
