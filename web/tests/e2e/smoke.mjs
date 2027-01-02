@@ -951,6 +951,7 @@ try {
   const fits = { pad: true, note: false, apart: true, inside: true };
   assert.deepEqual(await padAt(874, 330, '0 59px 21px'), fits);
   assert.deepEqual(await padAt(402, 681, '0'), fits);
+  assert.deepEqual(await padAt(667, 331, '0'), fits, 'the top bar takes two lines');
   assert.deepEqual(await padAt(874, 290, '0 59px 21px'), { ...fits, pad: false, note: true });
   await phone.evaluate(() => (document.body.style.padding = ''));
   // The open legend stays inside the view, in landscape too, and scrolls.

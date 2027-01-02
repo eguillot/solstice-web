@@ -1306,10 +1306,8 @@ table.data tr:hover td {
   .topbar .env {
     display: none;
   }
-  /* One line with the examples: these words are only read aloud. */
-  .brand strong,
-  .unit-word {
-    position: absolute;
+  .brand strong {
+    position: absolute; /* read aloud only, as the next one */
     width: 1px;
     height: 1px;
     overflow: hidden;
@@ -1331,6 +1329,15 @@ table.data tr:hover td {
   }
   .run-panel .tab-content {
     grid-area: 3 / 1 / auto / span 2;
+  }
+}
+@media (max-width: 360px), (min-width: 601px) and (max-height: 500px) and (pointer: coarse) {
+  .unit-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1379,6 +1386,15 @@ table.data tr:hover td {
   }
   .version-short {
     display: inline;
+  }
+}
+/* Phones on their side: one line, on an iPhone SE too; the version is cut if
+   need be. */
+@media (min-width: 601px) and (max-height: 500px) and (pointer: coarse) {
+  .topbar {
+    flex-wrap: nowrap;
+    column-gap: 8px;
+    padding-inline: 10px;
   }
 }
 
