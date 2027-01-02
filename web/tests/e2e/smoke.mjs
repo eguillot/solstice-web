@@ -918,6 +918,33 @@ try {
   await phone.fill('#realisations', '1000');
   await phone.tap('#btn-settings');
   await phone.setViewportSize({ width: 375, height: 812 });
+  // The joystick fits a phone on its side, between the margins of an iPhone
+  // (safe-area-inset-*), without touching the buttons above; a lower view says
+  // that it has no room for it.
+  const padAt = async (width, height, margins) => {
+    await phone.setViewportSize({ width, height });
+    await phone.evaluate((padding) => (document.body.style.padding = padding), margins);
+    await phone.waitForTimeout(200);
+    return phone.evaluate(() => {
+      const box = (sel) => document.querySelector(sel).getBoundingClientRect();
+      const head = box('#viewer-overlay');
+      const [stick, up, legend, view] = ['#pad-stick', '#pad-up', '#btn-overlay', '#viewer'].map(
+        box,
+      );
+      return {
+        pad: stick.height > 0,
+        note: box('#pad-note').height > 0,
+        apart:
+          !stick.height || (stick.top >= head.bottom && up.top >= box('#btn-view-only').bottom),
+        inside: legend.right <= head.right && stick.bottom <= view.bottom,
+      };
+    });
+  };
+  const fits = { pad: true, note: false, apart: true, inside: true };
+  assert.deepEqual(await padAt(874, 330, '0 59px 21px'), fits);
+  assert.deepEqual(await padAt(402, 681, '0'), fits);
+  assert.deepEqual(await padAt(874, 290, '0 59px 21px'), { ...fits, pad: false, note: true });
+  await phone.evaluate(() => (document.body.style.padding = ''));
   // The open legend stays inside the view, in landscape too, and scrolls.
   await phone.setViewportSize({ width: 750, height: 340 });
   await phone.tap('#btn-overlay');

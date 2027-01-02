@@ -158,7 +158,8 @@ outputs are byte for byte those of a single invocation.
 
   **Fly + joystick**, chosen at first on a touch screen, adds over the view a
   stick to move and two buttons to go up and down, while another finger looks
-  around. The open legend takes their place.
+  around. The open legend takes their place, and a view too low for them says
+  so.
 
   The button at the top right of the view hides everything but the 3D view,
   which then fills the page; the same button, or Esc, brings the rest back.

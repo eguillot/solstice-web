@@ -1558,15 +1558,21 @@ const releasePad = bindFlyPad(
   { stick: $('pad-stick'), knob: $('pad-knob'), up: $('pad-up'), down: $('pad-down') },
   viewer.fly.push,
 );
-const PAD_ROOM = 190; // px: a lower view has no room for it under the buttons
+// Heights of the view, in px: under the first one the pad is smaller, as on a
+// phone on its side; under the second one, a note says that it has no room
+// under the buttons (sizes in style.css).
+const PAD_FULL = 190;
+const PAD_LEAST = 152;
 /** The open legend would cover the stick: one or the other. */
 function showPad() {
-  const shown =
-    $('navigation').value === 'joystick' &&
-    $('viewer-overlay').classList.contains('collapsed') &&
-    $('viewer').clientHeight >= PAD_ROOM;
+  const height = $('viewer').clientHeight;
+  const wanted =
+    $('navigation').value === 'joystick' && $('viewer-overlay').classList.contains('collapsed');
+  const shown = wanted && height >= PAD_LEAST;
   if (!shown) releasePad();
   $('fly-pad').hidden = !shown;
+  $('fly-pad').classList.toggle('low', height < PAD_FULL);
+  $('pad-note').hidden = !wanted || shown;
 }
 new ResizeObserver(showPad).observe($('viewer'));
 function setNavigation(choice) {
